@@ -330,13 +330,6 @@
 //                         rts
 
 // TODO: playsample - play audio sample
-void playsample(UBYTE * ptr, LONG length, LONG rate)
-{
-    (void)ptr;
-    (void)length;
-    (void)rate;
-    RUNLOGF("<= playsample(%p, %d, %d) STUB", ptr, length, rate);
-}
 
 //
 // _stopsample
@@ -368,14 +361,6 @@ void playsample(UBYTE * ptr, LONG length, LONG rate)
 //                         rts
 
 // TODO: setscore - set music score track beginnings
-void setscore(UBYTE * t1, UBYTE * t2, UBYTE * t3, UBYTE * t4)
-{
-    (void)t1;
-    (void)t2;
-    (void)t3;
-    (void)t4;
-    RUNLOGF("<= setscore(%p, %p, %p, %p) STUB", t1, t2, t3, t4);
-}
 
 //
 // _playscore
@@ -434,14 +419,6 @@ void setscore(UBYTE * t1, UBYTE * t2, UBYTE * t3, UBYTE * t4)
 //                         rts
 
 // TODO - playscore - play music score
-void playscore(UBYTE * t1, UBYTE * t2, UBYTE * t3, UBYTE * t4)
-{
-    (void)t1;
-    (void)t2;
-    (void)t3;
-    (void)t4;
-    RUNLOGF("<= playscore(%p, %p, %p, %p) STUB", t1, t2, t3, t4);
-}
 
 //
 // _stopscore        move.l        #$dff000,a0                ; pointer to sysregs
@@ -461,10 +438,6 @@ void playscore(UBYTE * t1, UBYTE * t2, UBYTE * t3, UBYTE * t4)
 //                         rts
 
 // TODO - stopscore
-void stopscore(void)
-{
-    RUNLOG("<= stopscore() STUB");
-}
 
 //
 // _init_music
@@ -511,13 +484,6 @@ void stopscore(void)
 //                         rts
 
 // TODO - init_music
-void init_music(SHORT * new_wave, UBYTE * wav_mem, UBYTE * vol_mem)
-{
-    (void)new_wave;
-    (void)wav_mem;
-    (void)vol_mem;
-    RUNLOGF("<= init_music(%p, %p, %p) STUB", new_wave, wav_mem, vol_mem);
-}
 
 //
 // _wrap_music
@@ -538,10 +504,6 @@ void init_music(SHORT * new_wave, UBYTE * wav_mem, UBYTE * vol_mem)
 //                         rts
 
 // TODO: wrap_music - stop music, remove interrupt restore vector
-void wrap_music(void)
-{
-    RUNLOG("<= wrap_music() STUB");
-}
 
 //
 //                         dseg
@@ -574,3 +536,421 @@ void wrap_music(void)
 // old_handler3 ds.l        1
 //
 //                         end
+
+// ---------------------------------------------------------------------------
+// SDL port of the driver above.
+//
+// The Amiga had four hardware voices (Paula) playing signed 8-bit waveforms
+// at a pitch set by a "period" (frequency = clock / period), each with a
+// volume of 0-64.  The music sequencer ran from the 60 Hz vertical blank
+// interrupt.  Here an SDL audio callback emulates the four voices and runs
+// the sequencer every 1/60 second of output, so music timing follows the
+// audio clock exactly as it followed the video clock on the Amiga.
+// ---------------------------------------------------------------------------
+
+#define AMIGA_CLOCK 3579545.0 /* NTSC colour clock: the game is a 60 Hz one */
+#define OUT_RATE    44100
+#define TICK_HZ     60
+#define NUM_VOICES  4
+#define SAMPLE_VCE  1 /* sound effects play on "voice2" */
+
+/* one Paula audio channel */
+struct paula
+{
+    const int8_t * reg_data; /* location register */
+    uint32_t       reg_len;  /* length register, in bytes */
+    int            period;
+    int            volume;
+    int            dma;      /* DMA enabled */
+    const int8_t * cur_data; /* what the DMA is playing now */
+    uint32_t       cur_len;
+    double         pos;
+};
+
+/* sequencer state for one voice, as in _vblank_data */
+struct voice
+{
+    uint8_t         wave_num;
+    uint8_t         vol_num;
+    int8_t          vol_delay;
+    uint8_t         vce_stat;
+    uint32_t        event_start;
+    uint32_t        event_stop;
+    int             vol_list; /* index into vol_handle, -1 for none */
+    const uint8_t * trak_ptr;
+    const uint8_t * trak_beg;
+};
+
+static const uint16_t ptable[84][2] = {
+    {1440, 0}, {1356, 0}, {1280, 0}, {1208, 0}, {1140, 0}, {1076, 0},
+    {1016, 0}, {960, 0},  {906, 0},  {856, 0},  {808, 0},  {762, 0},
+    {720, 0},  {678, 0},  {640, 0},  {604, 0},  {570, 0},  {538, 0},
+    {508, 0},  {480, 0},  {453, 0},  {428, 0},  {404, 0},  {381, 0},
+    {360, 0},  {339, 0},  {320, 0},  {302, 0},  {285, 0},  {269, 0},
+    {508, 16}, {480, 16}, {453, 16}, {428, 16}, {404, 16}, {381, 16},
+    {360, 16}, {339, 16}, {320, 16}, {302, 16}, {285, 16}, {269, 16},
+    {508, 24}, {480, 24}, {453, 24}, {428, 24}, {404, 24}, {381, 24},
+    {360, 24}, {339, 24}, {320, 24}, {302, 24}, {285, 24}, {269, 24},
+    {508, 28}, {480, 28}, {453, 28}, {428, 28}, {404, 28}, {381, 28},
+    {360, 28}, {339, 28}, {320, 28}, {302, 28}, {285, 28}, {269, 28},
+    {254, 28}, {240, 28}, {226, 28}, {214, 28}, {202, 28}, {190, 28},
+    {180, 28}, {170, 28}, {160, 28}, {151, 28}, {143, 28}, {135, 28},
+};
+
+static const uint16_t notevals[64] = {
+    26880, 13440, 6720, 3360, 1680, 840,  420, 210,  //
+    40320, 20160, 10080, 5040, 2520, 1260, 630, 315, //
+    17920, 8960,  4480, 2240, 1120, 560,  280, 140,  //
+    26880, 13440, 6720, 3360, 1680, 840,  420, 210,  //
+    21504, 10752, 5376, 2688, 1344, 672,  336, 168,  //
+    32256, 16128, 8064, 4032, 2016, 1008, 504, 252,  //
+    23040, 11520, 5760, 2880, 1440, 720,  360, 180,  //
+    34560, 17280, 8640, 4320, 2160, 1080, 540, 270,  //
+};
+
+#define NUM_INSTRUMENTS 12 /* entries in new_wave[] */
+#define NUM_WAVES       (S_WAVBUF / 128)
+#define NUM_ENVELOPES   (S_VOLBUF / 256)
+
+static SDL_AudioDeviceID audio_dev;
+static struct paula      chan[NUM_VOICES];
+static struct voice      vce[NUM_VOICES];
+static int               nosound = -1;
+static uint16_t          tempo   = 150;
+static uint32_t          timeclock;
+static SHORT *           ins_handle;
+static UBYTE *           wav_handle;
+static UBYTE *           vol_handle;
+static int               tick_count; /* output frames until the next vblank */
+static float             lp_left, lp_right;
+
+static void lock_audio(void)
+{
+    if (audio_dev)
+        SDL_LockAudioDevice(audio_dev);
+}
+
+static void unlock_audio(void)
+{
+    if (audio_dev)
+        SDL_UnlockAudioDevice(audio_dev);
+}
+
+static void set_volume(int v, int volume)
+{
+    chan[v].volume = volume > 64 ? 64 : volume;
+}
+
+/* turn DMA on: Paula starts from the location register at once */
+static void dma_on(int v)
+{
+    if (!chan[v].dma)
+    {
+        chan[v].dma      = 1;
+        chan[v].cur_data = chan[v].reg_data;
+        chan[v].cur_len  = chan[v].reg_len;
+        chan[v].pos      = 0.0;
+    }
+}
+
+/* audio_int: the voice2 interrupt, raised each time its DMA reloads */
+static void audio_int(void)
+{
+    struct voice * vp = &vce[SAMPLE_VCE];
+    if (vp->vce_stat && --vp->vce_stat == 0)
+    {
+        set_volume(SAMPLE_VCE, 0);  /* sample has played once: silence it */
+        chan[SAMPLE_VCE].period = 2; /* and race through to the next note */
+    }
+}
+
+static void newnote(int v)
+{
+    struct voice * vp = &vce[v];
+    int            guard;
+
+    for (guard = 0; guard < 4096; guard++)
+    {
+        uint8_t cmd = vp->trak_ptr[0];
+        uint8_t val = vp->trak_ptr[1];
+        vp->trak_ptr += 2;
+
+        if (cmd < 128 || cmd == 128) /* note or rest */
+        {
+            uint32_t len = notevals[val & 0x3f];
+            vp->event_stop = vp->event_start + (len >= 300 ? len - 300 : len);
+            vp->event_start += len;
+
+            if (vp->vce_stat) /* a sound effect owns the voice */
+                return;
+
+            int env = (vp->vol_num < NUM_ENVELOPES ? vp->vol_num : 0) * 256;
+            int vol = vol_handle[env];
+            vp->vol_list  = env + 1;
+            vp->vol_delay = 0;
+            vp->vce_stat  = 0;
+
+            if (cmd == 128) /* dorestnote */
+            {
+                set_volume(v, 0);
+                vp->event_stop = timeclock; /* KLUGE!! (sic) */
+                return;
+            }
+
+            const uint16_t * p = ptable[cmd < 84 ? cmd : 83];
+            int wave = (vp->wave_num < NUM_WAVES ? vp->wave_num : 0) * 128;
+            set_volume(v, vol);
+            chan[v].reg_data = (const int8_t *)(wav_handle + wave + p[1] * 4);
+            chan[v].reg_len  = (32 - p[1]) * 2;
+            chan[v].period   = p[0];
+            return;
+        }
+        else if (cmd == 129) /* set_voice */
+        {
+            int     i  = val & 15;
+            int16_t iv = i < NUM_INSTRUMENTS ? ins_handle[i] : 0;
+            vp->wave_num = (uint16_t)iv >> 8;
+            vp->vol_num  = iv & 0xff;
+        }
+        else if (cmd == 0x90) /* set_tempo */
+        {
+            tempo = val;
+        }
+        else if (cmd == 255) /* endtrak */
+        {
+            if (val)
+                vp->trak_ptr = vp->trak_beg; /* repeat */
+            else
+            {
+                vp->trak_ptr  = NULL;
+                vp->vol_delay = -1;
+                set_volume(v, 0);
+                return;
+            }
+        }
+        /* anything else is skipped */
+    }
+    vp->trak_ptr = NULL; /* score that never yields a note */
+}
+
+static void dovoice(int v)
+{
+    struct voice * vp = &vce[v];
+
+    if (!vp->trak_ptr)
+        return;
+    if ((int32_t)(timeclock - vp->event_start) >= 0)
+        newnote(v);
+    else if (vp->vce_stat)
+        return;
+    else if ((int32_t)(timeclock - vp->event_stop) >= 0)
+        set_volume(v, 0); /* rest_env */
+    else if (vp->vol_delay == 0 && vp->vol_list >= 0 && vp->vol_list < S_VOLBUF)
+    {
+        int8_t vol = (int8_t)vol_handle[vp->vol_list];
+        if (vol >= 0)
+        {
+            set_volume(v, vol);
+            vp->vol_list++;
+        }
+    }
+}
+
+/* _vblank_server */
+static void vblank_server(void)
+{
+    timeclock += tempo;
+    if (nosound)
+        return;
+    for (int v = 0; v < NUM_VOICES; v++)
+        dovoice(v);
+}
+
+static int paula_output(int v)
+{
+    struct paula * c = &chan[v];
+
+    if (!c->dma || c->period <= 0)
+        return 0;
+    if (!c->cur_data || !c->cur_len)
+    {
+        /* nothing latched yet: pick up the registers as soon as they are set */
+        c->cur_data = c->reg_data;
+        c->cur_len  = c->reg_len;
+        c->pos      = 0.0;
+        if (!c->cur_data || !c->cur_len)
+            return 0;
+    }
+
+    int out = c->cur_data[(uint32_t)c->pos] * c->volume;
+
+    c->pos += AMIGA_CLOCK / c->period / OUT_RATE;
+    while (c->pos >= c->cur_len)
+    {
+        c->pos -= c->cur_len;
+        c->cur_data = c->reg_data; /* reload the registers, as the DMA does */
+        c->cur_len  = c->reg_len;
+        if (v == SAMPLE_VCE)
+            audio_int();
+        if (!c->cur_data || !c->cur_len)
+        {
+            c->pos = 0.0;
+            break;
+        }
+    }
+    return out;
+}
+
+static void SDLCALL music_mix(void * userdata, Uint8 * stream, int len)
+{
+    int16_t * out    = (int16_t *)stream;
+    int       frames = len / (int)(2 * sizeof(int16_t));
+
+    (void)userdata;
+
+    /* the Amiga's fixed output filter, roughly 4.5 kHz */
+    const float lp = 0.47f;
+
+    for (int i = 0; i < frames; i++)
+    {
+        if (--tick_count <= 0)
+        {
+            tick_count = OUT_RATE / TICK_HZ;
+            vblank_server();
+        }
+
+        /* Paula wires voices 0 and 3 left, 1 and 2 right; blend a little so
+           headphones are not hard-panned */
+        float a = (float)(paula_output(0) + paula_output(3));
+        float b = (float)(paula_output(1) + paula_output(2));
+        lp_left += lp * ((a * 0.75f + b * 0.25f) - lp_left);
+        lp_right += lp * ((b * 0.75f + a * 0.25f) - lp_right);
+
+        float l = lp_left * 2.0f, r = lp_right * 2.0f;
+        out[i * 2]     = (int16_t)(l > 32767.f ? 32767.f : l < -32768.f ? -32768.f : l);
+        out[i * 2 + 1] = (int16_t)(r > 32767.f ? 32767.f : r < -32768.f ? -32768.f : r);
+    }
+}
+
+void playsample(UBYTE * ptr, LONG length, LONG rate)
+{
+    RUNLOGF("<= playsample(%p, %d, %d)", ptr, length, rate);
+
+    if (!ptr || length <= 0 || rate <= 0)
+        return;
+
+    lock_audio();
+    chan[SAMPLE_VCE].dma         = 0; /* turn it off */
+    vce[SAMPLE_VCE].vce_stat     = 2; /* disable note playing */
+    vce[SAMPLE_VCE].vol_delay    = -1;
+    chan[SAMPLE_VCE].volume      = 64;
+    chan[SAMPLE_VCE].reg_data    = (const int8_t *)ptr;
+    chan[SAMPLE_VCE].reg_len     = (uint32_t)length * 2;
+    chan[SAMPLE_VCE].period      = rate;
+    dma_on(SAMPLE_VCE);
+    audio_int(); /* the interrupt as the DMA picks the sample up */
+    unlock_audio();
+}
+
+void setscore(UBYTE * t1, UBYTE * t2, UBYTE * t3, UBYTE * t4)
+{
+    RUNLOGF("<= setscore(%p, %p, %p, %p)", t1, t2, t3, t4);
+
+    lock_audio();
+    vce[0].trak_beg = t1;
+    vce[1].trak_beg = t2;
+    vce[2].trak_beg = t3;
+    vce[3].trak_beg = t4;
+    unlock_audio();
+}
+
+void playscore(UBYTE * t1, UBYTE * t2, UBYTE * t3, UBYTE * t4)
+{
+    UBYTE * t[NUM_VOICES] = {t1, t2, t3, t4};
+
+    RUNLOGF("<= playscore(%p, %p, %p, %p)", t1, t2, t3, t4);
+
+    lock_audio();
+    timeclock = 0;
+    for (int v = 0; v < NUM_VOICES; v++)
+    {
+        struct voice * vp = &vce[v];
+        vp->trak_beg      = t[v];
+        vp->trak_ptr      = t[v];
+        set_volume(v, 0);
+        vp->wave_num    = (uint16_t)ins_handle[v] >> 8;
+        vp->vol_num     = ins_handle[v] & 0xff;
+        vp->vol_delay   = -1;
+        vp->vol_list    = -1;
+        vp->event_start = 0;
+        vp->event_stop  = 0;
+        vp->vce_stat    = 0;
+    }
+    nosound = 0;
+    for (int v = 0; v < NUM_VOICES; v++)
+        dma_on(v); /* ENERGIZE!! */
+    unlock_audio();
+}
+
+void stopscore(void)
+{
+    RUNLOG("<= stopscore()");
+
+    lock_audio();
+    for (int v = 0; v < NUM_VOICES; v++)
+    {
+        set_volume(v, 0);
+        vce[v].vol_delay = 0;
+        vce[v].vce_stat  = 0;
+        chan[v].dma      = 0; /* DMACON - kill it */
+    }
+    nosound = -1;
+    unlock_audio();
+}
+
+void init_music(SHORT * new_wave, UBYTE * wav_mem, UBYTE * vol_mem)
+{
+    SDL_AudioSpec want, have;
+
+    RUNLOGF("<= init_music(%p, %p, %p)", new_wave, wav_mem, vol_mem);
+
+    ins_handle = new_wave;
+    wav_handle = wav_mem;
+    vol_handle = vol_mem;
+    tempo      = 150;
+    nosound    = -1;
+
+    if (!SDL_WasInit(SDL_INIT_AUDIO) && SDL_InitSubSystem(SDL_INIT_AUDIO) != 0)
+    {
+        RUNLOGF("... no audio: %s", SDL_GetError());
+        return;
+    }
+
+    SDL_zero(want);
+    want.freq     = OUT_RATE;
+    want.format   = AUDIO_S16SYS;
+    want.channels = 2;
+    want.samples  = 512;
+    want.callback = music_mix;
+
+    audio_dev = SDL_OpenAudioDevice(NULL, 0, &want, &have, 0);
+    if (!audio_dev)
+    {
+        RUNLOGF("... no audio device: %s", SDL_GetError());
+        return;
+    }
+    RUNLOGF("... audio device %u: %d Hz, %d channels", audio_dev, have.freq, have.channels);
+    SDL_PauseAudioDevice(audio_dev, 0);
+}
+
+void wrap_music(void)
+{
+    RUNLOG("<= wrap_music()");
+
+    stopscore();
+    if (audio_dev)
+    {
+        SDL_CloseAudioDevice(audio_dev);
+        audio_dev = 0;
+    }
+}
