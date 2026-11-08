@@ -4,6 +4,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#include "xbr.h"
 #include <time.h>
 
 #include "ftale.h"
@@ -271,6 +273,63 @@ void sdl_endframe(void)
     frame_counter++;
 }
 
+/* smoothing filter for the play area: F12 turns it on and off */
+int sdl_smooth = TRUE;
+
+#define MAX_SMOOTH_VP 4
+
+static struct
+{
+    SDL_Texture * tex;
+    int           w, h;
+    uint32_t *    rgb, *x2, *x4;
+} smooth_vp[MAX_SMOOTH_VP];
+
+static SDL_Texture * smooth_frame(int vnum, SDL_Surface * s, const SDL_Rect * sr)
+{
+    typeof(smooth_vp[0]) * sv = &smooth_vp[vnum];
+    int w = sr->w, h = sr->h;
+
+    if (w <= 0 || h <= 0)
+        return NULL;
+    if (!sv->tex || sv->w != w || sv->h != h)
+    {
+        if (sv->tex)
+            SDL_DestroyTexture(sv->tex);
+        free(sv->rgb);
+        free(sv->x2);
+        free(sv->x4);
+        sv->w   = w;
+        sv->h   = h;
+        sv->rgb = malloc(sizeof(uint32_t) * w * h);
+        sv->x2  = malloc(sizeof(uint32_t) * w * h * 4);
+        sv->x4  = malloc(sizeof(uint32_t) * w * h * 16);
+        sv->tex = SDL_CreateTexture(
+            sdl_renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, w * 4, h * 4);
+        if (!sv->tex || !sv->rgb || !sv->x2 || !sv->x4)
+            return NULL;
+        SDL_SetTextureScaleMode(sv->tex, SDL_ScaleModeLinear);
+    }
+
+    /* indexed pixels to RGB through the current palette, so fades still work */
+    SDL_Color * pal = s->format->palette->colors;
+    for (int y = 0; y < h; y++)
+    {
+        const uint8_t * p   = (const uint8_t *)s->pixels + (sr->y + y) * s->pitch + sr->x;
+        uint32_t *      out = sv->rgb + y * w;
+        for (int x = 0; x < w; x++)
+        {
+            SDL_Color c = pal[p[x]];
+            out[x]      = 0xff000000u | (uint32_t)c.r << 16 | (uint32_t)c.g << 8 | c.b;
+        }
+    }
+
+    xbr2x(sv->rgb, w, h, sv->x2);
+    xbr2x(sv->x2, w * 2, h * 2, sv->x4);
+    SDL_UpdateTexture(sv->tex, NULL, sv->x4, w * 4 * sizeof(uint32_t));
+    return sv->tex;
+}
+
 void sdl_drawframe(void)
 {
     // draw Amiga View
@@ -339,7 +398,7 @@ void sdl_drawframe(void)
                 SDL_FillRect(s, &cr, c);
             }
 #endif
-            SDL_Texture * texture = SDL_CreateTextureFromSurface(sdl_renderer, s);
+            SDL_Texture * texture = NULL;
             // Like the Amiga, show a DWidth x DHeight window into the bitmap starting at the
             // RasInfo scroll offsets (fine scrolling), rather than squashing the whole bitmap in.
             SDL_Rect sr = {curvp->RasInfo->RxOffset, curvp->RasInfo->RyOffset, curvp->DWidth, curvp->DHeight};
@@ -355,7 +414,19 @@ void sdl_drawframe(void)
                            curvp->DyOffset * y_window_scale,
                            sr.w * x_window_scale,
                            sr.h * y_window_scale};
-            SDL_RenderCopy(sdl_renderer, texture, &sr, &dr);
+            if (sdl_smooth && !(curvp->Modes & HIRES) && vnum < MAX_SMOOTH_VP)
+            {
+                /* draw the low-resolution play area through the 2xBR filter, twice (4x) */
+                SDL_Texture * st = smooth_frame(vnum, s, &sr);
+                if (st)
+                    SDL_RenderCopy(sdl_renderer, st, NULL, &dr);
+            }
+            else
+            {
+                texture = SDL_CreateTextureFromSurface(sdl_renderer, s);
+                SDL_RenderCopy(sdl_renderer, texture, &sr, &dr);
+                SDL_DestroyTexture(texture);
+            }
         }
         else
         {
@@ -631,6 +702,11 @@ void sdl_pump(void)
                     if (e.key.keysym.sym == SDLK_BACKQUOTE)
                     {
                         sdl_screenshot = TRUE;
+                    }
+                    if (e.key.keysym.sym == SDLK_F12)
+                    {
+                        sdl_smooth = !sdl_smooth;
+                        RUNLOGF("*SDL* smoothing filter %s", sdl_smooth ? "on" : "off");
                     }
 
                     for (uint32_t ki = 0; ki < NUM_ELEMENTS(sdl_to_ft_key); ki++)
