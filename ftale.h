@@ -273,6 +273,7 @@ extern int16_t minimap[120];
 
 extern uint8_t * sector_mem;
 extern uint8_t * map_mem;
+extern uint8_t * terra_mem;        /* terrain data: 4 bytes per map tile */
 extern uint16_t  xreg, yreg;        /* where the region is */
 extern int16_t   hero_sector;
 

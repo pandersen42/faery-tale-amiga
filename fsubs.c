@@ -7,6 +7,8 @@
 
 #include <SDL.h>
 
+static uint16_t wrap_sector(uint16_t s, int range_bit);
+
 //  ;        assembly language subroutines for faerie tale adventure
 //  ;        written august 86 by Talin
 //
@@ -855,13 +857,38 @@ void ssp(UBYTE * mp)
 //         rts
 //
 
-// TODO: px_to_im - convert pixel coordinate to image number?
+// px_to_im - terrain type at a pixel coordinate (0 = open ground)
+// Each 16x32 map tile is split into 8 parts (8x8 blocks, top half of each 8x16 half),
+// and terra_mem[tile*4 + 2] has one bit per part saying whether the tile's terrain
+// applies there; if it does, the terrain type is the high nibble of terra_mem[tile*4 + 1].
 int32_t px_to_im(USHORT x, USHORT y)
 {
+    uint8_t tbit = 0x80;
+    if (x & 8)
+        tbit >>= 4;
+    if (y & 8)
+        tbit >>= 1;
+    if (y & 16)
+        tbit >>= 2;
+
+    uint16_t imx = x >> 4;
+    uint16_t imy = y >> 5;
+
+    uint16_t secx = wrap_sector((uint16_t)((imx >> 4) - xreg), 6);
+    int16_t  secy = (int16_t)((imy >> 3) - yreg);
+    if (secy < 0)
+        secy = 0;
+    if (secy > 31)
+        secy = 31;
+
+    uint16_t sec_num = map_mem[((secy << 7) + secx + xreg) & 0x0fff];
+    uint8_t  tile    = sector_mem[(sec_num << 7) | ((imy & 7) << 4) | (imx & 15)];
+
     int32_t res = 0;
-    (void)x;
-    (void)y;
-    RUNLOGF("%d <= px_to_im(%d, %d) STUB", res, x, y);
+    if (terra_mem[tile * 4 + 2] & tbit)
+        res = terra_mem[tile * 4 + 1] >> 4;
+
+    RUNLOGF("%d <= px_to_im(%d, %d)", res, x, y);
     return res;
 }
 
@@ -2171,13 +2198,19 @@ void decode_mouse(void)
 //         clr.l    d0
 // prox99    rts
 
-// TODO: prox - proximity for wraith?
+// prox - is a figure at (x, y) blocked by terrain? Tests two points at its feet,
+// 4 pixels either side and 2 below; returns the blocking terrain type, or 0
 int32_t prox(int32_t x, int32_t y)
 {
-    int32_t res = 0;
-    (void)x;
-    (void)y;
-    RUNLOGF("%d <= prox(%d, %d) STUB", res, x, y);
+    int32_t res = px_to_im((USHORT)(x + 4), (USHORT)(y + 2));
+    if (res == 1 || res >= 10)        // wall, or blocked type on the right
+        goto done;
+    res = px_to_im((USHORT)(x - 4), (USHORT)(y + 2));
+    if (res == 1 || res >= 8)        // wall, or blocked type on the left
+        goto done;
+    res = 0;
+done:
+    RUNLOGF("%d <= prox(%d, %d)", res, x, y);
     return res;
 }
 
