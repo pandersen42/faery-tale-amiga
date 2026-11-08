@@ -1401,14 +1401,36 @@ void bigdraw(int32_t map_x, int32_t map_y)
 //         movem.l    (sp)+,d2-d6/a1/a0
 //         rts
 
-// TODO: maskit - takes shape mask and adds character masks from background
+// Background mask for the shape being drawn: one byte per pixel, nonzero where
+// scenery in front (trees, walls...) should hide the shape. Its top-left is the
+// tile corner (shape_info.mask_x, shape_info.mask_y). SDL stand-in for bmask_mem.
+#define BGMASK_W 352        // up to 22 tile columns
+#define BGMASK_H 224        // up to 7 tile rows
+static uint8_t bgmask[BGMASK_H][BGMASK_W];
+
+// maskit - takes shape mask and adds character masks from background
+// x, y: tile column/row within the mask; cnum: shadow mask number (16x32, 1 bit per pixel)
 void maskit(int32_t x, int32_t y, int32_t mod, int32_t cnum)
 {
-    (void)x;
-    (void)y;
     (void)mod;
-    (void)cnum;
-    RUNLOGF("<= maskit(%d, %d, %d, %d) STUB", x, y, mod, cnum);
+    RUNLOGF("<= maskit(%d, %d, %d, %d)", x, y, mod, cnum);
+
+    if (cnum < 0 || cnum >= SHADOW_SZ / 64 || x < 0 || y < 0)
+        return;
+    int px0 = x * 16;
+    int py0 = y * 32;
+    if (px0 + 16 > BGMASK_W || py0 + 32 > BGMASK_H)
+        return;
+
+    const uint8_t * m = shadow_mem + cnum * 64;        // 32 rows of one big-endian word
+    for (int row = 0; row < 32; row++)
+    {
+        uint16_t bits = (uint16_t)((m[row * 2] << 8) | m[row * 2 + 1]);
+        for (int col = 0; col < 16; col++)
+        {
+            bgmask[py0 + row][px0 + col] = (bits >> (15 - col)) & 1;        // replace, as the asm does
+        }
+    }
 }
 
 //
@@ -2518,10 +2540,45 @@ void clear_blit(UBYTE * mem, LONG size)
 //         movem.l    (sp)+,a2-a4/a6/d1-d3        ; restore regs
 //         rts
 
-// TODO: shape_blit - creates the composite backround mask
+// shape_blit - draw the shape through the composite mask
+// (asm: D = shape where shape mask AND NOT background mask, else background)
 void shape_blit(void)
 {
-    RUNLOG("<= shape_blit() STUB");
+    struct shape_blit_info * si = &shape_info;
+    SDL_Surface *            d  = fp_drawing->ri_page->BitMap->Surface;
+    SDL_Surface *            s  = si->src;
+
+    RUNLOGF("<= shape_blit() [%d,%d - %d,%d]", si->x0, si->y0, si->x1, si->y1);
+
+    if (s == NULL || d == NULL)
+        return;
+
+    SDL_LockSurface(s);
+    SDL_LockSurface(d);
+    for (int y = si->y0; y <= si->y1; y++)
+    {
+        int sy = si->src_y + (y - si->y0);
+        int my = y - si->mask_y;
+        if (y < 0 || y >= d->h || sy < 0 || sy >= s->h)
+            continue;
+        const uint8_t * sp = (const uint8_t *)s->pixels + sy * s->pitch;
+        uint8_t *       dp = (uint8_t *)d->pixels + y * d->pitch;
+        for (int x = si->x0; x <= si->x1; x++)
+        {
+            int sx = si->src_x + (x - si->x0);
+            int mx = x - si->mask_x;
+            if (x < 0 || x >= d->w || sx < 0 || sx >= s->w)
+                continue;
+            uint8_t c = sp[sx];
+            if (c == 255)
+                continue;        // transparent
+            if (mx >= 0 && mx < BGMASK_W && my >= 0 && my < BGMASK_H && bgmask[my][mx])
+                continue;        // hidden behind scenery
+            dp[x] = c;
+        }
+    }
+    SDL_UnlockSurface(d);
+    SDL_UnlockSurface(s);
 }
 
 //
@@ -2572,10 +2629,12 @@ void shape_blit(void)
 //         movem.l    (sp)+,a2-a4/a6/d1-d3        ; restore regs
 //         rts
 
-// TODO: mask_blit - creates the composite backround mask
+// mask_blit - creates the composite backround mask
+// In the SDL port the shape's transparency (color 255) and bgmask are combined
+// per pixel in shape_blit, so there is nothing to prepare here.
 void mask_blit(void)
 {
-    RUNLOG("<= mask_blit() STUB");
+    RUNLOG("<= mask_blit()");
 }
 
 //
@@ -2627,11 +2686,30 @@ void mask_blit(void)
 //
 //         rts
 
-// TODO: save_blit - save "shp" background to destptr using blitter
+// save_blit - save "shp" background to destptr
+// Saves the clipped shape rectangle of the drawing page, one byte per pixel,
+// after a header giving its position and size so rest_blit can put it back.
+// Also starts a fresh background mask for this shape (the asm clears bmask_mem
+// separately, just before each shape).
 void save_blit(UBYTE * destptr)
 {
-    (void)destptr;
-    RUNLOGF("<= save_blit(%p) STUB", destptr);
+    struct shape_blit_info * si = &shape_info;
+    SDL_Surface *            d  = fp_drawing->ri_page->BitMap->Surface;
+
+    RUNLOGF("<= save_blit(%p)", destptr);
+
+    memset(bgmask, 0, sizeof(bgmask));
+
+    int16_t hdr[4] = {si->x0, si->y0, (int16_t)(si->x1 - si->x0 + 1), (int16_t)(si->y1 - si->y0 + 1)};
+    memcpy(destptr, hdr, sizeof(hdr));
+    uint8_t * out = destptr + SHAPE_SAVE_HEADER;
+
+    SDL_LockSurface(d);
+    for (int y = 0; y < hdr[3]; y++)
+    {
+        memcpy(out + y * hdr[2], (uint8_t *)d->pixels + (hdr[1] + y) * d->pitch + hdr[0], hdr[2]);
+    }
+    SDL_UnlockSurface(d);
 }
 
 //
@@ -2686,11 +2764,26 @@ void save_blit(UBYTE * destptr)
 //         movem.l    (sp)+,a2-a4/a6/d1-d3        ; restore regs
 //         rts
 
-// TODO: rest_blit - restore "shp" background from sourceptr using blitter
+// rest_blit - restore "shp" background from sourceptr (saved by save_blit)
 void rest_blit(UBYTE * sourceptr)
 {
-    (void)sourceptr;
-    RUNLOGF("<= rest_blit(%p) STUB", sourceptr);
+    SDL_Surface * d = fp_drawing->ri_page->BitMap->Surface;
+    int16_t       hdr[4];
+
+    RUNLOGF("<= rest_blit(%p)", sourceptr);
+
+    memcpy(hdr, sourceptr, sizeof(hdr));
+    if (hdr[0] < 0 || hdr[1] < 0 || hdr[2] <= 0 || hdr[3] <= 0 || hdr[0] + hdr[2] > d->w ||
+        hdr[1] + hdr[3] > d->h)
+        return;
+    const uint8_t * in = sourceptr + SHAPE_SAVE_HEADER;
+
+    SDL_LockSurface(d);
+    for (int y = 0; y < hdr[3]; y++)
+    {
+        memcpy((uint8_t *)d->pixels + (hdr[1] + y) * d->pitch + hdr[0], in + y * hdr[2], hdr[2]);
+    }
+    SDL_UnlockSurface(d);
 }
 
 //

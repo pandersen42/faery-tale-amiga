@@ -3,6 +3,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <time.h>
 
 #include "ftale.h"
@@ -771,6 +772,60 @@ void sdl_pump(void)
                 break;
         }
     }
+}
+
+// Load a palette PNG keeping its palette indices (SDL_PIXELFORMAT_INDEX8).
+// The shape PNGs carry a full tRNS (transparency) table, which makes SDL_image
+// convert them to 32-bit RGBA; the game needs the indices (255 = transparent),
+// so drop the tRNS chunk before decoding. Other PNGs load unchanged.
+SDL_Surface * load_indexed_png(const char * filename)
+{
+    FILE * f = fopen(filename, "rb");
+    if (f == NULL)
+    {
+        RUNLOGF("... load_indexed_png(\"%s\") open failed", filename);
+        return NULL;
+    }
+    fseek(f, 0, SEEK_END);
+    long len = ftell(f);
+    fseek(f, 0, SEEK_SET);
+    uint8_t * in  = malloc(len);
+    uint8_t * out = malloc(len);
+    if (in == NULL || out == NULL || fread(in, len, 1, f) != 1)
+    {
+        fclose(f);
+        free(in);
+        free(out);
+        return NULL;
+    }
+    fclose(f);
+
+    // PNG: 8 byte signature, then chunks of [length(4, big-endian) type(4) data CRC(4)]
+    long olen = 0;
+    long pos  = 8;
+    if (len >= 8)
+    {
+        memcpy(out, in, 8);
+        olen = 8;
+    }
+    while (pos + 12 <= len)
+    {
+        uint32_t clen  = ((uint32_t)in[pos] << 24) | (in[pos + 1] << 16) | (in[pos + 2] << 8) | in[pos + 3];
+        long     total = 12 + (long)clen;
+        if (pos + total > len)
+            break;
+        if (memcmp(in + pos + 4, "tRNS", 4) != 0)
+        {
+            memcpy(out + olen, in + pos, total);
+            olen += total;
+        }
+        pos += total;
+    }
+
+    SDL_Surface * img = IMG_Load_RW(SDL_RWFromConstMem(out, (int)olen), 1);
+    free(in);
+    free(out);
+    return img;
 }
 
 BOOL unpack_png(char * filename, struct BitMap * bitmap, int16_t wx, int16_t y)

@@ -741,6 +741,9 @@ int16_t       shape_offset;         // Y offset to frame
 int16_t       shape_height;         // height of shape
 #endif
 
+// SDL blit parameters for the current shape (all in page bitmap pixels)
+struct shape_blit_info shape_info;
+
 int16_t shift, aoff, boff, bmod, planesize, wmask;
 
 // int32_t seed1 = 19837325, seed2 = 23098324;
@@ -1529,7 +1532,7 @@ no_intro:
         // CIA-A port A: joystick fire is bit 7, active low, so 0xff = not pressed
         // (a 0 here made the game think fire was always held, so the hero only fought)
         BYTE *   pia = (BYTE *)"\xff";
-        uint8_t *backalloc, crack;
+        uint8_t *backalloc;
 
         cycle++;
         flasher++;
@@ -3290,7 +3293,6 @@ no_intro:
 
         fp_drawing->obcount  = 0;
         fp_drawing->saveused = 0;
-        crack                = 0;
         backalloc            = fp_drawing->backsave;
 
         for (j = 0; j < anix2; j++)
@@ -3539,20 +3541,27 @@ no_intro:
             shape_offset  = inum * seq_list[atype].height;
             shape_height  = seq_list[atype].height;
 #endif
-            // the Amiga kept small saves in spare screen memory via planes[];
-            // the SDL port has no planes[], so use the normal save buffer instead
-            if (planes != NULL && shp->savesize < 64 && crack < 5)
+            shape_info.src    = shape_surface;
+            shape_info.src_x  = xoff;
+            shape_info.src_y  = shape_offset + yoff;
+            shape_info.x0     = xstart1;
+            shape_info.y0     = ystart1;
+            shape_info.x1     = xstop1;
+            shape_info.y1     = ystop1;
+            shape_info.mask_x = xbw << 4;
+            shape_info.mask_y = (ystart1 >> 5) << 5;
+
+            // The Amiga saved the background as 5 bitplanes (5 * savesize bytes), keeping
+            // small saves in spare screen memory via planes[]. The SDL port has no planes[]
+            // and saves one byte per pixel plus a small header, so size the save to match.
             {
-                shp->backsave = planes[crack++] + (192 * 40);
-            }
-            else
-            {
+                int32_t savebytes =
+                    SHAPE_SAVE_HEADER + (xstop1 - xstart1 + 1) * (ystop1 - ystart1 + 1);
+                if (fp_drawing->saveused + savebytes > BACKSAVE_SIZE)
+                    break; /* no more blits if no room */
                 shp->backsave = backalloc;
-                backalloc += 5 * shp->savesize;
-                fp_drawing->saveused += 5 * shp->savesize;
-                if (fp_drawing->saveused >= (74 * 80))
-                    break;
-                /* no more blits if no room */
+                backalloc += savebytes;
+                fp_drawing->saveused += savebytes;
             }
 
             aoff      = ((ystart1) & 31) * blitwide * 2;

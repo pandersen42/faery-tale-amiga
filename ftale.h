@@ -309,6 +309,19 @@ extern struct BitMap * bm_draw;
 extern struct fpage *  fp_drawing;
 extern struct fpage *  fp_viewing;
 
+// Where the current character/object shape goes, for the SDL versions of
+// save_blit, maskit and shape_blit (all coordinates in page bitmap pixels)
+struct shape_blit_info
+{
+    SDL_Surface * src;                 // shape PNG, frames stacked vertically, 255 = transparent
+    int16_t       src_x, src_y;        // source pixel that lands on (x0, y0)
+    int16_t       x0, y0, x1, y1;      // clipped destination rectangle (inclusive)
+    int16_t       mask_x, mask_y;      // top-left of the tile-aligned background mask
+};
+extern struct shape_blit_info shape_info;
+extern uint8_t *              shadow_mem;
+#define SHAPE_SAVE_HEADER 8        // x, y, w, h (int16_t each) at the start of a background save
+
 extern char viewstatus;
 
 #define FTMOUSE_MIN_X 5
@@ -498,5 +511,6 @@ void      load_bin_asset(char * fname, UBYTE * mem, int size);
 
 void sdl_pump(void);
 BOOL unpack_png(char * filename, struct BitMap * bitmap, int16_t wx, int16_t y);
+SDL_Surface * load_indexed_png(const char * filename);
 
 // EOF

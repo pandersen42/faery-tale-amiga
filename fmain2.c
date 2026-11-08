@@ -1080,8 +1080,10 @@ void read_shapes(int32_t num)
             cfiles[num].height,
             cfiles[num].count);
 
-    CHECK(NULL != (seq_list[slot].surface = IMG_Load(png_name)));
-    RUNLOGF("Loaded \"%s\".", png_name);
+    CHECK(NULL != (seq_list[slot].surface = load_indexed_png(png_name)));
+    RUNLOGF("Loaded \"%s\" [%s].",
+            png_name,
+            seq_list[slot].surface ? SDL_GetPixelFormatName(seq_list[slot].surface->format->format) : "-");
 
     // if ((nextshape + (size * 6)) <= (shape_mem + SHAPE_SZ))
     // {
