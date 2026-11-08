@@ -1525,9 +1525,13 @@ no_intro:
 
     cheat1   = FALSE;
     quitflag = FALSE;
+    // The original declared cycle (uninitialized) inside the loop and relied on it
+    // keeping its value between passes; it is the animation counter, so it must
+    // persist or walking and other animations freeze on one frame.
+    int16_t cycle = 0;
     while (!quitflag)
     {
-        int16_t cycle = 0, atype, inum = 0, notpause;
+        int16_t atype, inum = 0, notpause;
         // Xark:        BYTE *   pia = (BYTE *)0xbfe001;
         // CIA-A port A: joystick fire is bit 7, active low, so 0xff = not pressed
         // (a 0 here made the game think fire was always held, so the hero only fought)

@@ -2548,7 +2548,7 @@ void shape_blit(void)
     SDL_Surface *            d  = fp_drawing->ri_page->BitMap->Surface;
     SDL_Surface *            s  = si->src;
 
-    RUNLOGF("<= shape_blit() [%d,%d - %d,%d]", si->x0, si->y0, si->x1, si->y1);
+    RUNLOGF("<= shape_blit() [%d,%d - %d,%d] src_y %d", si->x0, si->y0, si->x1, si->y1, si->src_y);
 
     if (s == NULL || d == NULL)
         return;
