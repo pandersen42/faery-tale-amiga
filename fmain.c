@@ -1526,7 +1526,9 @@ no_intro:
     {
         int16_t cycle = 0, atype, inum = 0, notpause;
         // Xark:        BYTE *   pia = (BYTE *)0xbfe001;
-        BYTE *   pia = (BYTE *)"\0";
+        // CIA-A port A: joystick fire is bit 7, active low, so 0xff = not pressed
+        // (a 0 here made the game think fire was always held, so the hero only fought)
+        BYTE *   pia = (BYTE *)"\xff";
         uint8_t *backalloc, crack;
 
         cycle++;
@@ -3537,7 +3539,9 @@ no_intro:
             shape_offset  = inum * seq_list[atype].height;
             shape_height  = seq_list[atype].height;
 #endif
-            if (shp->savesize < 64 && crack < 5)
+            // the Amiga kept small saves in spare screen memory via planes[];
+            // the SDL port has no planes[], so use the normal save buffer instead
+            if (planes != NULL && shp->savesize < 64 && crack < 5)
             {
                 shp->backsave = planes[crack++] + (192 * 40);
             }

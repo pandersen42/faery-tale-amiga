@@ -339,12 +339,22 @@ void sdl_drawframe(void)
             }
 #endif
             SDL_Texture * texture = SDL_CreateTextureFromSurface(sdl_renderer, s);
-            //            SDL_Rect      sr      = {0, 0, curvp->DWidth, curvp->DHeight};
+            // Like the Amiga, show a DWidth x DHeight window into the bitmap starting at the
+            // RasInfo scroll offsets (fine scrolling), rather than squashing the whole bitmap in.
+            SDL_Rect sr = {curvp->RasInfo->RxOffset, curvp->RasInfo->RyOffset, curvp->DWidth, curvp->DHeight};
+            if (sr.x < 0)
+                sr.x = 0;
+            if (sr.y < 0)
+                sr.y = 0;
+            if (sr.x + sr.w > s->w)
+                sr.w = s->w - sr.x;
+            if (sr.y + sr.h > s->h)
+                sr.h = s->h - sr.y;
             SDL_Rect dr = {curvp->DxOffset * x_window_scale,
                            curvp->DyOffset * y_window_scale,
-                           curvp->DWidth * x_window_scale,
-                           curvp->DHeight * y_window_scale};
-            SDL_RenderCopy(sdl_renderer, texture, NULL, &dr);
+                           sr.w * x_window_scale,
+                           sr.h * y_window_scale};
+            SDL_RenderCopy(sdl_renderer, texture, &sr, &dr);
         }
         else
         {

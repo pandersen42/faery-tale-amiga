@@ -3,6 +3,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include <SDL.h>
 
@@ -1034,11 +1035,12 @@ int16_t * next_strip(int16_t * mapptr, int32_t strip)
     for (int yc = 0; yc < 6; yc++)
     {
         // next_image()
-        int16_t img  = *mapptr++;
+        // tile numbers 0-255: top two bits pick one of the four 64-tile images
+        int16_t img  = *mapptr++ & 0xff;
         int16_t inum = img >> 6;
 
-        SDL_Rect sr = {0, img * 32, 16, 32};
-        SDL_Rect dr = {strip * 8, yc * 32, 16, 32};
+        SDL_Rect sr = {0, (img & 63) * 32, 16, 32};
+        SDL_Rect dr = {strip * 8, yc * 32, 16, 32};        // strip is a byte offset: 2 per column
 
         sdl_blitsurface8(image_surface[inum], &sr, rp_map.BitMap->Surface, &dr);
     }
@@ -1094,11 +1096,12 @@ void map_draw(void)
 //         movem.l    (sp)+,d0-d7/a0-a6
 //         rts
 
-// TODO: strip_draw - draw an entire column of map for x scroll
+// strip_draw - draw an entire column of map for x scroll
+// s is a byte offset into the screen (2 per 16-pixel column), as in the 68000 code
 void strip_draw(int32_t s)
 {
     RUNLOGF("<= strip_draw(%d)", s);
-    int16_t * mapptr = minimap + (s * 6);
+    int16_t * mapptr = minimap + (s / 2) * 6;
 
     next_strip(mapptr, s);
 }
@@ -1176,17 +1179,18 @@ void strip_draw(int32_t s)
 // row_draw - draw an entire row of map for y scroll
 void row_draw(int32_t row)
 {
-    RUNLOGF("<= row_draw(%d) STUB", row);
+    // row is a byte offset into minimap (2 per tile row), as in the 68000 code
+    RUNLOGF("<= row_draw(%d)", row);
 
     int16_t * mapptr = minimap + (row / 2);
     for (int xc = 0; xc < 38; xc += 2)
     {
-        int16_t img  = *mapptr;
+        int16_t img  = *mapptr & 0xff;
         int16_t inum = img >> 6;
         mapptr += 6;
 
-        SDL_Rect sr = {0, img * 32, 16, 32};
-        SDL_Rect dr = {xc * 8, row * 32, 16, 32};
+        SDL_Rect sr = {0, (img & 63) * 32, 16, 32};
+        SDL_Rect dr = {xc * 8, (row / 2) * 32, 16, 32};
 
         sdl_blitsurface8(image_surface[inum], &sr, rp_map.BitMap->Surface, &dr);
     }
@@ -1458,13 +1462,33 @@ void maskit(int32_t x, int32_t y, int32_t mod, int32_t cnum)
 //         movem.l    (sp)+,d2-d4/a1
 //         rts
 
-// TODO: mapxy - return pointer into map data
+// Wrap a sector offset the way the 68000 code does: values 0-63 (x) or
+// 0-31 (y) pass through; anything outside is forced to 0 or the maximum,
+// depending on which side it fell off.
+static uint16_t wrap_sector(uint16_t s, int range_bit)
+{
+    if (s & (1 << range_bit))
+    {
+        // seq: all ones (mask to max) if the next lower bit is clear, else zero
+        s = (s & (1 << (range_bit - 1))) ? 0 : ((1 << range_bit) - 1);
+    }
+    return s;
+}
+
+// mapxy - return pointer into map data
 UBYTE * mapxy(int32_t x, int32_t y)
 {
-    UBYTE * res = NULL;
-    (void)x;
-    (void)y;
-    RUNLOGF("%p <= mapxy(%d, %d) STUB", res, x, y);
+    uint16_t imx = (uint16_t)x;
+    uint16_t imy = (uint16_t)y;
+
+    uint16_t secx = wrap_sector((uint16_t)((imx >> 4) - xreg), 6);
+    uint16_t secy = wrap_sector((uint16_t)((imy >> 3) - yreg), 5);
+
+    uint16_t sec_idx = (uint16_t)((secy << 7) + secx + xreg);
+    uint16_t sec_num = map_mem[sec_idx & 0x0fff];        // map_mem is 8 * 512 bytes
+
+    UBYTE * res = sector_mem + ((sec_num << 7) | ((imy & 7) << 4) | (imx & 15));
+    RUNLOGF("%p <= mapxy(%d, %d)", res, x, y);
     return res;
 }
 
@@ -1560,26 +1584,41 @@ UBYTE * mapxy(int32_t x, int32_t y)
 //         movem.l    (sp)+,d0-d7/a0-a2
 //         rts
 
-// TODO: genmini - generate mini map
+// genmini - generate mini map: the 19 x 6 tile numbers visible on screen,
+// stored column by column, plus the sector the hero is standing on
 void genmini(int32_t img_x, int32_t img_y)
 {
-    RUNLOGF("<= genmini(%d, %d) STUB", img_x, img_y);
+    RUNLOGF("<= genmini(%d, %d)", img_x, img_y);
 
-    uint8_t * mapptr     = map_mem;
-    uint8_t * secptr     = sector_mem;
-    int16_t * minimapptr = minimap;        // word?
+    int16_t * mp = minimap;
 
     for (int i = 0; i < 19; i++)
     {
-        int16_t x, y;
+        uint16_t x  = (uint16_t)(img_x + i) & 0x07ff;
+        uint16_t xs = wrap_sector((uint16_t)((x >> 4) - xreg), 6) + xreg;
 
-        x = (img_x + i) & 0x07ff;
-        (void)x;                 // WIP...
-        (void)y;                 // WIP...
-        (void)mapptr;            // WIP...
-        (void)secptr;            // WIP...
-        (void)minimapptr;        // WIP...
+        for (int j = 0; j < 6; j++)
+        {
+            uint16_t y  = (uint16_t)(img_y + j) & 0x7fff;
+            int16_t  ys = (int16_t)((y >> 3) - yreg);
+            if (ys < 0)
+                ys = 0;
+            if (ys > 31)
+                ys = 31;
+
+            uint16_t sec_num    = map_mem[(xs + (ys << 7)) & 0x0fff];
+            uint16_t sec_offset = (sec_num << 7) + ((y & 7) << 4) + (x & 15);
+            *mp++               = sector_mem[sec_offset];
+        }
     }
+
+    // hero_sector = map_mem[(hero_x>>8) + ((hero_y>>8) - yreg) * 128], +256 outside regions 0-7
+    // (68000 "move.b" of a word variable reads its high byte)
+    int16_t idx = (int16_t)(((hero_x >> 8) & 0xff) + ((((hero_y >> 8) & 0xff) - yreg) << 7));
+    int16_t sec = (idx >= 0 && idx < 8 * 512) ? map_mem[idx] : 0;
+    if ((region_num & 0xff) > 7)
+        sec += 256;
+    hero_sector = sec;
 }
 
 //
@@ -2052,7 +2091,7 @@ void decode_mouse(void)
                 }
             }
         }
-        if (y_d1 >= 166)
+        if (x_d0 > 265 && y_d1 >= 166)        // findy only runs for the compass columns
         {
             dir_d2 = down_d4;
             if (y_d1 <= 174)
@@ -2068,13 +2107,13 @@ void decode_mouse(void)
         int16_t kdir = keydir - 20;
         if (kdir >= 0 && kdir <= 9)
         {
-            dir_d2 = kdir;
+            dir_d2 = kdir;        // keydir stays set while the key is held
         }
         else
         {
-            dir_d2 = 9;
+            dir_d2 = 9;        // decodenull
+            keydir = 0;
         }
-        keydir = 0;
     }
     // setcomp
     if (oldir != dir_d2)
@@ -2313,11 +2352,51 @@ void make_mask(UBYTE * s, UBYTE * d, int32_t words, int32_t lines, int32_t len)
 //         movem.l    (sp)+,a2-a6/d1-d2    ; restore regs
 //         rts
 
-// TODO: scroll_map - scroll map in given direction 0-7
+// scroll_map - scroll map in given direction 0-7
+// The 68000 version blits each bitplane onto itself; the net effect of each
+// scroll_table entry is to shift the 6 rows of 16x32 map tiles by one tile.
+// The column or row left behind is redrawn afterwards by strip_draw/row_draw.
 void scrollmap(int32_t dir)
 {
-    (void)dir;
-    RUNLOGF("<= scrollmap(%d) STUB", dir);
+    // image shift in pixels for each direction (from scroll_table: D offset - A offset)
+    static const int8_t shift_x[8] = {16, 16, 0, -16, -16, -16, 0, 16};
+    static const int8_t shift_y[8] = {0, 32, 32, 32, 0, -32, -32, -32};
+
+    RUNLOGF("<= scrollmap(%d)", dir);
+
+    if (dir < 0 || dir > 7)
+        return;
+
+    SDL_Surface * s = rp_map.BitMap->Surface;
+    int           w = s->w;
+    int           h = s->h < 6 * 32 ? s->h : 6 * 32;        // map area: 6 rows of tiles
+    int           dx = shift_x[dir];
+    int           dy = shift_y[dir];
+
+    int copy_w = w - (dx < 0 ? -dx : dx);
+    int copy_h = h - (dy < 0 ? -dy : dy);
+    int src_x  = dx < 0 ? -dx : 0;
+    int dst_x  = dx > 0 ? dx : 0;
+
+    SDL_LockSurface(s);
+    uint8_t * pixels = (uint8_t *)s->pixels;
+    if (dy > 0)
+    {
+        // moving down: copy bottom-up so source rows aren't overwritten first
+        for (int y = copy_h - 1; y >= 0; y--)
+        {
+            memmove(pixels + (y + dy) * s->pitch + dst_x, pixels + y * s->pitch + src_x, copy_w);
+        }
+    }
+    else
+    {
+        int sy = -dy;
+        for (int y = 0; y < copy_h; y++)
+        {
+            memmove(pixels + y * s->pitch + dst_x, pixels + (y + sy) * s->pitch + src_x, copy_w);
+        }
+    }
+    SDL_UnlockSurface(s);
 }
 
 //
