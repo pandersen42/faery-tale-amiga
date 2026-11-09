@@ -200,6 +200,13 @@ struct TextFont * OpenFont(const char * fntPath, const char * pngPath)
     }
 
     font = calloc(1, sizeof(struct TextFont));
+    {
+        const char * slash = strrchr(fntPath, '/');
+        snprintf(font->Name, sizeof font->Name, "%s", slash ? slash + 1 : fntPath);
+        char * dot = strrchr(font->Name, '.');
+        if (dot)
+            *dot = 0;
+    }
 
     fread(&(font->LoChar), sizeof(font->LoChar), 1, f);
     fread(&(font->NumGlyphs), sizeof(font->NumGlyphs), 1, f);
@@ -314,6 +321,7 @@ void RectFill(struct RastPort * rp, int32_t xMin, int32_t yMin, int32_t xMax, in
     RUNLOGF("<= graphics.RectFill(%p, %d, %d, %d, %d)", rp, xMin, yMin, xMax, yMax);
     SDL_Rect dr = {xMin, yMin, xMax - xMin + 1, yMax - yMin + 1};
     SDL_FillRect(rp->BitMap->Surface, &dr, rp->FgPen);
+    hires_fill(rp->BitMap, xMin, yMin, xMax, yMax, rp->FgPen);
 }
 
 // ScrollRaster -- Push bits in rectangle in raster around by dx,dy towards 0,0 inside
@@ -361,6 +369,7 @@ void ScrollRaster(struct RastPort * rp,
         }
     }
     SDL_UnlockSurface(s);
+    hires_scroll(rp->BitMap, dx, dy, xMin, yMin, xMax, yMax, rp->BgPen);
 }
 
 // SetAPen -- Set the primary pen for a RastPort.
@@ -393,6 +402,7 @@ void SetRast(struct RastPort * rp, uint32_t pen)
     (void)rp;
     (void)pen;
     SDL_FillRect(rp->BitMap->Surface, NULL, pen);
+    hires_fill(rp->BitMap, 0, 0, rp->BitMap->Surface->w - 1, rp->BitMap->Surface->h - 1, pen);
 }
 
 // SetRGB4 -- Set one color register for this viewport.
@@ -419,6 +429,20 @@ LONG Text(struct RastPort * rp, STRPTR string, uint32_t count)
             rp->FgPen,
             rp->BgPen,
             c_string(string, count < 80 ? count : 80));
+    {
+        unsigned char adv[256];
+        int           width = 0, n = 0;
+        for (uint32_t x = 0; x < len && x < sizeof adv && string[x]; x++, n++)
+        {
+            adv[x] = 0;
+            if (string[x] >= rp->Font->LoChar &&
+                string[x] < rp->Font->LoChar + rp->Font->NumGlyphs)
+                adv[x] = rp->Font->Glyphs[string[x] - rp->Font->LoChar].Spacing;
+            width += adv[x];
+        }
+        hires_text(rp->BitMap, rp->Font->Name, rp->cp_x, rp->cp_y, rp->cp_y - rp->Font->BaseLine,
+                   width, rp->Font->Bitmap->h, string, adv, n, rp->FgPen, rp->BgPen);
+    }
     for (uint32_t x = 0; x < len && string[x]; x++)
     {
         if (string[x] >= rp->Font->LoChar && string[x] < rp->Font->LoChar + rp->Font->NumGlyphs)

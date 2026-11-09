@@ -892,6 +892,8 @@ int open_all(void)
     sdl_extract_bitplane(bm1_source->Surface, nhinor, 0x04);
     InitBitMap(bm2_source, 3, 64, 24, "bm2_source");        // nhivar compass bitplane[2] data
     sdl_extract_bitplane(bm2_source->Surface, nhivar, 0x04);
+    hires_page_attach(bm1_source, "assets/hires/compass.png");
+    hires_page_attach(bm2_source, "assets/hires/compass-lit.png");
 
     rp_text2.BitMap = bm_text;
 
@@ -1457,6 +1459,7 @@ no_intro:
 #endif
 
     // unpackbrush("game/hiscreen", bm_text, 0, 0);
+    hires_words(bm_text);
     unpack_png("assets/hiscreen.png", bm_text, 0, 0);
 
     SetRGB4(&vp_page, 0, 0, 0, 0);

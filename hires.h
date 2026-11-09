@@ -60,8 +60,28 @@ void hires_page_load(const char * file, struct BitMap * bm, int x, int y, int w,
 void hires_page_blit(struct BitMap * src, int sx, int sy, struct BitMap * dst, int dx, int dy,
                      int w, int h);
 
+/* a picture painted to stand for this bitmap's whole, built in, content */
+void hires_page_attach(struct BitMap * bm, const char * file);
+
+/* words, buttons and the like are drawn on this bitmap (the status bar):
+   what is loaded into it becomes a painted background, and the game's
+   drawing on it is followed at full resolution */
+void hires_words(struct BitMap * bm);
+
+/* the game has written text on a bitmap with the font of this name: at x and
+   the baseline, filling top to top + height and width across in pen bg, each
+   letter taking its advance across */
+void hires_text(struct BitMap * bm, const char * font, int x, int baseline, int top, int width,
+                int height, const char * s, const unsigned char * advances, int len, int fg,
+                int bg);
+
+/* the game has filled a rectangle, or scrolled one up dy rows */
+void hires_fill(struct BitMap * bm, int x0, int y0, int x1, int y1, int pen);
+void hires_scroll(struct BitMap * bm, int dx, int dy, int x0, int y0, int x1, int y1, int pen);
+
 /* the page's colours are faded to these percentages */
 void hires_page_fade(int r, int g, int b);
 
-/* the painted pages are done with: the bitmaps go back to other uses */
+/* the painted pages are done with: the bitmaps go back to other uses (not
+   the attached or words ones) */
 void hires_pages_end(void);

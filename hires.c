@@ -195,93 +195,381 @@ static void draw_sprite(SDL_Renderer * r, SDL_Surface * page_surface, const stru
 
 /* MARK: painted pages */
 
-#define MAX_SHADOWS 6
+#define MAX_SHADOWS 8
 
-/* a bitmap's painted copy: transparent where it has none */
+/* A bitmap's painted copy, zx by zy painted pixels to each of its own. ink is
+   transparent where there is nothing painted, so the game's own shows. A
+   bitmap with words drawn on it (hires_words) keeps what is loaded into it as
+   a base under the ink, and a copy of the game's own of that, lowbase, which
+   tells a fill that clears to the background from one that paints a colour. */
 static struct
 {
     struct BitMap * bm;
-    SDL_Surface *   img;
-    SDL_Texture *   tex;
-    int             dirty;
+    int             zx, zy;
+    int             words, keep;
+    SDL_Surface *   ink;
+    SDL_Surface *   base;
+    SDL_Surface *   lowbase;
+    SDL_Texture *   ink_tex;
+    SDL_Texture *   base_tex;
+    int             ink_dirty, base_dirty;
 } shadows[MAX_SHADOWS];
 
 static Uint8 fade_r = 255, fade_g = 255, fade_b = 255;
 
-static int shadow_of(struct BitMap * bm, int create)
+extern USHORT textcolors[];
+
+static SDL_Surface * new_layer(int w, int h)
+{
+    SDL_Surface * s = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_ARGB8888);
+    if (s)
+    {
+        SDL_FillRect(s, NULL, 0);
+        SDL_SetSurfaceBlendMode(s, SDL_BLENDMODE_NONE);
+    }
+    return s;
+}
+
+static int find_shadow(struct BitMap * bm)
 {
     for (int i = 0; i < MAX_SHADOWS; i++)
         if (shadows[i].bm == bm)
             return i;
-    if (!create || !bm->Surface)
+    return -1;
+}
+
+static int new_shadow(struct BitMap * bm, int zx, int zy)
+{
+    int i = find_shadow(bm);
+    if (i >= 0 && shadows[i].ink)
+        return (shadows[i].zx == zx && shadows[i].zy == zy) ? i : -1;
+    if (!bm->Surface)
         return -1;
-    for (int i = 0; i < MAX_SHADOWS; i++)
-        if (!shadows[i].bm)
+    for (i = i >= 0 ? i : 0; i < MAX_SHADOWS; i++)
+        if (!shadows[i].bm || (shadows[i].bm == bm && !shadows[i].ink))
         {
-            shadows[i].img = SDL_CreateRGBSurfaceWithFormat(0, bm->Surface->w * HIRES_PAGE_Z,
-                                                            bm->Surface->h * HIRES_PAGE_Z, 32,
-                                                            SDL_PIXELFORMAT_ARGB8888);
-            if (!shadows[i].img)
+            shadows[i].ink = new_layer(bm->Surface->w * zx, bm->Surface->h * zy);
+            if (!shadows[i].ink)
                 return -1;
-            SDL_FillRect(shadows[i].img, NULL, 0);
-            SDL_SetSurfaceBlendMode(shadows[i].img, SDL_BLENDMODE_NONE);
-            shadows[i].bm    = bm;
-            shadows[i].dirty = 1;
+            shadows[i].bm        = bm;
+            shadows[i].zx        = zx;
+            shadows[i].zy        = zy;
+            shadows[i].ink_dirty = 1;
             return i;
         }
     return -1;
 }
 
-static SDL_Rect zoomed(int x, int y, int w, int h)
+static SDL_Rect zoomed(int i, int x, int y, int w, int h)
 {
-    SDL_Rect r = {x * HIRES_PAGE_Z, y * HIRES_PAGE_Z, w * HIRES_PAGE_Z, h * HIRES_PAGE_Z};
+    SDL_Rect r = {x * shadows[i].zx, y * shadows[i].zy, w * shadows[i].zx, h * shadows[i].zy};
     return r;
 }
 
-void hires_page_load(const char * file, struct BitMap * bm, int x, int y, int w, int h)
+static void free_shadow(int i)
+{
+    if (shadows[i].ink_tex)
+        SDL_DestroyTexture(shadows[i].ink_tex);
+    if (shadows[i].base_tex)
+        SDL_DestroyTexture(shadows[i].base_tex);
+    if (shadows[i].ink)
+        SDL_FreeSurface(shadows[i].ink);
+    if (shadows[i].base)
+        SDL_FreeSurface(shadows[i].base);
+    if (shadows[i].lowbase)
+        SDL_FreeSurface(shadows[i].lowbase);
+    memset(&shadows[i], 0, sizeof shadows[i]);
+}
+
+/* the painted version of a picture in assets/, if it is a whole multiple of
+   w x h; its scale in *zx, *zy */
+static SDL_Surface * load_painted(const char * file, int w, int h, int * zx, int * zy)
 {
     const char * base = strrchr(file, '/');
     char         path[256];
     snprintf(path, sizeof path, "assets/hires/%s", base ? base + 1 : file);
-    SDL_Surface * img = IMG_Load(path);
-    if (img && (img->w != w * HIRES_PAGE_Z || img->h != h * HIRES_PAGE_Z))
+    SDL_Surface * raw = IMG_Load(path);
+    if (!raw)
+        return NULL;
+    SDL_Surface * img = SDL_ConvertSurfaceFormat(raw, SDL_PIXELFORMAT_ARGB8888, 0);
+    SDL_FreeSurface(raw);
+    if (img && (img->w % w || img->h % h || img->w < w || img->h < h))
     {
-        RUNLOGF("... painted page %s: %d x %d, not %d x %d", path, img->w, img->h,
-                w * HIRES_PAGE_Z, h * HIRES_PAGE_Z);
+        RUNLOGF("... painted %s: %d x %d, not a multiple of %d x %d", path, img->w, img->h, w, h);
         SDL_FreeSurface(img);
-        img = NULL;
+        return NULL;
     }
-    int      i  = shadow_of(bm, img != NULL);
-    SDL_Rect to = zoomed(x, y, w, h);
-    if (i >= 0 && img)
+    if (img)
     {
+        *zx = img->w / w;
+        *zy = img->h / h;
         SDL_SetSurfaceBlendMode(img, SDL_BLENDMODE_NONE);
-        SDL_BlitSurface(img, NULL, shadows[i].img, &to);
     }
-    else if (i >= 0)
-        SDL_FillRect(shadows[i].img, &to, 0); /* not painted: the game's own shows */
-    if (i >= 0)
-        shadows[i].dirty = 1;
+    return img;
+}
+
+void hires_page_load(const char * file, struct BitMap * bm, int x, int y, int w, int h)
+{
+    int           zx = 0, zy = 0;
+    SDL_Surface * img = load_painted(file, w, h, &zx, &zy);
+    int           i   = img ? new_shadow(bm, zx, zy) : find_shadow(bm);
+    if (i < 0)
+    {
+        if (img)
+            SDL_FreeSurface(img);
+        return;
+    }
+    SDL_Rect to = zoomed(i, x, y, w, h);
+    SDL_FillRect(shadows[i].ink, &to, 0);
+    shadows[i].ink_dirty = 1;
+    if (shadows[i].words)
+    {
+        if (!shadows[i].base)
+            shadows[i].base = new_layer(shadows[i].ink->w, shadows[i].ink->h);
+        if (!shadows[i].lowbase)
+            shadows[i].lowbase =
+                SDL_CreateRGBSurfaceWithFormat(0, bm->Surface->w, bm->Surface->h, 8,
+                                               SDL_PIXELFORMAT_INDEX8);
+        if (shadows[i].base && shadows[i].lowbase)
+        {
+            if (img)
+                SDL_BlitSurface(img, NULL, shadows[i].base, &to);
+            else
+                SDL_FillRect(shadows[i].base, &to, 0);
+            shadows[i].base_dirty = 1;
+            for (int r = 0; r < h && y + r < bm->Surface->h; r++)
+                if (x >= 0 && x + w <= bm->Surface->w)
+                    memcpy((Uint8 *)shadows[i].lowbase->pixels + (y + r) * shadows[i].lowbase->pitch + x,
+                           (Uint8 *)bm->Surface->pixels + (y + r) * bm->Surface->pitch + x, w);
+        }
+    }
+    else if (img)
+        SDL_BlitSurface(img, NULL, shadows[i].ink, &to);
     if (img)
         SDL_FreeSurface(img);
+}
+
+void hires_page_attach(struct BitMap * bm, const char * file)
+{
+    int           zx = 0, zy = 0;
+    SDL_Surface * img = load_painted(file, bm->Surface->w, bm->Surface->h, &zx, &zy);
+    int           i   = img ? new_shadow(bm, zx, zy) : -1;
+    if (i >= 0)
+    {
+        SDL_BlitSurface(img, NULL, shadows[i].ink, NULL);
+        shadows[i].keep = 1;
+    }
+    RUNLOGF("... painted %s: %s", file, i >= 0 ? "attached" : "none");
+    if (img)
+        SDL_FreeSurface(img);
+}
+
+void hires_words(struct BitMap * bm)
+{
+    int had = find_shadow(bm);
+    if (had >= 0)
+    {
+        shadows[had].words = shadows[had].keep = 1;
+        return;
+    }
+    for (int i = 0; i < MAX_SHADOWS; i++)
+        if (!shadows[i].bm)
+        {
+            /* its scale is set by the first painted picture loaded into it */
+            shadows[i].bm    = bm;
+            shadows[i].words = 1;
+            shadows[i].keep  = 1;
+            return;
+        }
+}
+
+/* a words bitmap's shadow before anything painted is loaded has no ink yet */
+static int live(int i)
+{
+    return i >= 0 && shadows[i].ink;
 }
 
 void hires_page_blit(struct BitMap * src, int sx, int sy, struct BitMap * dst, int dx, int dy,
                      int w, int h)
 {
-    int s = shadow_of(src, 0);
-    int d = shadow_of(dst, s >= 0);
-    if (d < 0 || w <= 0 || h <= 0)
+    int s = find_shadow(src);
+    if (!live(s))
+        s = -1;
+    int d = s >= 0 ? new_shadow(dst, shadows[s].zx, shadows[s].zy) : find_shadow(dst);
+    if (!live(d) || w <= 0 || h <= 0)
         return;
-    SDL_Rect to = zoomed(dx, dy, w, h);
-    if (s >= 0)
+    SDL_Rect to = zoomed(d, dx, dy, w, h);
+    if (s >= 0 && shadows[s].zx == shadows[d].zx && shadows[s].zy == shadows[d].zy)
     {
-        SDL_Rect from = zoomed(sx, sy, w, h);
-        SDL_BlitSurface(shadows[s].img, &from, shadows[d].img, &to);
+        SDL_Rect from = zoomed(s, sx, sy, w, h);
+        SDL_BlitSurface(shadows[s].ink, &from, shadows[d].ink, &to);
     }
     else
-        SDL_FillRect(shadows[d].img, &to, 0);
-    shadows[d].dirty = 1;
+        SDL_FillRect(shadows[d].ink, &to, 0);
+    shadows[d].ink_dirty = 1;
+}
+
+static Uint32 pen_colour(int pen)
+{
+    USHORT c = (pen >= 0 && pen < 20) ? textcolors[pen] : 0;
+    return 0xff000000u | (((c >> 8) & 15) * 17u << 16) | (((c >> 4) & 15) * 17u << 8) |
+           (c & 15) * 17u;
+}
+
+/* fill part of a words bitmap's ink with a pen: where the background loaded
+   into it is mostly that pen, the fill clears to it, otherwise it paints */
+static void fill_ink(int i, int x, int y, int w, int h, int pen)
+{
+    SDL_Surface * low = shadows[i].lowbase;
+    if (!low || w <= 0 || h <= 0)
+        return;
+    int same = 0, all = 0;
+    for (int r = y; r < y + h; r++)
+        for (int c = x; c < x + w; c++)
+            if (r >= 0 && c >= 0 && r < low->h && c < low->w)
+            {
+                all++;
+                same += ((Uint8 *)low->pixels)[r * low->pitch + c] == pen;
+            }
+    SDL_Rect to = zoomed(i, x, y, w, h);
+    SDL_FillRect(shadows[i].ink, &to, same * 2 >= all ? 0 : pen_colour(pen));
+    shadows[i].ink_dirty = 1;
+}
+
+void hires_fill(struct BitMap * bm, int x0, int y0, int x1, int y1, int pen)
+{
+    int i = find_shadow(bm);
+    if (!live(i))
+        return;
+    if (shadows[i].words)
+        fill_ink(i, x0, y0, x1 - x0 + 1, y1 - y0 + 1, pen);
+    else
+    {
+        SDL_Rect to = zoomed(i, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+        SDL_FillRect(shadows[i].ink, &to, 0);
+        shadows[i].ink_dirty = 1;
+    }
+}
+
+void hires_scroll(struct BitMap * bm, int dx, int dy, int x0, int y0, int x1, int y1, int pen)
+{
+    int i = find_shadow(bm);
+    if (!live(i) || !shadows[i].words || dx != 0 || dy <= 0)
+    {
+        if (live(i))
+            hires_fill(bm, x0, y0, x1, y1, -1);
+        return;
+    }
+    SDL_Surface * s  = shadows[i].ink;
+    SDL_Rect      r  = zoomed(i, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+    int           by = dy * shadows[i].zy;
+    for (int row = r.y; row + by < r.y + r.h; row++)
+        memmove((Uint8 *)s->pixels + row * s->pitch + r.x * 4,
+                (Uint8 *)s->pixels + (row + by) * s->pitch + r.x * 4, r.w * 4);
+    fill_ink(i, x0, y1 - dy + 1, x1 - x0 + 1, dy, pen);
+    shadows[i].ink_dirty = 1;
+}
+
+/* MARK: painted words */
+
+/* a font's painted letters: assets/hires/<font>.png, one cell per character
+   from 32 to 126 in a row, and <font>.txt: cell width and height, the
+   baseline's row in a cell, the margin left of where each letter starts,
+   then each letter's advance */
+#define MAX_FONTS 4
+static struct
+{
+    char          name[32];
+    SDL_Surface * img;
+    int           cw, ch, base, margin, adv[95];
+} fonts[MAX_FONTS];
+
+static int font_index(const char * name)
+{
+    for (int i = 0; i < MAX_FONTS; i++)
+        if (fonts[i].name[0] && !strcmp(fonts[i].name, name))
+            return fonts[i].img ? i : -1;
+    for (int i = 0; i < MAX_FONTS; i++)
+        if (!fonts[i].name[0])
+        {
+            char path[256];
+            snprintf(fonts[i].name, sizeof fonts[i].name, "%s", name);
+            snprintf(path, sizeof path, "assets/hires/%s.txt", name);
+            FILE * f  = fopen(path, "r");
+            int    ok = f && fscanf(f, "%d %d %d %d", &fonts[i].cw, &fonts[i].ch, &fonts[i].base,
+                                    &fonts[i].margin) == 4;
+            for (int k = 0; ok && k < 95; k++)
+                ok = fscanf(f, "%d", &fonts[i].adv[k]) == 1;
+            if (f)
+                fclose(f);
+            snprintf(path, sizeof path, "assets/hires/%s.png", name);
+            SDL_Surface * raw = ok ? IMG_Load(path) : NULL;
+            if (raw)
+            {
+                fonts[i].img = SDL_ConvertSurfaceFormat(raw, SDL_PIXELFORMAT_ARGB8888, 0);
+                SDL_FreeSurface(raw);
+                SDL_SetSurfaceBlendMode(fonts[i].img, SDL_BLENDMODE_BLEND);
+            }
+            RUNLOGF("... painted letters %s: %s", name, fonts[i].img ? "loaded" : "none");
+            return fonts[i].img ? i : -1;
+        }
+    return -1;
+}
+
+void hires_text(struct BitMap * bm, const char * font, int x, int baseline, int top, int width,
+                int height, const char * s, const unsigned char * advances, int len, int fg, int bg)
+{
+    int i = find_shadow(bm);
+    if (!live(i) || !shadows[i].words)
+    {
+        if (live(i))
+            hires_fill(bm, x, top, x + width - 1, top + height - 1, -1);
+        return;
+    }
+    fill_ink(i, x, top, width, height, bg);
+    int f = font_index(font);
+    if (f < 0)
+        return;
+    int    zx = shadows[i].zx, zy = shadows[i].zy;
+    Uint32 c  = pen_colour(fg);
+    SDL_SetSurfaceColorMod(fonts[f].img, (c >> 16) & 255, (c >> 8) & 255, c & 255);
+    int by = (baseline + 1) * zy - zy / 3; /* the baseline, painted */
+    /* the letters are set at their own widths; where the game goes on with a
+       line just where it left off, the painted line goes on where it ended */
+    static struct BitMap * last_bm;
+    static int             last_y, last_end, last_at;
+    int                    total = 0, game = 0;
+    for (int k = 0; k < len; k++)
+    {
+        game += advances[k];
+        if (s[k] >= 32 && s[k] < 127)
+            total += fonts[f].adv[s[k] - 32];
+    }
+    double at = x * zx;
+    if (bm == last_bm && baseline == last_y && x == last_end)
+        at = last_at;
+    /* no further than the game's own would reach, and its end of the line */
+    int    room    = (x + game) * zx + zx * 4 - (int)at;
+    double squeeze = total > room && room > 0 ? (double)room / total : 1.0;
+    for (int k = 0; k < len; k++)
+    {
+        if (s[k] < 32 || s[k] >= 127)
+            continue;
+        int g = s[k] - 32;
+        if (s[k] != ' ')
+        {
+            SDL_Rect from = {g * fonts[f].cw, 0, fonts[f].cw, fonts[f].ch};
+            SDL_Rect to   = {(int)(at - fonts[f].margin * squeeze), by - fonts[f].base,
+                             (int)(fonts[f].cw * squeeze + 0.5), fonts[f].ch};
+            SDL_BlitScaled(fonts[f].img, &from, shadows[i].ink, &to);
+        }
+        at += fonts[f].adv[g] * squeeze;
+    }
+    last_bm  = bm;
+    last_y   = baseline;
+    last_end = x + game;
+    last_at  = (int)at;
+    shadows[i].ink_dirty = 1;
 }
 
 void hires_page_fade(int r, int g, int b)
@@ -294,15 +582,32 @@ void hires_page_fade(int r, int g, int b)
 void hires_pages_end(void)
 {
     for (int i = 0; i < MAX_SHADOWS; i++)
+        if (shadows[i].bm && !shadows[i].keep)
+            free_shadow(i);
+}
+
+static void draw_layer(SDL_Renderer * r, SDL_Surface * layer, SDL_Texture ** tex, int * dirty,
+                       const SDL_Rect * from, const SDL_Rect * dr, Uint8 cr, Uint8 cg, Uint8 cb)
+{
+    if (!layer)
+        return;
+    if (!*tex)
     {
-        if (shadows[i].tex)
-            SDL_DestroyTexture(shadows[i].tex);
-        if (shadows[i].img)
-            SDL_FreeSurface(shadows[i].img);
-        shadows[i].bm  = NULL;
-        shadows[i].img = NULL;
-        shadows[i].tex = NULL;
+        *tex = SDL_CreateTexture(r, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, layer->w,
+                                 layer->h);
+        if (!*tex)
+            return;
+        SDL_SetTextureBlendMode(*tex, SDL_BLENDMODE_BLEND);
+        SDL_SetTextureScaleMode(*tex, SDL_ScaleModeLinear);
+        *dirty = 1;
     }
+    if (*dirty)
+    {
+        SDL_UpdateTexture(*tex, NULL, layer->pixels, layer->pitch);
+        *dirty = 0;
+    }
+    SDL_SetTextureColorMod(*tex, cr, cg, cb);
+    SDL_RenderCopy(r, *tex, from, dr);
 }
 
 static void draw_shadow(SDL_Renderer * r, SDL_Surface * page_surface, const SDL_Rect * sr,
@@ -310,28 +615,20 @@ static void draw_shadow(SDL_Renderer * r, SDL_Surface * page_surface, const SDL_
 {
     for (int i = 0; i < MAX_SHADOWS; i++)
     {
-        if (!shadows[i].bm || shadows[i].bm->Surface != page_surface)
+        if (!live(i) || shadows[i].bm->Surface != page_surface)
             continue;
-        if (!shadows[i].tex)
+        Uint8 cr = fade_r, cg = fade_g, cb = fade_b;
+        if (shadows[i].words && page_surface->format->palette)
         {
-            shadows[i].tex = SDL_CreateTexture(r, SDL_PIXELFORMAT_ARGB8888,
-                                               SDL_TEXTUREACCESS_STATIC, shadows[i].img->w,
-                                               shadows[i].img->h);
-            if (!shadows[i].tex)
-                return;
-            SDL_SetTextureBlendMode(shadows[i].tex, SDL_BLENDMODE_BLEND);
-            SDL_SetTextureScaleMode(shadows[i].tex, SDL_ScaleModeLinear);
-            shadows[i].dirty = 1;
+            /* the words' viewport fades through its colours: white is pen 1 */
+            SDL_Color w = page_surface->format->palette->colors[1];
+            cr = w.r, cg = w.g, cb = w.b;
         }
-        if (shadows[i].dirty)
-        {
-            SDL_UpdateTexture(shadows[i].tex, NULL, shadows[i].img->pixels,
-                              shadows[i].img->pitch);
-            shadows[i].dirty = 0;
-        }
-        SDL_SetTextureColorMod(shadows[i].tex, fade_r, fade_g, fade_b);
-        SDL_Rect from = zoomed(sr->x, sr->y, sr->w, sr->h);
-        SDL_RenderCopy(r, shadows[i].tex, &from, dr);
+        SDL_Rect from = zoomed(i, sr->x, sr->y, sr->w, sr->h);
+        draw_layer(r, shadows[i].base, &shadows[i].base_tex, &shadows[i].base_dirty, &from, dr,
+                   cr, cg, cb);
+        draw_layer(r, shadows[i].ink, &shadows[i].ink_tex, &shadows[i].ink_dirty, &from, dr, cr,
+                   cg, cb);
     }
 }
 

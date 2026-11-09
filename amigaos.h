@@ -216,6 +216,7 @@ struct GlyphInfo
 
 struct TextFont
 {
+    char               Name[32]; /* its file's name without .fnt, for painted letters */
     uint8_t            LoChar;
     uint8_t            NumGlyphs;
     uint8_t            BaseLine;
