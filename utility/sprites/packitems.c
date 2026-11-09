@@ -10,14 +10,15 @@
 // standing on its bottom. A soft shadow is added below and to the left, as the
 // originals have, kept inside the item's half.
 //
-// Writes a vertical strip of frames first .. first+count-1, (16 x zoom)
-// square each, RGBA: the frames hires.c draws in place of the originals. A
+// Writes a vertical strip of frames first .. first+count-1, zoom times the
+// sheet's frames, RGBA: the frames hires.c draws in place of the originals. A
 // frame with no painted item keeps its original pixels, enlarged. Also writes
 // a preview: each item's original enlarged above its painted frame, on grey.
 //
 // Not part of the game build. From the repo root:
 //   gcc -O2 $(sdl2-config --cflags) utility/sprites/packitems.c $(sdl2-config --libs) -lSDL2_image -lm -o /tmp/packitems
-//   /tmp/packitems assets/shape_3_Objects_16x16_x116.png <first> <count> <zoom> <strip.png> <preview.png> < list
+//   /tmp/packitems assets/shape_3_Objects_16x16_x116.png <first> <count> <zoom> <strip.png> <preview.png> [frame height] < list
+// (packfigures.sh uses it for the standing characters' sheets, 32 high)
 
 #include <SDL.h>
 #include <SDL_image.h>
@@ -26,8 +27,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define FW 16 /* the objects sheet's frames */
-#define FH 16
+static int FW = 16, FH = 16; /* the sheet's frames: its width, and 16 high unless told */
 
 typedef struct
 {
@@ -150,9 +150,10 @@ static px4 * cut_out(SDL_Surface * paint)
 
 int main(int argc, char ** argv)
 {
-    if (argc != 7)
+    if (argc != 7 && argc != 8)
     {
-        fprintf(stderr, "usage: %s sheet.png first count zoom strip.png preview.png < list\n", argv[0]);
+        fprintf(stderr, "usage: %s sheet.png first count zoom strip.png preview.png [frame height] < list\n",
+                argv[0]);
         return 1;
     }
     SDL_Surface * raw = IMG_Load(argv[1]);
@@ -162,6 +163,9 @@ int main(int argc, char ** argv)
         return 1;
     }
     SDL_Surface * orig  = SDL_ConvertSurfaceFormat(raw, SDL_PIXELFORMAT_ARGB8888, 0);
+    FW                  = orig->w;
+    if (argc == 8)
+        FH = atoi(argv[7]);
     int           first = atoi(argv[2]), count = atoi(argv[3]), Z = atoi(argv[4]);
     if (count <= 0 || Z <= 0 || first < 0 || (first + count) * FH > orig->h)
     {

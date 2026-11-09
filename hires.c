@@ -40,6 +40,17 @@ static struct
      NULL, NULL},
     {"assets/shape_3_Objects_16x16_x116.png", 114, 1, "assets/hires/shape_3_Objects_frames_114.png",
      NULL, NULL},
+    /* the standing characters: see utility/sprites/paintfigures.sh */
+    {"assets/shape_13_Wizard-Priest_16x32_x8.png", 0, 8, "assets/hires/shape_13_Wizard-Priest_frames_0-7.png", NULL,
+     NULL},
+    {"assets/shape_14_Royal-Set_16x32_x8.png", 0, 8, "assets/hires/shape_14_Royal-Set_frames_0-7.png", NULL,
+     NULL},
+    {"assets/shape_15_Bartender_16x32_x8.png", 0, 8, "assets/hires/shape_15_Bartender_frames_0-7.png", NULL,
+     NULL},
+    {"assets/shape_16_Witch_16x32_x8.png", 0, 8, "assets/hires/shape_16_Witch_frames_0-7.png", NULL,
+     NULL},
+    {"assets/shape_17_Ranger-Beggar_16x32_x8.png", 0, 8, "assets/hires/shape_17_Ranger-Beggar_frames_0-7.png", NULL,
+     NULL},
 };
 #define NUM_SETS ((int)(sizeof(sets) / sizeof(sets[0])))
 

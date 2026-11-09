@@ -1,0 +1,38 @@
+# The standing characters ("set figures") to paint: name | sheet | frame | what it is
+# A name with = after it shares that painting: talking frames differ from the still one
+# only by a pixel or two at the mouth, and two paintings would make the face jump.
+wizard|13|0|an old wizard with a long white beard and long grey hair, in a long brown robe, holding a tall golden staff, standing facing the viewer
+wizard=|13|1|
+wizard-vanishing|13|2|a tall glowing column of bright yellow and white magical light and sparkles, in the shape of a robed figure
+priest|13|4|an old priest with white hair and a white beard, in a long black robe with a red sash, standing facing the viewer
+priest=|13|5|
+priest-dying|13|6|an old priest with white hair in a long black robe with a red sash, staggering backwards with one arm flung up, falling
+priest-dead|13|7|an old priest with white hair in a long black robe with a red sash, slumped and fallen to his knees
+guard|14|0|a palace guard in green armour and a grey hood, facing the viewer, holding a tall halberd upright beside him
+guard-back|14|1|a palace guard in green armour and a grey hood, seen from behind, holding a tall halberd upright beside him
+princess|14|2|a young princess with long wavy brown hair, in a long flowing pale blue gown, standing facing the viewer
+princess=|14|3|
+king|14|4|an old king with a white beard and a gold crown, in a flowing red and white ermine robe, leaning back as if seated on an unseen throne
+king=|14|5|
+noble|14|6|a grey-haired nobleman in a dark blue tunic and tall black boots, standing seen from the side
+sorceress|14|7|a sorceress in a long flowing white and pale blue gown with a white hood and a red sash, standing
+bartender|15|0|an old bald bartender with white hair and a white beard, in an orange shirt, green apron and orange boots, standing facing the viewer
+bartender=|15|1|
+bartender-dying|15|2|an old bald bartender with white hair, in an orange shirt, green apron and orange boots, stumbling sideways
+bartender-dead|15|3|an old bald bartender with white hair, in an orange shirt, green apron and orange boots, staggering and falling
+witch-back|16|0|a witch in a long ragged black and grey hooded robe, seen from behind
+witch-right|16|1|a green-skinned witch in a long ragged black hooded robe, facing right
+witch|16|2|a green-skinned witch with a hooked nose in a long ragged black hooded robe, facing the viewer
+witch-left|16|3|a green-skinned witch in a long ragged black hooded robe, facing left
+witch-burning|16|4|a tall pillar of orange and yellow fire and sparks
+witch-ashes|16|5|a wisp of soft rising black smoke over a small smouldering heap of black ash with little orange flames at its foot
+spectre|16|6|a skeletal spectre with a grey skull face in a tattered grey and black shroud, holding a wooden staff
+ghost|16|7|a pale translucent white ghost in a long flowing shroud
+ranger|17|0|a ranger with black hair and a short black beard, in a blue and green tunic, blue trousers and blue boots, standing facing the viewer
+ranger=|17|1|
+ranger-dying|17|2|a ranger with black hair in a blue and green tunic and blue boots, flung backwards with one arm thrown up
+ranger-dead|17|3|a ranger with black hair in a blue and green tunic and blue boots, crumpled and falling
+beggar|17|4|an old beggar with grey hair and a grey beard in grey rags, sitting cross-legged on the ground with a small begging bowl in front of him
+beggar=|17|5|
+beggar-dying|17|6|an old beggar with grey hair in grey rags, sitting cross-legged and clutching a bleeding wound on his chest
+beggar-dead|17|7|an old beggar with grey hair in grey rags, slumped forward on the ground
