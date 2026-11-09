@@ -30,6 +30,15 @@ SDL_Surface * hires_frame(SDL_Surface * sheet, int frame, int * row);
 void hires_record(struct fpage * page, SDL_Surface * img, int row, int fx, int fy, int x0, int y0,
                   int x1, int y1, const uint8_t * visible);
 
+/* whether a painted frame recorded on the page overlaps this rectangle */
+int hires_overlaps(struct fpage * page, int x0, int y0, int x1, int y1);
+
+/* record an ordinary sprite drawn after a painted frame it overlaps, so it is
+   drawn over the painted frame too and keeps the game's drawing order: its
+   palette indices, 255 where nothing was drawn, laid out as for hires_record */
+void hires_record_sprite(struct fpage * page, int x0, int y0, int x1, int y1,
+                         const uint8_t * pixels);
+
 /* draw the painted frames recorded for the page whose bitmap is shown, after
    the page itself: sr is the part of the bitmap shown, dr where it is drawn */
 void hires_draw(SDL_Renderer * r, SDL_Surface * page_surface, const SDL_Rect * sr,

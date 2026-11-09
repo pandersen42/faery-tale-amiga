@@ -36,7 +36,7 @@ static struct
 
 struct draw
 {
-    SDL_Surface * img;
+    SDL_Surface * img; /* NULL: an ordinary sprite, its palette indices in visible */
     int           row;
     int           fx, fy, x0, y0, x1, y1;
     uint8_t       visible[MAX_H][MAX_W];
@@ -125,6 +125,61 @@ void hires_record(struct fpage * page, SDL_Surface * img, int row, int fx, int f
         memcpy(d->visible[y], visible + y * w, w);
 }
 
+int hires_overlaps(struct fpage * page, int x0, int y0, int x1, int y1)
+{
+    int i = page_index(page);
+    if (i < 0)
+        return 0;
+    for (int k = 0; k < pages[i].count; k++)
+    {
+        struct draw * d = &pages[i].draws[k];
+        if (d->img && x0 <= d->x1 && x1 >= d->x0 && y0 <= d->y1 && y1 >= d->y0)
+            return 1;
+    }
+    return 0;
+}
+
+void hires_record_sprite(struct fpage * page, int x0, int y0, int x1, int y1,
+                         const uint8_t * pixels)
+{
+    hires_record(page, NULL, 0, 0, 0, x0, y0, x1, y1, pixels);
+}
+
+/* an ordinary sprite drawn after a painted one: its pixels through the page's
+   current palette, scaled up without smoothing */
+static void draw_sprite(SDL_Renderer * r, SDL_Surface * page_surface, const struct draw * d,
+                        SDL_FRect * to)
+{
+    int w = d->x1 - d->x0 + 1, h = d->y1 - d->y0 + 1;
+    if (!page_surface->format->palette)
+        return;
+    const SDL_Color * pal = page_surface->format->palette->colors;
+    int               n   = page_surface->format->palette->ncolors;
+    SDL_Surface *     part =
+        SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_ARGB8888);
+    if (!part)
+        return;
+    for (int y = 0; y < h; y++)
+    {
+        uint32_t * dst = (uint32_t *)((uint8_t *)part->pixels + y * part->pitch);
+        for (int x = 0; x < w; x++)
+        {
+            int c  = d->visible[y][x];
+            dst[x] = (c == 255 || c >= n)
+                         ? 0
+                         : 0xff000000u | (pal[c].r << 16) | (pal[c].g << 8) | pal[c].b;
+        }
+    }
+    SDL_Texture * t = SDL_CreateTextureFromSurface(r, part);
+    SDL_FreeSurface(part);
+    if (!t)
+        return;
+    SDL_SetTextureBlendMode(t, SDL_BLENDMODE_BLEND);
+    SDL_SetTextureScaleMode(t, SDL_ScaleModeNearest);
+    SDL_RenderCopyF(r, t, NULL, to);
+    SDL_DestroyTexture(t);
+}
+
 void hires_draw(SDL_Renderer * r, SDL_Surface * page_surface, const SDL_Rect * sr,
                 const SDL_Rect * dr)
 {
@@ -139,6 +194,13 @@ void hires_draw(SDL_Renderer * r, SDL_Surface * page_surface, const SDL_Rect * s
         for (int k = 0; k < pages[i].count; k++)
         {
             struct draw * d = &pages[i].draws[k];
+            if (!d->img)
+            {
+                SDL_FRect to = {dr->x + (d->x0 - sr->x) * sx, dr->y + (d->y0 - sr->y) * sy,
+                                (d->x1 - d->x0 + 1) * sx, (d->y1 - d->y0 + 1) * sy};
+                draw_sprite(r, page_surface, d, &to);
+                continue;
+            }
             /* the painted strip's scale: frames are a whole multiple of the sheet's */
             int frame_w = 0;
             for (int s = 0; s < NUM_SETS; s++)

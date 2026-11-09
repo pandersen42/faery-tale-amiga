@@ -2612,6 +2612,14 @@ void shape_blit(void)
         return;
     }
 
+    /* drawn after a painted frame it overlaps: keep a copy to draw over it */
+    int     sw = si->x1 - si->x0 + 1, sh = si->y1 - si->y0 + 1;
+    uint8_t over[64 * 64];
+    int     keep = sw > 0 && sh > 0 && sw <= 64 && sh <= 64 &&
+               hires_overlaps(fp_drawing, si->x0, si->y0, si->x1, si->y1);
+    if (keep)
+        memset(over, 255, sizeof(over));
+
     SDL_LockSurface(s);
     SDL_LockSurface(d);
     for (int y = si->y0; y <= si->y1; y++)
@@ -2634,10 +2642,14 @@ void shape_blit(void)
             if (mx >= 0 && mx < BGMASK_W && my >= 0 && my < BGMASK_H && bgmask[my][mx])
                 continue;        // hidden behind scenery
             dp[x] = c;
+            if (keep)
+                over[(y - si->y0) * sw + (x - si->x0)] = c;
         }
     }
     SDL_UnlockSurface(d);
     SDL_UnlockSurface(s);
+    if (keep)
+        hires_record_sprite(fp_drawing, si->x0, si->y0, si->x1, si->y1, over);
 }
 
 //
