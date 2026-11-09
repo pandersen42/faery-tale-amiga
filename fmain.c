@@ -1435,6 +1435,7 @@ end_intro:
         screen_size(i);
 
 no_intro:
+    hires_pages_end();
     // seekn(); // copy protection
     /* go to normal (playing) screen mode */
 

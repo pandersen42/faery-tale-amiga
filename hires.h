@@ -43,3 +43,25 @@ void hires_record_sprite(struct fpage * page, int x0, int y0, int x1, int y1,
    the page itself: sr is the part of the bitmap shown, dr where it is drawn */
 void hires_draw(SDL_Renderer * r, SDL_Surface * page_surface, const SDL_Rect * sr,
                 const SDL_Rect * dr);
+
+/* Painted pages: full pictures loaded with unpack_png (the opening's book)
+   can be replaced by painted ones in assets/hires/ of the same name, at
+   HIRES_PAGE_Z times the size. Each bitmap they are loaded into keeps a
+   painted copy that follows it through BltBitMap, and is drawn over it when
+   it is shown, until hires_pages_end. */
+#define HIRES_PAGE_Z 4
+
+struct BitMap;
+
+/* a picture from this file has been loaded into the bitmap at x, y */
+void hires_page_load(const char * file, struct BitMap * bm, int x, int y, int w, int h);
+
+/* part of one bitmap has been copied to another */
+void hires_page_blit(struct BitMap * src, int sx, int sy, struct BitMap * dst, int dx, int dy,
+                     int w, int h);
+
+/* the page's colours are faded to these percentages */
+void hires_page_fade(int r, int g, int b);
+
+/* the painted pages are done with: the bitmaps go back to other uses */
+void hires_pages_end(void);

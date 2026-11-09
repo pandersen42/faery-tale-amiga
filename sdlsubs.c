@@ -925,6 +925,7 @@ BOOL unpack_png(char * filename, struct BitMap * bitmap, int16_t wx, int16_t y)
 
     SDL_Rect dest = {wx * 8, y, 0x7fff, 0x7fff};
     sdl_blitsurface8(img, NULL, bitmap->Surface, &dest);
+    hires_page_load(filename, bitmap, wx * 8, y, img->w, img->h);
 
 #if DEBUG_WINDOW        // test code to see image
     SDL_Texture * ttex = SDL_CreateTextureFromSurface(sdl_debug_renderer, img);

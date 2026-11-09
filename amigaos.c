@@ -5,6 +5,7 @@
 #include <SDL_image.h>
 
 #include "ftale.h"
+#include "hires.h"
 
 // AllocMem -- allocate memory given certain requirements
 APTR AllocMem(uint32_t bytesize, uint32_t attributes)
@@ -95,6 +96,7 @@ LONG BltBitMap(struct BitMap * srcBitMap,
     {
         sdl_blitsurface8_or_bitplane(srcBitMap->Surface, &sr, destBitMap->Surface, &dr, mask);
     }
+    hires_page_blit(srcBitMap, xSrc, ySrc, destBitMap, xDest, yDest, xSize, ySize);
 
     return res;
 }

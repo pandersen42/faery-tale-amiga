@@ -466,6 +466,7 @@ void fade_page(int16_t r, int16_t g, int16_t b, int16_t limit, USHORT * colors)
             b = 0;
         g2 = 0;
     }
+    hires_page_fade(r, g, b);
     for (i = 0; i < 32; i++)
     {
         r1 = (colors[i] & 0x0f00) >> 4;

@@ -834,6 +834,23 @@ Many frames hold **two small items**, one in the top half of the cell and one in
 the game shows each half on its own, so they have to stay apart. Frames 97 and 98 are empty and
 have no seed.
 
+**Painted with Draw Things instead.** Objects don't animate, so they can be painted one at a time
+on this Mac, with no sheet to upload. `utility/sprites/items.txt` lists the 42 objects lying
+about the world: each one's frame, which half of it, and what it is (from `inv_list` and
+`obytes` in the game's source). With Draw Things open, its API server on (HTTP, port 7860), Qwen
+Image Edit 2511 chosen and the Image Edit 2511 Lightning LoRA added, run from the repo root:
+
+    sh utility/sprites/paintitems.sh
+
+It makes a seed of each object alone in `art/seeds/objects/single/` and paints it into
+`art/painted/objects/raw/<object>-1987.png`, about two to three minutes each, skipping any already
+done; `sh utility/sprites/paintitems.sh 2024 herb` paints one object again with another seed.
+Then `sh utility/sprites/packitems.sh` cuts each painting out, fits it where the original object
+sits, adds a soft shadow and writes the strips in `assets/hires/` that the game draws (F10), with
+previews in `art/painted/objects/`. To use another seed's painting for an object, or none, name it
+in `art/painted/objects/chosen.txt` (`herb 2024`, or `herb -`). Frame 30 is the bow carried while walking, so it is left alone.
+The prompts below still work for ChatGPT if a whole sheet is wanted.
+
 **Objects 8–15.** Upload `art/painted/brothers/julian-south.png`, then `art/seeds/objects/items-08-15.png`. Save it in Downloads as `items-08-15.png`.
 
 ```text

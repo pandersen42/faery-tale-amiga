@@ -1,0 +1,44 @@
+# The objects to paint: name | objects frame | part (full, top or bottom) | what it is
+# Frames 8-12, 17-23 and 25-27 hold two items, one in each half; so does 114.
+sword|8|top|a steel sword lying flat and pointing right, with a brown leather-wrapped hilt and a short crossguard
+herb|8|bottom|a sprig of dark green healing herb with small leaves
+mace|9|top|a mace lying flat and pointing right: a long brown wooden handle and a heavy steel flanged head
+writ|9|bottom|a small square tan parchment writ, partly rolled, with a few faint brown marks
+bow|10|top|a curved light-tan wooden longbow lying on its back, the curved limbs below and the taut string across the top
+bone|10|bottom|a single old pale grey bone lying diagonally
+quiver|11|top|a leather quiver of arrows lying on its side, orange and yellow leather, red feather fletchings sticking out on the right
+talisman|11|bottom|a small talisman amulet shaped like a funnel, deep blue and light blue enamel with small orange-red details
+dirk|12|top|a short steel dagger lying flat and pointing right, with a brown hilt
+shard|12|bottom|a thin shard of glowing blue crystal lying diagonally
+gold|13|full|a low heap of shining gold coins
+urn|14|full|a round brass urn painted red and orange, with a narrow neck, a gold rim and a gold lid
+chest|15|full|a closed wooden treasure chest with orange-brown planks, darker bands and a grey iron lock plate with a keyhole
+sacks|16|full|a heap of three tied tan burlap sacks
+gold-ring|17|top|a small gold ring set with a dark gem
+wand|17|bottom|a magic wand lying flat: a slim grey shaft with a gold end on the left and a glowing red-orange tip on the right
+blue-stone|18|top|a smooth deep blue gemstone set in a silver loop
+meal|18|bottom|a meal on a grey plate: a roast leg of meat with green vegetables
+green-jewel|19|top|a small cut green emerald
+rose|19|bottom|a single red rose with a green stem and leaves
+scrap|20|top|a torn scrap of tan parchment with a few faint brown marks
+fruit|20|bottom|a single shiny red apple with a small green leaf
+crystal-orb|21|top|a clear crystal ball, grey-white with soft reflections
+statue|21|bottom|a small golden statue of a robed figure, gleaming gold and orange
+vial|22|top|a small glass vial with a grey stopper and pale blue liquid
+book|22|bottom|a closed brown leather-bound book with red gems on its cover
+bird-totem|23|top|a small carved totem of a bird in deep blue and light blue
+shell|23|bottom|a grey-white spiral sea shell
+jade-skull|24|full|a small skull carved from green jade with deep blue shading
+gold-key|25|top|an old gold key lying flat on its side, with a round bow at one end and a toothed bit at the other
+green-key|25|bottom|an old green metal key lying flat on its side, with a round bow at one end and a toothed bit at the other
+grey-key|26|top|an old grey iron key lying flat on its side, with a round bow at one end and a toothed bit at the other
+white-key|26|bottom|an old white-silver key lying flat on its side, with a round bow at one end and a toothed bit at the other
+lasso|27|top|a coiled golden rope lasso
+sun-stone|27|bottom|a glowing sun stone: a bright yellow and orange gem shaped like a four-pointed star
+bones|28|full|the remains of a dead adventurer: a grey skull and a few scattered grey bones
+open-chest|29|full|an open, empty wooden treasure chest seen from the front, its lid raised showing the dark inside, orange-brown planks and a grey iron lock
+footstool|31|full|a small round footstool with a brown leather top and a dark wooden base
+bottle|99|full|a green glass bottle with a dark red label
+turtle-eggs|102|full|a small clutch of three speckled brown and grey turtle eggs
+blue-key|114|top|an old blue metal key lying flat on its side, with a round bow at one end and a toothed bit at the other
+red-key|114|bottom|an old red metal key lying flat on its side, with a round bow at one end and a toothed bit at the other
