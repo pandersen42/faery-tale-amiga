@@ -1,0 +1,36 @@
+// hires.h - high-resolution replacements for sprite frames
+//
+// A sprite sheet's frames can be replaced by painted frames at a higher
+// resolution (see CHARACTER-PROMPTS.md and utility/sprites/packframes.c). The
+// game still places and masks sprites in its low-resolution page bitmaps; a
+// replaced frame is not drawn there but recorded, with which of its pixels the
+// scenery leaves visible, and drawn over the play area when the page is shown.
+#pragma once
+
+#include <SDL.h>
+#include <stdint.h>
+
+struct fpage;
+
+/* F10 turns the painted frames on and off */
+extern int hires_enabled;
+
+/* a sprite sheet has been loaded from this file: attach any painted frames */
+void hires_attach(const char * png_name, SDL_Surface * sheet);
+
+/* a page is being drawn afresh */
+void hires_begin_page(struct fpage * page);
+
+/* the painted image and the row in it for this sheet's frame, or NULL */
+SDL_Surface * hires_frame(SDL_Surface * sheet, int frame, int * row);
+
+/* record a painted frame drawn on the page: the frame's top-left in page
+   pixels, the clipped rectangle drawn, and the visible pixels (1 = shown),
+   one byte per page pixel of that rectangle, row by row */
+void hires_record(struct fpage * page, SDL_Surface * img, int row, int fx, int fy, int x0, int y0,
+                  int x1, int y1, const uint8_t * visible);
+
+/* draw the painted frames recorded for the page whose bitmap is shown, after
+   the page itself: sr is the part of the bitmap shown, dr where it is drawn */
+void hires_draw(SDL_Renderer * r, SDL_Surface * page_surface, const SDL_Rect * sr,
+                const SDL_Rect * dr);

@@ -318,6 +318,8 @@ struct shape_blit_info
     int16_t       src_x, src_y;        // source pixel that lands on (x0, y0)
     int16_t       x0, y0, x1, y1;      // clipped destination rectangle (inclusive)
     int16_t       mask_x, mask_y;      // top-left of the tile-aligned background mask
+    int16_t       frame;               // which frame of the sheet
+    int16_t       frame_y;             // the frame's first row in the sheet
 };
 extern struct shape_blit_info shape_info;
 extern uint8_t *              shadow_mem;

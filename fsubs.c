@@ -1,5 +1,6 @@
 // fsubs.c
 #include "ftale.h"
+#include "hires.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -2585,6 +2586,31 @@ void shape_blit(void)
 
     if (s == NULL || d == NULL)
         return;
+
+    int           hires_row;
+    SDL_Surface * hires = hires_frame(s, si->frame, &hires_row);
+    if (hires)
+    {
+        /* not drawn in the page: recorded, with what the scenery leaves visible */
+        int     w = si->x1 - si->x0 + 1, h = si->y1 - si->y0 + 1;
+        uint8_t visible[64 * 64];
+        if (w > 0 && h > 0 && w <= 64 && h <= 64)
+        {
+            for (int y = si->y0; y <= si->y1; y++)
+                for (int x = si->x0; x <= si->x1; x++)
+                {
+                    int mx = x - si->mask_x, my = y - si->mask_y;
+                    int hidden = (x < 0 || x >= d->w || y < 0 || y >= d->h) ||
+                                 (mx >= 0 && mx < BGMASK_W && my >= 0 && my < BGMASK_H &&
+                                  bgmask[my][mx]);
+                    visible[(y - si->y0) * w + (x - si->x0)] = !hidden;
+                }
+            hires_record(fp_drawing, hires, hires_row, si->x0 - si->src_x,
+                         si->y0 - (si->src_y - si->frame_y), si->x0, si->y0, si->x1, si->y1,
+                         visible);
+        }
+        return;
+    }
 
     SDL_LockSurface(s);
     SDL_LockSurface(d);

@@ -1,4 +1,5 @@
 #include "ftale.h"
+#include "hires.h"
 
 #define NO_PROTECT
 
@@ -1081,6 +1082,7 @@ void read_shapes(int32_t num)
             cfiles[num].count);
 
     CHECK(NULL != (seq_list[slot].surface = load_indexed_png(png_name)));
+    hires_attach(png_name, seq_list[slot].surface);
     RUNLOGF("Loaded \"%s\" [%s].",
             png_name,
             seq_list[slot].surface ? SDL_GetPixelFormatName(seq_list[slot].surface->format->format) : "-");

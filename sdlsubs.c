@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "xbr.h"
+#include "hires.h"
 #include <time.h>
 
 #include "ftale.h"
@@ -427,6 +428,7 @@ void sdl_drawframe(void)
                 SDL_RenderCopy(sdl_renderer, texture, &sr, &dr);
                 SDL_DestroyTexture(texture);
             }
+            hires_draw(sdl_renderer, s, &sr, &dr);
         }
         else
         {
@@ -702,6 +704,11 @@ void sdl_pump(void)
                     if (e.key.keysym.sym == SDLK_BACKQUOTE)
                     {
                         sdl_screenshot = TRUE;
+                    }
+                    if (e.key.keysym.sym == SDLK_F10 && !cheat1)
+                    {
+                        hires_enabled = !hires_enabled;
+                        RUNLOGF("*SDL* painted frames %s", hires_enabled ? "on" : "off");
                     }
                     if (e.key.keysym.sym == SDLK_F12)
                     {

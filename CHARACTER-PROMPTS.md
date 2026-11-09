@@ -96,6 +96,40 @@ the same arms and legs in the same places, only drawn with more detail".
 Steampunk Space's art guide says a strong silhouette matters more than fine detail at small
 sizes. That applies even more here, since each frame is shown at 64×128 points.
 
+## Julian's walk, direction by direction
+
+The south walk is painted and in the game (`assets/hires/shape_0_Julian_frames_0-7.png`). The seed
+sheets for all four directions are in `art/seeds/` (`julian-south.png`, `julian-west.png`,
+`julian-north.png`, `julian-east.png`).
+
+For each remaining direction, give ChatGPT **two images**: the painted south sheet, as the
+character reference, and that direction's seed sheet. Then paste the prompt.
+
+**West** (frames 8–15, `julian-west.png`):
+
+> The first image is a finished sheet of a character; the second is a seed sheet of new poses.
+> Paint a new sheet of the same young man, with the same face, hair, red tunic, belt, grey
+> trousers and two-tone boots, and in exactly the same painted style, size and lighting as the
+> first image. Arrange it exactly as the second image: four across and two down, each figure whole
+> and separate in its own cell, with wide white gaps between them and round the edge, nothing
+> touching or overlapping, no text, no labels, no numbers, no grid lines, no frames. Each cell shows
+> him walking to the left, seen in profile from slightly above, in the same pose and size as the
+> figure in the same place in the second image, so the eight cells form one smooth walk cycle. Feet
+> at the same height in every cell, with a small soft shadow under them, on a plain white
+> background.
+
+**North** (frames 16–23, `julian-north.png`): the same prompt, with "walking to the left, seen in
+profile from slightly above" changed to **"walking away from the viewer, seen from behind and
+slightly above, his face hidden, only the back of his head and hair showing"**.
+
+**East** (frames 24–31, `julian-east.png`): the same prompt, with that phrase changed to
+**"walking to the right, seen in profile from slightly above"**.
+
+If ChatGPT returns the same south-facing poses again, add: "Follow the second image's poses, not
+the first's: the first image only shows what he looks like."
+
+Save each result in Downloads; the packing tool and the game take it from there.
+
 ## Characters
 
 The descriptions say what each sprite shows, in plain words, for **[character]**.

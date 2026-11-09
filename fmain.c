@@ -1,6 +1,7 @@
 /* fmain.c - created Aug 86 by Talin - The Faerie Tale Adventure */
 
 #include "ftale.h"
+#include "hires.h"
 
 #include <SDL.h>
 
@@ -3297,6 +3298,7 @@ no_intro:
 
         fp_drawing->obcount  = 0;
         fp_drawing->saveused = 0;
+        hires_begin_page(fp_drawing);
         backalloc            = fp_drawing->backsave;
 
         for (j = 0; j < anix2; j++)
@@ -3554,6 +3556,8 @@ no_intro:
             shape_info.y1     = ystop1;
             shape_info.mask_x = xbw << 4;
             shape_info.mask_y = (ystart1 >> 5) << 5;
+            shape_info.frame   = inum;
+            shape_info.frame_y = shape_offset;
 
             // The Amiga saved the background as 5 bitplanes (5 * savesize bytes), keeping
             // small saves in spare screen memory via planes[]. The SDL port has no planes[]
