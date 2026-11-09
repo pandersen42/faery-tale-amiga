@@ -11,11 +11,17 @@
 //   /tmp/seedsheet <sheet.png> <out.png> <frame width> <frame height> <first frame> <count> <columns> <zoom> <gutter>
 // For example, Julian's eight frames walking south, four across, 8x, 96-pixel gutters:
 //   /tmp/seedsheet assets/shape_0_Julian_16x32_x67.png julian-south.png 16 32 0 8 4 8 96
+// The first frame can instead be a comma-separated list of frames, in the
+// order to lay them out; the count is then 0, or the length of the list:
+//   /tmp/seedsheet assets/shape_6_Ogre_16x32_x64.png ogre-grey-south.png 16 32 0,2,4,6 0 4 8 96
 
 #include <SDL.h>
 #include <SDL_image.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+
+#define MAX_FRAMES 256
 
 int main(int argc, char ** argv)
 {
@@ -33,10 +39,40 @@ int main(int argc, char ** argv)
         return 1;
     }
     SDL_Surface * in = SDL_ConvertSurfaceFormat(raw, SDL_PIXELFORMAT_ARGB8888, 0);
-    int fw = atoi(argv[3]), fh = atoi(argv[4]), first = atoi(argv[5]), n = atoi(argv[6]);
+    int fw = atoi(argv[3]), fh = atoi(argv[4]), n = atoi(argv[6]);
     int cols = atoi(argv[7]), z = atoi(argv[8]), g = atoi(argv[9]);
-    if (fw <= 0 || fh <= 0 || n <= 0 || cols <= 0 || z <= 0 || g < 0 || first < 0 ||
-        (first + n) * fh > in->h || fw > in->w)
+
+    /* the frames to lay out: a first frame and a count, or a list */
+    int frames[MAX_FRAMES];
+    if (strchr(argv[5], ','))
+    {
+        int    listed = 0;
+        char * s      = argv[5];
+        while (*s && listed < MAX_FRAMES)
+        {
+            frames[listed++] = (int)strtol(s, &s, 10);
+            if (*s == ',')
+                s++;
+        }
+        if (n != 0 && n != listed)
+        {
+            fprintf(stderr, "the count is %d but %d frames are listed\n", n, listed);
+            return 1;
+        }
+        n = listed;
+    }
+    else
+    {
+        int first = atoi(argv[5]);
+        if (n > MAX_FRAMES)
+            n = MAX_FRAMES;
+        for (int k = 0; k < n; k++)
+            frames[k] = first + k;
+    }
+    int bad = fw <= 0 || fh <= 0 || n <= 0 || cols <= 0 || z <= 0 || g < 0 || fw > in->w;
+    for (int k = 0; k < n && !bad; k++)
+        bad = frames[k] < 0 || (frames[k] + 1) * fh > in->h;
+    if (bad)
     {
         fprintf(stderr, "frames out of range: the sheet is %d x %d\n", in->w, in->h);
         return 1;
@@ -52,7 +88,7 @@ int main(int argc, char ** argv)
         for (int y = 0; y < fh * z; y++)
         {
             const uint32_t * src = (const uint32_t *)((const uint8_t *)in->pixels +
-                                                      ((first + k) * fh + y / z) * in->pitch);
+                                                      (frames[k] * fh + y / z) * in->pitch);
             uint32_t * dst = (uint32_t *)((uint8_t *)out->pixels + (oy + y) * out->pitch);
             for (int x = 0; x < fw * z; x++)
             {
