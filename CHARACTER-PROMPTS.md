@@ -20,10 +20,14 @@ too.
    - there is no lettering or numbering;
    - the feet stand at the same height in every cell of a row.
 4. **Save it in Downloads**, under the name given above the prompt. The packing tool
-   (`utility/sprites/packframes.c`) cuts it into frames, lines each one up with the original sprite, and writes it to `assets/hires/`; the game
-   then draws it in place of the original. F10 in the game switches the painted frames on and off.
+   (`utility/sprites/packframes.c`) cuts it into frames, lines each one up with the original
+   sprite, and writes it to `assets/hires/`; the game then draws it in place of the original. F10
+   in the game switches the painted frames on and off.
 5. **The finished sheet is kept** in `art/painted/`, under the same name. Later prompts use it as
    the character reference, which keeps the character looking the same from sheet to sheet.
+6. **The prompt is marked done** once its sheet is kept: a line under the prompt's title says
+   **Done**, with the date and time the sheet was saved in Downloads, for example
+   "**Done:** 8 November 2026, 20:41". Search for "Done:" to see what is finished.
 
 ### If the result is wrong
 
