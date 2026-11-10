@@ -20,7 +20,7 @@
 # every time, so it follows whichever grass is in art/painted/map/.
 #
 # The seed comes from the region given, so paint each kind with a region it's in: snow 0,
-# swamp 2, desert 4, stones and lava 6, the rest 5.
+# swamp 2, desert 4, stones and lava 6, planks 8, cavefloor 9, the rest 5.
 #
 # From the repo root:   sh utility/sprites/paintmap.sh [region] [seed] [mode] [kind...]
 set -e
@@ -87,6 +87,7 @@ PROMPT
     if [ "$mode" = felt ]; then
         [ "$kind" = grass ] && "$dir/maptiles" calm "$tex" "$tex" 0.2 3.5 4a8431
         [ "$kind" = swamp ] && "$dir/maptiles" calm "$tex" "$tex" 0.2 3.5 18181f
+        [ "$kind" = cavefloor ] && "$dir/maptiles" calm "$tex" "$tex" 0.2 3.5 333333
     fi
     # cobbles painted at 1024 are as big as a person on the map; half that fits the houses
     [ "$kind" = road ] && "$dir/maptiles" shrink "$tex" "$tex" 2
@@ -112,6 +113,8 @@ swamp|dark wet swamp mud, nearly black, with a few tiny green specks of moss
 desert|golden orange desert sand in fine wind ripples and soft low dunes
 stones|barren rocky ground of grey stones and pebbles packed closely together with dark gaps
 lava|glowing molten lava, bright red and orange, with yellow-hot cracks and patches of black cooled rock
+planks|a wooden floor of long narrow planks laid diagonally, warm orange-brown wood with fine grain
+cavefloor|the rough dark grey stone floor of a cave, uneven matte rock and packed grit with scattered small pebbles, evenly lit, no circles, no swirls, no stars
 KINDS
 b=art/painted/map/longgrass-blades.png
 [ -f "$b" ] && "$dir/maptiles" underlay "$b" art/painted/map/grass.png art/painted/map/longgrass.png

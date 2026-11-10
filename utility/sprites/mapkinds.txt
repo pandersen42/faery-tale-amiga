@@ -88,3 +88,26 @@
 640 ff8822 lava
 640 ffaa00 lava
 640 ffff66 lava
+# indoors: the green floors aren't grass
+680 007700 keep
+720 007700 keep
+760 007700 keep
+800 007700 keep
+840 007700 keep
+# wooden plank floors (only these tiles: the same browns make walls, stairs and furniture; 680:56 is
+# the wall under the shelves and 680:57-59
+# are the tables, whose tops are in the floor's colours), and
+# the walls' shadows on them
+680:46-49,55,60,61 bb6633 planks
+680:46-49,55,60,61 994411 planks
+680:46-49,55,60,61 ee9966 planks
+680:46-49,55,60,61 333333 shadow>planks
+800:43-45 bb6633 planks
+800:43-45 994411 planks
+800:43-45 ee9966 planks
+800:43-45 333333 shadow>planks
+720:4-5 bb6633 planks
+720:4-5 994411 planks
+720:4-5 ee9966 planks
+# cave floors (the rock round them is in other greys)
+760 333333 cavefloor

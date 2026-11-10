@@ -30,6 +30,8 @@
 //       how often the region's map uses each tile of one of its sets, most used first
 //   swift utility/sprites/maptiles.swift tileat <region> <tx> <ty> <tw> <th>
 //       the set and tile number of each world tile in an area
+//   swift utility/sprites/maptiles.swift find <region> <set> <tile>
+//       the first few world tiles where the region's map uses that tile
 //   swift utility/sprites/maptiles.swift preview <region> <tx> <ty> <tw> <th> <out.png> [original.png]
 //       tw x th tiles from tile (tx, ty) of the world at 8 times the size, with the painted
 //       ground from art/painted/map/<kind>.png; and the same place as the game draws it
@@ -46,6 +48,7 @@ let regions: [Int: ([Int], Int, Int)] = [
     2: ([320, 360, 520, 560], 32, 168), 3: ([320, 360, 400, 440], 32, 168),
     4: ([320, 480, 520, 600], 32, 176), 5: ([320, 280, 240, 200], 32, 176),
     6: ([320, 640, 520, 600], 32, 184), 7: ([320, 280, 240, 200], 32, 184),
+    8: ([680, 720, 800, 840], 96, 192), 9: ([680, 760, 800, 840], 96, 192),
 ]
 let Z = 8          // the preview's scale
 let TW = 16, TH = 32
@@ -183,8 +186,9 @@ func tiles(_ region: Int, _ set: Int) {
     let w = World(region)
     guard let slot = w.setNumbers.firstIndex(of: set) else { fatalError("set \(set) isn't in region \(region)") }
     var n = [Int](repeating: 0, count: 64)
-    // two regions share each map file, one in each half
-    for ys in 0 ..< 32 { for xs in (region & 1) * 64 ..< (region & 1) * 64 + 64 {
+    // two outdoor regions share each map file, one in each half; indoors share all of it
+    let half = region > 7 ? 0 ..< 128 : (region & 1) * 64 ..< (region & 1) * 64 + 64
+    for ys in 0 ..< 32 { for xs in half {
         let s = Int(w.map[xs + (ys << 7)])
         for i in 0 ..< 128 { let t = Int(w.sector[(s << 7) + i]); if t >> 6 == slot { n[t & 63] += 1 } }
     } }
@@ -193,13 +197,13 @@ func tiles(_ region: Int, _ set: Int) {
 
 func overview(_ region: Int, _ out: String) {
     let w = World(region)
-    let tw = 1024, th = 256   // the region in tiles
+    let tw = region > 7 ? 2048 : 1024, th = 256   // the region in tiles (indoors, the whole map)
     let y0 = w.yreg * 8
     let W = tw * TW / 8, H = th * TH / 8
     var px = [UInt8](repeating: 255, count: W * H * 4)
     for y in 0 ..< H {
         for x in 0 ..< W {
-            let wx = (64 * 16 * TW * (region & 1)) + x * 8 + 4
+            let wx = (region > 7 ? 0 : 64 * 16 * TW * (region & 1)) + x * 8 + 4
             let c = w.rgb(wx, (y0 * TH) + y * 8 + 4)
             let o = (y * W + x) * 4
             let grid = (x % (16 * TW) == 0) || (y % (8 * TH) == 0)
@@ -207,17 +211,18 @@ func overview(_ region: Int, _ out: String) {
         }
     }
     save(image(px, W, H), out)
-    print("tile (0, 0) of the picture is world tile (\((region & 1) * 1024), \(y0)); each red square is 8 x 8 sectors... no, 1 sector (16 x 8 tiles)")
+    print("tile (0, 0) of the picture is world tile (\(region > 7 ? 0 : (region & 1) * 1024), \(y0)); each red square is 8 x 8 sectors... no, 1 sector (16 x 8 tiles)")
 }
 
 func colours(_ region: Int) {
     let w = World(region)
     let k = kinds(region)
     var count: [Int: Int] = [:]
-    let x0 = (region & 1) * 1024 * TW, y0 = w.yreg * 8 * TH
+    let x0 = region > 7 ? 0 : (region & 1) * 1024 * TW, y0 = w.yreg * 8 * TH
+    let span = region > 7 ? 2048 : 1024
     let (images, _, _) = regions[region]!
     for y in stride(from: y0, to: y0 + 256 * TH, by: 2) {
-        for x in stride(from: x0, to: x0 + 1024 * TW, by: 2) {
+        for x in stride(from: x0, to: x0 + span * TW, by: 2) {
             let t = w.tile(x / TW, y / TH)
             count[key(w.rgb(t, x, y)) | t << 24, default: 0] += 1
         }
@@ -238,12 +243,14 @@ func colours(_ region: Int) {
 func seed(_ region: Int, _ kind: String, _ out: String, soft: Bool = false) {
     let w = World(region)
     let k = kinds(region)
-    let x0 = (region & 1) * 1024 * TW, y0 = w.yreg * 8 * TH
+    // outdoors, each region is one half of its map; indoors, the whole map
+    let x0 = region > 7 ? 0 : (region & 1) * 1024 * TW, y0 = w.yreg * 8 * TH
+    let span = region > 7 ? 2048 : 1024
     // the 128 x 128 square (8 x 4 tiles) with the most of this kind
     var best = (0, 0, -1)
     var count: [Int: Int] = [:]
     for ty in stride(from: 0, to: 256 - 4, by: 2) {
-        for tx in stride(from: 0, to: 1024 - 8, by: 4) {
+        for tx in stride(from: 0, to: span - 8, by: 4) {
             var n = 0
             for y in stride(from: 0, to: 128, by: 4) {
                 for x in stride(from: 0, to: 128, by: 4) {
@@ -547,6 +554,15 @@ case "calm":
     calm(a[2], a[3], a.count > 4 ? Double(a[4])! : 0.25, a.count > 5 ? Double(a[5])! : 0.6, a.count > 6 ? a[6] : nil)
 case "shrink": shrink(a[2], a[3], Int(a[4])!)
 case "tiles": tiles(Int(a[2])!, Int(a[3])!)
+case "find":
+    let w = World(Int(a[2])!), r = Int(a[2])!
+    guard let slot = w.setNumbers.firstIndex(of: Int(a[3])!) else { fatalError("no such set here") }
+    let want = slot << 6 | Int(a[4])!
+    var found = 0
+    let xs = r > 7 ? 0 ..< 2048 : (r & 1) * 1024 ..< (r & 1) * 1024 + 1024
+    outer: for y in w.yreg * 8 ..< w.yreg * 8 + 256 { for x in xs where w.tile(x, y) == want {
+        print(x, y); found += 1; if found >= 8 { break outer }
+    } }
 case "tileat":
     // the tile numbers (set slot, tile) over an area of world tiles
     let w = World(Int(a[2])!), x0 = Int(a[3])!, y0 = Int(a[4])!

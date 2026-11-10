@@ -28,7 +28,7 @@ void paintmap_fade(int r, int g, int b, int g2)
 
 extern struct need current_loads;
 
-#define MAX_KINDS 16
+#define MAX_KINDS 24
 #define TEX       512 /* a texture's size here: painted at 8 pixels to a game pixel, shown at 4 */
 #define NONE      255
 
@@ -171,7 +171,7 @@ static void load(void)
     }
     fclose(f);
     for (int k = 0; k < nkinds; k++)
-        if (!have_tex[k] && !(have_tex[k] = load_texture(k)))
+        if (!have_tex[k] && strcmp(kind_name[k], "keep") != 0 && !(have_tex[k] = load_texture(k)))
             fprintf(stderr, "paintmap: no texture for %s, so it is kept\n", kind_name[k]);
     for (int i = 0; i < 4; i++)
         sets[i].set = -1;
@@ -179,12 +179,18 @@ static void load(void)
 
 static int kind_of(int set, int tile, uint32_t rgb)
 {
+    /* the most particular rule wins; a rule whose kind is "keep" keeps the pixel, so a set can
+       opt out of a rule for every set (the indoor greens, which aren't grass) */
     int best = NONE, how = -1;
     for (int r = 0; r < nrules; r++)
+    {
+        int k = rules[r].kind;
         if ((rules[r].set == 0 || rules[r].set == set) && (rules[r].tiles >> tile & 1) &&
-            rules[r].rgb == rgb && rules[r].particular > how && have_tex[rules[r].kind])
-            best = rules[r].kind, how = rules[r].particular;
-    return best;
+            rules[r].rgb == rgb && rules[r].particular > how &&
+            (have_tex[k] || strcmp(kind_name[k], "keep") == 0))
+            best = k, how = rules[r].particular;
+    }
+    return best != NONE && !have_tex[best] ? NONE : best;
 }
 
 /* sorts a newly loaded tile set's pixels into kinds */
@@ -262,7 +268,7 @@ void paintmap_compose(SDL_Surface * s, const SDL_Rect * sr, uint32_t * out, int 
         return;
     if (!loaded)
         load();
-    if (failed || region_num > 7 || new_region < NO_REGION)
+    if (failed || region_num > 9 || new_region < NO_REGION)
         return;
 
     struct fpage * page = NULL;
