@@ -14,8 +14,9 @@
 //   swift utility/sprites/maptiles.swift seed <region> <kind> <out.png> [soft]
 //       a 1024 x 1024 picture of the region's ground of one kind, for Draw Things; soft blurs it,
 //       so Draw Things paints the ground rather than copying the pixels' pattern
-//   swift utility/sprites/maptiles.swift seamless <in.png> <out.png>
-//       a painted texture made to join itself at its edges
+//   swift utility/sprites/maptiles.swift seamless <in.png> <out.png> [band]
+//       a painted texture made to join itself at its edges, cross-fading a band that wide (256
+//       unless given; narrower for busy textures like stones, where the fade shows as a blur)
 //   swift utility/sprites/maptiles.swift underlay <top.png> <under.png> <out.png> [lo] [hi]
 //       top over under, where top's dark pixels (brightness lo and below, 12 unless given) show
 //       under and its bright ones (hi and above, 45) cover it: long grass's blades over grass
@@ -25,6 +26,10 @@
 //   swift utility/sprites/maptiles.swift shrink <in.png> <out.png> <times>
 //       a seamless texture made times smaller and tiled times x times, so its detail (cobbles,
 //       say) is smaller on the map
+//   swift utility/sprites/maptiles.swift tiles <region> <set>
+//       how often the region's map uses each tile of one of its sets, most used first
+//   swift utility/sprites/maptiles.swift tileat <region> <tx> <ty> <tw> <th>
+//       the set and tile number of each world tile in an area
 //   swift utility/sprites/maptiles.swift preview <region> <tx> <ty> <tw> <th> <out.png> [original.png]
 //       tw x th tiles from tile (tx, ty) of the world at 8 times the size, with the painted
 //       ground from art/painted/map/<kind>.png; and the same place as the game draws it
@@ -173,6 +178,19 @@ extension World {
 
 // MARK: modes
 
+/// how often each tile of one set is used in the region
+func tiles(_ region: Int, _ set: Int) {
+    let w = World(region)
+    guard let slot = w.setNumbers.firstIndex(of: set) else { fatalError("set \(set) isn't in region \(region)") }
+    var n = [Int](repeating: 0, count: 64)
+    // two regions share each map file, one in each half
+    for ys in 0 ..< 32 { for xs in (region & 1) * 64 ..< (region & 1) * 64 + 64 {
+        let s = Int(w.map[xs + (ys << 7)])
+        for i in 0 ..< 128 { let t = Int(w.sector[(s << 7) + i]); if t >> 6 == slot { n[t & 63] += 1 } }
+    } }
+    for t in n.indices.sorted(by: { n[$0] > n[$1] }) where n[t] > 0 { print(t, n[t]) }
+}
+
 func overview(_ region: Int, _ out: String) {
     let w = World(region)
     let tw = 1024, th = 256   // the region in tiles
@@ -274,10 +292,10 @@ func seed(_ region: Int, _ kind: String, _ out: String, soft: Bool = false) {
     print("from world tile (\((x0 / TW) + best.0), \((y0 / TH) + best.1))")
 }
 
-/// the painting at 1280 x 1280, its last 256 columns faded into its first and then the same for
-/// rows: 1024 x 1024 that joins itself at its edges with no seam anywhere
-func seamless(_ inp: String, _ out: String) {
-    let n = 1024, k = 256, m = n + k
+/// the painting at (1024 + k) square, its last k columns faded into its first and then the same
+/// for rows: 1024 x 1024 that joins itself at its edges with no seam anywhere
+func seamless(_ inp: String, _ out: String, _ k: Int = 256) {
+    let n = 1024, m = n + k
     let a = pixels(load(inp), m, m)
     func fade(_ i: Int) -> Double {
         let t = Double(i) / Double(k)
@@ -522,12 +540,19 @@ switch a.count > 1 ? a[1] : "" {
 case "overview": overview(Int(a[2])!, a[3])
 case "colours": colours(Int(a[2])!)
 case "seed": seed(Int(a[2])!, a[3], a[4], soft: a.count > 5 && a[5] == "soft")
-case "seamless": seamless(a[2], a[3])
+case "seamless": seamless(a[2], a[3], a.count > 4 ? Int(a[4])! : 256)
 case "underlay":
     underlay(a[2], a[3], a[4], a.count > 5 ? Double(a[5])! : 12, a.count > 6 ? Double(a[6])! : 45)
 case "calm":
     calm(a[2], a[3], a.count > 4 ? Double(a[4])! : 0.25, a.count > 5 ? Double(a[5])! : 0.6, a.count > 6 ? a[6] : nil)
 case "shrink": shrink(a[2], a[3], Int(a[4])!)
+case "tiles": tiles(Int(a[2])!, Int(a[3])!)
+case "tileat":
+    // the tile numbers (set slot, tile) over an area of world tiles
+    let w = World(Int(a[2])!), x0 = Int(a[3])!, y0 = Int(a[4])!
+    for y in y0 ..< y0 + Int(a[6])! {
+        print((x0 ..< x0 + Int(a[5])!).map { x in let t = w.tile(x, y); return "\(w.setNumbers[t >> 6]):\(t & 63)" }.joined(separator: " "))
+    }
 case "preview":
     preview(Int(a[2])!, Int(a[3])!, Int(a[4])!, Int(a[5])!, Int(a[6])!, a[7], a.count > 8 ? a[8] : nil)
 default: print("usage: see the top of utility/sprites/maptiles.swift")

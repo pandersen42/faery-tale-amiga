@@ -19,7 +19,10 @@
 # texture is the blades laid over the grass texture (maptiles.swift underlay), made again here
 # every time, so it follows whichever grass is in art/painted/map/.
 #
-# From the repo root:   sh utility/sprites/paintmap.sh [region] [seed] [plain] [kind...]
+# The seed comes from the region given, so paint each kind with a region it's in: snow 0,
+# swamp 2, desert 4, stones and lava 6, the rest 5.
+#
+# From the repo root:   sh utility/sprites/paintmap.sh [region] [seed] [mode] [kind...]
 set -e
 region=${1:-5}
 seed=${2:-1987}
@@ -62,21 +65,40 @@ PROMPT
 Repaint this pixel-art game ground as a detailed hand-painted texture of $what, seen straight down from above, in a rich painted fantasy storybook style: soft natural shading and fine painted detail, no pixels, no hard outlines. Keep the same colours and the same overall pattern. The texture fills the whole picture evenly from edge to edge, with nothing standing out, no objects, no horizon, no shadows of things, no text.
 PROMPT
     fi
-    [ -f "$s" ] || "$dir/maptiles" seed "$region" "$kind" "$s"
+    if [ ! -f "$s" ]; then
+        "$dir/maptiles" seed "$region" "$kind" "$s"
+        # plain, soft and felt start from one flat colour: the ground's average
+        [ "$mode" = copy ] || "$dir/maptiles" calm "$s" "$s" 0 0
+    fi
     if [ ! -f "$out" ]; then
         ${PAINT:-python3 -I utility/sprites/drawthings.py} "$s" "$out" "$dir/prompt" "$seed" 1024 < /dev/null
     fi
     [ "$kind" = longgrass ] && tex=${tex%.png}-blades.png
-    "$dir/maptiles" seamless "$out" "$tex"
+    # a busy texture (stones) shows a wide cross-fade as a blur, so its band is narrow
+    band=256; [ "$kind" = stones ] && band=48
+    "$dir/maptiles" seamless "$out" "$tex" $band
     # Draw Things paints water with strong swirls and glints; this keeps them faint
     [ "$kind" = water ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.9
     # soft grass comes out light and in wide arcs; fainter arcs, in a muted green that suits the
     # game's dark shadows
     [ "$kind" = grass ] && [ "$mode" = soft ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.7 4a8431
-    # felt comes out flat with a faint grain and shades from top to bottom: even, grain stronger
-    [ "$kind" = grass ] && [ "$mode" = felt ] && "$dir/maptiles" calm "$tex" "$tex" 0.2 3.5 4a8431
+    # felt comes out flat with a faint grain and shades from top to bottom: even, grain stronger,
+    # in a colour that suits the game (a muted green; the swamp's mud)
+    if [ "$mode" = felt ]; then
+        [ "$kind" = grass ] && "$dir/maptiles" calm "$tex" "$tex" 0.2 3.5 4a8431
+        [ "$kind" = swamp ] && "$dir/maptiles" calm "$tex" "$tex" 0.2 3.5 18181f
+    fi
     # cobbles painted at 1024 are as big as a person on the map; half that fits the houses
     [ "$kind" = road ] && "$dir/maptiles" shrink "$tex" "$tex" 2
+    # the desert's big dunes faint, the swamp's wet glints faint, the stones the game's blue-grey,
+    # the lava redder, each in the average colour of its tiles
+    if [ "$mode" = copy ]; then
+        [ "$kind" = desert ] && "$dir/maptiles" calm "$tex" "$tex" 0.25 0.5 f3b964
+        [ "$kind" = swamp ] && "$dir/maptiles" calm "$tex" "$tex" 0.5 0.3 18181f
+        [ "$kind" = stones ] && "$dir/maptiles" calm "$tex" "$tex" 1 1 3a3a48
+        # lava: less of its black rock, so it reads as molten
+        [ "$kind" = lava ] && "$dir/maptiles" calm "$tex" "$tex" 0.6 0.8 d84010
+    fi
 done <<'KINDS'
 grass|short green meadow grass, a lawn of small blades
 longgrass|tall thick dark green grass in tufts, long blades
@@ -85,6 +107,11 @@ sand|pale golden sand, fine and slightly rippled
 field|a farm field of brown ploughed soil in straight rows with small green crop plants along each row
 path|a pale beaten dirt path of dry packed earth
 road|an old road of rounded brown and orange cobblestones fitted closely together
+snow|deep soft snow, white with pale blue shadows in gentle drifts
+swamp|dark wet swamp mud, nearly black, with a few tiny green specks of moss
+desert|golden orange desert sand in fine wind ripples and soft low dunes
+stones|barren rocky ground of grey stones and pebbles packed closely together with dark gaps
+lava|glowing molten lava, bright red and orange, with yellow-hot cracks and patches of black cooled rock
 KINDS
 b=art/painted/map/longgrass-blades.png
 [ -f "$b" ] && "$dir/maptiles" underlay "$b" art/painted/map/grass.png art/painted/map/longgrass.png

@@ -5,6 +5,8 @@
 # the shadows of the town's buildings and walls (set 400 is forest, where this green is leaves):
 # a kind written a>b is drawn with b's texture, as much darker as a's colour is darker than b's
 360 004400 shadow>grass
+280 004400 shadow>grass
+480 004400 shadow>grass
 # the green and the speckles of long grass; a lone speckle in grass becomes grass
 320:42-60 004400 longgrass
 320:42-60 00bb00 longgrass
@@ -45,3 +47,44 @@
 240:17-25,31,32 ffcc77 field
 240:17-25,31,32 ee9966 field
 240:17-25,31,32 ddbb88 field
+# snow: the snowfields of set 560 (tiles 55-59; the rest of the set is mountains in the same
+# colours) and the snow patches of set 520
+560:55-59 ffffff snow
+560:55-59 bbddff snow
+560:55-59 77bbff snow
+560:55-59 3377ff snow
+520:18-27 ffffff snow
+520:18-27 bbddff snow
+520:18-27 77bbff snow
+520:18-27 3377ff snow
+# the swamp: black mud and its moss flecks (in pairs, so they aren't lone specks; in the grass
+# they become grass with the grass round them), and its darker grass
+520:0-17 222233 swamp
+520:0-17 000000 swamp
+520:0-17 004400 shadow>grass
+520:0-17 00bb00 swamp
+520:0-17 66ff66 swamp
+# desert sand, more orange than the river banks, with its dunes; in set 520 these colours are
+# only ever sand, round the cacti and shrubs too
+520 eeaa55 desert
+520 ffcc77 desert
+520 eebb66 desert
+600:60-63 eeaa55 desert
+600:60-63 ffcc77 desert
+600:60-63 eebb66 desert
+# the grey stony ground of the desert's and volcano's wastes
+600:55-59 444455 stones
+600:55-59 222233 stones
+600:55-59 000000 stones
+600:55-59 888899 stones
+# lava, and the stony ground round it (tiles 48-63 of set 640 are only lava and rock; the rest
+# of the set is dark walls in the same greys)
+640:48-63 444455 stones
+640:48-63 222233 stones
+640:48-63 000000 stones
+640:48-63 888899 stones
+640 cc0000 lava
+640 ff5500 lava
+640 ff8822 lava
+640 ffaa00 lava
+640 ffff66 lava
