@@ -20,7 +20,7 @@
 # every time, so it follows whichever grass is in art/painted/map/.
 #
 # The seed comes from the region given, so paint each kind with a region it's in: snow 0,
-# swamp 2, desert 4, stones and lava 6, planks 8, cavefloor 9, the rest 5.
+# swamp 2, desert 4, stones and lava 6, planks and the other indoor floors 8, cavefloor 9, the rest 5.
 #
 # From the repo root:   sh utility/sprites/paintmap.sh [region] [seed] [mode] [kind...]
 set -e
@@ -89,6 +89,13 @@ PROMPT
         [ "$kind" = swamp ] && "$dir/maptiles" calm "$tex" "$tex" 0.2 3.5 18181f
         [ "$kind" = cavefloor ] && "$dir/maptiles" calm "$tex" "$tex" 0.2 3.5 333333
     fi
+    # the tiled floors come out with glowing veins, glare and slab seams: faint, in the colours of
+    # the tiles they fill
+    if [ "$mode" = plain ]; then
+        [ "$kind" = greenmarble ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.3 009a00
+        [ "$kind" = bluemarble ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.3 1a3bee
+        [ "$kind" = sandstone ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.3 f6bb66
+    fi
     # cobbles painted at 1024 are as big as a person on the map; half that fits the houses
     [ "$kind" = road ] && "$dir/maptiles" shrink "$tex" "$tex" 2
     # the desert's big dunes faint, the swamp's wet glints faint, the stones the game's blue-grey,
@@ -115,6 +122,9 @@ stones|barren rocky ground of grey stones and pebbles packed closely together wi
 lava|glowing molten lava, bright red and orange, with yellow-hot cracks and patches of black cooled rock
 planks|a wooden floor of long narrow planks laid diagonally, warm orange-brown wood with fine grain
 cavefloor|the rough dark grey stone floor of a cave, uneven matte rock and packed grit with scattered small pebbles, evenly lit, no circles, no swirls, no stars
+greenmarble|a polished dark green marble floor, deep green with soft lighter green clouding and the faintest fine veins
+bluemarble|a polished blue marble floor, rich royal blue with soft lighter blue clouding
+sandstone|a smooth worn sandstone floor, warm pale tan stone with a fine sandy grain and faint soft mottling
 KINDS
 b=art/painted/map/longgrass-blades.png
 [ -f "$b" ] && "$dir/maptiles" underlay "$b" art/painted/map/grass.png art/painted/map/longgrass.png

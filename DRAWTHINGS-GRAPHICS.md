@@ -19,7 +19,7 @@ under way and its other parts still to plan.
 | The ending picture, its words set in Apple Chancery; the painting follows the sky as the game darkens it (`follows_palette` in `hires.c`). `./fta -ending` plays it at once | `winpic` | `ending.swift` |
 | The raft, and the swan's resting frame | `shape_4_Raft` | `paintmounts.sh` |
 | The dragon: frames 0–2 (it only moves its head a pixel or two) share one painting; falling and dead are their own | `shape_10_Dragon` | `paintdragon.sh` |
-| The map's ground, way A below: outdoors grass, long grass, water, river sand, crop fields, dirt paths, the cobbled road, the towns' building shadows, snow, the swamp, desert sand, the grey stony wastes and lava; indoors the wooden plank floors and the cave floors. Painted under the map with `./fta -paintedmap` | tile sets 320, 200, 240, 280, 360, 480, 520, 560, 600, 640, 680, 720, 760, 800 | `paintmap.c`, `paintmap.sh`, `maptiles.swift`, `mapkinds.txt` |
+| The map's ground, way A below: outdoors grass, long grass, water, river sand, crop fields, dirt paths, the cobbled road, the towns' building shadows, snow, the swamp, desert sand, the grey stony wastes and lava; indoors the wooden plank floors, the cave floors, green and blue marble and sandstone. Painted under the map with `./fta -paintedmap` | tile sets 320, 200, 240, 280, 360, 480, 520, 560, 600, 640, 680, 720, 760, 800 | `paintmap.c`, `paintmap.sh`, `maptiles.swift`, `mapkinds.txt` |
 
 (The letters of the book and the status bar are set in Mac fonts, not painted.)
 
@@ -34,7 +34,7 @@ The raft and the dragon are checked only in their paintings (`art/painted/mounts
 `art/painted/enemies/preview-10.png`), not yet in the game: they load only near them. The map's
 ground is checked in the game in every outdoor region it covers: Tambry by day and at night, the
 river and fields south of it, the desert, the Plain of Grief and its lava, the great Bog and the
-Mountains of Frost; indoors in the friendly inn by Tambry and the troll cave.
+Mountains of Frost; indoors in the friendly inn by Tambry, the troll cave and a sandstone-floored house in Tambry. Green and blue marble are checked only in their previews (`preview-greenmarble.png`, `preview-bluemarble.png`): the main castle's hall and the void past the stargate are slow to reach.
 
 ## The map
 
@@ -145,15 +145,16 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
   | shadows | `shadow>grass` in sets 280, 360 and 480, and the swamp's dark grass in set 520 |
   | planks | `plain`: long diagonal planks of warm orange-brown wood, as the tiles have them. Only the floor tiles (680:46–49, 55, 60, 61; 800:43–45; 720:4–5), since the same browns make the walls, stairs and furniture; the walls' shadows on them are `shadow>planks`. The tables' tiles (680:57–59) draw their tops in the floor's colours, so they're left as they were: each table stands on a patch of the old hatched floor, like a rug |
   | cave floor | `felt`, made the floor's dark grey with its grain stronger. `plain` gave a swirling starfield, then big cartoon boulders with outlines |
+  | green marble, blue marble, sandstone | `plain`, calmed hard into the tiles' colours: the marbles came out with glowing lightning veins and glare, the sandstone with big slab seams. These floors are tiled designs, so only their fill colours are painted (green marble 007700 and 00bb00, blue marble 3377ff and 0000dd, sandstone ffcc77 and eeaa55): each tile's grid lines, veins, sparkles and flecks stay as they were. The grey slab tiles (680:38, 720:15, 800:25) turned out to be the blocks the walls are built of, so they stay as they are; their painting is kept in `raw/greystone-plain-1987.png` |
 
 - **Offline:** `maptiles.swift preview` draws any part of the map with the painted ground
   (`art/painted/map/preview-river.png`, `preview-snow.png`, `preview-desert.png`,
   `preview-stones.png`, `preview-lava.png`, `preview-swamp.png`, `preview-planks.png`,
-  `preview-cave.png`); `overview`, `colours`,
+  `preview-cave.png`, `preview-greenmarble.png`, `preview-bluemarble.png`, `preview-sandstone.png`); `overview`, `colours`,
   `tiles` and `tileat` help sort new regions.
 - **Next:**
-  - The other indoor floors: stone, marble and tiled floors, and carpets (680, 800, 840). The
-    void's coloured squares (840) stay as they are.
+  - The carpets and rugs (800:41, 46, 47 and the blue ones) are patterns of their own, for way C.
+    The void's starfield, its red squares and the blue brick tiles stay as they are.
   - Not needed: the towns' cobbles (sets 280, 440). Set 280's commonest tiles are flagstones
     and battlement tops, and 440's cobbles are rare.
   - Once all the ground is painted, `-paintedmap` could become the default.
@@ -172,6 +173,6 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
 | **Mountains and cliffs:** brown, grey and snowy | 200, 600, 560 | B | |
 | **Building exteriors:** stone walls, towers, roofs, doors, bridges, sandstone and crystal buildings, ruins | 360, 280, 480, 440, 640 | B | |
 | **Farm things:** fences, gates, the well, the jetty | 240 | B or C | |
-| **Interiors, walls and floors:** stone, wood panelling, sandstone, marble, tiled floors | 680, 800, 840 | A for floors, B for walls | the plank floors |
+| **Interiors, walls and floors:** stone, wood panelling, sandstone, marble, tiled floors | 680, 800, 840 | A for floors, B for walls | the plank, marble and sandstone floors |
 | **Interiors, furnishings:** tables, beds, chairs, chests, rugs, the throne, shelves, the fireplace | 680, 720, 800 | C | |
 | **Caves and dungeons:** cave walls and floors, crystals, the starry void | 760, 840 | A for floors, B for walls | the cave floors |

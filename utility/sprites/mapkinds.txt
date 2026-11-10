@@ -111,3 +111,23 @@
 720:4-5 ee9966 planks
 # cave floors (the rock round them is in other greys)
 760 333333 cavefloor
+# tiled indoor floors: only their fill colours, so the grid lines, veins and sparkles stay
+# green marble squares (the shack's, the palace's)
+800:6,13,14,16-19,28,41 007700 greenmarble
+800:6,13,14,16-19,28,41 00bb00 greenmarble
+720:20 007700 greenmarble
+720:20 00bb00 greenmarble
+840:22,23,31-35 007700 greenmarble
+840:22,23,31-35 00bb00 greenmarble
+# blue marble with dark veins
+840:37-44 3377ff bluemarble
+840:37-44 0000dd bluemarble
+720:38,39 3377ff bluemarble
+720:38,39 0000dd bluemarble
+# tan sandstone floors, and the squares of 840:0-2 (their grid lines are bb6633)
+800:37-40 ffcc77 sandstone
+800:37-40 eeaa55 sandstone
+720:14,21,22 ffcc77 sandstone
+720:14,21,22 eeaa55 sandstone
+840:0-2 ffcc77 sandstone
+840:0-2 eeaa55 sandstone
