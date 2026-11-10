@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "xbr.h"
+#include "paintmap.h"
 #include "hires.h"
 #include <time.h>
 
@@ -327,6 +328,7 @@ static SDL_Texture * smooth_frame(int vnum, SDL_Surface * s, const SDL_Rect * sr
 
     xbr2x(sv->rgb, w, h, sv->x2);
     xbr2x(sv->x2, w * 2, h * 2, sv->x4);
+    paintmap_compose(s, sr, sv->x4, 4);
     SDL_UpdateTexture(sv->tex, NULL, sv->x4, w * 4 * sizeof(uint32_t));
     return sv->tex;
 }
@@ -925,7 +927,7 @@ BOOL unpack_png(char * filename, struct BitMap * bitmap, int16_t wx, int16_t y)
 
     SDL_Rect dest = {wx * 8, y, 0x7fff, 0x7fff};
     sdl_blitsurface8(img, NULL, bitmap->Surface, &dest);
-    hires_page_load(filename, bitmap, wx * 8, y, img->w, img->h);
+    hires_page_load(filename, bitmap, wx * 8, y, img->w, img->h, img->format->palette);
 
 #if DEBUG_WINDOW        // test code to see image
     SDL_Texture * ttex = SDL_CreateTextureFromSurface(sdl_debug_renderer, img);

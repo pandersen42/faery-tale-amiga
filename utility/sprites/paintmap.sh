@@ -1,0 +1,94 @@
+#!/bin/sh
+# paintmap.sh - paint the map's ground textures with Draw Things (way A in DRAWTHINGS-GRAPHICS.md)
+#
+# For each kind of ground in mapkinds.txt: a seed of that ground from the region
+# (art/seeds/map/<kind>.png), a painting (art/painted/map/raw/<kind>-<seed>.png, skipped if
+# there), and the painting made to join itself at its edges (art/painted/map/<kind>.png), which
+# maptiles.swift preview uses; then copies them and the kinds list into assets/hires/map/ for the
+# game's painted ground (paintmap.c, ./fta -paintedmap).
+#
+# With "plain", Draw Things invents the ground instead, from a seed of one flat colour
+# (art/seeds/map/plain/<kind>.png): paintings in raw/<kind>-plain-<seed>.png and textures in
+# art/painted/map/plain/, to compare with the others (maptiles.swift preview, MAPTEX=...). Copy the
+# better one to art/painted/map/<kind>.png. With "soft" the same, asking for soft brush dabs with no
+# lines or squiggles (raw/<kind>-soft-<seed>.png, art/painted/map/soft/). With "felt", wool felt
+# in the seed's colour, a fine even grain rather than a picture of the ground (raw/<kind>-felt-
+# <seed>.png, art/painted/map/felt/): the grass in use, made a muted green with its grain stronger. Kinds named after it are the only ones painted.
+#
+# Long grass is painted as blades (longgrass-blades.png) whose dark gaps would show black; its
+# texture is the blades laid over the grass texture (maptiles.swift underlay), made again here
+# every time, so it follows whichever grass is in art/painted/map/.
+#
+# From the repo root:   sh utility/sprites/paintmap.sh [region] [seed] [plain] [kind...]
+set -e
+region=${1:-5}
+seed=${2:-1987}
+mode=${3:-copy}
+[ $# -gt 3 ] && shift 3 && only=" $* "
+dir=$(mktemp -d)
+swiftc -O utility/sprites/maptiles.swift -o "$dir/maptiles"
+mkdir -p art/seeds/map art/painted/map/raw
+while IFS='|' read -r kind what; do
+    case "${only:- $kind }" in *" $kind "*) ;; *) continue ;; esac
+    if [ "$mode" = felt ]; then
+        s=art/seeds/map/plain/$kind.png
+        out=art/painted/map/raw/$kind-felt-$seed.png
+        tex=art/painted/map/felt/$kind.png
+        mkdir -p art/painted/map/felt
+        cat > "$dir/prompt" <<PROMPT
+Make this a seamless close-up photo texture of plain wool felt fabric, seen straight down from directly above, filling the whole picture evenly from edge to edge, in the main colour of this picture. Soft matte surface of fine matted fibres with a very fine, even fuzzy grain and only the gentlest variation in shade. Flat even lighting. No pattern, no lines, no seams, no stitches, no folds, no wrinkles, no edges, no objects, no text.
+PROMPT
+    elif [ "$mode" = soft ]; then
+        s=art/seeds/map/plain/$kind.png
+        out=art/painted/map/raw/$kind-soft-$seed.png
+        tex=art/painted/map/soft/$kind.png
+        mkdir -p art/painted/map/soft
+        cat > "$dir/prompt" <<PROMPT
+Paint a seamless texture of $what seen straight down from directly above, filling the whole picture evenly from edge to edge, in the main colour of this picture. Painted with soft broad brush strokes: a gentle mottled mix of slightly lighter and slightly darker shades, with the small detail only hinted at by soft dabs of colour. No lines, no outlines, no curls, no squiggles, no veins, no repeating pattern, no objects, no flowers, no horizon, no perspective, no text.
+PROMPT
+    elif [ "$mode" = plain ]; then
+        s=art/seeds/map/plain/$kind.png
+        out=art/painted/map/raw/$kind-plain-$seed.png
+        tex=art/painted/map/plain/$kind.png
+        mkdir -p art/painted/map/plain
+        cat > "$dir/prompt" <<PROMPT
+Paint a seamless ground texture of $what, seen straight down from directly above, filling the whole picture evenly from edge to edge, in the main colour of this picture. A rich hand-painted fantasy storybook style with soft natural shading and fine painted detail, small even detail all over, nothing large standing out, no objects, no horizon, no perspective, no shadows of things, no text.
+PROMPT
+    else
+        s=art/seeds/map/$kind.png
+        out=art/painted/map/raw/$kind-$seed.png
+        tex=art/painted/map/$kind.png
+        cat > "$dir/prompt" <<PROMPT
+Repaint this pixel-art game ground as a detailed hand-painted texture of $what, seen straight down from above, in a rich painted fantasy storybook style: soft natural shading and fine painted detail, no pixels, no hard outlines. Keep the same colours and the same overall pattern. The texture fills the whole picture evenly from edge to edge, with nothing standing out, no objects, no horizon, no shadows of things, no text.
+PROMPT
+    fi
+    [ -f "$s" ] || "$dir/maptiles" seed "$region" "$kind" "$s"
+    if [ ! -f "$out" ]; then
+        ${PAINT:-python3 -I utility/sprites/drawthings.py} "$s" "$out" "$dir/prompt" "$seed" 1024 < /dev/null
+    fi
+    [ "$kind" = longgrass ] && tex=${tex%.png}-blades.png
+    "$dir/maptiles" seamless "$out" "$tex"
+    # Draw Things paints water with strong swirls and glints; this keeps them faint
+    [ "$kind" = water ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.9
+    # soft grass comes out light and in wide arcs; fainter arcs, in a muted green that suits the
+    # game's dark shadows
+    [ "$kind" = grass ] && [ "$mode" = soft ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.7 4a8431
+    # felt comes out flat with a faint grain and shades from top to bottom: even, grain stronger
+    [ "$kind" = grass ] && [ "$mode" = felt ] && "$dir/maptiles" calm "$tex" "$tex" 0.2 3.5 4a8431
+    # cobbles painted at 1024 are as big as a person on the map; half that fits the houses
+    [ "$kind" = road ] && "$dir/maptiles" shrink "$tex" "$tex" 2
+done <<'KINDS'
+grass|short green meadow grass, a lawn of small blades
+longgrass|tall thick dark green grass in tufts, long blades
+water|deep blue water with gentle ripples and small light glints
+sand|pale golden sand, fine and slightly rippled
+field|a farm field of brown ploughed soil in straight rows with small green crop plants along each row
+path|a pale beaten dirt path of dry packed earth
+road|an old road of rounded brown and orange cobblestones fitted closely together
+KINDS
+b=art/painted/map/longgrass-blades.png
+[ -f "$b" ] && "$dir/maptiles" underlay "$b" art/painted/map/grass.png art/painted/map/longgrass.png
+mkdir -p assets/hires/map
+for f in art/painted/map/*.png; do case "$f" in */preview-* | *-blades.png) continue ;; esac; sips -Z 1024 "$f" --out "assets/hires/map/$(basename "$f")" > /dev/null; done
+cp utility/sprites/mapkinds.txt assets/hires/map/kinds.txt
+rm -r "$dir"

@@ -1,0 +1,534 @@
+// maptiles.swift - a trial of painted ground for the map (way A in DRAWTHINGS-GRAPHICS.md)
+//
+// The map is made of 16 x 32 tiles. Each pixel of a tile is sorted by its colour into a kind
+// of ground (grass, road, water, sand...) or into "keep" (walls, roofs, trees: anything that
+// isn't ground). Draw Things paints each kind once as a large texture; the preview fills every
+// ground pixel of the map from its kind's texture at that pixel's place in the world, so
+// neighbouring tiles carry on from each other, and blends where one kind meets another. The
+// "keep" pixels stay as they are, smoothed.
+//
+//   swift utility/sprites/maptiles.swift overview <region> <out.png>
+//       the whole region, an eighth of the size, with a grid every 8 sectors
+//   swift utility/sprites/maptiles.swift colours <region>
+//       the colours the region's tiles use, most used first, with the kind each is sorted into
+//   swift utility/sprites/maptiles.swift seed <region> <kind> <out.png> [soft]
+//       a 1024 x 1024 picture of the region's ground of one kind, for Draw Things; soft blurs it,
+//       so Draw Things paints the ground rather than copying the pixels' pattern
+//   swift utility/sprites/maptiles.swift seamless <in.png> <out.png>
+//       a painted texture made to join itself at its edges
+//   swift utility/sprites/maptiles.swift underlay <top.png> <under.png> <out.png> [lo] [hi]
+//       top over under, where top's dark pixels (brightness lo and below, 12 unless given) show
+//       under and its bright ones (hi and above, 45) cover it: long grass's blades over grass
+//   swift utility/sprites/maptiles.swift calm <in.png> <out.png> [broad] [fine] [like]
+//       a texture with its large shapes (swirls, ripples) kept at broad of their strength (0.25
+//       unless given) and its small detail at fine (0.6); with like (a picture, or a colour as rrggbb), in its average colour
+//   swift utility/sprites/maptiles.swift shrink <in.png> <out.png> <times>
+//       a seamless texture made times smaller and tiled times x times, so its detail (cobbles,
+//       say) is smaller on the map
+//   swift utility/sprites/maptiles.swift preview <region> <tx> <ty> <tw> <th> <out.png> [original.png]
+//       tw x th tiles from tile (tx, ty) of the world at 8 times the size, with the painted
+//       ground from art/painted/map/<kind>.png; and the same place as the game draws it
+//
+// From the repo root. Regions are numbered as file_index in fmain.c (5 is Bay/City/Farms).
+import CoreGraphics
+import Foundation
+import ImageIO
+import UniformTypeIdentifiers
+
+// file_index in fmain.c: the four tile sets, the sectors and the region map
+let regions: [Int: ([Int], Int, Int)] = [
+    0: ([320, 480, 520, 560], 32, 160), 1: ([320, 360, 400, 440], 32, 160),
+    2: ([320, 360, 520, 560], 32, 168), 3: ([320, 360, 400, 440], 32, 168),
+    4: ([320, 480, 520, 600], 32, 176), 5: ([320, 280, 240, 200], 32, 176),
+    6: ([320, 640, 520, 600], 32, 184), 7: ([320, 280, 240, 200], 32, 184),
+]
+let Z = 8          // the preview's scale
+let TW = 16, TH = 32
+
+func load(_ path: String) -> CGImage {
+    guard let src = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil),
+          let img = CGImageSourceCreateImageAtIndex(src, 0, nil)
+    else { fatalError("can't read \(path)") }
+    return img
+}
+
+func save(_ img: CGImage, _ path: String) {
+    try? FileManager.default.createDirectory(
+        at: URL(fileURLWithPath: path).deletingLastPathComponent(), withIntermediateDirectories: true)
+    guard let dst = CGImageDestinationCreateWithURL(
+        URL(fileURLWithPath: path) as CFURL, UTType.png.identifier as CFString, 1, nil)
+    else { fatalError("can't write \(path)") }
+    CGImageDestinationAddImage(dst, img, nil)
+    CGImageDestinationFinalize(dst)
+    print("wrote \(path) (\(img.width) x \(img.height))")
+}
+
+/// RGBA, top row first
+func pixels(_ img: CGImage, _ w: Int? = nil, _ h: Int? = nil) -> [UInt8] {
+    let w = w ?? img.width, h = h ?? img.height
+    var px = [UInt8](repeating: 0, count: w * h * 4)
+    let c = CGContext(data: &px, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                      space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    c.interpolationQuality = .high
+    c.draw(img, in: CGRect(x: 0, y: 0, width: w, height: h))
+    return px
+}
+
+func image(_ px: [UInt8], _ w: Int, _ h: Int) -> CGImage {
+    var px = px
+    let c = CGContext(data: &px, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                      space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    return c.makeImage()!
+}
+
+func bytes(_ path: String) -> [UInt8] {
+    guard let d = FileManager.default.contents(atPath: path) else { fatalError("can't read \(path)") }
+    return [UInt8](d)
+}
+
+// MARK: the world
+
+struct World {
+    let sets: [[UInt8]]   // four tile sets, RGBA, 16 x 2048 each
+    let sector: [UInt8]   // 256 sectors of 16 x 8 tiles
+    let map: [UInt8]      // 128 x 32 sectors
+    let yreg: Int
+    let setNumbers: [Int]
+
+    init(_ region: Int) {
+        let (images, sec, reg) = regions[region]!
+        setNumbers = images
+        sets = images.map { n in
+            let img = load(String(format: "assets/image_%03d.png", n))
+            // only the top 2048 rows belong to the set
+            let full = pixels(img)
+            return Array(full[0 ..< TW * 64 * TH * 4])
+        }
+        sector = bytes(String(format: "assets/sector_%03d.bin", sec))
+        map = bytes(String(format: "assets/map_%03d.bin", reg))
+        yreg = (region >> 1) << 5
+    }
+
+    /// the tile at world tile (x, y), as genmini in fsubs.c finds it
+    func tile(_ x: Int, _ y: Int) -> Int {
+        let xs = (x >> 4) & 127
+        let ys = min(max((y >> 3) - yreg, 0), 31)
+        let s = Int(map[(xs + (ys << 7)) & 0xfff])
+        return Int(sector[(s << 7) + ((y & 7) << 4) + (x & 15)])
+    }
+
+    /// the colour of world pixel (x, y)
+    func rgb(_ x: Int, _ y: Int) -> (UInt8, UInt8, UInt8) {
+        let t = tile(x / TW, y / TH)
+        return rgb(t, x, y)
+    }
+
+    /// the colour of tile t at world pixel (x, y)
+    func rgb(_ t: Int, _ x: Int, _ y: Int) -> (UInt8, UInt8, UInt8) {
+        let set = sets[t >> 6]
+        let o = (((t & 63) * TH + y % TH) * TW + x % TW) * 4
+        return (set[o], set[o + 1], set[o + 2])
+    }
+}
+
+func key(_ c: (UInt8, UInt8, UInt8)) -> Int { Int(c.0) << 16 | Int(c.1) << 8 | Int(c.2) }
+func hex(_ k: Int) -> String { String(format: "%06x", k) }
+
+// MARK: kinds of ground
+
+/// the kinds of ground, from utility/sprites/mapkinds.txt: lines of "<set>[:<tiles>] <colour> <kind>",
+/// where set 0 means any set and tiles is a list like 2-5,17; the most particular line wins. A
+/// colour not listed is kept as it is.
+let kindsFile = "utility/sprites/mapkinds.txt"
+func kkey(_ set: Int, _ tile: Int, _ c: Int) -> Int { set << 40 | (tile + 1) << 32 | c }
+func kinds(_ region: Int) -> [Int: String] {
+    var out: [Int: String] = [:]
+    guard let text = try? String(contentsOfFile: kindsFile, encoding: .utf8) else { return out }
+    for line in text.split(separator: "\n") {
+        let f = line.split(separator: " ", omittingEmptySubsequences: true).map(String.init)
+        guard f.count >= 3, !f[0].hasPrefix("#") else { continue }
+        let st = f[0].split(separator: ":").map(String.init)
+        let set = Int(st[0])!, c = Int(f[1], radix: 16)!
+        if st.count == 1 { out[kkey(set, -1, c)] = f[2]; continue }
+        for part in st[1].split(separator: ",") {
+            let r = part.split(separator: "-").map { Int($0)! }
+            for t in r[0] ... (r.count > 1 ? r[1] : r[0]) { out[kkey(set, t, c)] = f[2] }
+        }
+    }
+    return out
+}
+func kind(_ k: [Int: String], _ set: Int, _ tile: Int, _ c: Int) -> String? {
+    k[kkey(set, tile, c)] ?? k[kkey(set, -1, c)] ?? k[kkey(0, -1, c)]
+}
+
+extension World {
+    /// the kind of ground at world pixel (x, y), or nil
+    func kind(_ k: [Int: String], _ x: Int, _ y: Int) -> String? {
+        let t = tile(x / TW, y / TH)
+        return maptiles.kind(k, setNumbers[t >> 6], t & 63, key(rgb(t, x, y)))
+    }
+}
+
+// MARK: modes
+
+func overview(_ region: Int, _ out: String) {
+    let w = World(region)
+    let tw = 1024, th = 256   // the region in tiles
+    let y0 = w.yreg * 8
+    let W = tw * TW / 8, H = th * TH / 8
+    var px = [UInt8](repeating: 255, count: W * H * 4)
+    for y in 0 ..< H {
+        for x in 0 ..< W {
+            let wx = (64 * 16 * TW * (region & 1)) + x * 8 + 4
+            let c = w.rgb(wx, (y0 * TH) + y * 8 + 4)
+            let o = (y * W + x) * 4
+            let grid = (x % (16 * TW) == 0) || (y % (8 * TH) == 0)
+            px[o] = grid ? 255 : c.0; px[o + 1] = grid ? 0 : c.1; px[o + 2] = grid ? 0 : c.2
+        }
+    }
+    save(image(px, W, H), out)
+    print("tile (0, 0) of the picture is world tile (\((region & 1) * 1024), \(y0)); each red square is 8 x 8 sectors... no, 1 sector (16 x 8 tiles)")
+}
+
+func colours(_ region: Int) {
+    let w = World(region)
+    let k = kinds(region)
+    var count: [Int: Int] = [:]
+    let x0 = (region & 1) * 1024 * TW, y0 = w.yreg * 8 * TH
+    let (images, _, _) = regions[region]!
+    for y in stride(from: y0, to: y0 + 256 * TH, by: 2) {
+        for x in stride(from: x0, to: x0 + 1024 * TW, by: 2) {
+            let t = w.tile(x / TW, y / TH)
+            count[key(w.rgb(t, x, y)) | t << 24, default: 0] += 1
+        }
+    }
+    let total = count.values.reduce(0, +)
+    var bySet: [String: Int] = [:]
+    for (c, n) in count {
+        let set = images[c >> 30], kd = kind(k, set, (c >> 24) & 63, c & 0xffffff) ?? "keep"
+        bySet["\(set) \(hex(c & 0xffffff)) \(kd)", default: 0] += n
+    }
+    for (s, n) in bySet.sorted(by: { $0.value > $1.value }) where n * 10000 >= total {
+        print(s, String(format: "%5.2f%%", Double(n) * 100 / Double(total)))
+    }
+}
+
+/// a 1024 x 1024 seed: the region's largest patch of this kind, its other pixels in the kind's
+/// most common colour
+func seed(_ region: Int, _ kind: String, _ out: String, soft: Bool = false) {
+    let w = World(region)
+    let k = kinds(region)
+    let x0 = (region & 1) * 1024 * TW, y0 = w.yreg * 8 * TH
+    // the 128 x 128 square (8 x 4 tiles) with the most of this kind
+    var best = (0, 0, -1)
+    var count: [Int: Int] = [:]
+    for ty in stride(from: 0, to: 256 - 4, by: 2) {
+        for tx in stride(from: 0, to: 1024 - 8, by: 4) {
+            var n = 0
+            for y in stride(from: 0, to: 128, by: 4) {
+                for x in stride(from: 0, to: 128, by: 4) {
+                    let wx = x0 + tx * TW + x, wy = y0 + ty * TH + y
+                    if w.kind(k, wx, wy) == kind { n += 1; count[key(w.rgb(wx, wy)), default: 0] += 1 }
+                }
+            }
+            if n > best.2 { best = (tx, ty, n) }
+        }
+    }
+    let common = count.max(by: { $0.value < $1.value })!.key
+    var px = [UInt8](repeating: 255, count: 128 * 128 * 4)
+    for y in 0 ..< 128 {
+        for x in 0 ..< 128 {
+            let wx = x0 + best.0 * TW + x, wy = y0 + best.1 * TH + y
+            var c = w.rgb(wx, wy)
+            if w.kind(k, wx, wy) != kind { c = (UInt8(common >> 16), UInt8((common >> 8) & 255), UInt8(common & 255)) }
+            let o = (y * 128 + x) * 4
+            px[o] = c.0; px[o + 1] = c.1; px[o + 2] = c.2
+        }
+    }
+    let c = CGContext(data: nil, width: 1024, height: 1024, bitsPerComponent: 8, bytesPerRow: 4096,
+                      space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    if soft {
+        // blurred, so Draw Things paints the ground rather than copying the pixels' pattern
+        for _ in 0 ..< 3 {
+            let a = px
+            for y in 0 ..< 128 {
+                for x in 0 ..< 128 {
+                    for ch in 0 ..< 3 {
+                        var t = 0
+                        for d in -1 ... 1 {
+                            t += Int(a[(y * 128 + (x + d + 128) % 128) * 4 + ch])
+                            t += Int(a[(((y + d + 128) % 128) * 128 + x) * 4 + ch])
+                        }
+                        px[(y * 128 + x) * 4 + ch] = UInt8(t / 6)
+                    }
+                }
+            }
+        }
+    }
+    c.interpolationQuality = soft ? .high : .none
+    c.draw(image(px, 128, 128), in: CGRect(x: 0, y: 0, width: 1024, height: 1024))
+    save(c.makeImage()!, out)
+    print("from world tile (\((x0 / TW) + best.0), \((y0 / TH) + best.1))")
+}
+
+/// the painting at 1280 x 1280, its last 256 columns faded into its first and then the same for
+/// rows: 1024 x 1024 that joins itself at its edges with no seam anywhere
+func seamless(_ inp: String, _ out: String) {
+    let n = 1024, k = 256, m = n + k
+    let a = pixels(load(inp), m, m)
+    func fade(_ i: Int) -> Double {
+        let t = Double(i) / Double(k)
+        return t * t * (3 - 2 * t)
+    }
+    // columns: x < k is a[x] faded in from a[x + n], which carries on from a[n - 1] at the end
+    var b = [Double](repeating: 0, count: m * n * 3)
+    for y in 0 ..< m {
+        for x in 0 ..< n {
+            let w = x < k ? fade(x) : 1
+            for c in 0 ..< 3 {
+                b[(y * n + x) * 3 + c] = Double(a[(y * m + x) * 4 + c]) * w
+                    + (x < k ? Double(a[(y * m + x + n) * 4 + c]) * (1 - w) : 0)
+            }
+        }
+    }
+    var px = [UInt8](repeating: 255, count: n * n * 4)
+    for y in 0 ..< n {
+        let w = y < k ? fade(y) : 1
+        for x in 0 ..< n {
+            for c in 0 ..< 3 {
+                let v = b[(y * n + x) * 3 + c] * w + (y < k ? b[((y + n) * n + x) * 3 + c] * (1 - w) : 0)
+                px[(y * n + x) * 4 + c] = UInt8(min(max(v.rounded(), 0), 255))
+            }
+        }
+    }
+    save(image(px, n, n), out)
+}
+
+/// smaller and tiled, so the detail is smaller
+func shrink(_ inp: String, _ out: String, _ t: Int) {
+    let n = 1024, m = n / t
+    let a = pixels(load(inp), m, m)
+    var px = [UInt8](repeating: 255, count: n * n * 4)
+    for y in 0 ..< n {
+        for x in 0 ..< n {
+            let o = (y * n + x) * 4, s = ((y % m) * m + x % m) * 4
+            for c in 0 ..< 3 { px[o + c] = a[s + c] }
+        }
+    }
+    save(image(px, n, n), out)
+}
+
+/// top over under, where top's dark pixels let under show through
+func underlay(_ top: String, _ under: String, _ out: String, _ lo: Double, _ hi: Double) {
+    let n = 1024
+    let t = pixels(load(top), n, n), u = pixels(load(under), n, n)
+    var px = t
+    for o in stride(from: 0, to: n * n * 4, by: 4) {
+        let l = 0.3 * Double(t[o]) + 0.59 * Double(t[o + 1]) + 0.11 * Double(t[o + 2])
+        let x = min(max((l - lo) / (hi - lo), 0), 1)
+        let w = x * x * (3 - 2 * x)
+        for c in 0 ..< 3 { px[o + c] = UInt8(Double(t[o + c]) * w + Double(u[o + c]) * (1 - w)) }
+        px[o + 3] = 255
+    }
+    save(image(px, n, n), out)
+}
+
+/// a box blur of radius r, three times over, wrapping round the edges; on n x n values per channel
+func blur(_ v: [Double], _ n: Int, _ r: Int) -> [Double] {
+    var a = v, b = v
+    for _ in 0 ..< 3 {
+        for pass in 0 ..< 2 {
+            for i in 0 ..< n {
+                for c in 0 ..< 3 {
+                    func at(_ j: Int) -> Int {
+                        let j = (j % n + n) % n
+                        return (pass == 0 ? i * n + j : j * n + i) * 3 + c
+                    }
+                    var sum = 0.0
+                    for j in -r ... r { sum += a[at(j)] }
+                    for j in 0 ..< n {
+                        b[at(j)] = sum / Double(2 * r + 1)
+                        sum += a[at(j + r + 1)] - a[at(j - r)]
+                    }
+                }
+            }
+            swap(&a, &b)
+        }
+    }
+    return a
+}
+
+/// the large shapes made fainter, and the detail a little
+func calm(_ inp: String, _ out: String, _ broad: Double, _ fine: Double, _ like: String? = nil) {
+    let n = 1024
+    let p = pixels(load(inp), n, n)
+    var v = [Double](repeating: 0, count: n * n * 3)
+    for i in 0 ..< n * n { for c in 0 ..< 3 { v[i * 3 + c] = Double(p[i * 4 + c]) } }
+    let low = blur(v, n, 24)
+    var mean = [0.0, 0.0, 0.0]
+    for i in 0 ..< n * n { for c in 0 ..< 3 { mean[c] += v[i * 3 + c] / Double(n * n) } }
+    var target = mean
+    if let like, like.count == 6, let k = Int(like, radix: 16) {
+        target = [Double(k >> 16), Double(k >> 8 & 255), Double(k & 255)]
+    } else if let like {
+        let q = pixels(load(like), n, n)
+        target = [0, 0, 0]
+        for i in 0 ..< n * n { for c in 0 ..< 3 { target[c] += Double(q[i * 4 + c]) / Double(n * n) } }
+    }
+    var px = p
+    for i in 0 ..< n * n {
+        for c in 0 ..< 3 {
+            let o = target[c] + (low[i * 3 + c] - mean[c]) * broad + (v[i * 3 + c] - low[i * 3 + c]) * fine
+            px[i * 4 + c] = UInt8(min(max(o, 0), 255))
+        }
+        px[i * 4 + 3] = 255
+    }
+    save(image(px, n, n), out)
+}
+
+func preview(_ region: Int, _ tx: Int, _ ty: Int, _ tw: Int, _ th: Int, _ out: String, _ orig: String?) {
+    let w = World(region)
+    let k = kinds(region)
+    let names = Array(Set(k.values)).sorted()
+    var tex: [String: [UInt8]] = [:]
+    for n in names {
+        let p = "\(ProcessInfo.processInfo.environment["MAPTEX"] ?? "art/painted/map")/\(n).png"
+        if FileManager.default.fileExists(atPath: p) { tex[n] = pixels(load(p), 1024, 1024) }
+    }
+    // a kind written a>b: b's texture, darker as a's colour is darker than b's, as paintmap.c does
+    func colour(_ n: String) -> Int? { k.first(where: { $0.value == n }).map { $0.key & 0xffffff } }
+    for n in names where n.contains(">") {
+        let b = String(n.split(separator: ">")[1])
+        let p = "\(ProcessInfo.processInfo.environment["MAPTEX"] ?? "art/painted/map")/\(b).png"
+        guard FileManager.default.fileExists(atPath: p), let ca = colour(n), let cb = colour(b) else { continue }
+        var t = pixels(load(p), 1024, 1024)
+        func lum(_ c: Int) -> Double {
+            0.3 * Double(c >> 16 & 255) + 0.59 * Double(c >> 8 & 255) + 0.11 * Double(c & 255)
+        }
+        let f = [Double](repeating: (lum(ca) + 8) / (lum(cb) + 8), count: 3)
+        for o in stride(from: 0, to: t.count, by: 4) {
+            for c in 0 ..< 3 { t[o + c] = UInt8(min(Double(t[o + c]) * f[c], 255)) }
+        }
+        tex[n] = t
+    }
+    let gw = tw * TW, gh = th * TH          // game pixels
+    let W = gw * Z, H = gh * Z
+    let x0 = tx * TW, y0 = ty * TH
+    // each game pixel's kind (-1: keep) and colour
+    var kind = [Int](repeating: -1, count: gw * gh)
+    var col = [Double](repeating: 0, count: gw * gh * 3)
+    for y in 0 ..< gh {
+        for x in 0 ..< gw {
+            let c = w.rgb(x0 + x, y0 + y)
+            if let n = w.kind(k, x0 + x, y0 + y), tex[n] != nil { kind[y * gw + x] = names.firstIndex(of: n)! }
+            col[(y * gw + x) * 3] = Double(c.0); col[(y * gw + x) * 3 + 1] = Double(c.1)
+            col[(y * gw + x) * 3 + 2] = Double(c.2)
+        }
+    }
+    // a lone pixel among ground of one kind (a fleck in the grass) is that ground too
+    for _ in 0 ..< 2 {
+        let before = kind
+        for y in 1 ..< gh - 1 {
+            for x in 1 ..< gw - 1 {
+                let n = [before[y * gw + x - 1], before[y * gw + x + 1], before[(y - 1) * gw + x], before[(y + 1) * gw + x]]
+                for c in Set(n) where c >= 0 && c != before[y * gw + x] && n.filter({ $0 == c }).count >= 3 {
+                    kind[y * gw + x] = c
+                }
+            }
+        }
+    }
+    // each ground pixel takes the commonest kind of ground around it (5 x 5), so the grass
+    // between the blades of long grass is long grass and borders are smooth
+    do {
+        let before = kind
+        for y in 0 ..< gh {
+            for x in 0 ..< gw where before[y * gw + x] >= 0 {
+                var n = [Int](repeating: 0, count: names.count)
+                for yy in max(y - 2, 0) ... min(y + 2, gh - 1) {
+                    for xx in max(x - 2, 0) ... min(x + 2, gw - 1) where before[yy * gw + xx] >= 0 {
+                        n[before[yy * gw + xx]] += 1
+                    }
+                }
+                kind[y * gw + x] = n.indices.max(by: { n[$0] < n[$1] })!
+            }
+        }
+    }
+    if let orig = orig {
+        var px = [UInt8](repeating: 255, count: W * H * 4)
+        for y in 0 ..< H {
+            for x in 0 ..< W {
+                let s = ((y / Z) * gw + x / Z) * 3, o = (y * W + x) * 4
+                for c in 0 ..< 3 { px[o + c] = UInt8(col[s + c]) }
+            }
+        }
+        save(image(px, W, H), orig)
+    }
+    // soft masks: each kind's share of each output pixel, from the game pixels around it
+    // (a tent filter a game pixel and a half wide), and the kept pixels' colour, bilinear
+    let K = names.count
+    var px = [UInt8](repeating: 255, count: W * H * 4)
+    let r = 1.5
+    for y in 0 ..< H {
+        let fy = (Double(y) + 0.5) / Double(Z) - 0.5
+        for x in 0 ..< W {
+            let fx = (Double(x) + 0.5) / Double(Z) - 0.5
+            var share = [Double](repeating: 0, count: K + 1)
+            var keep = (0.0, 0.0, 0.0), keepW = 0.0
+            var total = 0.0
+            for gy in max(Int((fy - r).rounded(.up)), 0) ... min(Int((fy + r).rounded(.down)), gh - 1) {
+                for gx in max(Int((fx - r).rounded(.up)), 0) ... min(Int((fx + r).rounded(.down)), gw - 1) {
+                    let wt = max(0, 1 - abs(Double(gx) - fx) / r) * max(0, 1 - abs(Double(gy) - fy) / r)
+                    if wt <= 0 { continue }
+                    let i = gy * gw + gx
+                    let kd = kind[i]
+                    share[kd < 0 ? K : kd] += wt
+                    total += wt
+                    if kd < 0 {
+                        keep.0 += col[i * 3] * wt; keep.1 += col[i * 3 + 1] * wt; keep.2 += col[i * 3 + 2] * wt
+                        keepW += wt
+                    }
+                }
+            }
+            // a pixel that is kept in the game stays kept: walls keep their edges
+            let gi = min(max(Int(fy.rounded()), 0), gh - 1) * gw + min(max(Int(fx.rounded()), 0), gw - 1)
+            var out = (0.0, 0.0, 0.0)
+            if kind[gi] < 0 && keepW > 0 {
+                // the kept colour of the nearest pixels, sharp-ish
+                let c = col[gi * 3 ..< gi * 3 + 3].map { $0 }
+                out = ((c[0] + keep.0 / keepW) / 2, (c[1] + keep.1 / keepW) / 2, (c[2] + keep.2 / keepW) / 2)
+            } else {
+                let groundTotal = total - share[K]
+                let wx = ((x0 * Z + x) % 1024 + 1024) % 1024, wy = ((y0 * Z + y) % 1024 + 1024) % 1024
+                for i in 0 ..< K where share[i] > 0 {
+                    let t = tex[names[i]]!
+                    let o = (wy * 1024 + wx) * 4
+                    let f = share[i] / groundTotal
+                    out.0 += Double(t[o]) * f; out.1 += Double(t[o + 1]) * f; out.2 += Double(t[o + 2]) * f
+                }
+            }
+            let o = (y * W + x) * 4
+            px[o] = UInt8(min(max(out.0, 0), 255)); px[o + 1] = UInt8(min(max(out.1, 0), 255))
+            px[o + 2] = UInt8(min(max(out.2, 0), 255))
+        }
+    }
+    save(image(px, W, H), out)
+}
+
+let a = CommandLine.arguments
+switch a.count > 1 ? a[1] : "" {
+case "overview": overview(Int(a[2])!, a[3])
+case "colours": colours(Int(a[2])!)
+case "seed": seed(Int(a[2])!, a[3], a[4], soft: a.count > 5 && a[5] == "soft")
+case "seamless": seamless(a[2], a[3])
+case "underlay":
+    underlay(a[2], a[3], a[4], a.count > 5 ? Double(a[5])! : 12, a.count > 6 ? Double(a[6])! : 45)
+case "calm":
+    calm(a[2], a[3], a.count > 4 ? Double(a[4])! : 0.25, a.count > 5 ? Double(a[5])! : 0.6, a.count > 6 ? a[6] : nil)
+case "shrink": shrink(a[2], a[3], Int(a[4])!)
+case "preview":
+    preview(Int(a[2])!, Int(a[3])!, Int(a[4])!, Int(a[5])!, Int(a[6])!, a[7], a.count > 8 ? a[8] : nil)
+default: print("usage: see the top of utility/sprites/maptiles.swift")
+}

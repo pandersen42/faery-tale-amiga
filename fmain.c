@@ -2,6 +2,7 @@
 
 #include "ftale.h"
 #include "hires.h"
+#include "paintmap.h"
 
 #include <SDL.h>
 
@@ -620,6 +621,7 @@ uint16_t map_x, map_y,      /* absolute map coordinates in pixels */
 /* 18 */
 int16_t cheat1;        // original cheat codes (hold CTRL)
 int16_t cheat2;        // fast time (hold ALT/OPTION)
+static int show_ending; // -ending: play the ending at once (for checking it)
 int16_t riding, flying, wcarry;
 int16_t turtleprox, raftprox;
 int16_t brave, luck, kind, wealth, hunger, fatigue;
@@ -1309,7 +1311,15 @@ int main(int argc, char ** argv)
 
     for (int a = 1; a < argc; a++)
     {
-        if (strncmp("-f", argv[a], 2) == 0)
+        if (strcmp("-ending", argv[a]) == 0)
+        {
+            show_ending = TRUE;
+        }
+        else if (strcmp("-paintedmap", argv[a]) == 0)
+        {
+            paintmap_enabled = TRUE;
+        }
+        else if (strncmp("-f", argv[a], 2) == 0)
         {
             cheat2 = TRUE;
         }
@@ -1536,6 +1546,14 @@ no_intro:
 
     cheat1   = FALSE;
     quitflag = FALSE;
+    if (show_ending)
+    {
+        quitflag   = TRUE;
+        viewstatus = 2;
+        map_message();
+        SetFont(rp, afont);
+        win_colors();
+    }
     // The original declared cycle (uninitialized) inside the loop and relied on it
     // keeping its value between passes; it is the animation counter, so it must
     // persist or walking and other animations freeze on one frame.

@@ -32,7 +32,7 @@ fta: $(OBJS)
 $(OBJS): $(INCS)
 
 # the display filter runs every frame, so optimise it even in debug builds
-xbr.o: CFLAGS += -O2
+xbr.o paintmap.o: CFLAGS += -O2
 
 debug: all
 	-killall -9 fta

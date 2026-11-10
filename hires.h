@@ -54,7 +54,8 @@ void hires_draw(SDL_Renderer * r, SDL_Surface * page_surface, const SDL_Rect * s
 struct BitMap;
 
 /* a picture from this file has been loaded into the bitmap at x, y */
-void hires_page_load(const char * file, struct BitMap * bm, int x, int y, int w, int h);
+void hires_page_load(const char * file, struct BitMap * bm, int x, int y, int w, int h,
+                     const SDL_Palette * pal);
 
 /* part of one bitmap has been copied to another */
 void hires_page_blit(struct BitMap * src, int sx, int sy, struct BitMap * dst, int dx, int dy,

@@ -17,28 +17,21 @@ to draw it first).
 | The standing characters: wizard, priest, guards, princess, king, noble, sorceress, bartender, witch, spectre, ghost, ranger, beggar | `shape_13` to `shape_17` | `paintfigures.sh`, `packfigures.sh` |
 | The storybook of the opening: the book, the village, the three portraits, the capitals | `page0`, `p1a`–`p3b` | `bookpages.swift`, `paintbook.sh` |
 | The status bar: the parchment scroll, the compass stone, the lit compass | `hiscreen` | `statusbar.swift`, `paintbar.sh` |
+| The ending picture, its words set in Apple Chancery; the painting follows the sky as the game darkens it (`follows_palette` in `hires.c`). `./fta -ending` plays it at once | `winpic` | `ending.swift` |
+| The raft, and the swan's resting frame | `shape_4_Raft` | `paintmounts.sh` |
+| The dragon: frames 0–2 (it only moves its head a pixel or two) share one painting; falling and dead are their own | `shape_10_Dragon` | `paintdragon.sh` |
 
 (The letters of the book and the status bar are set in Mac fonts, not painted.)
 
 ## Pictures and sprites still to do
 
-- **The ending picture** (`assets/winpic.png`, 320×200). **Ready.** A couple on horseback under
-  a tree, silhouetted against a pink and violet sunset sky with stars, a castle on the right, and
-  the words "And they lived… …Happily Ever After!" The game loads it through `unpack_png`, so a
-  painting saved as `assets/hires/winpic.png` (1280×800) is drawn in its place, as the book pages
-  are. Paint it without the words and set them in Apple Chancery, as `bookpages.swift` does.
-  Check that its fade-in still looks right.
-- **The raft** (`shape_4_Raft`, 2 frames of 32×32). **Ready.** It doesn't animate, so it can be
-  painted like the objects, rather than with the swan on ChatGPT. Its two frames (empty and with
-  a brother aboard) would need checking against the game first.
-- **The dragon** (`shape_10_Dragon`, 5 frames of 48×40). **Trial.** It stays in its cave and
-  only turns its head and breathes fire, so each frame could be painted on its own, like the
-  standing characters. Frames that follow each other may not match; if they don't, it stays on
-  ChatGPT.
 - **The parchment scrap** (objects frame 20, top half). Draw Things kept copying its pixel
   pattern; it's on ChatGPT now.
-- Not for Draw Things: the brothers, the weapons, the enemies, the turtle, the swan and the giant
-  bird all animate.
+- Not for Draw Things: the brothers, the weapons, the enemies, the turtle, the swan (flying) and
+  the giant bird all animate.
+
+The raft and the dragon are checked only in their paintings (`art/painted/mounts/preview-4.png`,
+`art/painted/enemies/preview-10.png`), not yet in the game: they load only near them.
 
 ## The map
 
@@ -104,8 +97,36 @@ ways, and the first needs code before anything painted can be seen:
 - **C. Small things on plain ground.** A standing stone, a boulder, a shrub, a cactus, a chest, a
   rug, a skull: painted alone, as the objects were, and laid on the painted ground of A.
 
-A first trial would be one region (Bay/City/Farms: sets 320, 200, 240 and 280), after the code in
-point 1.
+### The trial of A (started)
+
+- **In the game:** `./fta -paintedmap` turns on the painted ground (`paintmap.c`); without it the
+  game is as before. Each frame, every map pixel that still shows its tile's own pixel, and whose
+  colour is ground in `assets/hires/map/kinds.txt`, is drawn from that kind's texture at its place
+  in the world, blended where kinds meet. Anything else (walls, roofs, trees, shadows, and every
+  figure, object or effect drawn over the tiles) stays as the game draws it, so walking behind
+  things and what you can walk on don't change. The painted ground fades with the day as
+  `fade_page` fades the game's colours (`paintmap_fade`), including the green it adds to blue at
+  night, so it darkens to the same blue-green as everything else. The town's building shadows
+  (`shadow>grass` in the kinds) are the grass texture, as much darker as the shadow colour is.
+- **Kinds:** `utility/sprites/mapkinds.txt` sorts colours into grass, long grass, water, sand,
+  field, path and road, by tile set and, where a colour means two things, by tile.
+- **Textures:** `paintmap.sh` paints each kind once at 1024×1024 (about ten minutes each) from a
+  seed of that ground, or with `plain` from a flat colour, so Draw Things invents it rather than
+  copying the pixels' pattern. `maptiles.swift seamless` cross-fades each painting's edges into
+  each other, so it joins itself with no seam line. Water is then calmed (`maptiles.swift calm`)
+  so its swirls and glints stay faint. Long grass is painted as blades and laid over the grass
+  texture (`maptiles.swift underlay`), so its gaps show short grass rather than black.
+  Road is shrunk to half and tiled (`maptiles.swift shrink`), so its cobbles suit the houses.
+- **Offline:** `maptiles.swift preview` draws any part of the map with the painted ground
+  (`art/painted/map/preview-river.png`); `overview` and `colours` help sort new regions.
+- **So far:** all seven kinds are painted and in `assets/hires/map/`. Grass is the `felt` one: green
+  wool felt, a fine even grain in a muted green. The copied grass and the `plain` one came out as
+  squiggles, and the `soft` one looked too painterly.
+  Water is the `plain` one: the copied water came out as big circular ripples. Long grass, field,
+  sand, path and road are copied. Seen in the game in Tambry (grass, road); water, sand and field
+  are checked only in the preview.
+- **Next:** the other regions' ground (snow, swamp, desert sand, lava, cave and indoor floors),
+  adding their colours to `mapkinds.txt`.
 
 ### By kind
 

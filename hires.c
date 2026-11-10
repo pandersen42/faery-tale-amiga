@@ -6,6 +6,7 @@
 
 #include <SDL_image.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 int hires_enabled = 1;
@@ -40,6 +41,10 @@ static struct
      NULL, NULL},
     {"assets/shape_3_Objects_16x16_x116.png", 114, 1, "assets/hires/shape_3_Objects_frames_114.png",
      NULL, NULL},
+    /* the raft and the swan: see utility/sprites/paintmounts.sh */
+    {"assets/shape_4_Raft_32x32_x2.png", 0, 2, "assets/hires/shape_4_Raft_frames_0-1.png", NULL, NULL},
+    /* the dragon: see utility/sprites/paintdragon.sh */
+    {"assets/shape_10_Dragon_48x40_x5.png", 0, 5, "assets/hires/shape_10_Dragon_frames_0-4.png", NULL, NULL},
     /* the standing characters: see utility/sprites/paintfigures.sh */
     {"assets/shape_13_Wizard-Priest_16x32_x8.png", 0, 8, "assets/hires/shape_13_Wizard-Priest_frames_0-7.png", NULL,
      NULL},
@@ -239,6 +244,17 @@ static struct
     } runs[24];
     float frame; /* how much of the placard border is drawn, 0 to 1 */
     int   frame_pen;
+    /* a painting that follows the game's colours (the ending's sunset): the
+       palette it was painted from, a recoloured copy for the palette now,
+       and its words, which keep to their own colour */
+    int           follow, over_pen;
+    SDL_Color     ref[32];
+    Uint32        recol_key;
+    SDL_Surface * recol;
+    SDL_Texture * recol_tex;
+    SDL_Surface * over;
+    SDL_Texture * over_tex;
+    int           recol_dirty, over_dirty;
 } shadows[MAX_SHADOWS];
 
 static Uint8 fade_r = 255, fade_g = 255, fade_b = 255;
@@ -294,6 +310,14 @@ static SDL_Rect zoomed(int i, int x, int y, int w, int h)
 
 static void free_shadow(int i)
 {
+    if (shadows[i].recol_tex)
+        SDL_DestroyTexture(shadows[i].recol_tex);
+    if (shadows[i].over_tex)
+        SDL_DestroyTexture(shadows[i].over_tex);
+    if (shadows[i].recol)
+        SDL_FreeSurface(shadows[i].recol);
+    if (shadows[i].over)
+        SDL_FreeSurface(shadows[i].over);
     if (shadows[i].ink_tex)
         SDL_DestroyTexture(shadows[i].ink_tex);
     if (shadows[i].base_tex)
@@ -334,7 +358,11 @@ static SDL_Surface * load_painted(const char * file, int w, int h, int * zx, int
     return img;
 }
 
-void hires_page_load(const char * file, struct BitMap * bm, int x, int y, int w, int h)
+/* pictures whose painting follows the game's changes to their colours */
+static const char * follows_palette[] = {"winpic.png"};
+
+void hires_page_load(const char * file, struct BitMap * bm, int x, int y, int w, int h,
+                     const SDL_Palette * pal)
 {
     int t = find_shadow(bm);
     if (t >= 0 && shadows[t].typeset)
@@ -374,6 +402,89 @@ void hires_page_load(const char * file, struct BitMap * bm, int x, int y, int w,
     }
     else if (img)
         SDL_BlitSurface(img, NULL, shadows[i].ink, &to);
+
+    /* a painting that follows the colours: keep which colour each of the
+       game's pixels has, and the painting's words */
+    const char * name = strrchr(file, '/') ? strrchr(file, '/') + 1 : file;
+    shadows[i].follow = 0;
+    for (size_t k = 0; img && pal && !shadows[i].words && k < sizeof follows_palette / sizeof *follows_palette; k++)
+        if (!strcmp(name, follows_palette[k]))
+            shadows[i].follow = 1;
+    if (shadows[i].follow)
+    {
+        memset(shadows[i].ref, 0, sizeof shadows[i].ref);
+        int best = 0, bright = -1;
+        for (int c = 0; c < 32 && c < pal->ncolors; c++)
+        {
+            shadows[i].ref[c] = pal->colors[c];
+            int b = pal->colors[c].r + pal->colors[c].g + pal->colors[c].b;
+            if (b > bright)
+                bright = b, best = c;
+        }
+        shadows[i].over_pen = best; /* the words are the brightest colour */
+        if (!shadows[i].lowbase)
+            shadows[i].lowbase = SDL_CreateRGBSurfaceWithFormat(0, bm->Surface->w, bm->Surface->h, 8,
+                                                                SDL_PIXELFORMAT_INDEX8);
+        if (shadows[i].lowbase)
+            for (int r = 0; r < h && y + r < bm->Surface->h; r++)
+                if (x >= 0 && x + w <= bm->Surface->w)
+                    memcpy((Uint8 *)shadows[i].lowbase->pixels + (y + r) * shadows[i].lowbase->pitch + x,
+                           (Uint8 *)bm->Surface->pixels + (y + r) * bm->Surface->pitch + x, w);
+        /* The painting's shapes don't match the game's pixel for pixel, so
+           each place follows the sky's colour there: dark colours (the
+           silhouettes) and the words take the nearest sky colour above or
+           below them */
+        SDL_Surface * low = shadows[i].lowbase;
+        for (int cx = x; low && cx < x + w && cx < low->w; cx++)
+        {
+            Uint8 * col = (Uint8 *)low->pixels + cx;
+            int     n   = low->h;
+            Uint8   was[1024];
+            for (int r = 0; r < n && r < 1024; r++)
+                was[r] = col[r * low->pitch];
+            for (int r = y; r < y + h && r < n && r < 1024; r++)
+            {
+                int c = was[r] & 31;
+                SDL_Color k = shadows[i].ref[c];
+                if (k.r + k.g + k.b >= 150 && c != shadows[i].over_pen)
+                    continue;
+                for (int d = 1; d < n; d++)
+                {
+                    int up = r - d >= y ? was[r - d] & 31 : -1, dn = r + d < y + h && r + d < n ? was[r + d] & 31 : -1;
+                    int pick = -1;
+                    if (up >= 0 && shadows[i].ref[up].r + shadows[i].ref[up].g + shadows[i].ref[up].b >= 150 && up != shadows[i].over_pen)
+                        pick = up;
+                    else if (dn >= 0 && shadows[i].ref[dn].r + shadows[i].ref[dn].g + shadows[i].ref[dn].b >= 150 && dn != shadows[i].over_pen)
+                        pick = dn;
+                    if (pick >= 0)
+                    {
+                        col[r * low->pitch] = pick;
+                        break;
+                    }
+                    if (up < 0 && dn < 0)
+                        break;
+                }
+            }
+        }
+        shadows[i].recol_key = 0;
+        char words[256];
+        snprintf(words, sizeof words, "%.*s-words.png", (int)(strlen(name) - 4), name);
+        int           wx = 0, wy = 0;
+        SDL_Surface * over = load_painted(words, w, h, &wx, &wy);
+        if (over && wx == shadows[i].zx && wy == shadows[i].zy)
+        {
+            if (!shadows[i].over)
+                shadows[i].over = new_layer(shadows[i].ink->w, shadows[i].ink->h);
+            if (shadows[i].over)
+            {
+                SDL_FillRect(shadows[i].over, NULL, 0);
+                SDL_BlitSurface(over, NULL, shadows[i].over, &to);
+                shadows[i].over_dirty = 1;
+            }
+        }
+        if (over)
+            SDL_FreeSurface(over);
+    }
     if (img)
         SDL_FreeSurface(img);
 }
@@ -900,6 +1011,129 @@ static void draw_typeset(SDL_Renderer * r, SDL_Surface * page_surface, const SDL
     SDL_RenderSetClipRect(r, NULL);
 }
 
+/* a painting that follows the colours: each of its pixels is scaled, colour
+   by colour, as the game's colour under it has changed from the one it was
+   painted from, blended smoothly between the game's pixels */
+static void draw_following(SDL_Renderer * r, const SDL_Palette * pal, int i, const SDL_Rect * from,
+                           const SDL_Rect * dr)
+{
+    SDL_Surface * low = shadows[i].lowbase;
+    SDL_Surface * ink = shadows[i].ink;
+    if (!low || !ink)
+        return;
+    Uint32 key = 2166136261u, any = 0;
+    for (int c = 0; c < 32 && c < pal->ncolors; c++)
+    {
+        key = (key ^ (pal->colors[c].r | pal->colors[c].g << 8 | pal->colors[c].b << 16)) * 16777619u;
+        any |= pal->colors[c].r | pal->colors[c].g | pal->colors[c].b;
+    }
+    if (!any)
+        return; /* all black: the game's own black shows */
+    if (!shadows[i].recol)
+        shadows[i].recol = new_layer(ink->w, ink->h);
+    if (!shadows[i].recol)
+        return;
+    if (key != shadows[i].recol_key)
+    {
+        /* each colour's change, channel by channel, and in brightness only
+           (no brighter): dark parts of the painting only dim, so they don't
+           take on the sky's new hue */
+        float f[32][4];
+        for (int c = 0; c < 32; c++)
+        {
+            SDL_Color now = c < pal->ncolors ? pal->colors[c] : (SDL_Color){0, 0, 0, 255};
+            SDL_Color was = shadows[i].ref[c];
+            f[c][0] = (now.r + 8.0f) / (was.r + 8.0f);
+            f[c][1] = (now.g + 8.0f) / (was.g + 8.0f);
+            f[c][2] = (now.b + 8.0f) / (was.b + 8.0f);
+            f[c][3] = (0.3f * now.r + 0.59f * now.g + 0.11f * now.b + 8.0f) /
+                      (0.3f * was.r + 0.59f * was.g + 0.11f * was.b + 8.0f);
+            if (f[c][3] > 1)
+                f[c][3] = 1;
+        }
+        int    zx = shadows[i].zx, zy = shadows[i].zy, lw = low->w, lh = low->h;
+        Uint8 *lp = low->pixels;
+        /* each of the game's pixels' change, smoothed over its neighbours,
+           since the game's colours are dithered */
+        float * g = malloc(sizeof(float) * 4 * lw * lh);
+        float * t = malloc(sizeof(float) * 4 * lw * lh);
+        if (!g || !t)
+        {
+            free(g);
+            free(t);
+            return;
+        }
+        for (int yy = 0; yy < lh; yy++)
+            for (int xx = 0; xx < lw; xx++)
+                memcpy(g + 4 * (yy * lw + xx), f[lp[yy * low->pitch + xx] & 31], sizeof(float) * 4);
+        const int R = 3;
+        for (int pass = 0; pass < 2; pass++)
+        {
+            for (int yy = 0; yy < lh; yy++) /* across */
+                for (int xx = 0; xx < lw; xx++)
+                    for (int k = 0; k < 4; k++)
+                    {
+                        float sum = 0;
+                        int   n   = 0;
+                        for (int dx = -R; dx <= R; dx++)
+                            if (xx + dx >= 0 && xx + dx < lw)
+                                sum += g[4 * (yy * lw + xx + dx) + k], n++;
+                        t[4 * (yy * lw + xx) + k] = sum / n;
+                    }
+            for (int yy = 0; yy < lh; yy++) /* down */
+                for (int xx = 0; xx < lw; xx++)
+                    for (int k = 0; k < 4; k++)
+                    {
+                        float sum = 0;
+                        int   n   = 0;
+                        for (int dy = -R; dy <= R; dy++)
+                            if (yy + dy >= 0 && yy + dy < lh)
+                                sum += t[4 * ((yy + dy) * lw + xx) + k], n++;
+                        g[4 * (yy * lw + xx) + k] = sum / n;
+                    }
+        }
+        free(t);
+        for (int py = 0; py < ink->h; py++)
+        {
+            float  v  = (py + 0.5f) / zy - 0.5f;
+            int    y0 = v < 0 ? 0 : (int)v, y1 = y0 + 1 < lh ? y0 + 1 : lh - 1;
+            float  ty = v < 0 ? 0 : v - y0;
+            Uint32 *src = (Uint32 *)((Uint8 *)ink->pixels + py * ink->pitch);
+            Uint32 *dst = (Uint32 *)((Uint8 *)shadows[i].recol->pixels + py * shadows[i].recol->pitch);
+            for (int px = 0; px < ink->w; px++)
+            {
+                float u  = (px + 0.5f) / zx - 0.5f;
+                int   x0 = u < 0 ? 0 : (int)u, x1 = x0 + 1 < lw ? x0 + 1 : lw - 1;
+                float tx = u < 0 ? 0 : u - x0;
+                const float * a = g + 4 * (y0 * lw + x0), *b = g + 4 * (y0 * lw + x1);
+                const float * c = g + 4 * (y1 * lw + x0), *d = g + 4 * (y1 * lw + x1);
+                Uint32 s = src[px], out = s & 0xff000000u;
+                float  lum = 0.3f * ((s >> 16) & 255) + 0.59f * ((s >> 8) & 255) + 0.11f * (s & 255);
+                float  wt  = lum < 40 ? 0 : lum > 100 ? 1 : (lum - 40) / 60;
+                float  dim = (a[3] * (1 - tx) + b[3] * tx) * (1 - ty) + (c[3] * (1 - tx) + d[3] * tx) * ty;
+                for (int k = 0; k < 3; k++)
+                {
+                    float m = (a[k] * (1 - tx) + b[k] * tx) * (1 - ty) + (c[k] * (1 - tx) + d[k] * tx) * ty;
+                    m       = dim + (m - dim) * wt;
+                    int   sh = 16 - 8 * k; /* ARGB: r, g, b */
+                    float val = ((s >> sh) & 255) * m;
+                    out |= (Uint32)(val > 255 ? 255 : val) << sh;
+                }
+                dst[px] = out;
+            }
+        }
+        free(g);
+        shadows[i].recol_key   = key;
+        shadows[i].recol_dirty = 1;
+    }
+    draw_layer(r, shadows[i].recol, &shadows[i].recol_tex, &shadows[i].recol_dirty, from, dr, 255,
+               255, 255);
+    SDL_Color w = shadows[i].over_pen < pal->ncolors ? pal->colors[shadows[i].over_pen]
+                                                     : (SDL_Color){255, 255, 255, 255};
+    draw_layer(r, shadows[i].over, &shadows[i].over_tex, &shadows[i].over_dirty, from, dr, w.r, w.g,
+               w.b);
+}
+
 static void draw_shadow(SDL_Renderer * r, SDL_Surface * page_surface, const SDL_Rect * sr,
                         const SDL_Rect * dr)
 {
@@ -920,6 +1154,11 @@ static void draw_shadow(SDL_Renderer * r, SDL_Surface * page_surface, const SDL_
             cr = w.r, cg = w.g, cb = w.b;
         }
         SDL_Rect from = zoomed(i, sr->x, sr->y, sr->w, sr->h);
+        if (shadows[i].follow && page_surface->format->palette)
+        {
+            draw_following(r, page_surface->format->palette, i, &from, dr);
+            continue;
+        }
         draw_layer(r, shadows[i].base, &shadows[i].base_tex, &shadows[i].base_dirty, &from, dr,
                    cr, cg, cb);
         draw_layer(r, shadows[i].ink, &shadows[i].ink_tex, &shadows[i].ink_dirty, &from, dr, cr,

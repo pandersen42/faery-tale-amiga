@@ -1,0 +1,47 @@
+# The kinds of ground on the map, for maptiles.swift: <set>[:<tiles>] <colour> <kind>
+# set 0 is any set; tiles (0-63 within the set) narrow a line to those tiles. A colour that
+# isn't listed is kept as the game draws it (walls, roofs, trees, shadows).
+0 007700 grass
+# the shadows of the town's buildings and walls (set 400 is forest, where this green is leaves):
+# a kind written a>b is drawn with b's texture, as much darker as a's colour is darker than b's
+360 004400 shadow>grass
+# the green and the speckles of long grass; a lone speckle in grass becomes grass
+320:42-60 004400 longgrass
+320:42-60 00bb00 longgrass
+320:42-60 66ff66 longgrass
+200 004400 longgrass
+200 00bb00 longgrass
+200 66ff66 longgrass
+# water, its ripples and the foam along the banks
+320 000055 water
+320 000099 water
+320 0000dd water
+320 3377ff water
+320 77bbff water
+320 ffffff water
+# the sandy banks
+320 ffcc77 sand
+320 ee9966 sand
+# the cobbled road (tiles 1 to 14 of set 320)
+320:1-14 994411 road
+320:1-14 552211 road
+320:1-14 ff8822 road
+320:1-14 bb6633 road
+320:1-14 ee9966 road
+320:1-14 663311 road
+# farmland: crop rows, the dirt paths between fields, the cobbled road
+240 bb6633 field
+240 994411 field
+240 663311 field
+240 00bb00 field
+240 66ff66 field
+240 ffcc77 path
+240 ee9966 path
+240 ddbb88 path
+240:2-5 bb6633 road
+240:2-5 994411 road
+240:2-5 663311 road
+240:2-5 ee9966 road
+240:17-25,31,32 ffcc77 field
+240:17-25,31,32 ee9966 field
+240:17-25,31,32 ddbb88 field
