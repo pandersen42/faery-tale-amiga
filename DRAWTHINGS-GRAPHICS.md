@@ -5,9 +5,8 @@ frame to the next, so it suits anything that doesn't animate: objects, standing 
 pictures, and the scenery of the map. Anything that walks, fights or flaps is for ChatGPT, in
 `CHARACTER-PROMPTS.md`.
 
-Each entry below is marked **Done**, **Ready** (the tools exist; only the painting is left),
-**Trial** (it needs a small new tool or a check first) or **New work** (the game needs a new way
-to draw it first).
+**Done** lists what's painted and in the game; the rest is what's left, with the map's ground
+under way and its other parts still to plan.
 
 ## Done
 
@@ -20,6 +19,7 @@ to draw it first).
 | The ending picture, its words set in Apple Chancery; the painting follows the sky as the game darkens it (`follows_palette` in `hires.c`). `./fta -ending` plays it at once | `winpic` | `ending.swift` |
 | The raft, and the swan's resting frame | `shape_4_Raft` | `paintmounts.sh` |
 | The dragon: frames 0–2 (it only moves its head a pixel or two) share one painting; falling and dead are their own | `shape_10_Dragon` | `paintdragon.sh` |
+| The map's ground, way A below: grass, long grass, water, sand, crop fields, dirt paths, the cobbled road and the town's building shadows, painted under the map with `./fta -paintedmap` | tile sets 320, 200, 240, 360 | `paintmap.c`, `paintmap.sh`, `maptiles.swift`, `mapkinds.txt` |
 
 (The letters of the book and the status bar are set in Mac fonts, not painted.)
 
@@ -27,11 +27,13 @@ to draw it first).
 
 - **The parchment scrap** (objects frame 20, top half). Draw Things kept copying its pixel
   pattern; it's on ChatGPT now.
-- Not for Draw Things: the brothers, the weapons, the enemies, the turtle, the swan (flying) and
+- Not for Draw Things: the brothers, the weapons, the other enemies, the turtle, the swan (flying) and
   the giant bird all animate.
 
 The raft and the dragon are checked only in their paintings (`art/painted/mounts/preview-4.png`,
-`art/painted/enemies/preview-10.png`), not yet in the game: they load only near them.
+`art/painted/enemies/preview-10.png`), not yet in the game: they load only near them. The map's
+ground is checked in the game in Tambry (grass, long grass, the road, the shadows, by day and at
+night); water, sand and the fields only in the offline preview.
 
 ## The map
 
@@ -65,13 +67,13 @@ what each tile is to walk on.
 ### Why the map is new work
 
 Painting the objects only meant swapping one picture for another. The map is harder in five
-ways, and the first needs code before anything painted can be seen:
+ways. For the ground (way A), the first two are now solved in `paintmap.c`, and the last three
+don't arise, since only ground is painted and the tiles' edges stay where they are:
 
-1. **The game has no way to draw painted tiles yet.** It copies tiles into an 8-bit map and
+1. **The game had no way to draw painted tiles** (solved for the ground). It copies tiles into an 8-bit map and
    smooths the whole map with the xBR filter. Painted tiles need a painted layer under the
-   sprites, drawn from the same tile numbers at 8× (128×256 a tile), as `hires.c` does for the
-   pages.
-2. **Day and night.** The game darkens and tints the palette as the day goes, and changes one
+   sprites, drawn from the same tile numbers, as `hires.c` does for the pages.
+2. **Day and night** (solved for the ground). The game darkens and tints the palette as the day goes, and changes one
    colour per region. A painted layer has to be darkened and tinted to match, as
    `hires_page_fade` does for the book.
 3. **Walking behind things.** A 1-bit mask for each tile (`shadow_mem`) hides a figure behind
@@ -89,7 +91,7 @@ ways, and the first needs code before anything painted can be seen:
   each one as a large seamless texture (about 30 in all), and a new tool rebuilds each tile by
   filling each of its pixels from the texture of its kind, at the tile's place in the world, so
   neighbouring tiles continue each other, with soft edges where one kind meets another. Draw
-  Things never sees a tile. **Best for the ground; the place to start.**
+  Things never sees a tile. **Working for the outdoor ground; see below.**
 - **B. Whole things made of tiles.** A house, a tower, a tree, a bed or a well is several tiles.
   A tool lays the tiles out as the thing appears on the map, Draw Things paints that picture
   keeping its layout, and the tool cuts the painting back into tiles. Works where those tiles are
@@ -97,50 +99,54 @@ ways, and the first needs code before anything painted can be seen:
 - **C. Small things on plain ground.** A standing stone, a boulder, a shrub, a cactus, a chest, a
   rug, a skull: painted alone, as the objects were, and laid on the painted ground of A.
 
-### The trial of A (started)
+### Way A in the game
 
-- **In the game:** `./fta -paintedmap` turns on the painted ground (`paintmap.c`); without it the
+- **Turning it on:** `./fta -paintedmap` draws the painted ground (`paintmap.c`); without it the
   game is as before. Each frame, every map pixel that still shows its tile's own pixel, and whose
   colour is ground in `assets/hires/map/kinds.txt`, is drawn from that kind's texture at its place
-  in the world, blended where kinds meet. Anything else (walls, roofs, trees, shadows, and every
-  figure, object or effect drawn over the tiles) stays as the game draws it, so walking behind
-  things and what you can walk on don't change. The painted ground fades with the day as
-  `fade_page` fades the game's colours (`paintmap_fade`), including the green it adds to blue at
-  night, so it darkens to the same blue-green as everything else. The town's building shadows
-  (`shadow>grass` in the kinds) are the grass texture, as much darker as the shadow colour is.
-- **Kinds:** `utility/sprites/mapkinds.txt` sorts colours into grass, long grass, water, sand,
-  field, path and road, by tile set and, where a colour means two things, by tile.
-- **Textures:** `paintmap.sh` paints each kind once at 1024×1024 (about ten minutes each) from a
-  seed of that ground, or with `plain` from a flat colour, so Draw Things invents it rather than
-  copying the pixels' pattern. `maptiles.swift seamless` cross-fades each painting's edges into
-  each other, so it joins itself with no seam line. Water is then calmed (`maptiles.swift calm`)
-  so its swirls and glints stay faint. Long grass is painted as blades and laid over the grass
-  texture (`maptiles.swift underlay`), so its gaps show short grass rather than black.
-  Road is shrunk to half and tiled (`maptiles.swift shrink`), so its cobbles suit the houses.
+  in the world, blended where kinds meet. Anything else (walls, roofs, trees, and every figure,
+  object or effect drawn over the tiles) stays as the game draws it, so walking behind things and
+  what you can walk on don't change.
+- **Day and night:** the painted ground fades as `fade_page` fades the game's colours
+  (`paintmap_fade`), including the green it adds to blue at night, so it darkens to the same
+  blue-green as everything else.
+- **Kinds:** `utility/sprites/mapkinds.txt` sorts colours into kinds of ground, by tile set and,
+  where a colour means two things, by tile. A kind written `a>b` is drawn with b's texture, as
+  much darker as its colour is: the town's building shadows are `shadow>grass`, darker felt.
+- **Painting a texture:** `paintmap.sh` paints each kind once at 1024×1024 (about ten minutes
+  each), from a seed of that ground (copied), or from a flat colour with `plain`, `soft` or `felt`
+  so Draw Things invents it rather than copying the pixels' pattern. `maptiles.swift seamless`
+  cross-fades each painting's edges into each other, so it joins itself with no seam line.
+- **The textures in use** (`art/painted/map/`, copied to `assets/hires/map/`):
+
+  | Kind | How it was made |
+  | --- | --- |
+  | grass | `felt`: green wool felt, made a muted green with its grain stronger. Copied grass and `plain` grass came out as squiggles, `soft` grass looked too painterly |
+  | long grass | copied blades, laid over the grass (`maptiles.swift underlay`) so the gaps between them show short grass rather than black |
+  | water | `plain`, calmed (`maptiles.swift calm`) so its swirls and glints stay faint. Copied water came out as big circular ripples |
+  | road | copied cobbles, shrunk to half and tiled (`maptiles.swift shrink`) so they suit the houses |
+  | sand, field, path | copied |
+
 - **Offline:** `maptiles.swift preview` draws any part of the map with the painted ground
   (`art/painted/map/preview-river.png`); `overview` and `colours` help sort new regions.
-- **So far:** all seven kinds are painted and in `assets/hires/map/`. Grass is the `felt` one: green
-  wool felt, a fine even grain in a muted green. The copied grass and the `plain` one came out as
-  squiggles, and the `soft` one looked too painterly.
-  Water is the `plain` one: the copied water came out as big circular ripples. Long grass, field,
-  sand, path and road are copied. Seen in the game in Tambry (grass, road); water, sand and field
-  are checked only in the preview.
-- **Next:** the other regions' ground (snow, swamp, desert sand, lava, cave and indoor floors),
-  adding their colours to `mapkinds.txt`.
+- **Next:** check water, sand and the fields in the game; then the other regions' ground (snow,
+  swamp grass, desert sand, lava, town cobbles, cave and indoor floors), adding their colours to
+  `mapkinds.txt`. Once all the ground is painted, `-paintedmap` could become the default.
 
 ### By kind
 
-| Kind | Sets | Way |
-| --- | --- | --- |
-| **Ground cover:** grass, long grass, swamp grass, snow, sand, crop fields | 320, 520, 240, 560 | A |
-| **Paths and roads:** dirt paths, the cobbled road, town cobbles | 320, 240, 280, 440 | A, with the edges from the tiles |
-| **Water:** rivers, lakes, banks, the sea, the waterfall, pools | 320, 520, 720, 840 | A; the waterfall B |
-| **Lava** | 640 | A |
-| **Trees and forest:** canopy, trunks, the pine, shrubs, hedges | 400, 560, 320, 240 | B for the forest's edges, C for lone trees and shrubs |
-| **Stones and rocks:** standing stones, boulders, boulder fields | 320, 400, 520, 600 | C; boulder fields A |
-| **Mountains and cliffs:** brown, grey and snowy | 200, 600, 560 | B |
-| **Building exteriors:** stone walls, towers, roofs, doors, bridges, sandstone and crystal buildings, ruins | 360, 280, 480, 440, 640 | B |
-| **Farm things:** fences, gates, the well, the jetty | 240 | B or C |
-| **Interiors, walls and floors:** stone, wood panelling, sandstone, marble, tiled floors | 680, 800, 840 | A for floors, B for walls |
-| **Interiors, furnishings:** tables, beds, chairs, chests, rugs, the throne, shelves, the fireplace | 680, 720, 800 | C |
-| **Caves and dungeons:** cave walls and floors, crystals, the starry void | 760, 840 | A for floors, B for walls |
+| Kind | Sets | Way | Done |
+| --- | --- | --- | --- |
+| **Ground cover:** grass, long grass, swamp grass, snow, sand, crop fields | 320, 520, 240, 560 | A | grass, long grass, sand, crop fields |
+| **Paths and roads:** dirt paths, the cobbled road, town cobbles | 320, 240, 280, 440 | A, with the edges from the tiles | dirt paths, the cobbled road |
+| **Shadows** of buildings and walls on the grass | 360 | A, darker grass | yes |
+| **Water:** rivers, lakes, banks, the sea, the waterfall, pools | 320, 520, 720, 840 | A; the waterfall B | rivers, lakes and their banks |
+| **Lava** | 640 | A | |
+| **Trees and forest:** canopy, trunks, the pine, shrubs, hedges | 400, 560, 320, 240 | B for the forest's edges, C for lone trees and shrubs | |
+| **Stones and rocks:** standing stones, boulders, boulder fields | 320, 400, 520, 600 | C; boulder fields A | |
+| **Mountains and cliffs:** brown, grey and snowy | 200, 600, 560 | B | |
+| **Building exteriors:** stone walls, towers, roofs, doors, bridges, sandstone and crystal buildings, ruins | 360, 280, 480, 440, 640 | B | |
+| **Farm things:** fences, gates, the well, the jetty | 240 | B or C | |
+| **Interiors, walls and floors:** stone, wood panelling, sandstone, marble, tiled floors | 680, 800, 840 | A for floors, B for walls | |
+| **Interiors, furnishings:** tables, beds, chairs, chests, rugs, the throne, shelves, the fireplace | 680, 720, 800 | C | |
+| **Caves and dungeons:** cave walls and floors, crystals, the starry void | 760, 840 | A for floors, B for walls | |
