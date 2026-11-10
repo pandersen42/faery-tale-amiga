@@ -95,6 +95,8 @@ PROMPT
         [ "$kind" = greenmarble ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.3 009a00
         [ "$kind" = bluemarble ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.3 1a3bee
         [ "$kind" = sandstone ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.3 f6bb66
+        # the roofs' slabs in the grey of the keep's painting (things.txt)
+        [ "$kind" = slabs ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.3 898c88
     fi
     # cobbles painted at 1024 are as big as a person on the map; half that fits the houses
     [ "$kind" = road ] && "$dir/maptiles" shrink "$tex" "$tex" 2
@@ -125,6 +127,8 @@ cavefloor|the rough dark grey stone floor of a cave, uneven matte rock and packe
 greenmarble|a polished dark green marble floor, deep green with soft lighter green clouding and the faintest fine veins
 bluemarble|a polished blue marble floor, rich royal blue with soft lighter blue clouding
 sandstone|a smooth worn sandstone floor, warm pale tan stone with a fine sandy grain and faint soft mottling
+shingles|a log cabin roof of rough split wooden shingles in brown and orange, laid in neat overlapping rows
+slabs|a flat roof of smooth worn grey stone, faintly weathered
 KINDS
 b=art/painted/map/longgrass-blades.png
 [ -f "$b" ] && "$dir/maptiles" underlay "$b" art/painted/map/grass.png art/painted/map/longgrass.png

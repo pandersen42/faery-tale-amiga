@@ -1,0 +1,4 @@
+# Whole things made of tiles, for paintthings.sh (way B): name|region|tx|ty|tw|th|what|seed|tiles
+# The area is tw x th world tiles from (tx, ty) in that region (maptiles.swift tileat shows them);
+# tiles written -set-tile are left out, to be a texture (way A) or left as the game draws them.
+keep|5|1760|656|16|8|a grey stone keep with four round corner towers with flat round tops, a flat roof of square grey stone slabs, dark grey brick walls below, and a small wooden door in its right side|1987|-280-14 -280-26 -280-28 -280-31

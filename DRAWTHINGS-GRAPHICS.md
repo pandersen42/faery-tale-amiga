@@ -21,6 +21,7 @@ under way and its other parts still to plan.
 | The dragon: frames 0–2 (it only moves its head a pixel or two) share one painting; falling and dead are their own | `shape_10_Dragon` | `paintdragon.sh` |
 | The map's ground, way A below: outdoors grass, long grass, water, river sand, crop fields, dirt paths, the cobbled road, the towns' building shadows, snow, the swamp, desert sand, the grey stony wastes and lava; indoors the wooden plank floors, the cave floors, green and blue marble and sandstone. Painted under the map with `./fta -paintedmap` | tile sets 320, 200, 240, 280, 360, 480, 520, 560, 600, 640, 680, 720, 760, 800 | `paintmap.c`, `paintmap.sh`, `maptiles.swift`, `mapkinds.txt` |
 | Small things on plain ground, way C below: the standing stone, a boulder, a shrub, the desert's cacti and its patches of cacti on sand and grass, the graveyard's headstones, a rock and a fir in the snow, drawn over the painted ground with `./fta -paintedmap` | tile sets 320, 520, 560, 240 | `painttiles.sh`, `tilethings.txt`, `maptiles.swift tileseed` and `tilepack`, `paintmap.c` |
+| A whole thing made of tiles, way B below: the stone keep (three in Bay/City/Farms), its towers on the town walls too; with way A, the keeps' and the towns' slab roofs and the log cabin's shingle roof | tile sets 280, 240 | `paintthings.sh`, `things.txt`, `maptiles.swift thingseed` and `thingpack` |
 
 (The letters of the book and the status bar are set in Mac fonts, not painted.)
 
@@ -147,6 +148,8 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
   | planks | `plain`: long diagonal planks of warm orange-brown wood, as the tiles have them. Only the floor tiles (680:46–49, 55, 60, 61; 800:43–45; 720:4–5), since the same browns make the walls, stairs and furniture; the walls' shadows on them are `shadow>planks`. The tables' tiles (680:57–59) draw their tops in the floor's colours, so they're left as they were: each table stands on a patch of the old hatched floor, like a rug |
   | cave floor | `felt`, made the floor's dark grey with its grain stronger. `plain` gave a swirling starfield, then big cartoon boulders with outlines |
   | green marble, blue marble, sandstone | `plain`, calmed hard into the tiles' colours: the marbles came out with glowing lightning veins and glare, the sandstone with big slab seams. These floors are tiled designs, so only their fill colours are painted (green marble 007700 and 00bb00, blue marble 3377ff and 0000dd, sandstone ffcc77 and eeaa55): each tile's grid lines, veins, sparkles and flecks stay as they were. The grey slab tiles (680:38, 720:15, 800:25) turned out to be the blocks the walls are built of, so they stay as they are; their painting is kept in `raw/greystone-plain-1987.png` |
+  | slabs (the grey roofs of set 280) | `plain`, calmed into the grey of the keep's painting (898c88): only the slabs' fill (888899 in 280:26 and 28), the grid lines kept |
+  | shingles (the log cabin's roof, 240:2-5, which a first rule had painted as cobbled road) | `copy`, as wooden shingles: a thatch was tried first, before the game's "Julian came to a log cabin" said what it is |
 
 - **Offline:** `maptiles.swift preview` draws any part of the map with the painted ground
   (`art/painted/map/preview-river.png`, `preview-snow.png`, `preview-desert.png`,
@@ -159,6 +162,10 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
   - Not needed: the towns' cobbles (sets 280, 440). Set 280's commonest tiles are flagstones
     and battlement tops, and 440's cobbles are rare.
   - Once all the ground is painted, `-paintedmap` could become the default.
+- **Fixed in the farmland (240):** its crop-field rules took the brown of the log cabin's walls
+  and the green speckles of the grass round the fences, which came out as crop rows; they now
+  apply to the crop tiles only (17-25, 29-32, 34-36). The dithered shadows of the fences and the
+  graveyard's headstones and railings are shadow on the grass.
 
 ### Way C in the game
 
@@ -193,6 +200,31 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
   and the barn, the forest, and the boulder fields (520:45-63, 600:60-63, whose boulders cross
   the tiles' edges) are all several tiles each, for way B.
 
+### Way B in the game
+
+- **Painting one:** `paintthings.sh` paints each thing in `utility/sprites/things.txt`: an area of
+  the map where it stands. The seed (`maptiles.swift thingseed`) is the area's pixels that aren't
+  ground, on white, as big as fits in 1024 x 1024. `maptiles.swift thingpack` cuts the painting
+  back into the area's tiles, each where it is first used, the painting where the tile isn't
+  ground and see-through elsewhere, then the game draws them as it does way C's (no shadow is
+  added: buildings draw their own). A tile with only a sprinkling of such pixels (speckles at the
+  edge of the grass) is left out, since its painting would show wherever that tile is used.
+- **Tiles shared with other things:** a tile's painting shows everywhere the tile is used. Before
+  painting a thing, compare each tile's uses in it with its uses in the region
+  (`maptiles.swift tiles`): the keep's towers and corners are used only in the three keeps and
+  in a few towers on the town walls, but the roof's slabs (280:26, 649 times), its top edge
+  (280:28), the side strip (280:14) and the brick wall (280:31) are in every stone building, and
+  painted from the keep they made the graveyard's crypt a patchwork. Those are left out
+  (`-set-tile` in `things.txt`); the slabs' grey fill is a texture instead (way A, `slabs`, in
+  the grey of the keep's painting), with their grid lines kept, on every building.
+- **Seams:** where a painted piece meets tiles still drawn as pixels, the painting's shading
+  shows: the towers on the town walls have darker blocks where they meet the wall's bricks. They
+  go once the walls round them are painted too.
+- **Checked:** the keep in its preview (`art/painted/map/things/preview-keep.png`), with the
+  crypt and the town wall's towers; the log cabin's roof in the game.
+- **Next:** the town walls and the stone buildings of set 280, so the seams go; then the other
+  sets' buildings (360, 480, 440, 640) and the forest's edges.
+
 ### By kind
 
 | Kind | Sets | Way | Done |
@@ -205,7 +237,7 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
 | **Trees and forest:** canopy, trunks, the pine, shrubs, hedges | 400, 560, 320, 240 | B for the forest's edges, C for lone trees and shrubs | a shrub (320), a fir in the snow (560), the desert's cacti and patches of cacti (520) |
 | **Stones and rocks:** standing stones, boulders, boulder fields | 320, 400, 520, 600 | C; boulder fields A | the stony wastes (600); the standing stone, a boulder and a rock in the snow |
 | **Mountains and cliffs:** brown, grey and snowy | 200, 600, 560 | B | |
-| **Building exteriors:** stone walls, towers, roofs, doors, bridges, sandstone and crystal buildings, ruins | 360, 280, 480, 440, 640 | B | |
+| **Building exteriors:** stone walls, towers, roofs, doors, bridges, sandstone and crystal buildings, ruins | 360, 280, 480, 440, 640 | B; A for repeated roofs | the stone keep; the slab roofs (280) and the log cabin's shingles (240) |
 | **Farm things:** fences, gates, the well, the jetty, the graveyard's headstones | 240 | B; C for the headstones | the headstones |
 | **Interiors, walls and floors:** stone, wood panelling, sandstone, marble, tiled floors | 680, 800, 840 | A for floors, B for walls | the plank, marble and sandstone floors |
 | **Interiors, furnishings:** tables, beds, chairs, chests, rugs, the throne, shelves, the fireplace | 680, 720, 800 | C | |

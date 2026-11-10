@@ -7,8 +7,11 @@
 360 004400 shadow>grass
 280 004400 shadow>grass
 480 004400 shadow>grass
-# the graveyard's headstones' shadows
-240:46,47 004400 shadow>grass
+# the flat grey stone roofs of the towns' buildings and the keeps: their slabs' fill, the grid
+# lines kept
+280:26,28 888899 slabs
+# the farm's shadows: the pen's fences, the graveyard's headstones and fence
+240:6-15,37,46-54,63 004400 shadow>grass
 # the green and the speckles of long grass; a lone speckle in grass becomes grass
 320:42-60 004400 longgrass
 320:42-60 00bb00 longgrass
@@ -34,18 +37,30 @@
 320:1-14 ee9966 road
 320:1-14 663311 road
 # farmland: crop rows, the dirt paths between fields, the cobbled road
-240 bb6633 field
-240 994411 field
-240 663311 field
-240 00bb00 field
-240 66ff66 field
+240:17-25,29-32,34-36 bb6633 field
+240:17-25,29-32,34-36 994411 field
+240:17-25,29-32,34-36 663311 field
+240:17-25,29-32,34-36 00bb00 field
+240:17-25,29-32,34-36 66ff66 field
 240 ffcc77 path
 240 ee9966 path
 240 ddbb88 path
-240:2-5 bb6633 road
-240:2-5 994411 road
-240:2-5 663311 road
-240:2-5 ee9966 road
+# the paths' brown edges; the grass's speckles round the pen, the graves and the paths
+240:38-45 bb6633 path
+240:38-45 994411 path
+240 00bb00 grass
+240 66ff66 grass
+# the log cabin's roof (its edges, its walls and the fences stay as the game draws them)
+240:2-5 994411 shingles
+240:2-5 ee9966 shingles
+240:2-5 663311 shingles
+240:2-5 bb6633 shingles
+240:2-5 eeaa55 shingles
+240:2-5 552211 shingles
+240:2-5 000000 shingles
+240:28,33,37,58-63 ee9966 keep
+240:28,33,37,58-63 ddbb88 keep
+240:28,33,37,58-63 00bb00 keep
 240:17-25,31,32 ffcc77 field
 240:17-25,31,32 ee9966 field
 240:17-25,31,32 ddbb88 field

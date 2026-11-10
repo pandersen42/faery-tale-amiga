@@ -40,6 +40,14 @@
 //       a painting of that seed cut back to a 64 x 128 tile for the game (4 to a game pixel): the
 //       painting where it isn't white, near where the tile isn't ground; see-through elsewhere, so
 //       the painted ground shows there
+//   swift utility/sprites/maptiles.swift thingseed <region> <tx> <ty> <tw> <th> <out.png>
+//       a 1024 x 1024 seed for painting a whole thing made of tiles (a keep, a house: way B): the
+//       pixels of tw x th world tiles from (tx, ty) that aren't ground, on white, as big as fits,
+//       in the top left
+//   swift utility/sprites/maptiles.swift thingpack <region> <tx> <ty> <tw> <th> <painting.png> <dir> [set-tile | -set-tile...]
+//       a painting of that seed cut back into its tiles, 64 x 128 each, as dir/<set>-<tile>.png:
+//       the painting where the tile isn't ground, see-through elsewhere; a tile used more than
+//       once is cut where it is first used. With set-tile, only those tiles; -set-tile leaves one out
 //   swift utility/sprites/maptiles.swift preview <region> <tx> <ty> <tw> <th> <out.png> [original.png]
 //       tw x th tiles from tile (tx, ty) of the world at 8 times the size, with the painted
 //       ground from art/painted/map/<kind>.png and the painted tiles from art/painted/map/tiles/;
@@ -326,6 +334,136 @@ func tilepack(_ set: Int, _ tile: Int, _ painting: String, _ out: String) {
         px[i * 4 + 3] = UInt8(min(1, alpha) * 255)
     }
     save(image(px, W, H), out)
+}
+
+// MARK: whole things made of tiles (way B)
+
+/// the pixels of an area of the world that aren't ground: a building, a tower. The area is tw x th
+/// tiles from world tile (tx, ty); the mask has a game pixel's border of ground round it
+func areaMask(_ w: World, _ tx: Int, _ ty: Int, _ tw: Int, _ th: Int) -> ([Bool], [UInt8], Int, Int) {
+    let k = kinds(0)
+    let W = tw * TW, H = th * TH
+    var mask = [Bool](repeating: false, count: W * H)
+    var px = [UInt8](repeating: 255, count: W * H * 4)
+    for y in 0 ..< H {
+        for x in 0 ..< W {
+            let wx = tx * TW + x, wy = ty * TH + y
+            let kd = w.kind(k, wx, wy)
+            let c = w.rgb(wx, wy)
+            mask[y * W + x] = kd == nil || kd == "keep"
+            px[(y * W + x) * 4] = c.0; px[(y * W + x) * 4 + 1] = c.1; px[(y * W + x) * 4 + 2] = c.2
+        }
+    }
+    // flecks in the grass (fewer than four touching pixels) are ground
+    var seen = [Bool](repeating: false, count: W * H)
+    for start in 0 ..< W * H where mask[start] && !seen[start] {
+        var stack = [start], members: [Int] = []
+        seen[start] = true
+        while let c = stack.popLast() {
+            members.append(c)
+            let x = c % W, y = c / W
+            for yy in max(y - 1, 0) ... min(y + 1, H - 1) {
+                for xx in max(x - 1, 0) ... min(x + 1, W - 1) where mask[yy * W + xx] && !seen[yy * W + xx] {
+                    seen[yy * W + xx] = true; stack.append(yy * W + xx)
+                }
+            }
+        }
+        if members.count < 4 { for m in members { mask[m] = false } }
+    }
+    return (mask, px, W, H)
+}
+
+/// the scale of an area's seed: as many seed pixels to a game pixel as fit it in 1024 x 1024
+func areaScale(_ W: Int, _ H: Int) -> Double { 1024 / Double(max(W, H)) }
+
+func thingseed(_ region: Int, _ tx: Int, _ ty: Int, _ tw: Int, _ th: Int, _ out: String) {
+    let w = World(region)
+    let (mask, px, W, H) = areaMask(w, tx, ty, tw, th)
+    // eight times, white where it is ground, then softened to its size in the seed
+    let f = 8
+    var big = [UInt8](repeating: 255, count: W * f * H * f * 4)
+    for y in 0 ..< H * f {
+        for x in 0 ..< W * f {
+            let s = (y / f) * W + x / f
+            guard mask[s] else { continue }
+            for i in 0 ..< 3 { big[(y * W * f + x) * 4 + i] = px[s * 4 + i] }
+        }
+    }
+    let sc = areaScale(W, H)
+    let sw = Int(Double(W) * sc), sh = Int(Double(H) * sc)
+    let soft = pixels(image(big, W * f, H * f), sw, sh)
+    var seed = [UInt8](repeating: 255, count: 1024 * 1024 * 4)
+    for y in 0 ..< sh {
+        for x in 0 ..< sw {
+            for i in 0 ..< 4 { seed[(y * 1024 + x) * 4 + i] = soft[(y * sw + x) * 4 + i] }
+        }
+    }
+    save(image(seed, 1024, 1024), out)
+}
+
+/// a painting of an area's seed cut back into its tiles, each 64 x 128 as painttiles.sh makes them,
+/// into dir/<set>-<tile>.png: the painting where the tile isn't ground, see-through elsewhere. A
+/// tile used more than once in the area is cut where it is first used; with only, just those tiles
+/// (as set-tile); tiles named in skip are left out
+func thingpack(_ region: Int, _ tx: Int, _ ty: Int, _ tw: Int, _ th: Int, _ painting: String,
+               _ dir: String, only: Set<String>, skip: Set<String>) {
+    let w = World(region)
+    let (mask, _, W, H) = areaMask(w, tx, ty, tw, th)
+    let sc = areaScale(W, H)
+    let p = load(painting)
+    // the painting at 4 to a game pixel, where the seed's area was
+    let ps = Double(p.width) / 1024
+    let crop = p.cropping(to: CGRect(x: 0, y: 0, width: Double(W) * sc * ps, height: Double(H) * sc * ps))!
+    let PW = W * 4, PH = H * 4
+    let col = pixels(crop, PW, PH)
+    var done = Set<String>()
+    for j in 0 ..< th {
+        for i in 0 ..< tw {
+            let t = w.tile(tx + i, ty + j)
+            let name = "\(w.setNumbers[t >> 6])-\(t & 63)"
+            if done.contains(name) || skip.contains(name) || (!only.isEmpty && !only.contains(name)) { continue }
+            // a tile with only a sprinkling of such pixels (speckles at the edge of the grass) isn't
+            // part of the thing: its painting would show wherever the tile is used
+            var count = 0
+            for y in 0 ..< TH { for x in 0 ..< TW where mask[(j * TH + y) * W + i * TW + x] { count += 1 } }
+            print("\(name): \(count) of \(TW * TH)")
+            guard count >= TW * TH / 16 else { continue }
+            done.insert(name)
+            // how much of the 5 x 5 round each pixel is the thing (a soft edge a game pixel wide,
+            // across the tile's edges too), and within that, where the painting isn't white: it
+            // sits a little inside the pixel art's outline in places
+            var al = [Double](repeating: 0, count: 64 * 128)
+            for y in 0 ..< 128 {
+                for x in 0 ..< 64 {
+                    let ax = i * 64 + x, ay = j * 128 + y
+                    var n = 0, tot = 0
+                    for yy in max(ay - 2, 0) ... min(ay + 2, PH - 1) {
+                        for xx in max(ax - 2, 0) ... min(ax + 2, PW - 1) {
+                            tot += 1; if mask[(yy / 4) * W + xx / 4] { n += 1 }
+                        }
+                    }
+                    let inside = mask[(ay / 4) * W + ax / 4] ? max(0.5, Double(n) / Double(tot)) : Double(n) / Double(tot) * 0.5
+                    let o = (ay * PW + ax) * 4
+                    let lo = Double(min(col[o], col[o + 1], col[o + 2]))
+                    al[y * 64 + x] = inside * max(0, min(1, (246 - lo) / 40))
+                }
+            }
+            // a pixel tighter where it meets the white, so none of it shows
+            var out = [UInt8](repeating: 0, count: 64 * 128 * 4)
+            for y in 0 ..< 128 {
+                for x in 0 ..< 64 {
+                    var a = al[y * 64 + x]
+                    if a < 1 {
+                        for yy in max(y - 1, 0) ... min(y + 1, 127) { for xx in max(x - 1, 0) ... min(x + 1, 63) { a = min(a, al[yy * 64 + xx]) } }
+                    }
+                    let o = ((j * 128 + y) * PW + i * 64 + x) * 4, q = (y * 64 + x) * 4
+                    for c in 0 ..< 3 { out[q + c] = UInt8(Double(col[o + c]) * a) }
+                    out[q + 3] = UInt8(a * 255)
+                }
+            }
+            save(image(out, 64, 128), "\(dir)/\(name).png")
+        }
+    }
 }
 
 /// how often each tile of one set is used in the region
@@ -738,6 +876,11 @@ case "shrink": shrink(a[2], a[3], Int(a[4])!)
 case "tiles": tiles(Int(a[2])!, Int(a[3])!)
 case "tileseed": tileseed(Int(a[2])!, Int(a[3])!, a[4])
 case "tilepack": tilepack(Int(a[2])!, Int(a[3])!, a[4], a[5])
+case "thingseed": thingseed(Int(a[2])!, Int(a[3])!, Int(a[4])!, Int(a[5])!, Int(a[6])!, a[7])
+case "thingpack":
+    var only = Set<String>(), skip = Set<String>()
+    for x in a.dropFirst(9) { if x.hasPrefix("-") { skip.insert(String(x.dropFirst())) } else { only.insert(x) } }
+    thingpack(Int(a[2])!, Int(a[3])!, Int(a[4])!, Int(a[5])!, Int(a[6])!, a[7], a[8], only: only, skip: skip)
 case "find":
     let w = World(Int(a[2])!), r = Int(a[2])!
     guard let slot = w.setNumbers.firstIndex(of: Int(a[3])!) else { fatalError("no such set here") }
