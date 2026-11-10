@@ -1344,6 +1344,7 @@ int main(int argc, char ** argv)
     SetFont(rp, afont);
     rp = &rp_text;
     SetAPen(rp, 1);
+    hires_typeset(&work_bm, 4, 8, HIRES_OWN, 0, 1.2f); /* the title in the painted letters */
     ssp(titletext);
 
     // Xark: Added
@@ -1471,14 +1472,19 @@ no_intro:
     handler_data.laydown = handler_data.pickup = 0;
     k                                          = TRUE;
     SetAPen(rp, 1);
+    /* The security questions (copy protection) are switched off. To bring
+       them back, take away the #if 0 and its #endif. */
+#if 0
     if (!cheat2)
     {
         SetRGB4(&vp_page, 0, 0, 0, 6);
         placard_text(19);
         if (copy_protect_junk() == 0)
             goto quit_all;
+        hires_typeset_end();
         Delay(20);
     }
+#endif
 
     ri_page1.RxOffset = ri_page2.RxOffset = ri_page1.RyOffset = ri_page2.RyOffset = 0;
 

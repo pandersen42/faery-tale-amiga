@@ -15,6 +15,9 @@
 //       art/seeds/bar/scroll.png and compass.png for paintbar.sh, cut from
 //       the bar barseed.sh makes, at the shape they are shown in
 //   swift utility/sprites/statusbar.swift [seed]       (default 1987)
+//   swift utility/sprites/statusbar.swift letters
+//       only the letters (also used for the title, placards and questions,
+//       see hires_typeset in hires.c)
 // From the repo root.
 import CoreGraphics
 import CoreText
@@ -108,9 +111,11 @@ if CommandLine.arguments.count > 1 && CommandLine.arguments[1] == "seeds" {
     }
     exit(0)
 }
+let lettersOnly = CommandLine.arguments.count > 1 && CommandLine.arguments[1] == "letters"
 let seed = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "1987"
 
 // MARK: the bar
+if !lettersOnly {
 let W = barW * ZX, H = barH * ZY
 let bar = canvas(W, H)
 bar.setFillColor(CGColor(red: 0, green: 0, blue: 0, alpha: 1))
@@ -149,8 +154,12 @@ for y in 0..<ch {
 }
 save(image(plain, sw, sourceH * ZY), "assets/hires/compass.png")
 save(image(lit, sw, sourceH * ZY), "assets/hires/compass-lit.png")
+}
 
 // MARK: the letters
+// After the 95 characters from 32 to 126, curly quotes, which the game's
+// fonts don't have: typeset pages use them for its straight ones.
+let extras = ["\u{201C}", "\u{201D}", "\u{2018}", "\u{2019}"]
 for f in fonts {
     let cellH = f.height * ZY
     let probe = CTFontCreateWithName(f.name as CFString, 100, nil)
@@ -162,8 +171,7 @@ for f in fonts {
     let margin = Int(size * 0.3)
     var advances: [Int] = []
     var lines: [CTLine] = []
-    for code in 32...126 {
-        let s = String(UnicodeScalar(UInt8(code)))
+    for s in (32...126).map({ String(UnicodeScalar(UInt8($0))) }) + extras {
         let attrs: [NSAttributedString.Key: Any] = [
             NSAttributedString.Key(kCTFontAttributeName as String): font,
             NSAttributedString.Key(kCTForegroundColorAttributeName as String):
@@ -174,7 +182,7 @@ for f in fonts {
         advances.append(Int(CTLineGetTypographicBounds(line, nil, nil, nil).rounded()))
     }
     let cellW = advances.max()! + 2 * margin
-    let c = canvas(cellW * 95, max(cellH, tall))
+    let c = canvas(cellW * lines.count, max(cellH, tall))
     for (i, line) in lines.enumerated() {
         c.saveGState()
         c.translateBy(x: CGFloat(i * cellW + margin), y: CGFloat(base))

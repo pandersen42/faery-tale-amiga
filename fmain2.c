@@ -802,6 +802,7 @@ void message_off(void)
 {
     RUNLOG("... [message_off]");
     fade_down();
+    hires_typeset_end();
     rp            = &rp_text;
     vp_text.Modes = HIRES | SPRITES;
     pagechange();

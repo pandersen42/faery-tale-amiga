@@ -224,6 +224,21 @@ static struct
     SDL_Texture *   ink_tex;
     SDL_Texture *   base_tex;
     int             ink_dirty, base_dirty;
+    /* a typeset bitmap (hires_typeset): its words are kept, not drawn, and
+       set afresh in the painted letters over a plain background each time
+       it is shown, with the placard border if it has one */
+    int             typeset, align, centre;
+    float           k;
+    int             nruns;
+    struct typeset_run
+    {
+        int   x, baseline, width, pen; /* in the bitmap's pixels */
+        char  font[32];
+        char  s[96];
+        int   len;
+    } runs[24];
+    float frame; /* how much of the placard border is drawn, 0 to 1 */
+    int   frame_pen;
 } shadows[MAX_SHADOWS];
 
 static Uint8 fade_r = 255, fade_g = 255, fade_b = 255;
@@ -321,6 +336,9 @@ static SDL_Surface * load_painted(const char * file, int w, int h, int * zx, int
 
 void hires_page_load(const char * file, struct BitMap * bm, int x, int y, int w, int h)
 {
+    int t = find_shadow(bm);
+    if (t >= 0 && shadows[t].typeset)
+        free_shadow(t);
     int           zx = 0, zy = 0;
     SDL_Surface * img = load_painted(file, w, h, &zx, &zy);
     int           i   = img ? new_shadow(bm, zx, zy) : find_shadow(bm);
@@ -450,6 +468,24 @@ static void fill_ink(int i, int x, int y, int w, int h, int pen)
 void hires_fill(struct BitMap * bm, int x0, int y0, int x1, int y1, int pen)
 {
     int i = find_shadow(bm);
+    if (i >= 0 && shadows[i].typeset)
+    {
+        /* words wholly inside the rectangle are gone; a fill of the whole
+           bitmap takes the border too */
+        int n = 0;
+        for (int k = 0; k < shadows[i].nruns; k++)
+        {
+            struct typeset_run * t = &shadows[i].runs[k];
+            if (!(t->x >= x0 && t->x + t->width - 1 <= x1 && t->baseline - 7 >= y0 &&
+                  t->baseline <= y1))
+                shadows[i].runs[n++] = *t;
+        }
+        shadows[i].nruns = n;
+        if (x0 <= 0 && y0 <= 0 && x1 >= bm->Surface->w - 1 && y1 >= bm->Surface->h - 1)
+            shadows[i].frame = 0;
+        (void)pen;
+        return;
+    }
     if (!live(i))
         return;
     if (shadows[i].words)
@@ -465,6 +501,8 @@ void hires_fill(struct BitMap * bm, int x0, int y0, int x1, int y1, int pen)
 void hires_scroll(struct BitMap * bm, int dx, int dy, int x0, int y0, int x1, int y1, int pen)
 {
     int i = find_shadow(bm);
+    if (i >= 0 && shadows[i].typeset)
+        return;
     if (!live(i) || !shadows[i].words || dx != 0 || dy <= 0)
     {
         if (live(i))
@@ -492,7 +530,9 @@ static struct
 {
     char          name[32];
     SDL_Surface * img;
-    int           cw, ch, base, margin, adv[95];
+    SDL_Texture * tex;
+    int           cw, ch, base, margin, adv[99]; /* 95 from 32 to 126, then “ ” ‘ ’ */
+    int           count;
 } fonts[MAX_FONTS];
 
 static int font_index(const char * name)
@@ -511,6 +551,9 @@ static int font_index(const char * name)
                                     &fonts[i].margin) == 4;
             for (int k = 0; ok && k < 95; k++)
                 ok = fscanf(f, "%d", &fonts[i].adv[k]) == 1;
+            fonts[i].count = 95;
+            while (ok && fonts[i].count < 99 && fscanf(f, "%d", &fonts[i].adv[fonts[i].count]) == 1)
+                fonts[i].count++;
             if (f)
                 fclose(f);
             snprintf(path, sizeof path, "assets/hires/%s.png", name);
@@ -531,6 +574,35 @@ void hires_text(struct BitMap * bm, const char * font, int x, int baseline, int 
                 int height, const char * s, const unsigned char * advances, int len, int fg, int bg)
 {
     int i = find_shadow(bm);
+    if (i >= 0 && shadows[i].typeset)
+    {
+        int game = 0;
+        for (int k = 0; k < len; k++)
+            game += advances[k];
+        struct typeset_run * last = shadows[i].nruns ? &shadows[i].runs[shadows[i].nruns - 1] : NULL;
+        if (last && last->baseline == baseline && last->x + last->width == x && last->pen == fg)
+        {
+            /* the game goes on with the line where it left off */
+            for (int k = 0; k < len && last->len < (int)sizeof last->s - 1; k++)
+                last->s[last->len++] = s[k];
+            last->s[last->len] = 0;
+            last->width += game;
+        }
+        else if (shadows[i].nruns < (int)(sizeof shadows[i].runs / sizeof shadows[i].runs[0]))
+        {
+            struct typeset_run * t = &shadows[i].runs[shadows[i].nruns++];
+            t->x        = x;
+            t->baseline = baseline;
+            t->width    = game;
+            t->pen      = fg;
+            snprintf(t->font, sizeof t->font, "%s", font);
+            t->len = len < (int)sizeof t->s - 1 ? len : (int)sizeof t->s - 1;
+            memcpy(t->s, s, t->len);
+            t->s[t->len] = 0;
+        }
+        (void)top, (void)width, (void)height, (void)bg;
+        return;
+    }
     if (!live(i) || !shadows[i].words)
     {
         if (live(i))
@@ -583,6 +655,51 @@ void hires_text(struct BitMap * bm, const char * font, int x, int baseline, int 
     shadows[i].ink_dirty = 1;
 }
 
+void hires_typeset(struct BitMap * bm, int zx, int zy, int align, int centre, float k)
+{
+    int i = find_shadow(bm);
+    if (i >= 0 && shadows[i].typeset)
+        return;
+    if (i >= 0)
+        free_shadow(i);
+    for (i = 0; i < MAX_SHADOWS; i++)
+        if (!shadows[i].bm)
+        {
+            shadows[i].bm      = bm;
+            shadows[i].zx      = zx;
+            shadows[i].zy      = zy;
+            shadows[i].typeset = 1;
+            shadows[i].align   = align;
+            shadows[i].centre  = centre;
+            shadows[i].k       = k;
+            return;
+        }
+}
+
+void hires_placard(struct BitMap * bm)
+{
+    /* the placard's border runs round 0..288 x 0..124 of the page */
+    hires_typeset(bm, 8, 8, HIRES_CENTRE, 144, 1.2f);
+}
+
+void hires_placard_frame(struct BitMap * bm, float done, int pen)
+{
+    hires_placard(bm);
+    int i = find_shadow(bm);
+    if (i >= 0 && shadows[i].typeset)
+    {
+        shadows[i].frame     = done;
+        shadows[i].frame_pen = pen;
+    }
+}
+
+void hires_typeset_end(void)
+{
+    for (int i = 0; i < MAX_SHADOWS; i++)
+        if (shadows[i].typeset)
+            free_shadow(i);
+}
+
 void hires_page_fade(int r, int g, int b)
 {
     fade_r = r * 255 / 100;
@@ -621,11 +738,178 @@ static void draw_layer(SDL_Renderer * r, SDL_Surface * layer, SDL_Texture ** tex
     SDL_RenderCopy(r, *tex, from, dr);
 }
 
+/* the placard border: a Greek key in a band 12 pixels deep round the page's
+   0..288 x 0..124, square spirals in the corners; x, y in page pixels */
+struct frame_draw
+{
+    SDL_Renderer * r;
+    float          ox, oy, sx, sy, w; /* device position of page 0,0, scale, stroke */
+};
+
+static void frame_line(struct frame_draw * f, float x0, float y0, float x1, float y1)
+{
+    float  h = f->w / 2;
+    SDL_FRect q;
+    q.x = f->ox + (x0 < x1 ? x0 : x1) * f->sx - h;
+    q.y = f->oy + (y0 < y1 ? y0 : y1) * f->sy - h;
+    q.w = (x0 < x1 ? x1 - x0 : x0 - x1) * f->sx + f->w;
+    q.h = (y0 < y1 ? y1 - y0 : y0 - y1) * f->sy + f->w;
+    SDL_RenderFillRectF(f->r, &q);
+}
+
+/* a line along one side: a runs along the side, b in from its outer edge */
+static void side_line(struct frame_draw * f, int side, float a0, float b0, float a1, float b1)
+{
+    const float L = 0, T = 0, R = 288, B = 124;
+    float       p[4][2] = {{L + a0, T + b0}, {R - b0, T + a0}, {R - a0, B - b0}, {L + b0, B - a0}};
+    float       q[4][2] = {{L + a1, T + b1}, {R - b1, T + a1}, {R - a1, B - b1}, {L + b1, B - a1}};
+    frame_line(f, p[side][0], p[side][1], q[side][0], q[side][1]);
+}
+
+static void draw_frame(struct frame_draw * f, float done)
+{
+    const float len[4] = {288, 124, 288, 124};
+    for (int side = 0; side < 4; side++)
+    {
+        /* the corner where this side starts: a square spiral */
+        if (done > 0)
+        {
+            side_line(f, side, 0, 0, 12, 0);
+            side_line(f, side, 12, 0, 12, 12);
+            side_line(f, side, 12, 12, 0, 12);
+            side_line(f, side, 0, 12, 0, 0);
+            side_line(f, side, 4, 4, 8, 4);
+            side_line(f, side, 8, 4, 8, 8);
+            side_line(f, side, 8, 8, 4, 8);
+            side_line(f, side, 4, 8, 4, 4);
+        }
+        float run = len[side] - 24;
+        int   n   = (int)(run / 16 + 0.5f);
+        float u   = run / n, s = u / 16;
+        int   shown = (int)(n * done + 0.999f);
+        for (int k = 0; k < shown && k < n; k++)
+        {
+            float a = 12 + k * u;
+            /* the rails, and a key hooked to the inner one */
+            side_line(f, side, a, 0, a + u, 0);
+            side_line(f, side, a, 12, a + u, 12);
+            side_line(f, side, a, 12, a, 0);
+            side_line(f, side, a + 12 * s, 0, a + 12 * s, 8);
+            side_line(f, side, a + 12 * s, 8, a + 4 * s, 8);
+            side_line(f, side, a + 4 * s, 8, a + 4 * s, 4);
+            side_line(f, side, a + 4 * s, 4, a + 8 * s, 4);
+        }
+    }
+}
+
+/* which of a font's letters stands for s[k]: straight quotes become curly
+   ones where the font has them, opening after a space or at the start */
+static int glyph_at(int f, const char * s, int k)
+{
+    if (s[k] < 32 || s[k] >= 127)
+        return -1;
+    int opening = k == 0 || s[k - 1] == ' ' || s[k - 1] == '(';
+    if (s[k] == '"' && fonts[f].count >= 97)
+        return opening ? 95 : 96;
+    if (s[k] == '\'' && fonts[f].count >= 99)
+        return opening ? 97 : 98;
+    return s[k] - 32;
+}
+
+static void draw_typeset(SDL_Renderer * r, SDL_Surface * page_surface, const SDL_Rect * sr,
+                         const SDL_Rect * dr, int i)
+{
+    SDL_Color * pal = page_surface->format->palette ? page_surface->format->palette->colors : NULL;
+    if (!pal)
+        return;
+    float sx = (float)dr->w / sr->w, sy = (float)dr->h / sr->h;
+    float ox = dr->x - sr->x * sx, oy = dr->y - sr->y * sy;
+    int   zx = shadows[i].zx, zy = shadows[i].zy;
+    float k  = shadows[i].k;
+
+    /* the plain background hides the game's own letters */
+    SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_NONE);
+    SDL_SetRenderDrawColor(r, pal[0].r, pal[0].g, pal[0].b, 255);
+    SDL_RenderFillRect(r, dr);
+    SDL_RenderSetClipRect(r, dr);
+
+    if (shadows[i].frame > 0)
+    {
+        SDL_Color         c = pal[shadows[i].frame_pen & 31];
+        struct frame_draw f = {r, ox, oy, sx, sy, sx * 0.9f};
+        SDL_SetRenderDrawColor(r, c.r, c.g, c.b, 255);
+        draw_frame(&f, shadows[i].frame);
+    }
+
+    for (int n = 0; n < shadows[i].nruns; n++)
+    {
+        struct typeset_run * t = &shadows[i].runs[n];
+        int                  ft = font_index(t->font);
+        if (ft < 0)
+            continue;
+        if (!fonts[ft].tex)
+        {
+            fonts[ft].tex = SDL_CreateTextureFromSurface(r, fonts[ft].img);
+            if (!fonts[ft].tex)
+                continue;
+            SDL_SetTextureBlendMode(fonts[ft].tex, SDL_BLENDMODE_BLEND);
+            SDL_SetTextureScaleMode(fonts[ft].tex, SDL_ScaleModeLinear);
+        }
+        /* the words without the spaces the game lines them up with */
+        const char * s = t->s;
+        int          len = t->len;
+        int          lead = 0;
+        if (shadows[i].align != HIRES_LEFT)
+        {
+            while (len > 0 && s[0] == ' ')
+                s++, len--, lead++;
+            while (len > 0 && s[len - 1] == ' ')
+                len--;
+        }
+        float total = 0; /* in the font's pixels */
+        for (int c = 0; c < len; c++)
+            if (glyph_at(ft, s, c) >= 0)
+                total += fonts[ft].adv[glyph_at(ft, s, c)] * k;
+        float left; /* in the bitmap's pixels */
+        if (shadows[i].align == HIRES_LEFT)
+            left = t->x;
+        else if (shadows[i].align == HIRES_CENTRE)
+            left = shadows[i].centre - total / zx / 2;
+        else
+            left = t->x + t->width / 2.0f - total / zx / 2;
+        float by = ((t->baseline + 1) * zy - zy / 3.0f) / zy; /* the baseline, in rows */
+        SDL_Color c = pal[t->pen & 31];
+        SDL_SetTextureColorMod(fonts[ft].tex, c.r, c.g, c.b);
+        float at = 0;
+        for (int g = 0; g < len; g++)
+        {
+            int gi = glyph_at(ft, s, g);
+            if (gi < 0)
+                continue;
+            if (s[g] != ' ')
+            {
+                SDL_Rect  from = {gi * fonts[ft].cw, 0, fonts[ft].cw, fonts[ft].ch};
+                SDL_FRect to   = {ox + (left + (at - fonts[ft].margin * k) / zx) * sx,
+                                  oy + (by - fonts[ft].base * k / zy) * sy,
+                                  fonts[ft].cw * k / zx * sx, fonts[ft].ch * k / zy * sy};
+                SDL_RenderCopyF(r, fonts[ft].tex, &from, &to);
+            }
+            at += fonts[ft].adv[gi] * k;
+        }
+    }
+    SDL_RenderSetClipRect(r, NULL);
+}
+
 static void draw_shadow(SDL_Renderer * r, SDL_Surface * page_surface, const SDL_Rect * sr,
                         const SDL_Rect * dr)
 {
     for (int i = 0; i < MAX_SHADOWS; i++)
     {
+        if (shadows[i].typeset && shadows[i].bm && shadows[i].bm->Surface == page_surface)
+        {
+            draw_typeset(r, page_surface, sr, dr, i);
+            continue;
+        }
         if (!live(i) || shadows[i].bm->Surface != page_surface)
             continue;
         Uint8 cr = fade_r, cg = fade_g, cb = fade_b;

@@ -1,5 +1,6 @@
 // fsubs.c
 #include "ftale.h"
+#include "hires.h"
 
 //  ;max 36 for scroll
 //  ;max 29 for placard
@@ -760,6 +761,8 @@ UBYTE * mst[] = {msg1,  msg2, msg3,  msg4,  msg5,  msg6,   msg7,   msg7a, msg8, 
 void placard_text(int32_t n)
 {
     RUNLOGF("<= placard_text(%d)", n);
+    if (rp == &rp_map)
+        hires_placard(rp->BitMap); /* set in the painted letters */
     ssp(mst[n]);
 }
 

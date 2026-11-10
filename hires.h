@@ -79,6 +79,23 @@ void hires_text(struct BitMap * bm, const char * font, int x, int baseline, int 
 void hires_fill(struct BitMap * bm, int x0, int y0, int x1, int y1, int pen);
 void hires_scroll(struct BitMap * bm, int dx, int dy, int x0, int y0, int x1, int y1, int pen);
 
+/* Typeset pages: the opening's title, the placards and the questions. The
+   words the game writes on the bitmap are kept and set afresh in the painted
+   letters, over the bitmap's background colour, each time it is shown;
+   zx, zy are the letters' pixels to the bitmap's, k their size, and each line
+   is lined up at its x, centred where the game centred it, or centred on
+   centre. Until hires_typeset_end, or a picture is loaded into it. */
+#define HIRES_LEFT   0
+#define HIRES_OWN    1
+#define HIRES_CENTRE 2
+void hires_typeset(struct BitMap * bm, int zx, int zy, int align, int centre, float k);
+
+/* a placard is shown on this page bitmap: typeset, and its border drawn this
+   far (0 to 1) in this pen */
+void hires_placard(struct BitMap * bm);
+void hires_placard_frame(struct BitMap * bm, float done, int pen);
+void hires_typeset_end(void);
+
 /* the page's colours are faded to these percentages */
 void hires_page_fade(int r, int g, int b);
 

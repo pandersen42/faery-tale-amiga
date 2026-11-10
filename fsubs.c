@@ -633,6 +633,7 @@ void placard(void)
     int i = 16;
     do
     {
+        hires_placard_frame(rp_map.BitMap, (17 - i) / 17.0f, 24); /* drawn clean when painted */
         int      j   = 15;
         int8_t * tbl = mod_tbl;
         do
@@ -669,6 +670,7 @@ void placard(void)
         } while (--j != -1);
 
     } while (--i != -1);
+    hires_placard_frame(rp_map.BitMap, 1, 24);
     sdl_endframe();
 }
 
