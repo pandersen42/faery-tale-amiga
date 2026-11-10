@@ -7,6 +7,12 @@
 // and anything drawn over the tiles: figures, objects, effects) stays as the game draws it.
 // The textures are painted by utility/sprites/paintmap.sh; utility/sprites/maptiles.swift makes
 // the same picture offline.
+//
+// Painted tiles (ways B and C): a tile with a painting in assets/hires/map/tiles/<set>-<tile>.png
+// (64 x 128, 4 to a game pixel, see-through where the tile is ground) has every pixel that still
+// shows it drawn from that painting, over the painted ground: all of such a tile is painted
+// ground underneath, its commonest kind where it isn't ground itself. They're painted by
+// utility/sprites/painttiles.sh.
 
 #include "paintmap.h"
 
@@ -58,6 +64,7 @@ static struct
     int           set;
     SDL_Surface * surface;
     uint8_t       kind[64][32][16];
+    uint8_t       ground[64]; /* each tile's commonest kind of ground, NONE if it has none */
     int           main_index[MAX_KINDS], main_count[MAX_KINDS];
 } sets[4];
 
@@ -221,6 +228,19 @@ static void sort_set(int slot)
                     count[k][p[x]]++;
             }
         }
+    /* each tile's commonest ground: what a painted tile has under it where it is see-through */
+    for (int t = 0; t < 64; t++)
+    {
+        int n[MAX_KINDS] = {0}, best = NONE;
+        for (int y = 0; y < 32; y++)
+            for (int x = 0; x < 16; x++)
+                if (sets[slot].kind[t][y][x] != NONE)
+                    n[sets[slot].kind[t][y][x]]++;
+        for (int k = 0; k < nkinds; k++)
+            if (n[k] > 0 && (best == NONE || n[k] > n[best]))
+                best = k;
+        sets[slot].ground[t] = (uint8_t)best;
+    }
     /* each kind's commonest colour: the one whose changes the painting follows */
     for (int k = 0; k < nkinds; k++)
         for (int c = 0; c < 256; c++)
@@ -242,6 +262,39 @@ static int main_colour(int k, const SDL_Color ** ref)
     return idx;
 }
 
+/* painted tiles, by set ((set - 200) / 40) and tile: 64 x 128 ARGB, or NULL */
+#define TILE_SETS 17
+#define PTW       64
+#define PTH       128
+static uint32_t * painted[TILE_SETS][64];
+static uint8_t    painted_tried[TILE_SETS][64];
+
+static uint32_t * painted_tile(int set, int tile)
+{
+    int i = (set - 200) / 40;
+    if (i < 0 || i >= TILE_SETS || (set - 200) % 40 != 0)
+        return NULL;
+    if (!painted_tried[i][tile])
+    {
+        painted_tried[i][tile] = 1;
+        char path[96];
+        snprintf(path, sizeof(path), "assets/hires/map/tiles/%d-%d.png", set, tile);
+        SDL_Surface * img = IMG_Load(path);
+        if (img)
+        {
+            SDL_Surface * c = SDL_ConvertSurfaceFormat(img, SDL_PIXELFORMAT_ARGB8888, 0);
+            SDL_FreeSurface(img);
+            if (c && c->w == PTW && c->h == PTH && (painted[i][tile] = malloc(PTW * PTH * 4)))
+                for (int y = 0; y < PTH; y++)
+                    memcpy(painted[i][tile] + y * PTW, (uint8_t *)c->pixels + y * c->pitch, PTW * 4);
+            else
+                fprintf(stderr, "paintmap: %s isn't %d x %d\n", path, PTW, PTH);
+            SDL_FreeSurface(c);
+        }
+    }
+    return painted[i][tile];
+}
+
 static uint16_t wrap_sec(uint16_t s)
 {
     if (s & 64)
@@ -252,6 +305,7 @@ static uint16_t wrap_sec(uint16_t s)
 #define PW 320
 #define PH 200
 static uint8_t page_kind[PH][PW], smooth_kind[PH][PW];
+static uint32_t * page_painted[PH][PW]; /* the painted tile a pixel still shows, if it has one */
 
 /* fade_page's fade on a painted colour: each part scaled, and some of the faded green added
    to blue, which gives night its blue-green */
@@ -260,6 +314,68 @@ static inline void fade(float * r, float * g, float * b)
     *r *= fade_r;
     *g *= fade_g;
     *b = *b * fade_b + *g * fade_gb;
+}
+
+static inline void put(uint32_t * o, float r, float g, float b)
+{
+    int ir = r > 255 ? 255 : (int)r, ig = g > 255 ? 255 : (int)g, ib = b > 255 ? 255 : (int)b;
+    *o     = 0xff000000u | (uint32_t)ir << 16 | (uint32_t)ig << 8 | (uint32_t)ib;
+}
+
+/* one output pixel of ground at texture place (tx, ty): the textures of the ground around it, by
+   how much of each is near (a tent a game pixel and a half wide), over the game's own where the
+   ground meets something kept */
+static void paint_ground(uint32_t * o, int gx, int gy, float fx, float fy, int tx, int ty, int pw,
+                         int ph, const float * tint)
+{
+    float share[MAX_KINDS + 1] = {0}, total = 0;
+    int   uniform = 1, k0 = smooth_kind[gy][gx];
+    for (int yy = (int)(fy - 1.5f + 1); yy <= (int)(fy + 1.5f); yy++)
+        for (int xx = (int)(fx - 1.5f + 1); xx <= (int)(fx + 1.5f); xx++)
+        {
+            if (yy < 0 || yy >= ph || xx < 0 || xx >= pw)
+                continue;
+            float wx = 1 - (xx > fx ? xx - fx : fx - xx) / 1.5f;
+            float wy = 1 - (yy > fy ? yy - fy : fy - yy) / 1.5f;
+            if (wx <= 0 || wy <= 0)
+                continue;
+            int k = smooth_kind[yy][xx];
+            if (k != k0)
+                uniform = 0;
+            share[k == NONE ? MAX_KINDS : k] += wx * wy;
+            total += wx * wy;
+        }
+    float r = 0, g = 0, b = 0;
+    if (uniform)
+    {
+        uint32_t c = tex[k0][ty * TEX + tx];
+        r          = ((c >> 16) & 255) * tint[k0];
+        g          = ((c >> 8) & 255) * tint[k0];
+        b          = (c & 255) * tint[k0];
+        fade(&r, &g, &b);
+    }
+    else
+    {
+        float ground = total - share[MAX_KINDS];
+        for (int k = 0; k < nkinds; k++)
+            if (share[k] > 0)
+            {
+                uint32_t c = tex[k][ty * TEX + tx];
+                float    f = share[k] / ground;
+                r += ((c >> 16) & 255) * tint[k] * f;
+                g += ((c >> 8) & 255) * tint[k] * f;
+                b += (c & 255) * tint[k] * f;
+            }
+        fade(&r, &g, &b);
+        /* where the ground meets something kept, fade into the game's own pixels */
+        float a = ground / total;
+        a       = a < 0.5f ? 0 : (a - 0.5f) * 2;
+        a       = a * a * (3 - 2 * a);
+        r       = r * a + ((*o >> 16) & 255) * (1 - a);
+        g       = g * a + ((*o >> 8) & 255) * (1 - a);
+        b       = b * a + (*o & 255) * (1 - a);
+    }
+    put(o, r, g, b);
 }
 
 void paintmap_compose(SDL_Surface * s, const SDL_Rect * sr, uint32_t * out, int Z)
@@ -314,7 +430,11 @@ void paintmap_compose(SDL_Surface * s, const SDL_Rect * sr, uint32_t * out, int 
             int      sl = t >> 6, n = t & 63;
             const uint8_t * tp = (const uint8_t *)sets[sl].surface->pixels +
                                  (n * 32 + (wy & 31)) * sets[sl].surface->pitch;
-            page_kind[py][px] = (p[px] == tp[wx & 15]) ? sets[sl].kind[n][wy & 31][wx & 15] : NONE;
+            int shows            = p[px] == tp[wx & 15];
+            page_painted[py][px] = shows ? painted_tile(sets[sl].set, n) : NULL;
+            page_kind[py][px]    = !shows                  ? NONE
+                                   : page_painted[py][px] ? sets[sl].ground[n]
+                                                          : sets[sl].kind[n][wy & 31][wx & 15];
         }
     }
 
@@ -369,9 +489,8 @@ void paintmap_compose(SDL_Surface * s, const SDL_Rect * sr, uint32_t * out, int 
         tint[k] = (30 * a.r + 59 * a.g + 11 * a.b + 800.0f) / (30 * b.r + 59 * b.g + 11 * b.b + 800.0f);
     }
 
-    /* each output pixel of a ground pixel: the textures of the ground around it, by how much
-       of each is near (a tent a game pixel and a half wide), over the game's own where the
-       ground meets something kept */
+    /* each output pixel: the painted ground, if it is ground; then a painted tile over it, where
+       the page still shows a tile that has one */
     int W = sr->w * Z, H = sr->h * Z;
     for (int y = 0; y < H; y++)
     {
@@ -379,65 +498,30 @@ void paintmap_compose(SDL_Surface * s, const SDL_Rect * sr, uint32_t * out, int 
         int   gy = (int)(fy + 0.5f);
         if (gy < 0 || gy >= ph)
             continue;
-        int ty = ((oy + sr->y) * Z + y) & (TEX - 1);
+        int wy = (oy + sr->y) * Z + y; /* in the world, at Z to a game pixel */
         for (int x = 0; x < W; x++)
         {
             float fx = (x + 0.5f) / Z - 0.5f + sr->x;
             int   gx = (int)(fx + 0.5f);
-            if (gx < 0 || gx >= pw || smooth_kind[gy][gx] == NONE)
+            if (gx < 0 || gx >= pw)
                 continue;
-            int tx = ((ox + sr->x) * Z + x) & (TEX - 1);
-            float share[MAX_KINDS + 1] = {0}, total = 0;
-            int   uniform = 1, k0 = smooth_kind[gy][gx];
-            for (int yy = (int)(fy - 1.5f + 1); yy <= (int)(fy + 1.5f); yy++)
-                for (int xx = (int)(fx - 1.5f + 1); xx <= (int)(fx + 1.5f); xx++)
+            int        wx = (ox + sr->x) * Z + x;
+            uint32_t * o  = &out[y * W + x];
+            if (smooth_kind[gy][gx] != NONE)
+                paint_ground(o, gx, gy, fx, fy, wx & (TEX - 1), wy & (TEX - 1), pw, ph, tint);
+            const uint32_t * pt = page_painted[gy][gx];
+            if (pt)
+            {
+                uint32_t c = pt[(wy & (PTH - 1)) * PTW + (wx & (PTW - 1))];
+                float    a = (c >> 24) / 255.0f;
+                if (a > 0)
                 {
-                    if (yy < 0 || yy >= ph || xx < 0 || xx >= pw)
-                        continue;
-                    float wx = 1 - (xx > fx ? xx - fx : fx - xx) / 1.5f;
-                    float wy = 1 - (yy > fy ? yy - fy : fy - yy) / 1.5f;
-                    if (wx <= 0 || wy <= 0)
-                        continue;
-                    int k = smooth_kind[yy][xx];
-                    if (k != k0)
-                        uniform = 0;
-                    share[k == NONE ? MAX_KINDS : k] += wx * wy;
-                    total += wx * wy;
+                    float r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+                    fade(&r, &g, &b);
+                    put(o, r * a + ((*o >> 16) & 255) * (1 - a), g * a + ((*o >> 8) & 255) * (1 - a),
+                        b * a + (*o & 255) * (1 - a));
                 }
-            float r = 0, g = 0, b = 0;
-            uint32_t * o = &out[y * W + x];
-            if (uniform)
-            {
-                uint32_t c = tex[k0][ty * TEX + tx];
-                r = ((c >> 16) & 255) * tint[k0];
-                g = ((c >> 8) & 255) * tint[k0];
-                b = (c & 255) * tint[k0];
-                fade(&r, &g, &b);
             }
-            else
-            {
-                float ground = total - share[MAX_KINDS];
-                for (int k = 0; k < nkinds; k++)
-                    if (share[k] > 0)
-                    {
-                        uint32_t c = tex[k][ty * TEX + tx];
-                        float    f = share[k] / ground;
-                        r += ((c >> 16) & 255) * tint[k] * f;
-                        g += ((c >> 8) & 255) * tint[k] * f;
-                        b += (c & 255) * tint[k] * f;
-                    }
-                fade(&r, &g, &b);
-                /* where the ground meets something kept, fade into the game's own pixels */
-                float a = ground / total;
-                a       = a < 0.5f ? 0 : (a - 0.5f) * 2;
-                a       = a * a * (3 - 2 * a);
-                r       = r * a + ((*o >> 16) & 255) * (1 - a);
-                g       = g * a + ((*o >> 8) & 255) * (1 - a);
-                b       = b * a + (*o & 255) * (1 - a);
-            }
-            int ir = r > 255 ? 255 : (int)r, ig = g > 255 ? 255 : (int)g,
-                ib = b > 255 ? 255 : (int)b;
-            *o = 0xff000000u | (uint32_t)ir << 16 | (uint32_t)ig << 8 | (uint32_t)ib;
         }
     }
 }

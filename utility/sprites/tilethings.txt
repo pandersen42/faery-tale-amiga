@@ -1,0 +1,10 @@
+# small things on plain ground, painted one tile each (way C in DRAWTHINGS-GRAPHICS.md):
+# set|tile|what it is, for Draw Things|the seed of the painting in use
+320|17|a tall grey standing stone, a rough weathered monolith, standing straight on the white with nothing at its foot|11
+320|37|a small rounded grey boulder|99
+320|38|a small leafy green bush with a thin brown stem|7
+520|28|a few small, tall and thin dark green desert cacti with pale highlights, standing straight on the white with nothing round them|11
+520|29|small dark green desert cacti with pale highlights|7
+520|33|one small, tall and thin dark green desert cactus with pale highlights, standing straight on the white with nothing round it|11
+560|58|a small dark grey rock with a little snow on top|7
+560|59|a small dark green fir tree dusted with snow|7
