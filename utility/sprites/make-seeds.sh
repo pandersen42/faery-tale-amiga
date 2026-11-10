@@ -48,13 +48,12 @@ seed $obj weapons/wand.png 16 16 103,104,105,106,107,108,109,110 4 8
 seed $obj weapons/arrows.png 16 16 0,1,2,3,4,5,6,7 4 8
 seed $obj weapons/bolts.png 16 16 89,90,91,92,93,94,95,96 4 8
 seed $obj weapons/bolt-burst.png 16 16 88 1 8
+seed $obj weapons/bow-walking.png 16 16 30 1 8
 
 # --- objects: everything else on the objects sheet -------------------------
-seed $obj objects/items-08-15.png 16 16 8,9,10,11,12,13,14,15 4 8
-seed $obj objects/items-16-23.png 16 16 16,17,18,19,20,21,22,23 4 8
-seed $obj objects/items-24-31.png 16 16 24,25,26,27,28,29,30,31 4 8
-seed $obj objects/items-99-102.png 16 16 99,100,101,102 4 8
-seed $obj objects/items-111-115.png 16 16 111,112,113,114,115 4 8
+# (the objects lying about are painted with Draw Things: see paintitems.sh)
+seed $obj objects/items-100-101.png 16 16 100,101 2 8
+seed $obj objects/items-111-115.png 16 16 111,112,113,115 4 8
 
 # --- enemies ----------------------------------------------------------------
 # The enemy sheets share the brothers' layout, but each holds two creatures on

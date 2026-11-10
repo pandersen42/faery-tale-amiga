@@ -706,6 +706,18 @@ Crisp clean outlines, soft cel shading, lit from the upper left, colours close t
 reference's. Detailed, but clear when shown small.
 ```
 
+**Bow carried while walking** (objects frame 30). While a brother walks with the bow, the game
+shows it slung, from frames 30, 81 and 83; 81 and 83 are in the bow sheet above. Upload
+`art/seeds/weapons/bow-walking.png`. Save it in Downloads as `bow-walking.png`.
+
+```text
+A single painted game item on a plain white background, in the middle of the image, the same
+size, angle and place as in the reference image, with no text, no labels, no frames, no hands
+and no shadow: a wooden longbow with its string, the same shape, angle and colours as the
+reference. Crisp clean outlines, soft cel shading, lit from the upper left, colours close to the
+reference's. Detailed, but clear when shown small.
+```
+
 ### Before painted weapons can be used
 
 - **The grip has to stay where the original had it.** The game places each weapon frame by its
@@ -713,13 +725,14 @@ reference's. Detailed, but clear when shown small.
   by the feet, which suits people but not weapons: it needs a mode that lines each painted item up
   with the original's outline instead.
 - **The walking bow is different.** While a brother walks with the bow, the game shows it slung,
-  using objects frames 30, 81 and 83, not the shooting frames.
+  using objects frames 30, 81 and 83, not the shooting frames; frame 30 has its own prompt above.
 - **The magic bolt's burst** (frame 88) has its own seed, `weapons/bolt-burst.png`; its prompt
   is under "The magic bolt's burst" further down.
 
 ## Everything else
 
-Every other sprite has seed sheets in `art/seeds/`, and every seed has a complete prompt below.
+Every other sprite left for ChatGPT has seed sheets in `art/seeds/`, and every seed has a complete
+prompt below. (What Draw Things paints instead is in `DRAWTHINGS-GRAPHICS.md`.)
 Most prompts take more than one image: a finished sheet for what a character looks like, then the
 seed. Where a character has no finished sheet yet, Julian's painted south walk
 (`art/painted/brothers/julian-south.png`) is given first, for the painting style only, so that
@@ -834,11 +847,11 @@ Many frames hold **two small items**, one in the top half of the cell and one in
 the game shows each half on its own, so they have to stay apart. Frames 97 and 98 are empty and
 have no seed.
 
-**Painted with Draw Things instead.** Objects don't animate, so they can be painted one at a time
-on this Mac, with no sheet to upload. `utility/sprites/items.txt` lists the 42 objects lying
-about the world: each one's frame, which half of it, and what it is (from `inv_list` and
-`obytes` in the game's source). With Draw Things open, its API server on (HTTP, port 7860), Qwen
-Image Edit 2511 chosen and the Image Edit 2511 Lightning LoRA added, run from the repo root:
+**Painted with Draw Things.** Objects don't animate, so they are painted one at a time on this
+Mac, with no sheet to upload. `utility/sprites/items.txt` lists the 42 objects lying about the
+world: each one's frame, which half of it, and what it is (from `inv_list` and `obytes` in the
+game's source). With Draw Things open, its API server on (HTTP, port 7860), Qwen Image Edit 2511
+chosen and the Image Edit 2511 Lightning LoRA added, run from the repo root:
 
     sh utility/sprites/paintitems.sh
 
@@ -848,70 +861,48 @@ done; `sh utility/sprites/paintitems.sh 2024 herb` paints one object again with 
 Then `sh utility/sprites/packitems.sh` cuts each painting out, fits it where the original object
 sits, adds a soft shadow and writes the strips in `assets/hires/` that the game draws (F10), with
 previews in `art/painted/objects/`. To use another seed's painting for an object, or none, name it
-in `art/painted/objects/chosen.txt` (`herb 2024`, or `herb -`). Frame 30 is the bow carried while walking, so it is left alone.
-The prompts below still work for ChatGPT if a whole sheet is wanted.
+in `art/painted/objects/chosen.txt` (`herb 2024`, or `herb -`).
 
-**Objects 8–15.** Upload `art/painted/brothers/julian-south.png`, then `art/seeds/objects/items-08-15.png`. Save it in Downloads as `items-08-15.png`.
+**Done:** 9 November 2026: all 42 but the parchment scrap, in the game. Frame 30, the bow carried
+while walking, is under Weapons. What is left on the objects sheet is below.
+
+**Parchment scrap** (objects frame 20, top half). Draw Things kept copying the pixel pattern
+into the painting. Upload `art/seeds/objects/single/scrap.png`. Save it in Downloads as
+`scrap.png`. To use it: copy it to `art/painted/objects/raw/scrap-chatgpt.png`, change `scrap -`
+to `scrap chatgpt` in `art/painted/objects/chosen.txt`, and run `sh utility/sprites/packitems.sh`.
+
+```text
+Paint this tiny pixel-art game item as a single detailed painted illustration: a small torn scrap
+of old tan parchment, its edges ragged, with a few faint smudged brown marks on it that are not
+readable letters. Keep the same overall shape, colours and proportions as the pixel art, but
+paint it smoothly, with no pixel edges and no blocky pattern. Draw it large, filling the middle
+of the picture. No shadow. Pure plain white background, nothing else in the picture. Crisp clean
+outlines, soft cel shading, lit from the upper left.
+```
+
+**Objects 100–101.** Two frames of the same small figure. Upload
+`art/painted/brothers/julian-south.png`, then `art/seeds/objects/items-100-101.png`. Save it in
+Downloads as `items-100-101.png`.
 
 ```text
 The first image is a finished sheet of a character: use it only for the painting style. The
 second image is a seed sheet of small items from a medieval fantasy adventure game.
 
 Paint a new sheet of the same items in exactly the same painted style and lighting as the first
-image. Arrange it exactly as the second image: four across and two down, each cell whole and
-separate in its own cell, with wide white gaps between them and round the edge, nothing touching
-or overlapping, no text, no labels, no numbers, no grid lines, no frames. Every item is painted
-as a detailed version of exactly the object shown in the same place in the second image: the
-same object, shape, colours, size and position in its cell. Where a cell holds two small items,
-one above the other, keep them as two separate items, each in its own half of the cell, not
-touching. No hands, no table, no scenery.
+image. Arrange it exactly as the second image: two in one row, each cell whole and separate in
+its own cell, with wide white gaps between them and round the edge, nothing touching or
+overlapping, no text, no labels, no numbers, no grid lines, no frames. Every item is painted as
+a detailed version of exactly what is shown in the same place in the second image: the same
+shape, colours, size and position in its cell. No hands, no table, no scenery.
 
 A small soft shadow only where the second image has one, on a plain white background. Crisp
 clean outlines, soft cel shading, lit from the upper left, rich colours close to the seed's.
 Detailed, but clear when shown small.
 ```
 
-**Objects 16–23.** Upload `art/painted/brothers/julian-south.png`, then `art/seeds/objects/items-16-23.png`. Save it in Downloads as `items-16-23.png`.
-
-```text
-The first image is a finished sheet of a character: use it only for the painting style. The
-second image is a seed sheet of small items from a medieval fantasy adventure game.
-
-Paint a new sheet of the same items in exactly the same painted style and lighting as the first
-image. Arrange it exactly as the second image: four across and two down, each cell whole and
-separate in its own cell, with wide white gaps between them and round the edge, nothing touching
-or overlapping, no text, no labels, no numbers, no grid lines, no frames. Every item is painted
-as a detailed version of exactly the object shown in the same place in the second image: the
-same object, shape, colours, size and position in its cell. Where a cell holds two small items,
-one above the other, keep them as two separate items, each in its own half of the cell, not
-touching. No hands, no table, no scenery.
-
-A small soft shadow only where the second image has one, on a plain white background. Crisp
-clean outlines, soft cel shading, lit from the upper left, rich colours close to the seed's.
-Detailed, but clear when shown small.
-```
-
-**Objects 24–31.** Upload `art/painted/brothers/julian-south.png`, then `art/seeds/objects/items-24-31.png`. Save it in Downloads as `items-24-31.png`.
-
-```text
-The first image is a finished sheet of a character: use it only for the painting style. The
-second image is a seed sheet of small items from a medieval fantasy adventure game.
-
-Paint a new sheet of the same items in exactly the same painted style and lighting as the first
-image. Arrange it exactly as the second image: four across and two down, each cell whole and
-separate in its own cell, with wide white gaps between them and round the edge, nothing touching
-or overlapping, no text, no labels, no numbers, no grid lines, no frames. Every item is painted
-as a detailed version of exactly the object shown in the same place in the second image: the
-same object, shape, colours, size and position in its cell. Where a cell holds two small items,
-one above the other, keep them as two separate items, each in its own half of the cell, not
-touching. No hands, no table, no scenery.
-
-A small soft shadow only where the second image has one, on a plain white background. Crisp
-clean outlines, soft cel shading, lit from the upper left, rich colours close to the seed's.
-Detailed, but clear when shown small.
-```
-
-**Objects 99–102.** Upload `art/painted/brothers/julian-south.png`, then `art/seeds/objects/items-99-102.png`. Save it in Downloads as `items-99-102.png`.
+**Objects 111–113 and 115.** Frame 114, the blue and red keys, is painted with the objects
+above. Upload `art/painted/brothers/julian-south.png`, then `art/seeds/objects/items-111-115.png`.
+Save it in Downloads as `items-111-115.png`.
 
 ```text
 The first image is a finished sheet of a character: use it only for the painting style. The
@@ -921,31 +912,10 @@ Paint a new sheet of the same items in exactly the same painted style and lighti
 image. Arrange it exactly as the second image: four in one row, each cell whole and separate in
 its own cell, with wide white gaps between them and round the edge, nothing touching or
 overlapping, no text, no labels, no numbers, no grid lines, no frames. Every item is painted as
-a detailed version of exactly the object shown in the same place in the second image: the same
-object, shape, colours, size and position in its cell. Where a cell holds two small items, one
-above the other, keep them as two separate items, each in its own half of the cell, not
-touching. No hands, no table, no scenery.
-
-A small soft shadow only where the second image has one, on a plain white background. Crisp
-clean outlines, soft cel shading, lit from the upper left, rich colours close to the seed's.
-Detailed, but clear when shown small.
-```
-
-**Objects 111–115.** Upload `art/painted/brothers/julian-south.png`, then `art/seeds/objects/items-111-115.png`. Save it in Downloads as `items-111-115.png`.
-
-```text
-The first image is a finished sheet of a character: use it only for the painting style. The
-second image is a seed sheet of small items from a medieval fantasy adventure game.
-
-Paint a new sheet of the same items in exactly the same painted style and lighting as the first
-image. Arrange it exactly as the second image: four on the top row and one on the bottom row,
-with the last three places on the bottom row left blank white, each cell whole and separate in
-its own cell, with wide white gaps between them and round the edge, nothing touching or
-overlapping, no text, no labels, no numbers, no grid lines, no frames. Every item is painted as
-a detailed version of exactly the object shown in the same place in the second image: the same
-object, shape, colours, size and position in its cell. Where a cell holds two small items, one
-above the other, keep them as two separate items, each in its own half of the cell, not
-touching. No hands, no table, no scenery.
+a detailed version of exactly what is shown in the same place in the second image: the same
+shape, colours, size and position in its cell. Where a cell holds two small items, one above
+the other, keep them as two separate items, each in its own half of the cell, not touching. No
+hands, no table, no scenery.
 
 A small soft shadow only where the second image has one, on a plain white background. Crisp
 clean outlines, soft cel shading, lit from the upper left, rich colours close to the seed's.
@@ -2205,128 +2175,13 @@ rich colours close to the seed's. Detailed, but clear when shown small.
 
 ### People in the towns
 
-Seeds in `art/seeds/townsfolk/`, one per sheet, in the sheet's order. Each sheet is its own
-character set, so each is painted from the seed, with Julian's sheet for the style.
-
-**Wizard and priest.** Upload `art/painted/brothers/julian-south.png`, then `art/seeds/townsfolk/wizard-priest.png`. Save it in Downloads as `wizard-priest.png`.
-
-```text
-The first image is a finished sheet of a different character: use it only for the painting
-style. The last image is a seed sheet of a wizard and a priest. Paint a new sheet from it in
-exactly the same painted style and lighting as the first image, with the sizes and colours of
-the last image.
-
-Arrange it exactly as the last image: four on the top row and three on the bottom row, with the
-last place on the bottom row left blank white, each figure whole and separate in its own cell,
-with wide white gaps between them and round the edge, nothing touching or overlapping, no text,
-no labels, no numbers, no grid lines, no frames. Cell by cell, left to right along the top row
-and then the bottom row: 1, an old wizard with a long white beard, a brown hooded robe and a
-wooden staff, standing; 2, the same wizard, standing; 3, a tall shimmering column of golden
-magic sparkles; 4, an elderly priest with grey hair, a black robe and a red sash, standing; 5,
-the same priest, standing; 6, the same priest leaning back, one arm raised; 7, the same priest
-crouching. Each one is in the same pose, place and size as the one in the same place in the last
-image, so it still fits the game. Seen from slightly above. Any hands that hold nothing in the
-reference stay empty.
-
-Each figure has a small soft shadow under it, as in the reference. On a plain white background.
-Crisp clean outlines, soft cel shading, lit from the upper left, rich colours close to the
-seed's. Detailed, but clear when shown small.
-```
-
-**Royal set.** Upload `art/painted/brothers/julian-south.png`, then `art/seeds/townsfolk/royal-set.png`. Save it in Downloads as `royal-set.png`.
-
-```text
-The first image is a finished sheet of a different character: use it only for the painting
-style. The last image is a seed sheet of people of the royal court. Paint a new sheet from it in
-exactly the same painted style and lighting as the first image, with the sizes and colours of
-the last image.
-
-Arrange it exactly as the last image: four across and two down, each figure whole and separate
-in its own cell, with wide white gaps between them and round the edge, nothing touching or
-overlapping, no text, no labels, no numbers, no grid lines, no frames. Cell by cell, left to
-right along the top row and then the bottom row: 1, a palace guard in green livery holding a
-tall halberd; 2, the same guard; 3, a young woman with long light-brown hair in a pale blue
-gown; 4, the same young woman; 5, a crowned figure in a red cloak and white robes, floating at a
-slant as in the reference; 6, the same crowned figure; 7, a man in a dark navy coat; 8, a woman
-in a pale blue and white gown with a long veil. Each one is in the same pose, place and size as
-the one in the same place in the last image, so it still fits the game. Seen from slightly
-above. Any hands that hold nothing in the reference stay empty.
-
-Each figure has a small soft shadow under it, as in the reference. On a plain white background.
-Crisp clean outlines, soft cel shading, lit from the upper left, rich colours close to the
-seed's. Detailed, but clear when shown small.
-```
-
-**Innkeeper.** Upload `art/painted/brothers/julian-south.png`, then `art/seeds/townsfolk/bartender.png`. Save it in Downloads as `bartender.png`.
-
-```text
-The first image is a finished sheet of a different character: use it only for the painting
-style. The last image is a seed sheet of an innkeeper. Paint a new sheet from it in exactly the
-same painted style and lighting as the first image, with the sizes and colours of the last
-image.
-
-Arrange it exactly as the last image: four across and two down, each figure whole and separate
-in its own cell, with wide white gaps between them and round the edge, nothing touching or
-overlapping, no text, no labels, no numbers, no grid lines, no frames. Cell by cell, left to
-right along the top row and then the bottom row: 1, a grey-haired innkeeper in an orange shirt
-and green trousers, standing; 2, the same, standing; 3, the same, walking; 4, the same, turning;
-5, the same, walking; 6, the same, walking; 7, the same, staggering with one arm raised; 8, the
-same, hunched over. Each one is in the same pose, place and size as the one in the same place in
-the last image, so it still fits the game. Seen from slightly above. Any hands that hold nothing
-in the reference stay empty.
-
-Each figure has a small soft shadow under it, as in the reference. On a plain white background.
-Crisp clean outlines, soft cel shading, lit from the upper left, rich colours close to the
-seed's. Detailed, but clear when shown small.
-```
-
-**Witch.** Upload `art/painted/brothers/julian-south.png`, then `art/seeds/townsfolk/witch.png`. Save it in Downloads as `witch.png`.
-
-```text
-The first image is a finished sheet of a different character: use it only for the painting
-style. The last image is a seed sheet of a witch and her end. Paint a new sheet from it in
-exactly the same painted style and lighting as the first image, with the sizes and colours of
-the last image.
-
-Arrange it exactly as the last image: four across and two down, each figure whole and separate
-in its own cell, with wide white gaps between them and round the edge, nothing touching or
-overlapping, no text, no labels, no numbers, no grid lines, no frames. Cell by cell, left to
-right along the top row and then the bottom row: 1, an old witch with a green face, a grey
-hooded cloak over black robes, standing; 2, the same witch, standing; 3, the same witch,
-turning; 4, the same witch, turning; 5, a tall column of orange and red fire; 6, black ashes
-falling over small flames; 7, the witch burning down to a dark skeleton holding a staff; 8, her
-pale grey ghost, fading away. Each one is in the same pose, place and size as the one in the
-same place in the last image, so it still fits the game. Seen from slightly above. Any hands
-that hold nothing in the reference stay empty.
-
-Each figure has a small soft shadow under it, as in the reference. On a plain white background.
-Crisp clean outlines, soft cel shading, lit from the upper left, rich colours close to the
-seed's. Detailed, but clear when shown small.
-```
-
-**Ranger and beggar.** Upload `art/painted/brothers/julian-south.png`, then `art/seeds/townsfolk/ranger-beggar.png`. Save it in Downloads as `ranger-beggar.png`.
-
-```text
-The first image is a finished sheet of a different character: use it only for the painting
-style. The last image is a seed sheet of a ranger and a beggar. Paint a new sheet from it in
-exactly the same painted style and lighting as the first image, with the sizes and colours of
-the last image.
-
-Arrange it exactly as the last image: four across and two down, each figure whole and separate
-in its own cell, with wide white gaps between them and round the edge, nothing touching or
-overlapping, no text, no labels, no numbers, no grid lines, no frames. Cell by cell, left to
-right along the top row and then the bottom row: 1, a ranger in a dark green hooded cloak over a
-blue tunic, standing; 2, the same ranger; 3, the same ranger with one arm raised high; 4, the
-same ranger crouching; 5, a beggar in ragged grey robes sitting cross-legged; 6, the same
-beggar; 7, the same beggar sitting, wounded; 8, the same beggar slumped over on the ground. Each
-one is in the same pose, place and size as the one in the same place in the last image, so it
-still fits the game. Seen from slightly above. Any hands that hold nothing in the reference stay
-empty.
-
-Each figure has a small soft shadow under it, as in the reference. On a plain white background.
-Crisp clean outlines, soft cel shading, lit from the upper left, rich colours close to the
-seed's. Detailed, but clear when shown small.
-```
+**Done:** 9 November 2026, with Draw Things, in the game. The standing characters (the wizard,
+priest, guards, princess, king, noble, sorceress, bartender, witch, spectre, ghost, ranger and
+beggar, sheets 13 to 17) don't walk, so each frame is painted on its own:
+`utility/sprites/figures.txt` lists them, `sh utility/sprites/paintfigures.sh` paints them into
+`art/painted/figures/raw/`, and `sh utility/sprites/packfigures.sh` fits them to the originals
+and writes the strips in `assets/hires/`. Talking frames share the still frame's painting. To use
+another seed's painting, or none, name it in `art/painted/figures/chosen.txt` (`witch-ashes 7`).
 
 ### Things to ride
 
@@ -2425,8 +2280,8 @@ the upper left, rich colours close to the seed's. Detailed, but clear when shown
 - **`shape_12_Snake-Salamander`:** the game's table of sprite files (`cfiles` in `fmain2.c`)
   loads it from the same disk blocks as Julian's, so it holds an exact copy of Julian's frames,
   not a snake and a salamander. There is nothing new to seed.
-- **Backgrounds, map tiles, the title pictures and the fonts:** these aren't sprites. Painting
-  them is a different job, since tiles have to join seamlessly.
+- **Backgrounds, map tiles, the title pictures and the fonts:** these aren't sprites. What of
+  them Draw Things can paint, and how, is in `DRAWTHINGS-GRAPHICS.md`.
 
 ## Making a seed sheet
 
