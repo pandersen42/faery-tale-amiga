@@ -94,13 +94,15 @@ the style reference, which keeps the three brothers looking like one set.
 
 | Brother | Walking | Fighting |
 | --- | --- | --- |
-| Julian | Done: all four directions, in `art/painted/brothers/` and in the game | To do |
-| Phillip | To do | To do |
+| Julian | Done: all four directions, in `art/painted/brothers/` and in the game | Done: all four directions, in `art/painted/brothers/` and in the game |
+| Phillip | South, west and north done, in the game; east to do | To do |
 | Kevin | To do | To do |
 
 ### Julian fighting
 
 **Julian fighting south** (sheet frames 32–38). Upload `art/painted/brothers/julian-south.png`, then `art/seeds/brothers/julian-fight-south.png`. Save it in Downloads as `julian-fight-south.png`.
+
+**Done:** 10 November 2026, 11:42
 
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
@@ -126,6 +128,8 @@ height in every cell, with a small soft shadow under them, on a plain white back
 
 **Julian fighting west** (sheet frames 40–46). Upload `art/painted/brothers/julian-west.png`, then `art/seeds/brothers/julian-fight-west.png`. Save it in Downloads as `julian-fight-west.png`.
 
+**Done:** 10 November 2026, 11:50
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
@@ -149,6 +153,8 @@ height in every cell, with a small soft shadow under them, on a plain white back
 ```
 
 **Julian fighting north** (sheet frames 48–54). Upload `art/painted/brothers/julian-north.png`, then `art/seeds/brothers/julian-fight-north.png`. Save it in Downloads as `julian-fight-north.png`.
+
+**Done:** 10 November 2026, 13:12
 
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
@@ -174,6 +180,8 @@ height in every cell, with a small soft shadow under them, on a plain white back
 ```
 
 **Julian fighting east** (sheet frames 56–62). Upload `art/painted/brothers/julian-east.png`, then `art/seeds/brothers/julian-fight-east.png`. Save it in Downloads as `julian-fight-east.png`.
+
+**Done:** 10 November 2026, 14:12
 
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
@@ -201,6 +209,8 @@ height in every cell, with a small soft shadow under them, on a plain white back
 
 **Phillip walking south** (sheet frames 0–7). Upload `art/painted/brothers/julian-south.png`, then `art/seeds/brothers/phillip-south.png`. Save it in Downloads as `phillip-south.png`.
 
+**Done:** 10 November 2026, 15:11
+
 ```text
 The first image is a finished sheet of a different character: use it only for the painting
 style. The second image is a seed sheet of the character to paint, a young man with brown hair,
@@ -222,6 +232,8 @@ small soft shadow under them, on a plain white background.
 
 **Phillip walking west** (sheet frames 8–15). Upload `art/painted/brothers/phillip-south.png`, then `art/seeds/brothers/phillip-west.png`. Save it in Downloads as `phillip-west.png`.
 
+**Done:** 10 November 2026, 16:12
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
@@ -241,6 +253,8 @@ plain white background.
 ```
 
 **Phillip walking north** (sheet frames 16–23). Upload `art/painted/brothers/phillip-south.png`, then `art/seeds/brothers/phillip-north.png`. Save it in Downloads as `phillip-north.png`.
+
+**Done:** 10 November 2026, 17:29
 
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
