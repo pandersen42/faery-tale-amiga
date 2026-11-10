@@ -8,3 +8,15 @@
 520|33|one small, tall and thin dark green desert cactus with pale highlights, standing straight on the white with nothing round it|11
 560|58|a small dark grey rock with a little snow on top|7
 560|59|a small dark green fir tree dusted with snow|7
+520|34|a scattering of many small, tall and thin dark green desert cacti with pale highlights and a few dry brown twigs, standing straight on the white with nothing round them|11
+520|35|a scattering of many small, tall and thin dark green desert cacti with pale highlights and a few dry brown twigs, standing straight on the white with nothing round them|11
+520|36|a scattering of many small, tall and thin dark green desert cacti with pale highlights, standing straight on the white with nothing round them|11
+520|37|a scattering of many small, tall and thin dark green desert cacti with pale highlights, standing straight on the white with nothing round them|11
+520|38|a scattering of many small, tall and thin dark green desert cacti with pale highlights and a few dry brown twigs, standing straight on the white with nothing round them|99
+520|39|a scattering of many small, tall and thin dark green desert cacti with pale highlights and a few dry brown twigs, standing straight on the white with nothing round them|11
+520|40|a scattering of many small, tall and thin dark green desert cacti with pale highlights, standing straight on the white with nothing round them|11
+520|41|a scattering of many small, tall and thin dark green desert cacti with pale highlights and a few dry brown twigs, standing straight on the white with nothing round them|11
+520|42|a scattering of many small, tall and thin dark green desert cacti with pale highlights, standing straight on the white with nothing round them|11
+520|43|a scattering of many small, tall and thin dark green desert cacti with pale highlights and a few dry brown twigs, standing straight on the white with nothing round them|11
+520|44|two tiny, thin dark green desert cacti, just little upright stalks with pale highlights, small and low down where the pixel art has them, with nothing round them, no sand|1987
+240|46|a small weathered grey gravestone, an old headstone with a rounded top, tilted back a little, seen from the front and above, nothing round it|7

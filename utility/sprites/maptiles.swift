@@ -316,7 +316,11 @@ func tilepack(_ set: Int, _ tile: Int, _ painting: String, _ out: String) {
     }
     var px = [UInt8](repeating: 0, count: W * H * 4)
     for i in 0 ..< W * H {
-        let s = sh[i] * 0.6 * (1 - a[i])   // the shadow's share where the thing doesn't cover it
+        // the shadow's share where the thing doesn't cover it, fading out over the last eight
+        // pixels to the tile's edges, so it doesn't stop in a straight line there
+        let ex = min(i % W, W - 1 - i % W), ey = min(i / W, H - 1 - i / W)
+        let edge = min(1, Double(min(ex, ey)) / 8)
+        let s = sh[i] * 0.6 * edge * edge * (3 - 2 * edge) * (1 - a[i])
         let alpha = a[i] + s
         for c in 0 ..< 3 { px[i * 4 + c] = UInt8(Double(col[i * 4 + c]) * a[i]) }
         px[i * 4 + 3] = UInt8(min(1, alpha) * 255)
@@ -597,7 +601,7 @@ func preview(_ region: Int, _ tx: Int, _ ty: Int, _ tw: Int, _ th: Int, _ out: S
         }
     }
     // painted tiles (art/painted/map/tiles/<set>-<tile>.png, 64 x 128), as paintmap.c draws them:
-    // all of such a tile is ground underneath, its commonest kind where it isn't ground itself
+    // all of such a tile is ground underneath, filled from the nearest ground where it isn't ground
     var paintedTiles: [Int: [UInt8]?] = [:]
     func painted(_ t: Int) -> [UInt8]? {
         if let p = paintedTiles[t] { return p }
@@ -608,14 +612,21 @@ func preview(_ region: Int, _ tx: Int, _ ty: Int, _ tw: Int, _ th: Int, _ out: S
     }
     for ty in 0 ..< th {
         for tx in 0 ..< tw where painted(w.tile(x0 / TW + tx, y0 / TH + ty)) != nil {
-            var n = [Int](repeating: 0, count: names.count)
-            for y in 0 ..< TH { for x in 0 ..< TW where kind[(ty * TH + y) * gw + tx * TW + x] >= 0 {
-                n[kind[(ty * TH + y) * gw + tx * TW + x]] += 1
-            } }
-            guard let g = n.indices.max(by: { n[$0] < n[$1] }), n[g] > 0 else { continue }
-            for y in 0 ..< TH { for x in 0 ..< TW where kind[(ty * TH + y) * gw + tx * TW + x] < 0 {
-                kind[(ty * TH + y) * gw + tx * TW + x] = g
-            } }
+            // the tile's other pixels filled from the ground round them, a ring at a time
+            func at(_ x: Int, _ y: Int) -> Int { (ty * TH + y) * gw + tx * TW + x }
+            var changed = true
+            while changed {
+                let before = kind
+                changed = false
+                for y in 0 ..< TH { for x in 0 ..< TW where before[at(x, y)] < 0 {
+                    var n = [Int](repeating: 0, count: names.count)
+                    for dy in -1 ... 1 { for dx in -1 ... 1 where y + dy >= 0 && y + dy < TH && x + dx >= 0 && x + dx < TW {
+                        let k = before[at(x + dx, y + dy)]
+                        if k >= 0 { n[k] += 1 }
+                    } }
+                    if let g = n.indices.max(by: { n[$0] < n[$1] }), n[g] > 0 { kind[at(x, y)] = g; changed = true }
+                } }
+            }
         }
     }
     // a lone pixel among ground of one kind (a fleck in the grass) is that ground too

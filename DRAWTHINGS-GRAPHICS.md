@@ -20,7 +20,7 @@ under way and its other parts still to plan.
 | The raft, and the swan's resting frame | `shape_4_Raft` | `paintmounts.sh` |
 | The dragon: frames 0–2 (it only moves its head a pixel or two) share one painting; falling and dead are their own | `shape_10_Dragon` | `paintdragon.sh` |
 | The map's ground, way A below: outdoors grass, long grass, water, river sand, crop fields, dirt paths, the cobbled road, the towns' building shadows, snow, the swamp, desert sand, the grey stony wastes and lava; indoors the wooden plank floors, the cave floors, green and blue marble and sandstone. Painted under the map with `./fta -paintedmap` | tile sets 320, 200, 240, 280, 360, 480, 520, 560, 600, 640, 680, 720, 760, 800 | `paintmap.c`, `paintmap.sh`, `maptiles.swift`, `mapkinds.txt` |
-| Small things on plain ground, way C below: the standing stone, a boulder, a shrub, the desert's cacti, a rock and a fir in the snow, drawn over the painted ground with `./fta -paintedmap` | tile sets 320, 520, 560 | `painttiles.sh`, `tilethings.txt`, `maptiles.swift tileseed` and `tilepack`, `paintmap.c` |
+| Small things on plain ground, way C below: the standing stone, a boulder, a shrub, the desert's cacti and its patches of cacti on sand and grass, the graveyard's headstones, a rock and a fir in the snow, drawn over the painted ground with `./fta -paintedmap` | tile sets 320, 520, 560, 240 | `painttiles.sh`, `tilethings.txt`, `maptiles.swift tileseed` and `tilepack`, `paintmap.c` |
 
 (The letters of the book and the status bar are set in Mac fonts, not painted.)
 
@@ -165,25 +165,33 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
 - **Painted tiles:** a tile with a painting in `assets/hires/map/tiles/<set>-<tile>.png` (64 × 128,
   four to a game pixel) has every pixel that still shows it drawn from that painting, over the
   painted ground, so figures in front still hide it and night fades it like the ground. All of
-  such a tile has painted ground under it, its commonest kind, so where the painting is
-  see-through the ground carries on. The same will do for way B: a painting cut into several tiles.
+  such a tile has painted ground under it, so where the painting is see-through the ground
+  carries on: where the tile isn't ground, the kind of the ground nearest it in the tile, so a
+  patch of cacti on sand and grass keeps the line between the two. The same will do for way B: a painting cut into several tiles.
 - **Painting one:** `painttiles.sh` paints each thing in `utility/sprites/tilethings.txt`. The
   seed (`maptiles.swift tileseed`) is the tile's pixels that aren't ground, on white, enlarged and
   softened; a group of fewer than four touching pixels is a fleck in the grass, not the thing.
   Draw Things is asked for the thing alone, with no shadow and no ground round it.
   `maptiles.swift tilepack` cuts the painting back: its non-white part, near where the tile isn't
   ground (that outline grown by two game pixels, since the painting drifts a little), and a soft
-  shadow of its shape down and to the left, as the game's shadows fall, in see-through black.
+  shadow of its shape down and to the left, as the game's shadows fall, in see-through black,
+  fading out before the tile's edges (cut off there, it showed as squares round each thing).
 - **Seeds:** each thing's painting varies a lot with the seed: the same prompt gave a standing
   stone on a grass tuft, on a dirt base, and clean. The last field of `tilethings.txt` is the seed
   in use, and the other paintings are kept in `art/painted/map/tiles/raw/`. Paintings with their
   own shadows came out as grey slabs on the grass, and ones with their own ground as patches, so
-  both are asked away.
-- **Checked:** the standing stone and a shrub by the road south of Tambry, in the game; the cacti
-  and the fir in the snow in their previews (`art/painted/map/tiles/preview-cacti.png`,
-  `preview-snow.png`, `preview-stone.png`). `maptiles.swift preview` draws painted tiles too.
-- **Next:** more small things on plain ground (the farm's fences and the well, lone trees and
-  shrubs in the other sets), then way B for whole things made of tiles.
+  both are asked away. Look at where a tile is used before writing its prompt: 240:46 looked like
+  a rock and is a headstone in rows in the graveyard.
+- **Checked:** the standing stone and a shrub by the road south of Tambry, and the graveyard's
+  headstones (the dark dither under each is its shadow, now shadow on the grass), in the game;
+  the cacti, the patches of cacti and the fir in the snow in their previews
+  (`art/painted/map/tiles/preview-cacti.png`, `preview-patches.png`, `preview-snow.png`,
+  `preview-stone.png`, `preview-graveyard.png`). `maptiles.swift preview` draws painted tiles too.
+- **Left as they are:** the painted patches of cacti are sparser than the pixel thickets, and
+  520:44's two little cacti stand on small rings of sand, on grass.
+- **Next:** the other sets have no more lone things on plain ground. The farm's fences, the well
+  and the barn, the forest, and the boulder fields (520:45-63, 600:60-63, whose boulders cross
+  the tiles' edges) are all several tiles each, for way B.
 
 ### By kind
 
@@ -194,11 +202,11 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
 | **Shadows** of buildings and walls on the grass | 280, 360, 480 | A, darker grass | yes |
 | **Water:** rivers, lakes, banks, the sea, the waterfall, pools | 320, 520, 720, 840 | A; the waterfall B | rivers, lakes and their banks |
 | **Lava** | 640 | A | yes, with the stony ground round it |
-| **Trees and forest:** canopy, trunks, the pine, shrubs, hedges | 400, 560, 320, 240 | B for the forest's edges, C for lone trees and shrubs | a shrub (320), a fir in the snow (560), the desert's cacti (520) |
+| **Trees and forest:** canopy, trunks, the pine, shrubs, hedges | 400, 560, 320, 240 | B for the forest's edges, C for lone trees and shrubs | a shrub (320), a fir in the snow (560), the desert's cacti and patches of cacti (520) |
 | **Stones and rocks:** standing stones, boulders, boulder fields | 320, 400, 520, 600 | C; boulder fields A | the stony wastes (600); the standing stone, a boulder and a rock in the snow |
 | **Mountains and cliffs:** brown, grey and snowy | 200, 600, 560 | B | |
 | **Building exteriors:** stone walls, towers, roofs, doors, bridges, sandstone and crystal buildings, ruins | 360, 280, 480, 440, 640 | B | |
-| **Farm things:** fences, gates, the well, the jetty | 240 | B or C | |
+| **Farm things:** fences, gates, the well, the jetty, the graveyard's headstones | 240 | B; C for the headstones | the headstones |
 | **Interiors, walls and floors:** stone, wood panelling, sandstone, marble, tiled floors | 680, 800, 840 | A for floors, B for walls | the plank, marble and sandstone floors |
 | **Interiors, furnishings:** tables, beds, chairs, chests, rugs, the throne, shelves, the fireplace | 680, 720, 800 | C | |
 | **Caves and dungeons:** cave walls and floors, crystals, the starry void | 760, 840 | A for floors, B for walls | the cave floors |

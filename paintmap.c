@@ -11,7 +11,7 @@
 // Painted tiles (ways B and C): a tile with a painting in assets/hires/map/tiles/<set>-<tile>.png
 // (64 x 128, 4 to a game pixel, see-through where the tile is ground) has every pixel that still
 // shows it drawn from that painting, over the painted ground: all of such a tile is painted
-// ground underneath, its commonest kind where it isn't ground itself. They're painted by
+// ground underneath, filled from the nearest ground where it isn't ground itself. They're painted by
 // utility/sprites/painttiles.sh.
 
 #include "paintmap.h"
@@ -64,7 +64,7 @@ static struct
     int           set;
     SDL_Surface * surface;
     uint8_t       kind[64][32][16];
-    uint8_t       ground[64]; /* each tile's commonest kind of ground, NONE if it has none */
+    uint8_t       under[64][32][16]; /* each tile's ground with the gaps filled from the nearest ground: under a painted tile */
     int           main_index[MAX_KINDS], main_count[MAX_KINDS];
 } sets[4];
 
@@ -228,18 +228,35 @@ static void sort_set(int slot)
                     count[k][p[x]]++;
             }
         }
-    /* each tile's commonest ground: what a painted tile has under it where it is see-through */
+    /* each tile's ground with its other pixels filled from the ground round them, a ring at a
+       time: what a painted tile has under it, so a field of things on sand and grass keeps the
+       line between the two rather than becoming all one */
     for (int t = 0; t < 64; t++)
     {
-        int n[MAX_KINDS] = {0}, best = NONE;
-        for (int y = 0; y < 32; y++)
-            for (int x = 0; x < 16; x++)
-                if (sets[slot].kind[t][y][x] != NONE)
-                    n[sets[slot].kind[t][y][x]]++;
-        for (int k = 0; k < nkinds; k++)
-            if (n[k] > 0 && (best == NONE || n[k] > n[best]))
-                best = k;
-        sets[slot].ground[t] = (uint8_t)best;
+        memcpy(sets[slot].under[t], sets[slot].kind[t], sizeof sets[slot].under[t]);
+        for (int changed = 1; changed;)
+        {
+            uint8_t before[32][16];
+            memcpy(before, sets[slot].under[t], sizeof before);
+            changed = 0;
+            for (int y = 0; y < 32; y++)
+                for (int x = 0; x < 16; x++)
+                {
+                    if (before[y][x] != NONE)
+                        continue;
+                    int n[MAX_KINDS] = {0}, best = NONE;
+                    for (int dy = -1; dy <= 1; dy++)
+                        for (int dx = -1; dx <= 1; dx++)
+                            if (y + dy >= 0 && y + dy < 32 && x + dx >= 0 && x + dx < 16 &&
+                                before[y + dy][x + dx] != NONE)
+                                n[before[y + dy][x + dx]]++;
+                    for (int k = 0; k < nkinds; k++)
+                        if (n[k] > 0 && (best == NONE || n[k] > n[best]))
+                            best = k;
+                    if (best != NONE)
+                        sets[slot].under[t][y][x] = (uint8_t)best, changed = 1;
+                }
+        }
     }
     /* each kind's commonest colour: the one whose changes the painting follows */
     for (int k = 0; k < nkinds; k++)
@@ -433,7 +450,7 @@ void paintmap_compose(SDL_Surface * s, const SDL_Rect * sr, uint32_t * out, int 
             int shows            = p[px] == tp[wx & 15];
             page_painted[py][px] = shows ? painted_tile(sets[sl].set, n) : NULL;
             page_kind[py][px]    = !shows                  ? NONE
-                                   : page_painted[py][px] ? sets[sl].ground[n]
+                                   : page_painted[py][px] ? sets[sl].under[n][wy & 31][wx & 15]
                                                           : sets[sl].kind[n][wy & 31][wx & 15];
         }
     }
