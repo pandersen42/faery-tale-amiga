@@ -1940,6 +1940,8 @@ background.
 
 **Snake (first).** Upload `art/painted/brothers/julian-south.png`, then `art/seeds/enemies/snake.png`. Save it in Downloads as `snake.png`.
 
+**Done:** 11 November 2026, 18:21. In `art/painted/enemies/`; frames 36, 37, 44, 45, 52, 53, 60 and 61, at the measured scale (0.703). Passed the checklist first time.
+
 ```text
 The first image is a finished sheet of a different character: use it only for the painting
 style. The second image is a seed sheet of the character to paint, a thin red serpent with an
