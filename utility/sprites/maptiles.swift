@@ -354,6 +354,14 @@ func areaMask(_ w: World, _ tx: Int, _ ty: Int, _ tw: Int, _ th: Int) -> ([Bool]
             px[(y * W + x) * 4] = c.0; px[(y * W + x) * 4 + 1] = c.1; px[(y * W + x) * 4 + 2] = c.2
         }
     }
+    // THINGMASK=file: the thing's outline drawn by hand, W x H, dark where it is the thing, for a
+    // thing in the same colours as the ground round it (a table on a floor of its browns) or
+    // against a wall that isn't ground
+    if let f = ProcessInfo.processInfo.environment["THINGMASK"], !f.isEmpty {
+        let m = pixels(load(f), W, H)
+        for i in 0 ..< W * H { mask[i] = Int(m[i * 4]) + Int(m[i * 4 + 1]) + Int(m[i * 4 + 2]) < 384 }
+        return (mask, px, W, H)
+    }
     // flecks in the grass (fewer than four touching pixels) are ground
     var seen = [Bool](repeating: false, count: W * H)
     for start in 0 ..< W * H where mask[start] && !seen[start] {
@@ -425,7 +433,30 @@ func thingpack(_ region: Int, _ tx: Int, _ ty: Int, _ tw: Int, _ th: Int, _ pain
     let ps = Double(p.width) / 1024
     let crop = p.cropping(to: CGRect(x: 0, y: 0, width: Double(W) * sc * ps, height: Double(H) * sc * ps))!
     let PW = W * 4, PH = H * 4
-    let col = pixels(crop, PW, PH)
+    var col = pixels(crop, PW, PH)
+    // THINGFIT=1: the painted thing, wherever Draw Things put it and however big, stretched onto
+    // the bounds of the thing's outline (a lone thing on white tends to be re-centred and shrunk)
+    if ProcessInfo.processInfo.environment["THINGFIT"] == "1" {
+        let all = pixels(p)
+        var x0 = p.width, y0 = p.height, x1 = -1, y1 = -1
+        for y in 0 ..< p.height { for x in 0 ..< p.width {
+            let o = (y * p.width + x) * 4
+            if min(all[o], all[o + 1], all[o + 2]) < 215 { x0 = min(x0, x); x1 = max(x1, x); y0 = min(y0, y); y1 = max(y1, y) }
+        } }
+        var mx0 = W, my0 = H, mx1 = -1, my1 = -1
+        for y in 0 ..< H { for x in 0 ..< W where mask[y * W + x] { mx0 = min(mx0, x); mx1 = max(mx1, x); my0 = min(my0, y); my1 = max(my1, y) } }
+        if x1 >= x0 && mx1 >= mx0 {
+            let thing = p.cropping(to: CGRect(x: x0, y: y0, width: x1 - x0 + 1, height: y1 - y0 + 1))!
+            var buf = [UInt8](repeating: 255, count: PW * PH * 4)
+            let ctx = CGContext(data: &buf, width: PW, height: PH, bitsPerComponent: 8, bytesPerRow: PW * 4,
+                                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+            ctx.interpolationQuality = .high
+            // CoreGraphics counts y up from the bottom
+            ctx.draw(thing, in: CGRect(x: mx0 * 4, y: PH - (my1 + 1) * 4, width: (mx1 - mx0 + 1) * 4, height: (my1 - my0 + 1) * 4))
+            col = buf
+            print("fitted the painting's \(x1 - x0 + 1) x \(y1 - y0 + 1) onto the outline's \(mx1 - mx0 + 1) x \(my1 - my0 + 1) game pixels")
+        }
+    }
     var done = Set<String>()
     for j in 0 ..< th {
         for i in 0 ..< tw {

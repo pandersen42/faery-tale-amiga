@@ -13,6 +13,10 @@
 # Each line of things.txt: name|region|tx|ty|tw|th|what|seed|tiles, where tiles (set-tile, space
 # separated) are left out with -set-tile: ones better as a texture (way A), like a roof's slabs.
 #
+# A thing in the colours of the ground round it, or against a wall, can have its outline drawn by
+# hand as art/seeds/map/things/<name>-mask.png (tw x th tiles of game pixels, dark where it is the
+# thing): it is used instead of the ground kinds for both the seed and the cut.
+#
 # From the repo root:   sh utility/sprites/paintthings.sh [seed|-] [name...]
 set -e
 given=${1:--}
@@ -20,6 +24,7 @@ given=${1:--}
 dir=$(mktemp -d)
 swiftc -O utility/sprites/maptiles.swift -o "$dir/maptiles"
 mkdir -p art/seeds/map/things art/painted/map/things/raw art/painted/map/tiles assets/hires/map/tiles
+grow=${THINGGROW:-}
 grep -v '^#' utility/sprites/things.txt | while IFS='|' read -r name region tx ty tw th what chosen tiles; do
     [ -n "$name" ] || continue
     seed=$given
@@ -28,6 +33,16 @@ grep -v '^#' utility/sprites/things.txt | while IFS='|' read -r name region tx t
         want=0
         for only in "$@"; do [ "$only" = "$name" ] && want=1; done
         [ $want = 1 ] || continue
+    fi
+    # a thing's outline drawn by hand, if it has one (maptiles.swift THINGMASK): painted alone on
+    # white, Draw Things moves and shrinks it, so its painting is fitted onto the outline
+    # (THINGFIT) and cut a little wider than it (THINGGROW, 2 unless given)
+    if [ -f "art/seeds/map/things/$name-mask.png" ]; then
+        THINGMASK=art/seeds/map/things/$name-mask.png THINGFIT=1 THINGGROW=${grow:-2}
+        export THINGMASK THINGFIT THINGGROW
+    else
+        unset THINGMASK THINGFIT THINGGROW
+        if [ -n "$grow" ]; then THINGGROW=$grow; export THINGGROW; fi
     fi
     s=art/seeds/map/things/$name.png
     out=art/painted/map/things/raw/$name-$seed.png

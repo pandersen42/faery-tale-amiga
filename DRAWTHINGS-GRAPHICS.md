@@ -263,13 +263,21 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
   `preview-bedroom.png`): painted whole, flat from above. The sandstone floor round them in those
   tiles is ground now (`800:33-36` in `mapkinds.txt`), so the painting covers only the furniture.
   The bed is a little smaller than the pixel bed.
+- **The inns' long tables and their stove** (680:57-59, 720:4-7, `things.txt` longtable and stove,
+  `preview-inn.png`): the tables are in the floor's own browns and the stove stands against the
+  wall, so their seeds were solid blocks with no white round them, and Draw Things painted them
+  slanting, low or out of place (`raw/longtable-slanted-99.png`, `raw/longtable-low-7.png`,
+  `raw/longtable-slanted-1987.png`, `raw/stove-chimney-99.png`, `raw/stove-dome-7.png`). Now each
+  has its outline drawn by hand (`art/seeds/map/things/<name>-mask.png`, dark where it is the
+  thing; `maptiles.swift` THINGMASK), so its seed is the thing alone on white, like the objects.
+  Draw Things still re-centres and shrinks a lone thing, so the cut finds the painted thing and
+  stretches it onto the outline's bounds (THINGFIT) and cuts a little wider (THINGGROW 2);
+  `paintthings.sh` sets both for a thing with an outline. The tables' tiles are planks under
+  them (`680:57-59` in `mapkinds.txt`). The table had to be asked for as an exact upright
+  rectangle, not tilted, as the rug was. The stove is painted as a squarer stone oven with a fire;
+  a sliver of the pixel stove shows at its left, and pale specks between the tables' stools.
 - **Tried and dropped indoors:** the wardrobe (800:61-62, `raw/wardrobe-standing-99.png`) was
-  painted standing upright against a wall; the inns' long tables (680:57-59,
-  `raw/longtable-slanted-99.png`, `raw/longtable-7.png`) came out slanting, then lower than the pixel
-  table with grey round the stools; the stone stove (720:4-7, `raw/stove-chimney-99.png`,
-  `raw/stove-7.png`) as a tall chimney, then a dome out of its place. All stay as pixels. A
-  thing that fills its tiles and stands against a wall (no ground round it in the seed) doesn't
-  keep its place.
+  painted standing upright against a wall; it could be tried again with an outline as above.
 - **The other buildings** are textures (way A, in the table above): set 360's stone halls take the
   slabs and its timber halls the boards; the desert towns (480) their paving and clay roofs; the
   dark ruins (440) and fortress (640) the darkened slabs as bricks, with the ruins' rubble as the
@@ -286,7 +294,7 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
   faces are the same colour (444455) as the pebbles round their feet in the same tiles, so a grey
   rock texture made flat patches of the pebbles; its painting is kept in
   `raw/greyrock-plain-1987.png`.
-- **Next:** the inns' long tables and the stove need another approach (see above).
+- **Next:** the wardrobe, the throne and the urns could be tried again with outlines drawn by hand.
 
 ### By kind
 
