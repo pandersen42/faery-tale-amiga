@@ -12,29 +12,54 @@
 #include <SDL.h>
 #include <SDL_image.h>
 
-// Log messages: 1 writes RUNLOG and RUNLOGF lines to the log and the terminal, 0 turns them off
-// (build with -DFTA_LOG=0). Off, each still type-checks its arguments, so a variable used only
-// in a log line doesn't become an unused-variable error under -Werror.
+// Log messages. Built in unless -DFTA_LOG=0; off, each still type-checks its arguments, so a
+// variable used only in a log line doesn't become an unused-variable error under -Werror.
+//
+// At run time FTA_LOG_LEVEL (environment) says how much is written:
+//   0  problems only (failed ASSERTs and CHECKs, start-up errors)
+//   1  events: RUNLOG and RUNLOGF lines (the default)
+//   2  traces too: every call's "<= function(...)" or "?= function(...)" line, and the
+//      DPRINT/DPRINTF render lines
+// Lines go to logs/FTA-gamerun.log, or to stdout if that can't be opened; FTA_LOG_STDOUT=1
+// copies them to stdout as well. The file is flushed once a frame (and on problems and exit),
+// not after every line.
 #ifndef FTA_LOG
 #define FTA_LOG 1
 #endif
 
 extern FILE * logfilep;
+extern int    fta_log_level;
+
+// a format or message that traces a call: "<= newx(...)", "%d <= rand()", "?= doorfind(...)"
+int  fta_log_is_trace(const char * text);
+void fta_log(const char * fmt, ...) __attribute__((format(printf, 1, 2)));
+void fta_log_open(void);
+void fta_log_flush(void);
 
 #if FTA_LOG
 #define RUNLOG(msg)                                                                                \
     do                                                                                             \
     {                                                                                              \
-        fprintf(logfilep, "%s\n", msg);                                                            \
-        fprintf(stdout, "%s\n", msg);                                                              \
-        fflush(logfilep);                                                                          \
+        if (fta_log_level >= 2 || (fta_log_level == 1 && !fta_log_is_trace(msg)))                 \
+            fta_log("%s\n", msg);                                                                  \
     } while (0)
 #define RUNLOGF(fmtmsg, ...)                                                                       \
     do                                                                                             \
     {                                                                                              \
-        fprintf(logfilep, fmtmsg "\n", ##__VA_ARGS__);                                             \
-        fprintf(stdout, fmtmsg "\n", ##__VA_ARGS__);                                               \
-        fflush(logfilep);                                                                          \
+        if (fta_log_level >= 2 || (fta_log_level == 1 && !fta_log_is_trace(fmtmsg)))              \
+            fta_log(fmtmsg "\n", ##__VA_ARGS__);                                                   \
+    } while (0)
+#define DPRINT(msg)                                                                                \
+    do                                                                                             \
+    {                                                                                              \
+        if (fta_log_level >= 2)                                                                    \
+            fta_log("%s", msg);                                                                    \
+    } while (0)
+#define DPRINTF(fmtmsg, ...)                                                                       \
+    do                                                                                             \
+    {                                                                                              \
+        if (fta_log_level >= 2)                                                                    \
+            fta_log(fmtmsg, ##__VA_ARGS__);                                                        \
     } while (0)
 #else
 #define RUNLOG(msg)                                                                                \
@@ -49,21 +74,19 @@ extern FILE * logfilep;
         if (0)                                                                                     \
             fprintf(stdout, fmtmsg "\n", ##__VA_ARGS__);                                           \
     } while (0)
-#endif
-
 #define DPRINT(msg)                                                                                \
     do                                                                                             \
     {                                                                                              \
-        fprintf(logfilep, "%s", msg);                                                              \
-        fprintf(stdout, "%s", msg);                                                                \
+        if (0)                                                                                     \
+            fprintf(stdout, "%s", msg);                                                            \
     } while (0)
-
 #define DPRINTF(fmtmsg, ...)                                                                       \
     do                                                                                             \
     {                                                                                              \
-        fprintf(logfilep, fmtmsg, ##__VA_ARGS__);                                                  \
-        fprintf(stdout, fmtmsg, ##__VA_ARGS__);                                                    \
+        if (0)                                                                                     \
+            fprintf(stdout, fmtmsg, ##__VA_ARGS__);                                                \
     } while (0)
+#endif
 
 #if __has_builtin(__builtin_debugtrap)
 #define DEBUGBREAK() __builtin_debugtrap()
@@ -77,15 +100,16 @@ extern FILE * logfilep;
 // the game with SIGTRAP, so ASSERT and CHECK break only when this says so (amigaos.c)
 int fta_debugger_attached(void);
 
-// writes "<what> FAILED: file:line: function(): <what>(expression);" to the log and terminal
+// writes "<what> FAILED: file:line: function(): <what>(expression);" to the log and stderr,
+// at every log level, and flushes the log
 #define FTA_REPORT_FAILURE(what, text)                                                             \
     do                                                                                             \
     {                                                                                              \
-        fprintf(logfilep, what " FAILED: %s:%d: %s(): " what "(%s);\n", __FILE__, __LINE__,       \
+        fta_log(what " FAILED: %s:%d: %s(): " what "(%s);\n", __FILE__, __LINE__, __FUNCTION__,   \
+                text);                                                                             \
+        fprintf(stderr, what " FAILED: %s:%d: %s(): " what "(%s);\n", __FILE__, __LINE__,         \
                 __FUNCTION__, text);                                                               \
-        fprintf(stdout, what " FAILED: %s:%d: %s(): " what "(%s);\n", __FILE__, __LINE__,         \
-                __FUNCTION__, text);                                                               \
-        fflush(logfilep);                                                                          \
+        fta_log_flush();                                                                           \
     } while (0)
 
 // Debug assertions. A failure is logged; in a debugger it stops there, outside one the game

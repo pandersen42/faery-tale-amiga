@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdarg.h>
 #include <stdlib.h>
 
 #include <SDL.h>
@@ -15,6 +16,57 @@
 // true when a debugger is attached: the kernel marks a traced process with P_TRACED (Apple's
 // own way to ask, from its technical Q&A). Elsewhere it says no, so ASSERT and CHECK never
 // break outside a debugger.
+/* MARK: the run log (see amigaos.h) */
+
+int        fta_log_level = 1;
+static int log_copy;        /* also to stdout */
+
+int fta_log_is_trace(const char * text)
+{
+    return text && (strstr(text, "<= ") || strstr(text, "?= "));
+}
+
+void fta_log(const char * fmt, ...)
+{
+    va_list ap;
+    if (logfilep)
+    {
+        va_start(ap, fmt);
+        vfprintf(logfilep, fmt, ap);
+        va_end(ap);
+    }
+    if (log_copy || !logfilep)
+    {
+        va_start(ap, fmt);
+        vfprintf(stdout, fmt, ap);
+        va_end(ap);
+    }
+}
+
+void fta_log_flush(void)
+{
+    if (logfilep)
+        fflush(logfilep);
+    if (log_copy || !logfilep)
+        fflush(stdout);
+}
+
+/* FTA_LOG_LEVEL and FTA_LOG_STDOUT from the environment, then the log file; without one (no
+   logs/ folder, a read-only place) the log goes to stdout and the game carries on */
+void fta_log_open(void)
+{
+    const char * level = getenv("FTA_LOG_LEVEL");
+    if (level && *level >= '0' && *level <= '9')
+        fta_log_level = atoi(level);
+    const char * copy = getenv("FTA_LOG_STDOUT");
+    log_copy          = copy && *copy && *copy != '0';
+
+    logfilep = fopen("logs/FTA-gamerun.log", "w");
+    if (!logfilep)
+        fprintf(stderr, "Can't open the log logs/FTA-gamerun.log (%s): logging to stdout instead\n",
+                strerror(errno));
+}
+
 int fta_debugger_attached(void)
 {
 #if defined(__APPLE__)

@@ -176,13 +176,9 @@ int sdl_init(void)
     struct tm * local_time = localtime(&now);
     strftime(time_stamp, sizeof(time_stamp), "%Y%m%d-%H:%M:%S", local_time);
 
-    if ((logfilep = fopen("logs/FTA-gamerun.log", "w")) == NULL)
-    {
-        printf("ERROR: Can't open log \"%s\": %s\n", "logs/FTA-gamerun.log", strerror(errno));
-        return EXIT_FAILURE;
-    }
+    fta_log_open();
 
-    RUNLOGF("*** FTA/SDL2 logs/FTA-gamerun.log - %s", time_stamp);
+    RUNLOGF("*** FTA/SDL2 logs/FTA-gamerun.log - %s (log level %d)", time_stamp, fta_log_level);
 
     endian.word = 0x0001;
     big_endian  = endian.byte[1];
@@ -299,6 +295,7 @@ void sdl_endframe(void)
     SDL_RenderPresent(sdl_renderer);
 
     DPRINTF("=== SDL_RenderPresent(sdl_renderer) [frame %8d] ===\n\n", frame_counter);
+    fta_log_flush(); /* once a frame: a crash loses at most this frame's lines */
 
     if (sdl_quit)
     {

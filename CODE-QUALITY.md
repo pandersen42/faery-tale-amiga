@@ -279,9 +279,8 @@ layout and byte order. That is fine on the Mac and on Apple TV (both little-endi
 `FTA_LOG` is on in every build. `RUNLOGF` writes to the log and to stdout, and flushes the file,
 on every call; several hot routines log every call (`newx`/`newy`, `fsubs.c:1711`, `:1749`,
 `rand*`, `pagechange`, per-frame render lines). A one-minute run writes about 150 KB; the log in
-`logs/` from a longer session is 1.6 MB. *I haven't measured the time cost.* It's mostly the
-flush and the terminal, and it's the first thing to try if the game ever feels slow in a
-non-debug build.
+`logs/` from a longer session is 1.6 MB. **Fixed** (11 November 2026, item 8): log levels, one
+copy, a flush a frame.
 
 ### Memory leaks
 
@@ -458,7 +457,7 @@ change itself.
 | 5 | ~~`ASSERT`/`RUNLOG` macros break `NDEBUG` and no-log builds; `ASSERT` traps in normal play~~ **Fixed** (11 November 2026) | modern (`amigaos.h`) | S | low | builds with `-DNDEBUG` and without `FTA_LOG` compile; smoke run |
 | 6 | ~~Misaligned big-endian reads (`fmain.c:1158`, `amigaos.c:118`, `gdriver.c:806`)~~ **Fixed** (11 November 2026) | original and shim | S | low | log of sample sizes and track lengths identical before and after; UBSan clean |
 | 7 | ~~`newx`/`newy` index `xdir[dir]` for negative `dir`; the assembler's unsigned byte compare would return unchanged (`fsubs.c:1703`, `:1739`)~~ **Fixed** (11 November 2026) | original | S | low | table test against a model of the assembler |
-| 8 | Logging on every call, flushed, to two places | modern | M | low | log-text comparison in E2E still works at the chosen level |
+| 8 | ~~Logging on every call, flushed, to two places~~ **Fixed** (11 November 2026) | modern | M | low | log-text comparison in E2E still works at the chosen level |
 | 9 | ~~Leaks: two cursors a frame (`sdlsubs.c:259`), a shape sheet per load (`fmain2.c:1088`, with `hires.c`'s sheet keys)~~ **Fixed** (`5a19049`, `fa25b12`) | modern; original call site | S, M | none, low | `make leaks` in a window: `NSCursor` count flat, no growth under `read_shapes` |
 | 10 | ~~Unchecked `fread`/`malloc` in `OpenFont`, `read_score`, `xbr`~~ **Fixed** (11 November 2026) | shim, modern | S | none | start-up with a truncated font file in a test directory |
 | 11 | Build: `build/` dirs, `-MMD`, release, `asan`, `analyze`, `test` targets; no `killall` | build | M | none | `make`, `make test` |
@@ -525,6 +524,26 @@ port (over a gigabyte an hour in a window). `read_shapes` is original code, but 
 port's (the 1987 code loaded into fixed `shape_mem`); keeping each sheet changes nothing the
 game can see. `make leaks` (section 5) now keeps them from coming back.
 
+**8. Logging. Fixed** on 11 November 2026. `FTA_LOG_LEVEL` (environment) now sets how much is
+written: 0 problems only, 1 events (the default), 2 everything as before. A trace is told from
+its format string, the lines that log a call (`"<= newx(...)"`, `"%d <= rand()"`, `"?=
+doorfind(...)"`), so none of the 119 call sites changed; the `DPRINT`/`DPRINTF` render lines
+are traces too. Below its level a line's arguments aren't evaluated, and none has side effects.
+Lines go to the log file only; `FTA_LOG_STDOUT=1` copies them to stdout as well. Failed
+`ASSERT`s and `CHECK`s are written at every level, to stderr too, and flushed. The file is
+flushed once a frame (in `sdl_endframe`) instead of after every line, so a crash loses at most
+that frame's lines, and stdio flushes the rest on exit. If `logs/FTA-gamerun.log` can't be
+opened the game logs to stdout and carries on, where it used to refuse to start (APPLE-TV.md
+asks for that). Measured over a minute headless, each build in its own folder, stdout to a
+file: the old build wrote 7,499 lines (279 KB) to the log and the same again to stdout, in 11.5
+s of CPU; the new one at the default level wrote 257 lines (14 KB), no traces and nothing to
+stdout, in 11.1 s; at level 2 it wrote 7,304 lines (273 KB, 4,339 traces against the old run's
+4,485, over a few frames fewer), also in 11.1 s. So the time saved is small with stdout going
+to a file; it's larger when a terminal shows it, which wasn't measured. Nothing in the
+repository reads the log's text, so no test changed. (Two copies of the game started in the
+same folder write the same `logs/FTA-gamerun.log` and garble it, as they always did; the first
+measurement here was spoiled that way, by another session's run.)
+
 **10. Unchecked reads and allocations. Fixed** on 11 November 2026. `read_score` already
 checked its reads (`CHECK`, which reports and quits). `OpenFont` now checks each of its reads
 and both `calloc`s, and on any failure (a short file, no glyphs, no memory, a PNG that won't
@@ -563,8 +582,8 @@ Layout and build:
   can have its own `main` and still use everything else unchanged.
 - Each test that touches game globals runs in its own process (a separate binary, or the runner
   forks per test). There's no way to reset the original's globals cleanly.
-- Set `logfilep` to a temporary file before calling anything, because every `RUNLOGF` writes
-  to it and crashes when it's NULL. Call `SDL_Init` with the dummy video and audio drivers where
+- Leave `logfilep` NULL (the log then goes to stdout) or point it at a temporary file; at the
+  default log level the per-call traces aren't written at all. Call `SDL_Init` with the dummy video and audio drivers where
   SDL is needed. That's simpler than stubbing SDL.
 
 ### Testable now, with no code changes
@@ -810,9 +829,8 @@ Each step lands on its own, with Paul's go-ahead for each commit.
    lookups (11), number printing (8).
 10. **Safety fixes in the original code**: done (the aligned big-endian reads, `newx`/`newy`'s
     direction check and the unchecked `fread`s).
-11. **Logging levels**: hot-path logs off by default, flushing only on error, the log optional
-    at start (as APPLE-TV.md wants). E2E comparisons switch to state dumps where they relied
-    on log text.
+11. **Logging levels**: done (item 8). E2E comparisons that rely on log text should run with
+    `FTA_LOG_LEVEL=2`, or switch to state dumps.
 12. **Smaller modern fixes**: draining `sdl_pump`, logging when `MAX_DRAWS` and `MAX_KINDS`
     are hit. (`OpenFont`'s leak and unchecked `calloc`s and `make_yuv`'s unchecked `malloc`
     are fixed, item 10.)
