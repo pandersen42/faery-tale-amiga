@@ -1797,6 +1797,8 @@ background.
 
 **Dark knight walking south (first).** Upload `art/painted/brothers/julian-south.png`, then `art/seeds/enemies/dark-knight-walk-south.png`. Save it in Downloads as `dark-knight-walk-south.png`.
 
+**Done:** 11 November 2026, 16:57. In `art/painted/enemies/`; frames 1, 3, 5 and 7. Packed at the measured scale, 0.499. (The first try at 15:24 stopped when ChatGPT's uploads failed; the hourly retry found them working again.)
+
 ```text
 The first image is a finished sheet of a different character: use it only for the painting
 style. The second image is a seed sheet of the character to paint, a knight in black and
