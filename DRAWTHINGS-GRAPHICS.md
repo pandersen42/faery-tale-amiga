@@ -251,6 +251,14 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
   doorway, painted whole round the shingle roof (way A). The stakes stand a little sparser than
   the pixels' and the left side repeats one piece; the yard's and the walls' shadows stay shadow
   on the grass.
+- **The graveyard's railing** (240:48-54, the only railing on the map, `preview-railing.png`):
+  painted as a whole graveyard (`raw/railing-diorama-99.png`), Draw Things drew a little
+  diorama in perspective. Four small pieces round its corners (`things.txt` railing-tl, -tr, -bl,
+  -br), asked for the railing alone, kept the layout. Its bars are a game pixel thin and lean, and
+  the painted ones land a pixel off, so cut to the pixel railing's outline only the rails
+  survived: `THINGGROW=2` (in `maptiles.swift thingpack`, passed through `paintthings.sh`) grows the
+  outline by two game pixels, and white in the painting stays see-through. The farm's other
+  fence, the cabins' palisade, is painted with the cabins.
 - **The bed and the small table** indoors (800:33-34 and 35-36, `things.txt` bed and table,
   `preview-bedroom.png`): painted whole, flat from above. The sandstone floor round them in those
   tiles is ground now (`800:33-36` in `mapkinds.txt`), so the painting covers only the furniture.
@@ -278,8 +286,7 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
   faces are the same colour (444455) as the pebbles round their feet in the same tiles, so a grey
   rock texture made flat patches of the pebbles; its painting is kept in
   `raw/greyrock-plain-1987.png`.
-- **Next:** the farm's fences and the graveyard's railings, if they're wanted; the inns' long
-  tables and the stove need another approach (see above).
+- **Next:** the inns' long tables and the stove need another approach (see above).
 
 ### By kind
 
@@ -294,7 +301,7 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
 | **Stones and rocks:** standing stones, boulders, boulder fields | 320, 400, 520, 600 | C; boulder fields A | the stony wastes (600); the standing stone, a boulder and a rock in the snow |
 | **Mountains and cliffs:** brown, grey and snowy | 200, 600, 560 | B | |
 | **Building exteriors:** stone walls, towers, roofs, doors, bridges, sandstone and crystal buildings, ruins | 360, 280, 480, 440, 640 | B; A for repeated roofs | the stone keep; the slab roofs (280) and the log cabin's shingles (240) |
-| **Farm things:** fences, gates, the well, the jetty, the graveyard's headstones | 240 | B; C for the headstones | the headstones |
+| **Farm things:** fences, gates, the well, the jetty, the graveyard's headstones | 240 | B; C for the headstones | the headstones, the cabins' palisades, the graveyard's railing |
 | **Interiors, walls and floors:** stone, wood panelling, sandstone, marble, tiled floors | 680, 800, 840 | A for floors, B for walls | the plank, marble and sandstone floors |
 | **Interiors, furnishings:** tables, beds, chairs, chests, rugs, the throne, shelves, the fireplace | 680, 720, 800 | C | |
 | **Caves and dungeons:** cave walls and floors, crystals, the starry void | 760, 840 | A for floors, B for walls | the cave floors |

@@ -408,7 +408,17 @@ func thingseed(_ region: Int, _ tx: Int, _ ty: Int, _ tw: Int, _ th: Int, _ out:
 func thingpack(_ region: Int, _ tx: Int, _ ty: Int, _ tw: Int, _ th: Int, _ painting: String,
                _ dir: String, only: Set<String>, skip: Set<String>) {
     let w = World(region)
-    let (mask, _, W, H) = areaMask(w, tx, ty, tw, th)
+    var (mask, _, W, H) = areaMask(w, tx, ty, tw, th)
+    // THINGGROW=n grows the thing's outline by n game pixels, for things of thin lines (a
+    // railing's bars) whose painting doesn't land exactly on the pixels; white in the painting
+    // stays see-through, so only the painted thing shows in the grown part
+    if let g = Int(ProcessInfo.processInfo.environment["THINGGROW"] ?? ""), g > 0 {
+        var grown = mask
+        for y in 0 ..< H { for x in 0 ..< W where mask[y * W + x] {
+            for yy in max(y - g, 0) ... min(y + g, H - 1) { for xx in max(x - g, 0) ... min(x + g, W - 1) { grown[yy * W + xx] = true } }
+        } }
+        mask = grown
+    }
     let sc = areaScale(W, H)
     let p = load(painting)
     // the painting at 4 to a game pixel, where the seed's area was
