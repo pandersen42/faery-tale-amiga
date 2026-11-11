@@ -925,22 +925,9 @@ sits, adds a soft shadow and writes the strips in `assets/hires/` that the game 
 previews in `art/painted/objects/`. To use another seed's painting for an object, or none, name it
 in `art/painted/objects/chosen.txt` (`herb 2024`, or `herb -`).
 
-**Done:** 9 November 2026: all 42 but the parchment scrap, in the game. Frame 30, the bow carried
-while walking, is under Weapons. What is left on the objects sheet is below.
-
-**Parchment scrap** (objects frame 20, top half). Draw Things kept copying the pixel pattern
-into the painting. Upload `art/seeds/objects/single/scrap.png`. Save it in Downloads as
-`scrap.png`. To use it: copy it to `art/painted/objects/raw/scrap-chatgpt.png`, change `scrap -`
-to `scrap chatgpt` in `art/painted/objects/chosen.txt`, and run `sh utility/sprites/packitems.sh`.
-
-```text
-Paint this tiny pixel-art game item as a single detailed painted illustration: a small torn scrap
-of old tan parchment, its edges ragged, with a few faint smudged brown marks on it that are not
-readable letters. Keep the same overall shape, colours and proportions as the pixel art, but
-paint it smoothly, with no pixel edges and no blocky pattern. Draw it large, filling the middle
-of the picture. No shadow. Pure plain white background, nothing else in the picture. Crisp clean
-outlines, soft cel shading, lit from the upper left.
-```
+**Done:** 9 November 2026: all 42 objects, in the game; the parchment scrap was painted by Draw
+Things on 11 November (see DRAWTHINGS-GRAPHICS.md). Frame 30, the bow carried while walking, is
+under Weapons. What is left on the objects sheet is below.
 
 **Objects 100–101.** Two frames of the same small figure. Upload
 `art/painted/brothers/julian-south.png`, then `art/seeds/objects/items-100-101.png`. Save it in
