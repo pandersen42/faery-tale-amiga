@@ -155,6 +155,9 @@ Apple silicon and Intel, but it's undefined behaviour and would trap on some CPU
   targets, `char` is unsigned. Built with `-funsigned-char`, clang warns that seven comparisons
   in `fmain.c` (`:2073`, `:2103`, `:2105`, `:2151`, `:2153`, `:2195`, `:2319`) become always
   false, so the game would behave differently. One flag, `-fsigned-char`, fixes it everywhere.
+  **Done** (11 November 2026): `-fsigned-char` is in the Makefile's `CFLAGS`. Compiled as
+  unsigned with the flag after it, the seven warnings are gone; on the Mac the machine code of
+  all 13 objects is identical with and without it.
 - **Integer sizes.** The worry about the Amiga's 16-bit `int` is smaller than it looks. The
   assembler reads its arguments as longs at 4-byte offsets (`move.l 4+8(sp),d0` in `_newx`,
   `asm_68k/fsubs.asm`), which suggests the C was built with 32-bit `int` (Aztec's `+L`).
@@ -428,7 +431,7 @@ change itself.
 | 1 | ~~Saves restore the wrong variables, and trust counts from the file (`fmain2.c:2028–2047`)~~ **Fixed** (11 November 2026) | original call site, modern save format | M | low | E2E save round trip with a state dump |
 | 2 | ~~`witch_fx`'s `ASSERT(0)` traps outside a debugger (`fmain2.c:1357`)~~ **Fixed** (11 November 2026) | original | S | none | E2E run with the witch on screen, or call `witch_fx` in a harness |
 | 3 | ~~`c_string` overrun (`sdlsubs.c:112`)~~ **Fixed** (11 November 2026) | modern | S | none | unit test under ASan |
-| 4 | `char` signedness: add `-fsigned-char` | build | S | none on the Mac | `-funsigned-char` warnings disappear; smoke run unchanged |
+| 4 | ~~`char` signedness: add `-fsigned-char`~~ **Done** (11 November 2026) | build | S | none on the Mac | `-funsigned-char` warnings disappear; smoke run unchanged |
 | 5 | `ASSERT`/`RUNLOG` macros break `NDEBUG` and no-log builds; `ASSERT` traps in normal play | modern (`amigaos.h`) | S | low | builds with `-DNDEBUG` and without `FTA_LOG` compile; smoke run |
 | 6 | Misaligned big-endian reads (`fmain.c:1158`, `amigaos.c:118`, `gdriver.c:806`) | original and shim | S | low | log of sample sizes and track lengths identical before and after; UBSan clean |
 | 7 | `newx`/`newy` index `xdir[dir]` for negative `dir`; the assembler's unsigned byte compare would return unchanged (`fsubs.c:1703`, `:1739`) | original | S | low | table test against a model of the assembler |
@@ -451,9 +454,10 @@ refused. Still open: integers in a fixed byte order, if a save is ever to move t
 with a different byte order.
 
 **2. The witch. Fixed:** `ASSERT(0)` is now a one-off log line. The rest of `witch_fx` is a
-partly done translation (`TODO: Complement rectangle`): it works out which side of the beam the
-hero is on (`sg1`, `sg2`, which nothing reads yet) but draws nothing, so the witch's beam is
-missing. Drawing it is separate work.
+partly done translation (`TODO: Complement rectangle`): it works out where the hero is against
+the beam's two edges (`s1`, `s2`), which the main loop uses to hurt him when he stands in it
+within 100 pixels of her (`fmain.c:3327`), but it draws nothing, so the beam that hurts him is
+invisible. Drawing it is separate work (now in DRAWTHINGS-GRAPHICS.md for the painting).
 
 **6 and 7.** Both are in the original code but don't change defined behaviour: a
 `read_be32(const uint8_t *)` helper using `memcpy` gives the same values, and `(uint8_t)dir <= 7`
@@ -694,7 +698,7 @@ No change to the original code. Add `testdrive.c` and two hooks:
 - **Stricter warnings, modern files only**: add `-Wshadow -Wcast-align -Wstrict-prototypes`
   for `hires.c`, `paintmap.c`, `xbr.c`, `sdlsubs.c`, `amigaos.c` through per-object `CFLAGS` (the
   Makefile already does this for `-O2`), and leave the original files at `-Wall -Wextra`.
-- **`-fsigned-char`** in `CFLAGS` for every build.
+- **`-fsigned-char`** in `CFLAGS` for every build. Done.
 - **Formatting.** A `.clang-format` exists (Xark's: Allman braces, aligned declarations,
   100 columns), and the original files were already put through it in November 2024 ("clang-format
   all the things"), so it is now the house style for the original code too. `clang-format` isn't
@@ -712,8 +716,8 @@ No change to the original code. Add `testdrive.c` and two hooks:
 
 Each step lands on its own, with Paul's go-ahead for each commit.
 
-1. **Build directories and targets.** Move objects to `build/debug/`; add `-MMD -MP`,
-   `-fsigned-char`, and the `asan`, `analyze` and `test` targets; drop `killall` from `debug`.
+1. **Build directories and targets.** Move objects to `build/debug/`; add `-MMD -MP` (with
+   `-fsigned-char`, already in) and the `asan`, `analyze` and `test` targets; drop `killall` from `debug`.
    No source changes. Check: `make` gives the same `fta`, and the smoke run looks the same.
 2. **The test runner and the pure tests** (unit tests 1–4, 6, 7, 9). No game changes.
 3. **Macro fixes in `amigaos.h`**: variadic no-op `ASSERT`/`RUNLOG` so `-DNDEBUG` and no-log

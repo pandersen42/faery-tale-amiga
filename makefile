@@ -16,7 +16,9 @@ SHELL := bash
 CC=gcc
 LD=gcc
 
-CFLAGS  = -g -O0 -Wall -Wextra -Werror $(shell sdl2-config --cflags)
+# the 1987 code stores negative numbers in plain char (an actor's environ, goal, state):
+# make char signed everywhere, as on the Amiga and the Mac, not only where the platform does
+CFLAGS  = -g -O0 -Wall -Wextra -Werror -fsigned-char $(shell sdl2-config --cflags)
 LDFLAGS =  $(shell sdl2-config --libs) -lSDL2_image
 
 INCS = $(wildcard *.h)
