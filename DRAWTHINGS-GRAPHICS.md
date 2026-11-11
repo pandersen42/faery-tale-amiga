@@ -275,16 +275,22 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
   `paintthings.sh` sets both for a thing with an outline. The tables' tiles are planks under
   them (`680:57-59` in `mapkinds.txt`). The table had to be asked for as an exact upright
   rectangle, not tilted, as the rug was. The stove is painted as a squarer stone oven with a fire;
-  a sliver of the pixel stove shows at its left, and pale specks between the tables' stools.
-- **Tried and dropped indoors:** the wardrobe (800:61-62, `raw/wardrobe-standing-99.png`) was
-  painted standing upright against a wall; it could be tried again with an outline as above.
+  a dark sliver shows at its left, and pale specks between the tables' stools.
+- **The bedrooms' cabinets, the castle's throne and its urns** (800:61-62 with 37-38 below them,
+  720:16-17, 720:20; `things.txt` wardrobe, throne, urn; `preview-cabinet.png`, `preview-throne.png`):
+  painted whole they came out as a wardrobe standing upright, a chair on a rug and a horn on its
+  side (`raw/wardrobe-standing-99.png`, `raw/throne-chair-99.png`, `raw/urn-horn-99.png`,
+  `raw/urn-half-7.png`); with outlines drawn by hand, as the tables, they fit. The cabinet's foot
+  is drawn in the floor tiles below it, which are only ever under a cabinet, so it is a 2 x 2
+  thing. With an outline, the cut keeps the tile's other pixels that aren't ground as the game
+  draws them (the floor's grid lines, the brown strip along the wall), instead of the painted
+  ground a painted tile has under it. A light patch shows under each cabinet's foot, where the
+  painting doesn't reach the bottom of the outline.
 - **The other buildings** are textures (way A, in the table above): set 360's stone halls take the
   slabs and its timber halls the boards; the desert towns (480) their paving and clay roofs; the
   dark ruins (440) and fortress (640) the darkened slabs as bricks, with the ruins' rubble as the
   road's cobbles.
-- **Tried and dropped, round 6:** the castle's throne (720:16-17, `raw/throne-chair-99.png`) came out
-  a small chair on a dark rug, the pixel dais round it; its golden urns (720:20,
-  `raw/urn-horn-99.png`, `raw/urn-half-7.png`) a horn on its side, then half a pot. The cave walls'
+- **Tried and dropped, round 6:** the cave walls'
   rock as a texture (`raw/caverock-plain-1987.png`, `preview-caverock-tried.png`) made the walls'
   stripes noisy and the cave mouths' gravel flat slabs, as the grey rock did the pebbles; the
   dungeons' carved walls (680) with the slabs' texture (`preview-dungeon-tried.png`) lost their
@@ -294,7 +300,8 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
   faces are the same colour (444455) as the pebbles round their feet in the same tiles, so a grey
   rock texture made flat patches of the pebbles; its painting is kept in
   `raw/greyrock-plain-1987.png`.
-- **Next:** the wardrobe, the throne and the urns could be tried again with outlines drawn by hand.
+- **Next:** nothing planned. Anything else indoors that stands against a wall or is in its floor's
+  colours can be painted the same way, with an outline drawn by hand.
 
 ### By kind
 

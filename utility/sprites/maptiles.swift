@@ -416,7 +416,18 @@ func thingseed(_ region: Int, _ tx: Int, _ ty: Int, _ tw: Int, _ th: Int, _ out:
 func thingpack(_ region: Int, _ tx: Int, _ ty: Int, _ tw: Int, _ th: Int, _ painting: String,
                _ dir: String, only: Set<String>, skip: Set<String>) {
     let w = World(region)
-    var (mask, _, W, H) = areaMask(w, tx, ty, tw, th)
+    var (mask, orig, W, H) = areaMask(w, tx, ty, tw, th)
+    // with an outline drawn by hand, the tile's other pixels that aren't ground (a floor's grid
+    // lines, the brown strip along a wall) are kept as the game draws them, not painted over with
+    // the ground under a painted tile
+    var keepOrig = [Bool](repeating: false, count: W * H)
+    if let f = ProcessInfo.processInfo.environment["THINGMASK"], !f.isEmpty {
+        let k = kinds(0)
+        for y in 0 ..< H { for x in 0 ..< W {
+            let kd = w.kind(k, tx * TW + x, ty * TH + y)
+            keepOrig[y * W + x] = (kd == nil || kd == "keep") && !mask[y * W + x]
+        } }
+    }
     // THINGGROW=n grows the thing's outline by n game pixels, for things of thin lines (a
     // railing's bars) whose painting doesn't land exactly on the pixels; white in the painting
     // stays see-through, so only the painted thing shows in the grown part
@@ -498,8 +509,14 @@ func thingpack(_ region: Int, _ tx: Int, _ ty: Int, _ tw: Int, _ th: Int, _ pain
                         for yy in max(y - 1, 0) ... min(y + 1, 127) { for xx in max(x - 1, 0) ... min(x + 1, 63) { a = min(a, al[yy * 64 + xx]) } }
                     }
                     let o = ((j * 128 + y) * PW + i * 64 + x) * 4, q = (y * 64 + x) * 4
-                    for c in 0 ..< 3 { out[q + c] = UInt8(Double(col[o + c]) * a) }
-                    out[q + 3] = UInt8(a * 255)
+                    let g = (j * TH + y / 4) * W + i * TW + x / 4
+                    if keepOrig[g] {
+                        for c in 0 ..< 3 { out[q + c] = UInt8(Double(col[o + c]) * a + Double(orig[g * 4 + c]) * (1 - a)) }
+                        out[q + 3] = 255
+                    } else {
+                        for c in 0 ..< 3 { out[q + c] = UInt8(Double(col[o + c]) * a) }
+                        out[q + 3] = UInt8(a * 255)
+                    }
                 }
             }
             save(image(out, 64, 128), "\(dir)/\(name).png")
