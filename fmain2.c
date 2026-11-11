@@ -1085,7 +1085,16 @@ void read_shapes(int32_t num)
             cfiles[num].height,
             cfiles[num].count);
 
-    CHECK(NULL != (seq_list[slot].surface = load_indexed_png(png_name)));
+    // Each sheet is decoded once and kept: read_shapes runs again for the same sheets on every
+    // revive and whenever the enemies change, and the old copy was never freed (about 150 KB a
+    // load). Keeping them, rather than freeing, leaves no stale pointer in hires.c's sets or in
+    // a shape being drawn. All 18 sheets together take under 3 MB.
+    static SDL_Surface * loaded[sizeof(cfiles) / sizeof(cfiles[0])];
+    if (!loaded[num])
+    {
+        loaded[num] = load_indexed_png(png_name);
+    }
+    CHECK(NULL != (seq_list[slot].surface = loaded[num]));
     hires_attach(png_name, seq_list[slot].surface);
     RUNLOGF("Loaded \"%s\" [%s].",
             png_name,
