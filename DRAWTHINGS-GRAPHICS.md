@@ -28,6 +28,27 @@ under way and its other parts still to plan.
 
 ## Pictures and sprites still to do
 
+- **Next, and important: the witch's beam.** In the 1987 game the witch casts a beam that
+  sweeps round her like a lighthouse's: a narrow wedge from 10 to 100 pixels out from her (in
+  the original's own pixels), about 11 degrees wide, so about 20 pixels across at its far end,
+  stepping round 64 directions as it turns. It was drawn by inverting the colours of the map
+  inside the wedge (`witch_fx` and its table `witchpoints`, `fmain2.c`). The port never drew
+  it: until 11 November `witch_fx` stopped the game, and now it draws nothing. The other session
+  (code) will draw the inverted wedge in original art, and in painted art lay a painting over the
+  map, turned to the beam's direction. It needs:
+  1. **The beam**: one painting of the wedge pointing right, its narrow end at the left where
+     the witch stands, as light rather than a solid thing: an eerie glow, brightest along its
+     middle and fading to nothing at its edges and tips, on black, so it packs like the magic
+     bolt's burst (`packframes.c --glow`) and the ground shows through it. Its colour is a
+     choice; pale, sickly green witch-light would set it apart from the blue bolt. No witch,
+     ground or anything else in the picture.
+  2. **A second beam**, painted the same way with another seed, for the game to alternate
+     with the first so the light flickers. Optional; one is enough to start.
+  A seed can be drawn from the geometry above (a wedge 90 long, 2 wide at the narrow end, 20
+  at the far end), at the scale the map is painted at. Paint them at that scale, save them as
+  `art/painted/effects/witch-beam-1.png` (and `-2.png`), and pack them into
+  `assets/hires/witch_beam_1.png` (and `_2`). Then tell the code session they're ready.
+
 - Not for Draw Things: the brothers, the weapons, the other enemies, the turtle, the swan (flying) and
   the giant bird all animate.
 
