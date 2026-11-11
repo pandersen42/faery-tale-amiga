@@ -317,7 +317,11 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
   rock of their own (`raw/caveridge-plain-1987.png`, `preview-caveridge-tried.png`), the cave
   walls failed twice over: Draw Things painted a starburst, not an even rock, and the walls' black
   cracks, the same black as the void above them, stayed as pixels in broken lines like a barcode. The forest's banks of
-  roots are too small and varied to be worth painting. The rest stay as pixels.
+  roots stay as pixels. Painted as a thing (a stretch of forest edge, 22 x 12 tiles, round
+  1594, 248 in region 3), Draw Things twice ignored the clumps' layout: first whole standing trees
+  (`raw/tried/forestedge-trees-1987.png`), then spiky starbursts (`raw/tried/forestedge-bursts-99.png`).
+  Cut back into the root tiles, either turned the banks into faint brown smudges with stray strokes
+  (`preview-forestedge-tried.png`). The rest stay as pixels.
 - **The grey mountains** of the desert and volcanic lands (600, `preview-greymountains.png`): their
   sunlit faces (444455) are grey rock (`greyrock`, from `raw/greyrock-plain-1987.png`, calmed to
   4a4a5c), their navy shadows and light streaks kept, as on the brown mountains. The pebbles round

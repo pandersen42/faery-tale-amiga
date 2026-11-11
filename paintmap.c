@@ -34,7 +34,7 @@ void paintmap_fade(int r, int g, int b, int g2)
 
 extern struct need current_loads;
 
-#define MAX_KINDS 48 /* kinds.txt has 31; past this a kind is silently left out */
+#define MAX_KINDS 48 /* kinds.txt has 41; past this a kind is left out, said once in the run log */
 #define TEX       512 /* a texture's size here: painted at 8 pixels to a game pixel, shown at 4 */
 #define NONE      255
 
@@ -48,7 +48,7 @@ static int      have_tex[MAX_KINDS];       /* a kind with no texture is kept as 
 static int base[MAX_KINDS];
 
 /* the kinds list: set, which tiles (bit per tile, all if none given), colour, kind */
-#define MAX_RULES 256
+#define MAX_RULES 256 /* kinds.txt has 207 lines; past this the rest are left out, said in the run log */
 static struct
 {
     int      set;
@@ -74,7 +74,14 @@ static int kind_index(const char * name)
         if (strcmp(kind_name[i], name) == 0)
             return i;
     if (nkinds >= MAX_KINDS)
+    {
+        static int told;
+        if (!told++)
+            RUNLOGF("!!! paintmap: more than MAX_KINDS (%d) kinds in kinds.txt; \"%s\" and any after "
+                    "it are left out, so their ground stays as pixels (said once)",
+                    MAX_KINDS, name);
         return -1;
+    }
     snprintf(kind_name[nkinds], sizeof(kind_name[0]), "%s", name);
     base[nkinds]    = nkinds;
     const char * gt = strchr(name, '>');
@@ -144,11 +151,18 @@ static void load(void)
         return;
     }
     char line[256];
-    while (fgets(line, sizeof(line), f) && nrules < MAX_RULES)
+    while (fgets(line, sizeof(line), f))
     {
         char where[64], colour[16], kind[32];
         if (line[0] == '#' || sscanf(line, "%63s %15s %31s", where, colour, kind) != 3)
             continue;
+        if (nrules >= MAX_RULES)
+        {
+            RUNLOGF("!!! paintmap: more than MAX_RULES (%d) lines in kinds.txt; \"%s %s %s\" and "
+                    "the lines after it are left out",
+                    MAX_RULES, where, colour, kind);
+            break;
+        }
         int k = kind_index(kind);
         if (k < 0)
             continue;
