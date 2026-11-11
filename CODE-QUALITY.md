@@ -127,7 +127,7 @@ The ones that matter:
 
 `clang --analyze` reports 24 findings: 14 `unix.Stream` (reads after a possible EOF, all in
 `OpenFont`, `amigaos.c:212–221`, and `read_score`, `fmain2.c:1187–1195`: the return values of
-`fread` are ignored), 7 dead stores, 1 possible null dereference in `draw_shadow`
+`fread` are ignored; both fixed since, see item 10), 7 dead stores, 1 possible null dereference in `draw_shadow`
 (`hires.c:1399`; I think it's a false positive, as `live()` guards the other path), and 2 that
 point at the save code (`fmain2.c:2102`, `2106`): `saveload(&map_x, 80)` passes a 2-byte object
 and reads or writes 80 bytes from it. That's the save problem below.
@@ -258,8 +258,9 @@ layout and byte order. That is fine on the Mac and on Apple TV (both little-endi
   compile and link with `-Werror`, and the build with both ran a minute headless. Its log falls
   from about 6,300 lines to 1,900: the rest is `DPRINT`/`DPRINTF` and direct prints, which
   item 8 (logging levels) is for.
-- **Unchecked I/O.** `OpenFont` ignores `fread` results and leaks the font when the picture
-  fails to load (`amigaos.c:191–235`). `make_yuv` doesn't check `malloc` (`xbr.c:27`).
+- **Unchecked I/O.** `OpenFont` ignored `fread` results and leaked the font when the picture
+  failed to load (`amigaos.c:191–235`). `make_yuv` didn't check `malloc` (`xbr.c:27`). **Fixed**
+  (11 November 2026, item 10).
   `open_all` returns numeric codes for `do_error` (`fsubs.c:1943`), which is the original's way
   and fine.
 - **A buffer overrun in the logging helper.** `c_string` (`sdlsubs.c:112`) clamps its length to
@@ -357,8 +358,8 @@ process, or kept in a cache with a fixed bound:
   tiles of 32 KB), the painted frame sheets (`hires.c:372`, one per set), painted letters
   (`hires.c:938`), the smoothing buffers (`sdlsubs.c:315–318`, remade only when the size
   changes) and `xbr.c`'s `yuv_buf` (`:30`).
-- `OpenFont` (`amigaos.c:191`) leaks the font and its glyphs if the PNG fails to load
-  (`:226–230`), and doesn't check either `calloc` (`:202`, `:215`). Start-up only.
+- `OpenFont` (`amigaos.c:191`) leaked the font and its glyphs if the PNG failed to load, and
+  didn't check either `calloc`. Start-up only. **Fixed** (11 November 2026, item 10).
 
 **Freed properly, error paths included:** `load_indexed_png` (`sdlsubs.c:877–921`),
 `unpack_png`, screenshots (`:472–477`), the PNG export routines, `hires.c`'s painted pages
@@ -374,9 +375,10 @@ for every painted sprite every frame (`hires.c:455–476`, `:1469–1502`). All 
 allocation in the hot path; caching those textures is a speed question (and a tvOS one), not a
 memory one.
 
-**Unchecked allocations:** `make_yuv` sets `yuv_cap` before its `malloc` (`xbr.c:29–30`), so
-one failure becomes a crash on every later frame; the `backsave` and `shape_queue` blocks
-(`fmain.c:953–962`) and `OpenFont`'s are used unchecked.
+**Unchecked allocations:** `make_yuv` set `yuv_cap` before its `malloc` (`xbr.c:29–30`), so
+one failure became a crash on every later frame; the `backsave` and `shape_queue` blocks
+(`fmain.c:953–962`) and `OpenFont`'s were used unchecked. **Fixed** (11 November 2026, item
+10).
 
 **How it was measured.** A copy of the sources built in a scratch directory with Apple clang 21
 and the Makefile's flags (without `-Werror`), each run in its own directory with symlinks to
@@ -458,7 +460,7 @@ change itself.
 | 7 | ~~`newx`/`newy` index `xdir[dir]` for negative `dir`; the assembler's unsigned byte compare would return unchanged (`fsubs.c:1703`, `:1739`)~~ **Fixed** (11 November 2026) | original | S | low | table test against a model of the assembler |
 | 8 | Logging on every call, flushed, to two places | modern | M | low | log-text comparison in E2E still works at the chosen level |
 | 9 | ~~Leaks: two cursors a frame (`sdlsubs.c:259`), a shape sheet per load (`fmain2.c:1088`, with `hires.c`'s sheet keys)~~ **Fixed** (`5a19049`, `fa25b12`) | modern; original call site | S, M | none, low | `make leaks` in a window: `NSCursor` count flat, no growth under `read_shapes` |
-| 10 | Unchecked `fread`/`malloc` in `OpenFont`, `read_score`, `xbr` | shim, modern | S | none | start-up with a truncated font file in a test directory |
+| 10 | ~~Unchecked `fread`/`malloc` in `OpenFont`, `read_score`, `xbr`~~ **Fixed** (11 November 2026) | shim, modern | S | none | start-up with a truncated font file in a test directory |
 | 11 | Build: `build/` dirs, `-MMD`, release, `asan`, `analyze`, `test` targets; no `killall` | build | M | none | `make`, `make test` |
 | 12 | `sdl_pump` takes one event per call | modern | S | low | E2E smoke (already in APPLE-TV.md) |
 | 13 | Rotten `ORIGINAL_*` branches | original (dead) | S | none | build |
@@ -522,6 +524,21 @@ the low byte instead. `make test` links the game's objects in one piece with `ld
 port (over a gigabyte an hour in a window). `read_shapes` is original code, but the leak was the
 port's (the 1987 code loaded into fixed `shape_mem`); keeping each sheet changes nothing the
 game can see. `make leaks` (section 5) now keeps them from coming back.
+
+**10. Unchecked reads and allocations. Fixed** on 11 November 2026. `read_score` already
+checked its reads (`CHECK`, which reports and quits). `OpenFont` now checks each of its reads
+and both `calloc`s, and on any failure (a short file, no glyphs, no memory, a PNG that won't
+load) frees what it had, logs why and returns NULL. `open_all` then stops with code 40 and
+says on stderr which files it couldn't load, where the game used to start with a font of zeros
+or crash on a null one. It also checks the colour maps (41) and the page buffers, `bmask_mem`,
+both `backsave`s and both `shape_queue`s (42), as it already did its other allocations.
+`make_yuv` sets its capacity only once the `malloc` has worked, and when it fails `xbr2x`
+doubles the frame plainly instead of writing through a null buffer, trying again next frame. A
+failed start now exits with 1 (`close_all` used to exit 0 whatever happened). Tested by
+starting the game in a scratch folder linked to the real files but with `topaz_8.fnt` cut one
+byte short, cut to its 3-byte header, empty, and with `topaz_8.png` missing: each stopped with
+"can't load its fonts", "Init error=40" and exit 1, with the reason in the log; the undamaged
+copy ran. The allocation failures weren't forced: each path was read through instead.
 
 **What not to do.** Don't silence the 400-odd conversion warnings in the original code, rename
 its globals, split `main` or `do_option`, or reformat it beyond `.clang-format`. Each of those
@@ -791,14 +808,14 @@ Each step lands on its own, with Paul's go-ahead for each commit.
    near her can be made, to see the beam in play.
 9. **Characterisation tests for the original code**: text wrapping (10), map and collision
    lookups (11), number printing (8).
-10. **Safety fixes in the original code**, one per commit, each with its test already green:
-    the unchecked `fread`s. (The aligned big-endian reads and `newx`/`newy`'s direction check
-    are done.)
+10. **Safety fixes in the original code**: done (the aligned big-endian reads, `newx`/`newy`'s
+    direction check and the unchecked `fread`s).
 11. **Logging levels**: hot-path logs off by default, flushing only on error, the log optional
     at start (as APPLE-TV.md wants). E2E comparisons switch to state dumps where they relied
     on log text.
 12. **Smaller modern fixes**: draining `sdl_pump`, logging when `MAX_DRAWS` and `MAX_KINDS`
-    are hit, `OpenFont`'s leak and unchecked `calloc`s, `make_yuv`'s unchecked `malloc`.
+    are hit. (`OpenFont`'s leak and unchecked `calloc`s and `make_yuv`'s unchecked `malloc`
+    are fixed, item 10.)
 13. **Later, when the art settles**: `hires.c`'s table as data, splitting the large modern
     functions, deleting the `ORIGINAL_*` branches, a written list of deliberate deviations from
     1987.

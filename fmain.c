@@ -832,6 +832,12 @@ int open_all(void)
 
     tfont = OpenFont("assets/topaz_8.fnt", "assets/topaz_8.png");
     afont = OpenFont("assets/amber_9.fnt", "assets/amber_9.png");
+    if (!tfont || !afont)
+    {
+        fprintf(stderr, "The Faery Tale Adventure can't load its fonts (assets/topaz_8 and "
+                        "assets/amber_9, .fnt and .png). See the log in logs/.\n");
+        return 40;
+    }
     SetFont(&rp_text, tfont);
     SetFont(&rp_text2, tfont);
     SetFont(&rp_map, tfont);
@@ -923,6 +929,8 @@ int open_all(void)
     vp_page.ColorMap  = GetColorMap(NUM_AMIGA_COLORS);
     vp_text.ColorMap  = GetColorMap(NUM_AMIGA_COLORS);
     vp_title.ColorMap = GetColorMap(NUM_AMIGA_COLORS);
+    if (!vp_page.ColorMap || !vp_text.ColorMap || !vp_title.ColorMap)
+        return 41;
 
     // NOTE: BitMap has a Surface, but no Planes
 
@@ -960,6 +968,9 @@ int open_all(void)
 
     fp_page1.shape_queue = (struct sshape *)AllocMem(sizeof(struct sshape) * MAXSHAPES, 0);
     fp_page2.shape_queue = (struct sshape *)AllocMem(sizeof(struct sshape) * MAXSHAPES, 0);
+    if (!bmask_mem || !fp_page1.backsave || !fp_page2.backsave || !fp_page1.shape_queue ||
+        !fp_page2.shape_queue)
+        return 42;
 
     vp_text.RasInfo = &ri_text;
     // MakeVPort(&v, &vp_text);
@@ -1034,6 +1045,9 @@ int open_all(void)
 
     return 0;
 }
+
+/* what the game exits with: 1 when it couldn't start (open_all failed) */
+static int exit_code = 0;
 
 int close_all(void)
 {
@@ -1122,7 +1136,7 @@ int close_all(void)
     // FreeSprite(0);
     openflags = 0;
 
-    sdl_exit(0);
+    sdl_exit(exit_code);
 }
 
 int16_t oldir       = 9;
@@ -1342,6 +1356,7 @@ int main(int argc, char ** argv)
     if (i)
     {
         do_error(i);
+        exit_code = 1;
         goto quit_all;
     }
 

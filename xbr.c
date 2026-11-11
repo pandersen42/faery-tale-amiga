@@ -21,13 +21,17 @@ static inline int iabs(int v)
     return v < 0 ? -v : v;
 }
 
-static void make_yuv(const uint32_t * src, int n)
+/* false if there's no memory for the buffer: then nothing is kept, and the next call tries
+   again */
+static int make_yuv(const uint32_t * src, int n)
 {
     if (n * 3 > yuv_cap)
     {
         free(yuv_buf);
-        yuv_cap = n * 3;
-        yuv_buf = malloc(sizeof(int) * yuv_cap);
+        yuv_buf = malloc(sizeof(int) * n * 3);
+        yuv_cap = yuv_buf ? n * 3 : 0;
+        if (!yuv_buf)
+            return 0;
     }
     for (int i = 0; i < n; i++)
     {
@@ -36,6 +40,7 @@ static void make_yuv(const uint32_t * src, int n)
         yuv_buf[i * 3 + 1] = (-169 * r - 331 * g + 500 * b) / 1000;
         yuv_buf[i * 3 + 2] = (500 * r - 419 * g - 81 * b) / 1000;
     }
+    return 1;
 }
 
 /* weighted YUV distance between pixels a and b (indices) */
@@ -98,7 +103,20 @@ void xbr2x(const uint32_t * src, int w, int h, uint32_t * dst)
         }
     }
 
-    make_yuv(src, w * h);
+    if (!make_yuv(src, w * h))
+    {
+        /* out of memory: plain doubling this frame, rather than writing through a null buffer */
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                uint32_t c                          = src[y * w + x];
+                dst[(2 * y) * 2 * w + 2 * x]         = c;
+                dst[(2 * y) * 2 * w + 2 * x + 1]     = c;
+                dst[(2 * y + 1) * 2 * w + 2 * x]     = c;
+                dst[(2 * y + 1) * 2 * w + 2 * x + 1] = c;
+            }
+        return;
+    }
 
     for (int y = 0; y < h; y++)
     {

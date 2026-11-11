@@ -231,6 +231,12 @@ struct TextFont * OpenFont(const char * fntPath, const char * pngPath)
     }
 
     font = calloc(1, sizeof(struct TextFont));
+    if (!font)
+    {
+        RUNLOGF("... out of memory for the font %s", fntPath);
+        fclose(f);
+        return NULL;
+    }
     {
         const char * slash = strrchr(fntPath, '/');
         snprintf(font->Name, sizeof font->Name, "%s", slash ? slash + 1 : fntPath);
@@ -239,25 +245,45 @@ struct TextFont * OpenFont(const char * fntPath, const char * pngPath)
             *dot = 0;
     }
 
-    fread(&(font->LoChar), sizeof(font->LoChar), 1, f);
-    fread(&(font->NumGlyphs), sizeof(font->NumGlyphs), 1, f);
-    fread(&(font->BaseLine), sizeof(font->BaseLine), 1, f);
+    /* a short file leaves the font unusable: give up on it, rather than draw with what was
+       there before (zeros, or nothing at all for the glyphs) */
+    int ok = fread(&(font->LoChar), sizeof(font->LoChar), 1, f) == 1 &&
+             fread(&(font->NumGlyphs), sizeof(font->NumGlyphs), 1, f) == 1 &&
+             fread(&(font->BaseLine), sizeof(font->BaseLine), 1, f) == 1;
 
-    font->Glyphs = calloc(font->NumGlyphs, sizeof(struct GlyphInfo));
-    for (uint8_t i = 0; i < font->NumGlyphs; ++i)
+    if (ok && font->NumGlyphs)
+    {
+        font->Glyphs = calloc(font->NumGlyphs, sizeof(struct GlyphInfo));
+        if (!font->Glyphs)
+        {
+            RUNLOGF("... out of memory for the glyphs of %s", fntPath);
+            ok = 0;
+        }
+    }
+    for (uint8_t i = 0; ok && i < font->NumGlyphs; ++i)
     {
         struct GlyphInfo * glyphInfo = &(font->Glyphs[i]);
-        fread(&(glyphInfo->LocationStart), sizeof(glyphInfo->LocationStart), 1, f);
-        fread(&(glyphInfo->BitLength), sizeof(glyphInfo->BitLength), 1, f);
-        fread(&(glyphInfo->Spacing), sizeof(glyphInfo->Spacing), 1, f);
+        ok = fread(&(glyphInfo->LocationStart), sizeof(glyphInfo->LocationStart), 1, f) == 1 &&
+             fread(&(glyphInfo->BitLength), sizeof(glyphInfo->BitLength), 1, f) == 1 &&
+             fread(&(glyphInfo->Spacing), sizeof(glyphInfo->Spacing), 1, f) == 1;
     }
 
     fclose(f);
+    if (!ok)
+    {
+        if (font->Glyphs)
+            RUNLOGF("... %s is cut short", fntPath);
+        else
+            RUNLOGF("... %s is cut short or has no glyphs", fntPath);
+        FreeFont(font);
+        return NULL;
+    }
 
     font->Bitmap = IMG_Load(pngPath);
     if (!font->Bitmap)
     {
         RUNLOGF("... failed: %s", SDL_GetError());
+        FreeFont(font);
         return NULL;
     }
 
