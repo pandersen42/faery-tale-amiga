@@ -304,10 +304,13 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
   walls failed twice over: Draw Things painted a starburst, not an even rock, and the walls' black
   cracks, the same black as the void above them, stayed as pixels in broken lines like a barcode. The forest's banks of
   roots are too small and varied to be worth painting. The rest stay as pixels.
-- **Left as they are:** the grey mountains of the desert and volcanic lands (600). Their sunlit
-  faces are the same colour (444455) as the pebbles round their feet in the same tiles, so a grey
-  rock texture made flat patches of the pebbles; its painting is kept in
-  `raw/greyrock-plain-1987.png`.
+- **The grey mountains** of the desert and volcanic lands (600, `preview-greymountains.png`): their
+  sunlit faces (444455) are grey rock (`greyrock`, from `raw/greyrock-plain-1987.png`, calmed to
+  4a4a5c), their navy shadows and light streaks kept, as on the brown mountains. The pebbles round
+  their feet share that colour in the same tiles. Painting only the tiles with few pebbles left
+  seams where a face crossed into a tile with pebbles, so it's every mountain tile (0-54), and the
+  few pebbles in those tiles are smoothed into rock; the pebble fields' own tiles (55-63) keep
+  their stones.
 - **The things on the walls indoors, and the fires** (torch, banner, tapestry, shelves, doors,
   fire; seed 99, `preview-wallthings.png`): each with an outline drawn by hand, as the cabinets.
   Painted alone on white they cover only part of their outline, and where the wall's pixel art
@@ -333,7 +336,7 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
 | **Lava** | 640 | A | yes, with the stony ground round it |
 | **Trees and forest:** canopy, trunks, the pine, shrubs, hedges | 400, 560, 320, 240 | B for the forest's edges, C for lone trees and shrubs | a shrub (320), a fir in the snow (560), the desert's cacti and patches of cacti (520) |
 | **Stones and rocks:** standing stones, boulders, boulder fields | 320, 400, 520, 600 | C; boulder fields A | the stony wastes (600); the standing stone, a boulder and a rock in the snow |
-| **Mountains and cliffs:** brown, grey and snowy | 200, 600, 560 | B | |
+| **Mountains and cliffs:** brown, grey and snowy | 200, 600, 560 | A | the sunlit faces of all three; their shadows kept |
 | **Building exteriors:** stone walls, towers, roofs, doors, bridges, sandstone and crystal buildings, ruins | 360, 280, 480, 440, 640 | B; A for repeated roofs | the stone keep; the slab roofs (280) and the log cabin's shingles (240) |
 | **Farm things:** fences, gates, the well, the jetty, the graveyard's headstones | 240 | B; C for the headstones | all: the headstones, the cabins and their palisades, the graveyard's railing; set 240 has no well, gate or jetty of its own |
 | **Interiors, walls and floors:** stone, wood panelling, sandstone, marble, tiled floors | 680, 800, 840 | A for floors, B for walls | the plank, marble and sandstone floors |

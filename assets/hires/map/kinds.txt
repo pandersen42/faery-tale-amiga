@@ -130,6 +130,9 @@
 600:60-63 ffcc77 desert
 600:60-63 eebb66 desert
 # the grey stony ground of the desert's and volcano's wastes
+# the grey mountains' sunlit faces (444455): grey rock, in every mountain tile, so a face crossing
+# into a tile with pebbles doesn't change at its edge; their light streaks and navy shadows kept
+600:0-54 444455 greyrock
 600:55-59 444455 stones
 600:55-59 222233 stones
 600:55-59 000000 stones
