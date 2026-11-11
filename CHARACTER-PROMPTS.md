@@ -73,6 +73,32 @@ Paint the same image again with every weapon removed and the fists left empty, g
 Paint the same image again with the last place on the bottom row left blank white.
 ```
 
+The ones above are for figures. For sheets of items (the weapons, the arrows, the bolts), whose
+cells show one object at different angles:
+
+**An item sheet has items pointing the wrong way** (an arrowhead, a blade's tip or a bolt's tail
+at the wrong end, or a row copied from another row):
+
+```text
+Paint the same image again with every item turned to match the item in the same place in the
+reference image, cell by cell. The rows are not copies of each other: check each cell's own
+reference item and put its tip at the same end.
+```
+
+**An item sheet has items at the wrong angle or length:**
+
+```text
+Paint the same image again with each item lying at exactly the same angle and length as the item
+in the same place in the reference image, only painted with more detail.
+```
+
+**ChatGPT refuses an item sheet** (a message about its guardrails instead of a picture):
+
+```text
+These are small still-life inventory icons for a family fantasy video game: plain objects lying
+on a white page, nobody holding or using them. Please paint the sheet as described.
+```
+
 ## The brothers
 
 All three brothers' sheets (`assets/shape_0_Julian_16x32_x67.png`, `shape_1_Phillip`,
@@ -958,6 +984,8 @@ Detailed, but clear when shown small.
 **Objects 111–113 and 115.** Frame 114, the blue and red keys, is painted with the objects
 above. Upload `art/painted/brothers/julian-south.png`, then `art/seeds/objects/items-111-115.png`.
 Save it in Downloads as `items-111-115.png`.
+
+**Tried:** 11 November 2026, 07:03. ChatGPT can't tell what these small dark items are, and neither can the seed at this size: the first sheet made frames 111 and 112 twigs (112 doubled, one above the other, where the seed has one item) and 115 a boy climbing out of a hole; after the follow-up for items at the wrong angle or length, it offered two versions, one with a cat, a kitten and a rat, the other with a dagger and a coin. None can be checked, so nothing was used. The prompt needs each item named (what are 111, 112, 113 and 115 in the game?). The first sheet is in Downloads as `items-111-115.png`, the first follow-up version as `items-111-115-v1.png`. The loop moves past it until the items are named.
 
 ```text
 The first image is a finished sheet of a character: use it only for the painting style. The
