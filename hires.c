@@ -211,6 +211,31 @@ static struct
     {"assets/shape_6_Ogre_16x32_x64.png", 51, 1, "assets/hires/shape_6_Ogre_frames_51.png", NULL, NULL},
     {"assets/shape_6_Ogre_16x32_x64.png", 53, 1, "assets/hires/shape_6_Ogre_frames_53.png", NULL, NULL},
     {"assets/shape_6_Ogre_16x32_x64.png", 55, 1, "assets/hires/shape_6_Ogre_frames_55.png", NULL, NULL},
+    /* the brown brute fighting east */
+    {"assets/shape_6_Ogre_16x32_x64.png", 57, 1, "assets/hires/shape_6_Ogre_frames_57.png", NULL, NULL},
+    {"assets/shape_6_Ogre_16x32_x64.png", 59, 1, "assets/hires/shape_6_Ogre_frames_59.png", NULL, NULL},
+    {"assets/shape_6_Ogre_16x32_x64.png", 61, 1, "assets/hires/shape_6_Ogre_frames_61.png", NULL, NULL},
+    {"assets/shape_6_Ogre_16x32_x64.png", 63, 1, "assets/hires/shape_6_Ogre_frames_63.png", NULL, NULL},
+    /* the wraith gliding south */
+    {"assets/shape_7_Ghost_16x32_x64.png", 0, 1, "assets/hires/shape_7_Ghost_frames_0.png", NULL, NULL},
+    {"assets/shape_7_Ghost_16x32_x64.png", 2, 1, "assets/hires/shape_7_Ghost_frames_2.png", NULL, NULL},
+    {"assets/shape_7_Ghost_16x32_x64.png", 4, 1, "assets/hires/shape_7_Ghost_frames_4.png", NULL, NULL},
+    {"assets/shape_7_Ghost_16x32_x64.png", 6, 1, "assets/hires/shape_7_Ghost_frames_6.png", NULL, NULL},
+    /* the wraith gliding west */
+    {"assets/shape_7_Ghost_16x32_x64.png", 8, 1, "assets/hires/shape_7_Ghost_frames_8.png", NULL, NULL},
+    {"assets/shape_7_Ghost_16x32_x64.png", 10, 1, "assets/hires/shape_7_Ghost_frames_10.png", NULL, NULL},
+    {"assets/shape_7_Ghost_16x32_x64.png", 12, 1, "assets/hires/shape_7_Ghost_frames_12.png", NULL, NULL},
+    {"assets/shape_7_Ghost_16x32_x64.png", 14, 1, "assets/hires/shape_7_Ghost_frames_14.png", NULL, NULL},
+    /* the wraith gliding north */
+    {"assets/shape_7_Ghost_16x32_x64.png", 16, 1, "assets/hires/shape_7_Ghost_frames_16.png", NULL, NULL},
+    {"assets/shape_7_Ghost_16x32_x64.png", 18, 1, "assets/hires/shape_7_Ghost_frames_18.png", NULL, NULL},
+    {"assets/shape_7_Ghost_16x32_x64.png", 20, 1, "assets/hires/shape_7_Ghost_frames_20.png", NULL, NULL},
+    {"assets/shape_7_Ghost_16x32_x64.png", 22, 1, "assets/hires/shape_7_Ghost_frames_22.png", NULL, NULL},
+    /* the wraith gliding east */
+    {"assets/shape_7_Ghost_16x32_x64.png", 24, 1, "assets/hires/shape_7_Ghost_frames_24.png", NULL, NULL},
+    {"assets/shape_7_Ghost_16x32_x64.png", 26, 1, "assets/hires/shape_7_Ghost_frames_26.png", NULL, NULL},
+    {"assets/shape_7_Ghost_16x32_x64.png", 28, 1, "assets/hires/shape_7_Ghost_frames_28.png", NULL, NULL},
+    {"assets/shape_7_Ghost_16x32_x64.png", 30, 1, "assets/hires/shape_7_Ghost_frames_30.png", NULL, NULL},
     /* the standing characters: see utility/sprites/paintfigures.sh */
     {"assets/shape_13_Wizard-Priest_16x32_x8.png", 0, 8, "assets/hires/shape_13_Wizard-Priest_frames_0-7.png", NULL,
      NULL},

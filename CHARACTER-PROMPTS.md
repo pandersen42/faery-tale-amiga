@@ -1384,6 +1384,8 @@ background.
 
 **Brown brute fighting east.** Upload `art/painted/enemies/ogre-brown-walk-south.png`, then `art/seeds/enemies/ogre-brown-fight-east.png`. Save it in Downloads as `ogre-brown-fight-east.png`.
 
+**Done:** 11 November 2026, 11:27. In `art/painted/enemies/`; frames 57, 59, 61 and 63. Packed with `--scale=0.434`, the other fights' scale: the measured 0.483 cut off the punch and the falling figure's head. The punching fist reaches the frame's right edge, as the original's does.
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
@@ -1409,6 +1411,8 @@ background.
 
 **Wraith gliding south (first).** Upload `art/painted/brothers/julian-south.png`, then `art/seeds/enemies/wraith-walk-south.png`. Save it in Downloads as `wraith-walk-south.png`.
 
+**Done:** 11 November 2026, 11:31. In `art/painted/enemies/`; frames 0, 2, 4 and 6, at the measured scale (0.504). ChatGPT painted a wide 2508 x 627 sheet.
+
 ```text
 The first image is a finished sheet of a different character: use it only for the painting
 style. The second image is a seed sheet of the character to paint, a tall wraith in a flowing
@@ -1432,6 +1436,8 @@ to the seed's. Detailed, but clear when shown small.
 
 **Wraith gliding west.** Upload `art/painted/enemies/wraith-walk-south.png`, then `art/seeds/enemies/wraith-walk-west.png`. Save it in Downloads as `wraith-walk-west.png`.
 
+**Done:** 11 November 2026, 11:57. In `art/painted/enemies/`; frames 8, 10, 12 and 14. Packed with `--scale=0.504`, the south sheet's scale for a painting of the same size: the measured 0.555 made it larger and cut off the robe's tail.
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
@@ -1454,6 +1460,8 @@ background.
 
 **Wraith gliding north.** Upload `art/painted/enemies/wraith-walk-south.png`, then `art/seeds/enemies/wraith-walk-north.png`. Save it in Downloads as `wraith-walk-north.png`.
 
+**Done:** 11 November 2026, 12:00. In `art/painted/enemies/`; frames 16, 18, 20 and 22, at the measured scale (0.479) for this 1867 x 842 painting.
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
@@ -1475,6 +1483,8 @@ background.
 ```
 
 **Wraith gliding east.** Upload `art/painted/enemies/wraith-walk-south.png`, then `art/seeds/enemies/wraith-walk-east.png`. Save it in Downloads as `wraith-walk-east.png`.
+
+**Done:** 11 November 2026, 12:26. In `art/painted/enemies/`; frames 24, 26, 28 and 30. Packed with `--scale=0.504`, the south sheet's scale for a painting of the same size, as the west one: measured, it came out larger.
 
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
