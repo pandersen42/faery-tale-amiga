@@ -255,9 +255,29 @@ void sdl_update_cursor(struct ViewPort * vp)
     {
         sp_pal[i] = vp->ColorMap->colors[i];
     }
+
+    // This runs twice a frame. Build a cursor only when there is none (ChangeSprite drops it
+    // when the sprite changes) or its colours change, and free the one it replaces: each
+    // SDL cursor holds about 700 bytes of heap and an image outside it.
+    static SDL_Color built_pal[4];
+    if (sdl_cursor && !memcmp(built_pal, sp_pal, sizeof(sp_pal)))
+    {
+        return;
+    }
+    memcpy(built_pal, sp_pal, sizeof(sp_pal));
+
     SDL_SetPaletteColors(sdl_cursor_image->format->palette, sp_pal, 0, 4);
-    sdl_cursor = SDL_CreateColorCursor(sdl_cursor_image, 0, 0);
-    SDL_SetCursor(sdl_cursor);
+    SDL_Cursor * cursor = SDL_CreateColorCursor(sdl_cursor_image, 0, 0);
+    if (!cursor)
+    {
+        return;        // no cursors here (the dummy video driver); try again next frame
+    }
+    SDL_SetCursor(cursor);
+    if (sdl_cursor)
+    {
+        SDL_FreeCursor(sdl_cursor);
+    }
+    sdl_cursor = cursor;
     SDL_ShowCursor(SDL_ENABLE);
 }
 

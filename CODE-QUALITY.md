@@ -37,6 +37,9 @@ outside the repo, taken at about 14:45 on 11 November. The repo was only read.
 - Variants: `-DNDEBUG`; `FTA_LOG` removed; `-funsigned-char`; `ORIGINAL_MAP_DATA` and
   `ORIGINAL_OBJECT_DATA` set to 1.
 - Save layout: `nm -n` on the repo's own `fta` binary, to see where the saved globals really sit.
+- Leaks (added later the same afternoon, from a copy taken at 15:27): a read of every
+  allocation and free, then `leaks`, `heap` and `malloc_history` on headless and windowed runs
+  of up to 160 seconds. Details under "Memory leaks".
 
 Tools: Apple clang 21, sdl2-compat 2.32.74 over SDL3 3.4.18, SDL2_image 2.8.12 (Homebrew).
 `clang-format`, `clang-tidy`, `scan-build` and `cppcheck` are not installed, so they were not
@@ -229,8 +232,104 @@ on every call; several hot routines log every call (`newx`/`newy`, `fsubs.c:1711
 flush and the terminal, and it's the first thing to try if the game ever feels slow in a
 non-debug build.
 
-`sdl_update_cursor` creates a new SDL cursor twice a frame and never frees the old one
-(`sdlsubs.c:250`): a steady leak.
+### Memory leaks
+
+I went through every allocation in the C files (`malloc`, `calloc`, `AllocMem`, `IMG_Load`,
+`SDL_Create*`, `SDL_ConvertSurfaceFormat`, `fopen`) and then measured, in a scratch build, with
+macOS's `leaks`, `heap` and `malloc_history` (how, below). Two leaks matter. Both grow while the
+game is played, and **neither shows up as a leak in `leaks`**, which is the most important thing
+to know before setting up a routine check.
+
+**1. A cursor per frame, twice (serious).** `sdl_update_cursor` (`sdlsubs.c:259`) makes a new
+colour cursor from the pointer sprite and never frees the old one. It is called from
+`sdl_endframe` (`:271`) and again from `sdl_drawframe` (`:352`), so two cursors a frame, with
+nothing having changed. Measured in a real window (painted art): the count of live `NSCursor`
+objects went 370, 430, 1,136 at 20, 50 and 80 seconds in one run and 2,254, 3,656 at 90 and
+150 seconds in another, two for every frame drawn. Between 90 and 150 seconds, in play with no input, 1,402 cursors were made; the
+malloc heap grew by 1.0 MB (about 700 bytes and nine objects per cursor: an `NSCursor`,
+`NSImage`, `NSBitmapImageRep`, two dictionaries and SDL's own records) and the physical
+footprint by 20 MB, from 221 to 241 MB. A second run with `vmmap` over the same minute shows
+where the rest goes: CoreGraphics image regions grew from 481 to 951 (45 to 80 MB of address
+space), which is the cursors' image data, held outside malloc; that run's footprint grew
+38 MB. At these rates an hour's play costs one to two gigabytes. Headless runs don't show it
+at all: the dummy video driver has no cursors, so `SDL_CreateColorCursor` fails and allocates
+nothing. The fix is in the modern layer: build the cursor only when the sprite or its four colours change (remember the last ones), and
+`SDL_FreeCursor` the old one after `SDL_SetCursor` of the new. On tvOS it goes entirely
+(APPLE-TV.md).
+
+**2. A shape sheet per load (serious over a long game).** `read_shapes` (`fmain2.c:1088`)
+stores a freshly decoded PNG in `seq_list[slot].surface` without freeing the sheet already
+there. It runs for five sheets in `shape_read` (on every revive, `fmain.c:4112`, and after
+loading a game, `fmain2.c:2079`), for each new kind of enemy (`load_actors`, `fmain.c:3872`),
+for a carrier (`fmain.c:3988`) and whenever a different set figure comes near
+(`fmain2.c:1772`). Measured with a hook in the scratch copy that calls `shape_read` every 25
+frames: 53 extra calls left 3,181 live allocations, 7.9 MB, all under `read_shapes` →
+`load_indexed_png` → `IMG_LoadPNG`: about 150 KB per `shape_read`, 30 KB a sheet. The same in
+original art (`hires_enabled` off, `-pixelmap`). In ordinary play that's tens of kilobytes per
+encounter or set figure, so megabytes over an evening rather than gigabytes, but it never stops.
+The fix needs care, because the old pointer is still used as a key: `hires_attach` stores it in
+`sets[i].sheet` (`hires.c:368`), and `hires_frame` and `hires_draw` compare against it. Freeing
+the sheet leaves those keys dangling, and a new surface at the same address would pick up the
+wrong painted frames. Either add `hires_detach(sheet)` and call it before the free, or, simpler,
+load each of the 18 sheet files (`cfiles`, `fmain2.c:852`) once and keep it, which also saves
+decoding the PNG again.
+
+**Why `leaks` reports nothing.** In every run `leaks` found no leaks in the game's or SDL's
+code: zero headless, and in a window 288 leaks (18.4 KB) that are all AppKit's own
+(`NSXPCConnection` cycles from a system service) and didn't grow. The cursors stay on SDL's
+cursor list until `SDL_Quit`, and the old sheets are, I believe, still referenced from SDL3's
+table of valid objects (sdl2-compat runs on SDL3, which registers every surface it makes). *That
+last part is from what I know of SDL3, not checked in its source*, but it fits: `heap` shows the
+objects growing while `leaks` calls them reachable. **So the check has to be growth over time,
+not `leaks` alone.**
+
+**One-off allocations (harmless).** Everything else is made once and kept for the life of the
+process, or kept in a cache with a fixed bound:
+
+- `open_all` (`fmain.c:809–1016`): 13 `AllocMem` blocks, 283 KB live. `close_all`
+  (`fmain.c:1038`) frees most of them, but not `bmask_mem`, the two `backsave`s or the two
+  `shape_queue`s (`fmain.c:953–962`), nor `vp_title.ColorMap` (`:925`); and it frees
+  `bm_page1`'s block (`:1118`) without first freeing the seven SDL surfaces `InitBitMap` gave
+  `bm_page1` … `bm2_source`, `pagea` and `pageb` (`:886–895`). `close_all` only runs from
+  `quit_all` (`fmain.c:3714`); the usual way out (closing the window, SIGTERM) is `sdl_exit`
+  from `sdl_endframe`, which frees none of this. Exit-time only, and the OS takes it back.
+- Caches, never freed, bounded: the painted ground tiles (`paintmap.c:304`, at most 17 × 64
+  tiles of 32 KB), the painted frame sheets (`hires.c:372`, one per set), painted letters
+  (`hires.c:938`), the smoothing buffers (`sdlsubs.c:315–318`, remade only when the size
+  changes) and `xbr.c`'s `yuv_buf` (`:30`).
+- `OpenFont` (`amigaos.c:191`) leaks the font and its glyphs if the PNG fails to load
+  (`:226–230`), and doesn't check either `calloc` (`:202`, `:215`). Start-up only.
+
+**Freed properly, error paths included:** `load_indexed_png` (`sdlsubs.c:877–921`),
+`unpack_png`, screenshots (`:472–477`), the PNG export routines, `hires.c`'s painted pages
+(`load_painted`, `hires_page_load`, `free_shadow`) and recolouring buffers (`:1325–1392`),
+`paintmap.c`'s textures, `InitBitMap` and `ChangeSprite` (both free the surface they replace,
+`amigaos.c:110`, `:172`), `image_surface[]` on region change (`fmain.c:5352`), and every
+`fopen` (`kinds.txt`, saves, `game/songs`, `game/v6`; `game/image` stays open until
+`FreeDiskIO`, `hdrive.c:56`).
+
+**Per-frame churn, not leaks.** `sdl_drawframe` makes and destroys a texture for each
+unsmoothed viewport every frame (`sdlsubs.c:438–440`), and `hires_draw` a surface and a texture
+for every painted sprite every frame (`hires.c:455–476`, `:1469–1502`). All freed, but it is
+allocation in the hot path; caching those textures is a speed question (and a tvOS one), not a
+memory one.
+
+**Unchecked allocations:** `make_yuv` sets `yuv_cap` before its `malloc` (`xbr.c:29–30`), so
+one failure becomes a crash on every later frame; the `backsave` and `shape_queue` blocks
+(`fmain.c:953–962`) and `OpenFont`'s are used unchecked.
+
+**How it was measured.** A copy of the sources built in a scratch directory with Apple clang 21
+and the Makefile's flags (without `-Werror`), each run in its own directory with symlinks to
+`assets/` and `game/`, under `MallocStackLogging=1`, with `leaks <pid>` and `heap -s <pid>` at
+intervals and `malloc_history <pid> -allBySize` at the end. Runs: headless painted for 75 s
+(581 frames, opening into play); headless with the `shape_read` hook, painted and original art,
+160 s (about 1,800 and 2,900 frames, 54 and 97 calls); the plain game in a real window for
+80 and 150 s, and once more with `vmmap --summary`; and `leaks --atExit -- ./fta` headless,
+stopped with SIGTERM after a minute, which exits through `sdl_exit` and reported 0 leaks with
+51 MB still allocated. There is no switch for the art mode, so for the original-art run the scratch
+copy had `hires_enabled = 0` and was started with `-pixelmap`. **ASan's leak checker can't be
+used here:** Apple clang on arm64 says `detect_leaks is not supported on this platform`, tried
+on a five-line program. I haven't tried Homebrew's LLVM, which isn't installed.
 
 ### Duplicated and dead code
 
@@ -298,7 +397,7 @@ change itself.
 | 6 | Misaligned big-endian reads (`fmain.c:1158`, `amigaos.c:118`, `gdriver.c:806`) | original and shim | S | low | log of sample sizes and track lengths identical before and after; UBSan clean |
 | 7 | `newx`/`newy` index `xdir[dir]` for negative `dir`; the assembler's unsigned byte compare would return unchanged (`fsubs.c:1703`, `:1739`) | original | S | low | table test against a model of the assembler |
 | 8 | Logging on every call, flushed, to two places | modern | M | low | log-text comparison in E2E still works at the chosen level |
-| 9 | Cursor leak per frame (`sdlsubs.c:250`) | modern | S | none | smoke run; leak count from ASan's leak checker |
+| 9 | Leaks: two cursors a frame (`sdlsubs.c:259`), a shape sheet per load (`fmain2.c:1088`, with `hires.c`'s sheet keys) | modern; original call site | S, M | none, low | `make leaks` in a window: `NSCursor` count flat, no growth under `read_shapes` |
 | 10 | Unchecked `fread`/`malloc` in `OpenFont`, `read_score`, `xbr` | shim, modern | S | none | start-up with a truncated font file in a test directory |
 | 11 | Build: `build/` dirs, `-MMD`, release, `asan`, `analyze`, `test` targets; no `killall` | build | M | none | `make`, `make test` |
 | 12 | `sdl_pump` takes one event per call | modern | S | low | E2E smoke (already in APPLE-TV.md) |
@@ -324,6 +423,12 @@ is separate work.
 **6 and 7.** Both are in the original code but don't change defined behaviour: a
 `read_be32(const uint8_t *)` helper using `memcpy` gives the same values, and `(uint8_t)dir <= 7`
 is what `cmp.b #7,d2; bhi` tests. Pin both with tests before changing them.
+
+**9. Leaks.** Lower in the table only because the fixes are easy and safe; the cursor leak is
+the biggest measured fault in the port (over a gigabyte an hour in a window) and should go in
+early. `read_shapes` is original code, but the leak is the port's (the 1987 code loaded into
+fixed `shape_mem`); freeing or caching the sheet changes nothing the game can see, provided
+`hires.c` lets go of the old pointer first.
 
 **What not to do.** Don't silence the 400-odd conversion warnings in the original code, rename
 its globals, split `main` or `do_option`, or reformat it beyond `.clang-format`. Each of those
@@ -514,7 +619,30 @@ No change to the original code. Add `testdrive.c` and two hooks:
 - **`make asan`**: `-g -O1 -fno-omit-frame-pointer -fsanitize=address,undefined` into
   `build/asan/`, without `-Werror` (or with `-Wno-error=deprecated-declarations` until the
   `sprintf`s become `snprintf`), plus the `libSDL3.dylib` symlink. Use it for every E2E run.
-  `ASAN_OPTIONS=detect_leaks=1` once the cursor leak is fixed.
+  It finds overruns and use-after-free, not leaks: LeakSanitizer isn't supported by Apple clang
+  on arm64.
+- **`make leaks`**: a plain debug build in `build/leaks/` (not ASan: `leaks` and ASan's
+  allocator don't mix), run under `MallocStackLogging=1` through a script (`tests/leaks.sh`):
+  1. Run a test-driver script (section 4) **in a real window**, since the dummy driver hides
+     the cursor leak. It should revive, reload shapes, meet two kinds of enemy, change region,
+     save and load, switch art modes with `art`, and toggle F10/F12. A hidden window
+     (`SDL_WINDOW_HIDDEN` behind an `FTA_HIDDEN` setting) would keep it off the screen; *untried
+     whether Cocoa cursors are still made for a hidden window.*
+  2. At two frames in steady play, say 600 and 1,800, the driver pauses and the script takes
+     `heap -s <pid>`. **Pass: total malloc bytes grow by no more than 256 KB between them, and
+     the `NSCursor` count doesn't grow at all.** Caches fill early (painted tiles and frames
+     load as they're first seen), so the first sample must come after the script has been
+     everywhere it will go; repeat the route between the samples.
+  3. Then quit through the game's own Quit, under `leaks --atExit`. **Pass: nothing beyond a
+     baseline file (`tests/leaks-baseline.txt`) listing the system's root leaks by type**:
+     today the 288 `NSXPCConnection` cycles (18.4 KB) in a window, none headless. Compare by
+     root type, not by count, so a macOS update changing the number doesn't fail the run, and
+     fail on any stack that passes through the game's own files.
+  4. Keep `heap` and `malloc_history -allBySize` output as artefacts, so a failure comes with
+     the stacks.
+  Run it before a commit that touches the SDL layer, `hires.c`, `paintmap.c` or loading, and in
+  `tests/check.sh`. It takes a couple of minutes, so it isn't part of `make test`; a quick
+  headless variant (step 2 only, no cursor check) can be.
 - **`make analyze`**: `clang --analyze` over the files, output to `build/analyze/`; 24 findings
   today, so record that as the baseline and fail only on new ones. Homebrew's `llvm` would add
   `scan-build` (HTML reports) and `clang-tidy`. If `clang-tidy` is added, run it on the modern
@@ -532,8 +660,8 @@ No change to the original code. Add `testdrive.c` and two hooks:
   leave it until the painting settles. Never reformat a whole original file in the same commit as
   a fix, so blame and diffs stay readable.
 - **A local check script** (`tests/check.sh`), the nearest thing to CI on one machine, run before
-  a commit: `make`, `make test`, `make analyze` against the baseline, the E2E smoke scripts under
-  ASan in both art modes, and `format-check`. Each step builds in its own `build/` directory, so
+  a commit: `make`, `make test`, `make analyze` against the baseline, `make leaks`, the E2E
+  smoke scripts under ASan in both art modes, and `format-check`. Each step builds in its own `build/` directory, so
   it doesn't disturb a game being played or another session's `make`.
 
 ## 6. Order of work
@@ -550,19 +678,23 @@ Each step lands on its own, with Paul's go-ahead for each commit.
 4. **`c_string`** fixed, with its test.
 5. **The test driver** (`testdrive.c`, `FTA_SCRIPT`, `FTA_FAST`, state dump, watchdog) and
    scripts 1, 2 and 4, with goldens recorded from the current game.
-6. **The save round-trip script** (5), expected to fail; then **the save struct** with magic,
+6. **Leaks.** `make leaks` and its baseline, recorded first with the two leaks still in (it
+   should fail on the cursor count and on `read_shapes`); then the cursor made only when it
+   changes, and the shape sheets cached or freed with `hires_detach`, each in its own commit,
+   after which it passes. The quick headless growth check goes into `make test`.
+7. **The save round-trip script** (5), expected to fail; then **the save struct** with magic,
    version and clamping, after which it passes. Unit test 14 goes in with it.
-7. **The witch's `ASSERT(0)`** removed, with script 7 if a saved state near her can be made.
-8. **Characterisation tests for the original code**: text wrapping (10), map and collision
+8. **The witch's `ASSERT(0)`** removed, with script 7 if a saved state near her can be made.
+9. **Characterisation tests for the original code**: text wrapping (10), map and collision
    lookups (11), number printing (8).
-9. **Safety fixes in the original code**, one per commit, each with its test already green:
-   the aligned big-endian reads, `newx`/`newy`'s direction check, the unchecked `fread`s.
-10. **Logging levels**: hot-path logs off by default, flushing only on error, the log optional
+10. **Safety fixes in the original code**, one per commit, each with its test already green:
+    the aligned big-endian reads, `newx`/`newy`'s direction check, the unchecked `fread`s.
+11. **Logging levels**: hot-path logs off by default, flushing only on error, the log optional
     at start (as APPLE-TV.md wants). E2E comparisons switch to state dumps where they relied
     on log text.
-11. **Smaller modern fixes**: the cursor leak, draining `sdl_pump`, logging when `MAX_DRAWS` and
-    `MAX_KINDS` are hit, `OpenFont`'s leaks.
-12. **Later, when the art settles**: `hires.c`'s table as data, splitting the large modern
+12. **Smaller modern fixes**: draining `sdl_pump`, logging when `MAX_DRAWS` and `MAX_KINDS`
+    are hit, `OpenFont`'s leak and unchecked `calloc`s, `make_yuv`'s unchecked `malloc`.
+13. **Later, when the art settles**: `hires.c`'s table as data, splitting the large modern
     functions, deleting the `ORIGINAL_*` branches, a written list of deliberate deviations from
     1987.
 
@@ -578,3 +710,123 @@ Each step lands on its own, with Paul's go-ahead for each commit.
   question of faithfulness, not quality, and is Paul's to decide.
 - **The audio thread's independence** from game logic is assumed, not shown.
 - **Formatting drift**: unmeasured, as `clang-format` isn't installed here.
+- **Why `leaks` can't see the old shape sheets.** My explanation (SDL3's table of valid
+  objects) is from memory of SDL3, not from its source.
+
+## 7. Would converting to Swift improve it?
+
+Paul asked whether moving the code to Swift would make it better. In short: for the 1987 game
+logic, no, not as a way of improving quality; for the platform layer, perhaps, later, and for
+other reasons.
+
+### What there is to convert
+
+About 13,560 lines are the original game and its headers (`fmain.c`, `fmain2.c`, `fsubs.c`,
+`narr.c`, `fsupp.c`, `gdriver.c`, `hdrive.c`), of which a large share is the 68000 assembler
+kept as comments; the C itself is perhaps 9,000 lines. About 4,340 lines are modern
+(`hires.c`, `sdlsubs.c`, `paintmap.c`, `xbr.c`, the `amigaos` shim, `makebitmap.c`). The
+original is written in a way Swift can't express directly: `main` is a 2,412-line loop with 72
+`goto`s in `fmain.c` (Swift has no `goto`), state in about 300 globals, pointer arithmetic into
+big work buffers (`map_mem = sector_mem + SECTOR_OFF`, `track[n] = scoremem + sc_load`,
+`nextshape`), 16-bit arithmetic that relies on wrapping, and structs written to disk as raw
+bytes. There are no unions or packed structs in the game code, which helps a little.
+
+### What Swift would fix
+
+- **Bounds.** The `c_string` overrun (`sdlsubs.c:112`) couldn't happen with Swift strings and
+  arrays; the save loader's trusted counts (`anix`, `mapobs[i]`) would trap instead of writing
+  past `anim_list` and `ob_table`. A trap is better than silent corruption, but it's still a
+  crash in play: the fix (clamp, reject) is the same in either language.
+- **The save block.** Swift has no way to write "the 80 bytes after `map_x`", so it would force
+  what item 1 does anyway: a named struct, serialised field by field (`Codable` or by hand).
+  The language doesn't fix the bug; it removes the trick that caused it.
+- **Uninitialised reads, misaligned loads and `char` signedness** disappear: every variable is
+  initialised, unaligned reads go through `loadUnaligned` or `Data`, and `Int8`/`UInt8` say
+  what they mean.
+- **Leaks, partly.** ARC frees Swift objects, but SDL is a C API: an `SDL_Surface *` or
+  `SDL_Cursor *` is still a pointer that has to be freed by hand, or wrapped in a class with a
+  `deinit`. Both leaks found today are of exactly this kind, so they'd need the same
+  discipline. Only with Apple's frameworks (SpriteKit, Metal, `CGImage`) does ARC do it for you.
+
+### What it wouldn't fix, and what it would break
+
+- **Behaviour.** The ground rule is that the 1987 code mustn't change how the game plays. A
+  translation is a change to every line of it. Swift traps on integer overflow by default, and
+  the original depends on wrapping (`newx`/`newy`'s word adds and `& 0x7fff`, `fsubs.c:1703`,
+  the random generator, the colour and timer arithmetic); every such place needs `&+`, `&*` or
+  `truncatingIfNeeded`, and each one missed is a crash in play, while each one wrongly chosen is
+  a silent change. The 72 `goto`s in `main` would have to become loops or a state machine,
+  which is the "split `main`" change section 2 says not to make.
+- **Global state** maps badly. Swift globals are lazily initialised, and in Swift 6's language
+  mode a mutable global is an error unless marked `nonisolated(unsafe)` or put on an actor. The
+  music runs on SDL's audio thread (`gdriver.c:804`) and shares state with the game. The
+  practical result would be one large `Game` class holding the 300 globals as properties, with
+  every function a method on it: the same design, more verbose, and no safer.
+- **Pointer arithmetic** either stays (as `UnsafeMutablePointer`, with all of C's dangers and
+  worse ergonomics) or becomes arrays and indices, which is a rewrite of each routine.
+- **The raw save format** can't be kept: Swift doesn't promise struct layout, so old saves
+  would need a converter. (They can't be trusted now anyway, section 1.)
+- **Logic bugs** such as the witch's `ASSERT(0)` are untouched by the language.
+
+### Performance
+
+The per-frame paths are the two 2xBR passes (`xbr2x`, about 645,000 output pixels a frame),
+`paintmap_compose` and `hires_draw`. Optimised Swift (`-O`, with `withUnsafeBufferPointer` in
+the inner loops) can match C there. With bounds checks, copy-on-write surprises or `Array` of
+structs in the inner loop, it is easily two or three times slower; *that's my experience, not a
+measurement of this code.* Unoptimised Swift is much slower than `-O0` C, so the habit of a
+debug build for everyday play (the Makefile's `-g -O0`) wouldn't carry over. Moving the filter
+to a Metal shader would be the real speed-up, and is independent of the language.
+
+### SDL from Swift, or Apple's frameworks
+
+SDL can be called from Swift through a module map, but every call is C in Swift's syntax:
+`OpaquePointer`, `UnsafeMutablePointer<SDL_Surface>`, manual frees. Little is gained.
+SpriteKit or Metal would be native, ARC-managed and tvOS-ready, but the game draws into 8-bit
+indexed bitmaps with palette fades, so a CPU framebuffer uploaded as a texture each frame would
+remain (as now). And the original's loop blocks (`getkey`, `Delay`) where SpriteKit wants to
+call the game once a frame; either the control flow is inverted (a rewrite of `main`), or the
+game runs on its own thread handing frames over, which works but adds threading the game never
+had.
+
+### And tvOS
+
+APPLE-TV.md plans to build the existing C and SDL2 for tvOS, and nothing in it needs Swift.
+Where Swift would be natural is the thin platform shell it describes: the save store
+(`NSUserDefaults`, iCloud key-value), settings, the `GameController` framework if SDL's pad
+support falls short, and the background/foreground lifecycle. Those are new, small, and mostly
+Apple API calls, which is where Swift is at its best and C is clumsiest. The repo already has
+Swift tools (`utility/sprites/*.swift`).
+
+### The options
+
+| Option | Effort | Risk to play | Gain |
+| --- | --- | --- | --- |
+| A. Keep C, fix it under tests (sections 2–6) | weeks, in small steps | lowest | every finding here fixed; tests that last |
+| B. Swift for the platform layer only; the C game linked as is | 2–4 weeks for 4,300 lines | low, if the E2E tests compare | safer modern code; natural tvOS shell |
+| C. File by file, Swift and C side by side | months | medium–high | little: Swift code reading C globals as tuples and pointers is the worst of both |
+| D. Full rewrite in Swift | months | high | a cleaner codebase that is no longer the 1987 game |
+
+On B: C globals are visible to Swift, but C arrays arrive as tuples (`anim_list[20]` is a
+20-element tuple), and C code calling back into Swift needs `@_cdecl` functions, so the
+boundary has to be narrow: the game calls `sdl_endframe`, `Text`, the loaders and the key
+buffer, and that is the seam to keep.
+
+### Recommendation
+
+Don't convert the game logic. The 1987 code's problems are a handful of specific faults, all
+fixable in C in a few lines each under tests, and a translation would risk the one thing that
+matters most here, playing exactly like the original, for safety that the tests and sanitisers
+already provide. Keep the modern layer in C too while it's changing daily; if Swift comes in,
+let it be new code at the platform edge, the tvOS shell and the save and settings store,
+calling the C game through the existing seam.
+
+What would have to be true before even option B:
+
+1. The E2E test driver and state-dump goldens of section 4 exist and pass in both art modes, so
+   any replacement can be compared frame by frame with the C.
+2. The save struct (item 1) is in, so the save format is defined by names, not memory layout.
+3. The leaks are fixed and `make leaks` passes, so the comparison starts from a clean baseline.
+4. A release (`-O2`) build exists and its frame time is measured, so a Swift replacement can be
+   held to the same number.
+5. The painted art has settled, so `hires.c` isn't being rewritten under someone's feet.

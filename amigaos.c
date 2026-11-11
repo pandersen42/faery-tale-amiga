@@ -112,6 +112,11 @@ void ChangeSprite(struct ViewPort * vp, uint16_t width, uint16_t height, UBYTE *
         SDL_FreeSurface(sdl_cursor_image);
         sdl_cursor_image = NULL;
     }
+    if (sdl_cursor)
+    {
+        SDL_FreeCursor(sdl_cursor);        // the new sprite needs a new cursor
+        sdl_cursor = NULL;
+    }
     sdl_cursor_image = SDL_CreateRGBSurfaceWithFormat(0, width, height, 8, SDL_PIXELFORMAT_INDEX8);
     if (!SDL_LockSurface(sdl_cursor_image))
     {
