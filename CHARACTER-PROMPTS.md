@@ -1166,6 +1166,8 @@ background.
 
 **Grey brute fighting east.** Upload `art/painted/enemies/ogre-grey-walk-south.png`, then `art/seeds/enemies/ogre-grey-fight-east.png`. Save it in Downloads as `ogre-grey-fight-east.png`.
 
+**Done:** 11 November 2026, 09:27. In `art/painted/enemies/`; frames 56, 58, 60 and 62. Packed with `--scale=0.452`, the walk's scale.
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
@@ -1188,6 +1190,8 @@ background.
 ```
 
 **Brown brute walking south (first).** Upload `art/painted/brothers/julian-south.png`, then `art/seeds/enemies/ogre-brown-walk-south.png`. Save it in Downloads as `ogre-brown-walk-south.png`.
+
+**Done:** 11 November 2026, 09:30. In `art/painted/enemies/`; frames 1, 3, 5 and 7. Packed with `--scale=0.452`, the grey brute's scale: the measured one (0.49) cut off its fists.
 
 ```text
 The first image is a finished sheet of a different character: use it only for the painting
