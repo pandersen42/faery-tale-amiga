@@ -1,0 +1,580 @@
+# Code quality, and a plan for tests
+
+An assessment of the port's code as it stands, what to improve first, and how to put unit tests
+and end-to-end tests round it. Nothing here has been changed in the code. Line numbers are as of
+11 November 2026 and will drift; other work is changing `hires.c`, `paintmap.c` and the art
+daily.
+
+## The ground rule
+
+The 1987 code (`fmain.c`, `fmain2.c`, `fsubs.c`, `narr.c`, `fsupp.c`, and the parts of
+`gdriver.c` and `hdrive.c` that translate the original assembler) is the game. The aim is a
+faithful port, so a change there must not change how the game plays. In that code the only
+changes worth making are for safety: undefined behaviour, buffer overruns, uninitialised reads,
+type-size and endianness assumptions. Each one goes in only after a characterisation test has
+pinned down what the code does now.
+
+The modern layers can be refactored freely: the Amiga shim (`amigaos.c/.h`), the SDL layer
+(`sdlsubs.c`, the SDL side of `gdriver.c` and `hdrive.c`), and the new code (`hires.c`,
+`paintmap.c`, `xbr.c`, `makebitmap.c`, `utility/`).
+
+## What I checked, and how
+
+Everything was built and run from a copy of the `.c` and `.h` files in a scratch directory
+outside the repo, taken at about 14:45 on 11 November. The repo was only read.
+
+- Sizes: `wc -l`, and an `awk` pass that measures each function from its `{` to `}` in column 1
+  (the house style puts both there).
+- Warnings: `clang -Wall -Wextra`, then `-Wall -Wextra -Wshadow -Wconversion -Wsign-conversion
+  -Wcast-align -Wcast-qual -Wpointer-arith -Wstrict-prototypes -Wmissing-prototypes
+  -Wimplicit-fallthrough -Wunreachable-code -Wformat=2 -Wundef -Wpadded`, each file on its own,
+  duplicates from shared headers removed.
+- Static analyser: `clang --analyze` on every file.
+- Sanitisers: a build with `-fsanitize=address,undefined`, run headless
+  (`SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy`) for about a minute, from a run directory with
+  symlinks to `assets/` and `game/` and its own `logs/`.
+- Determinism: two plain builds run side by side for 30 seconds, their logs compared.
+- Variants: `-DNDEBUG`; `FTA_LOG` removed; `-funsigned-char`; `ORIGINAL_MAP_DATA` and
+  `ORIGINAL_OBJECT_DATA` set to 1.
+- Save layout: `nm -n` on the repo's own `fta` binary, to see where the saved globals really sit.
+
+Tools: Apple clang 21, sdl2-compat 2.32.74 over SDL3 3.4.18, SDL2_image 2.8.12 (Homebrew).
+`clang-format`, `clang-tidy`, `scan-build` and `cppcheck` are not installed, so they were not
+run.
+
+## 1. Assessment
+
+### Size and shape
+
+About 17,900 lines in the root, of which a good share is the original 68000 assembler kept as
+comments beside its C translation (`fsubs.c` has 2,021 comment lines out of 2,865; `narr.c` 609
+of 1,106). That's heritage and worth keeping: it is the reference for what each routine must do.
+
+| File | Lines | Kind |
+| --- | --- | --- |
+| `fmain.c` | 5,424 | original |
+| `fsubs.c` | 2,865 | original (asm translated) |
+| `fmain2.c` | 2,386 | original |
+| `hires.c` | 1,491 | modern |
+| `sdlsubs.c` | 1,213 | modern |
+| `narr.c` | 1,106 | original (text) |
+| `gdriver.c` | 956 | mixed |
+| `paintmap.c` | 544 | modern |
+| `ftale.h`, `amigaos.c/.h` | 519, 469, 278 | shared, shim |
+| the rest | under 200 each | |
+
+The biggest functions:
+
+| Function | Lines | Where |
+| --- | --- | --- |
+| `main` (the whole game loop) | 2,412 | `fmain.c:1303` |
+| `do_option` (every menu command) | 661 | `fmain.c:4420` |
+| `open_all` | 257 | `fmain.c:779` |
+| `sdl_pump` | 188 | `sdlsubs.c:681` |
+| `paintmap_compose` | 145 | `paintmap.c:399` |
+| `revive` | 143 | `fmain.c:4012` |
+
+`main` and `do_option` are the original's shape and should stay as they are: splitting them is
+exactly the kind of change that alters play by accident. `sdl_pump` and `paintmap_compose` are
+modern and can be split freely.
+
+### Globals and coupling
+
+The linked game has about 308 external and 61 file-static data symbols, and the headers declare
+79 `extern`s. The original shares nearly all its state through globals, including the
+single-letter `i`, `j`, `k`, `n` (`fmain.c:506–507`), which `main`'s own locals then shadow
+(`fmain.c:1304–1305`). That's the original's design; the practical consequence for tests is that
+state can't be reset between tests, so each test that touches game code should run in its own
+process.
+
+The modern code is better contained (`hires.c`, `paintmap.c`, `xbr.c` keep their state
+`static`) but reaches into the game through `ftale.h` globals (`current_loads`, `fp_drawing`)
+and hard-coded relative paths (`assets/…`, `logs/…`), which is the main thing a test has to work
+round.
+
+### Compiler warnings
+
+The Makefile's own `-Wall -Wextra -Werror` build is clean. At the stricter level there are 596
+distinct warnings in the project's files (182 of them `-Wpadded`, which is informational):
+
+| Warning | Count | Where mostly |
+| --- | --- | --- |
+| `-Wimplicit-int-conversion` | 200 | original: `int` into `char`/`UBYTE`/`int16_t` |
+| `-Wsign-conversion` | 179 | everywhere |
+| `-Wimplicit-int-float-conversion` | 69 | SDL layer, `hires.c` |
+| `-Wshadow` | 67 | `amigaos.c`, `fmain.c`, `gdriver.c` |
+| `-Wgnu-pointer-arith` | 12 | arithmetic on `void *` |
+| `-Wstrict-prototypes` | 11 | `()` instead of `(void)` |
+| `-Wcast-align` | 9 | byte buffers read as 16/32-bit |
+| others | 21 | float conversion, missing prototypes, `#if` on undefined names |
+
+By file: `fmain.c` 241, `fmain2.c` 79, `hires.c` 68, `sdlsubs.c` 64, `fsubs.c` 43, `amigaos.c`
+35.
+
+The conversion warnings in the original code are nearly all deliberate narrowing (a value known
+to fit, stored in a `char` as the 1987 code did). They are not worth silencing one by one there.
+The ones that matter:
+
+- **Two locals shadow locals**, not globals: `char k` inside the actor loop shadows `main`'s
+  `k` (`fmain.c:1913`), and another at `fmain.c:3228`. Harmless now, but a trap for anyone
+  editing that loop.
+- **`-Wcast-align`**, which is undefined behaviour in C and turned up at run time (below).
+
+### Static analyser
+
+`clang --analyze` reports 24 findings: 14 `unix.Stream` (reads after a possible EOF, all in
+`OpenFont`, `amigaos.c:212–221`, and `read_score`, `fmain2.c:1187–1195`: the return values of
+`fread` are ignored), 7 dead stores, 1 possible null dereference in `draw_shadow`
+(`hires.c:1399`; I think it's a false positive, as `live()` guards the other path), and 2 that
+point at the save code (`fmain2.c:2102`, `2106`): `saveload(&map_x, 80)` passes a 2-byte object
+and reads or writes 80 bytes from it. That's the save problem below.
+
+### Sanitiser run
+
+From a cold start through the legals, the opening and into play in Tambry (about a minute), ASan
+found nothing and UBSan found one thing:
+
+```
+fmain.c:1158:30: runtime error: load of misaligned address … for type 'uint32_t'
+    #0 read_sample fmain.c:1158
+```
+
+`read_sample` reads each sample's length as `*(uint32_t *)smem` from a byte buffer. It works on
+Apple silicon and Intel, but it's undefined behaviour and would trap on some CPUs. The other
+`-Wcast-align` sites (`amigaos.c:118`, `gdriver.c:806` and a few more) are the same pattern.
+
+### Portability
+
+- **`char` signedness: a real hazard.** The original relies on `char` being signed: actor
+  fields such as `environ`, `goal`, `state` are `char` (`ftale.h`, `struct shape`) and are set
+  to and compared with negative values (`anim_list[0].environ = -2`, `fmain.c:1905`). Apple's
+  arm64 and x86 ABIs make `char` signed, so the Mac is fine. On Linux on ARM, and some other
+  targets, `char` is unsigned. Built with `-funsigned-char`, clang warns that seven comparisons
+  in `fmain.c` (`:2073`, `:2103`, `:2105`, `:2151`, `:2153`, `:2195`, `:2319`) become always
+  false, so the game would behave differently. One flag, `-fsigned-char`, fixes it everywhere.
+- **Integer sizes.** The worry about the Amiga's 16-bit `int` is smaller than it looks. The
+  assembler reads its arguments as longs at 4-byte offsets (`move.l 4+8(sp),d0` in `_newx`,
+  `asm_68k/fsubs.asm`), which suggests the C was built with 32-bit `int` (Aztec's `+L`).
+  *That's an inference from the assembler, not a fact I could confirm.* The remaining 16-bit
+  behaviour is in explicit `short`s and in word-sized assembler operations (`add.w`, `and.w`),
+  which the C translations reproduce with masks such as `& 0x7fff` (`newx`, `fsubs.c:1703`).
+  Those translations are exactly what characterisation tests should pin down.
+- **Endianness.** Data read from the Amiga disk image and `game/songs` is big-endian and goes
+  through `swap_endian`. `big_endian` is only set in `sdl_init` (`sdlsubs.c:184`), so anything
+  that swaps before that, or in a test that doesn't call it, assumes little-endian. Save files
+  are written in the machine's own byte order, so they wouldn't move between a little-endian and
+  a big-endian machine (unlikely to matter now).
+- **Struct layout.** `struct shape` (22 bytes), `struct object` (6), `struct extent` (12) and
+  `struct missile` go to disk as raw bytes. They have no padding on today's compilers, and the
+  port already took the one pointer out of `struct shape`. Nothing checks that, though; a
+  `_Static_assert` on each size would.
+- **Pointer casts.** `BYTE * pia = (BYTE *)"\xff"` (`fmain.c:1571`) points a non-const pointer
+  at a string literal standing in for the joystick port. Fine while nothing writes through it.
+
+### Saved games: worse than APPLE-TV.md says
+
+APPLE-TV.md notes that `saveload(&map_x, 80)` (`fmain2.c:2028`) trusts the globals after
+`map_x` to be laid out in source order. **They already aren't.** In the repo's `fta`, the
+linker has placed these uninitialised globals in alphabetical order (`nm -n fta`). The 80 bytes
+from `map_x` are, in fact, `map_y`, `mdex`, `missile_list`, `mixflag`, `n`, `nearest`,
+`nearest_person` and `new_region`, ending exactly where the pointer `nextshape` begins.
+
+So a save does **not** record `hero_x`/`hero_y`, `brave`, `luck`, `kind`, `wealth`, `hunger`,
+`fatigue`, `brother`, `princess`, `daynight`, `lightlevel` or the timers that the block was
+meant to carry. The hero's position still comes back through `anim_list`, which may be why this
+has gone unnoticed. Likewise `saveload(&anix, 6)` saves `anix`, `anix2` and then `aoff`, where
+the original meant `mdex`.
+
+Even in source order the block would be wrong now: the port inserted `cheat1`, `cheat2` and
+`static int show_ending` into the middle of it (`fmain.c:622–624`), and the original's own
+comments (`/* 18 */ … /* 28 */`) add up to 80 bytes without them. Any new global whose name sorts
+between `map_x` and `nextshape` would change the save format again.
+
+*This comes from the symbol addresses and reading the code. I didn't load a game to watch the
+stats fail to come back;* the save round-trip test in section 4 would show it.
+
+Loading also trusts the counts in the file: `anix` sizes the read into `anim_list[20]`
+(`fmain2.c:2035`) and `mapobs[i]` sizes the reads into `ob_table[i]` (`:2047`). A damaged or
+older save overruns those arrays.
+
+### Error handling
+
+- **Asserts trap.** `ASSERT` calls `__builtin_debugtrap()` (`amigaos.h:53`). Outside a
+  debugger, that kills the game with SIGTRAP. `witch_fx` opens with `ASSERT(0)`
+  (`fmain2.c:1357`) and is called whenever the witch is on screen (`fmain.c:2677`, `:3326`),
+  so meeting the witch should crash a normal run. *I haven't reproduced this.* `CHECK` (used
+  round `fread` at start-up) falls through to the same `ASSERT`.
+- **Release builds don't compile.** With `-DNDEBUG`, `ASSERT` becomes `#define ASSERT() (void)`,
+  a macro with no parameters, and every `ASSERT(x)` is an error (tried: `amigaos.c:88`).
+  Removing `FTA_LOG` breaks `RUNLOG`/`RUNLOGF` in the same way (`amigaos.c:19`). And since the
+  test is `#if defined(FTA_LOG)`, setting it to 0 doesn't turn logging off.
+- **Unchecked I/O.** `OpenFont` ignores `fread` results and leaks the font when the picture
+  fails to load (`amigaos.c:191–235`). `make_yuv` doesn't check `malloc` (`xbr.c:27`).
+  `open_all` returns numeric codes for `do_error` (`fsubs.c:1943`), which is the original's way
+  and fine.
+- **A buffer overrun in the logging helper.** `c_string` (`sdlsubs.c:112`) clamps its length to
+  253 characters of a 256-byte static buffer, but each control character expands to four
+  (`\x1b`), so a long string of them runs past the end. It's only used for log text, but it's a
+  real overrun in modern code.
+- **Silent limits.** `hires_record` drops painted frames beyond `MAX_DRAWS` (96 per page,
+  `hires.c:399`) and `kind_index` drops kinds beyond `MAX_KINDS` (48, `paintmap.c:71`) without a
+  word in the log.
+
+### Logging cost
+
+`FTA_LOG` is on in every build. `RUNLOGF` writes to the log and to stdout, and flushes the file,
+on every call; several hot routines log every call (`newx`/`newy`, `fsubs.c:1711`, `:1749`,
+`rand*`, `pagechange`, per-frame render lines). A one-minute run writes about 150 KB; the log in
+`logs/` from a longer session is 1.6 MB. *I haven't measured the time cost.* It's mostly the
+flush and the terminal, and it's the first thing to try if the game ever feels slow in a
+non-debug build.
+
+`sdl_update_cursor` creates a new SDL cursor twice a frame and never frees the old one
+(`sdlsubs.c:250`): a steady leak.
+
+### Duplicated and dead code
+
+- **Two versions of several loaders** behind `ORIGINAL_MAP_DATA` / `ORIGINAL_OBJECT_DATA`
+  (`load_new_region` at `fmain.c:5149` and `:5291`; `shape_read`/`read_shapes` at
+  `fmain2.c:982` and `:1043`). Both switches are 0, and with them set to 1 `fmain.c` no longer
+  compiles (3 errors). Those branches have rotted. Either delete them or note that they are
+  frozen history.
+- **Six `#if 0` blocks** (`fmain.c:1104`, `:1165`, `:1491` copy protection; one each in
+  `fmain2.c`, `fsubs.c`, `sdlsubs.c`), plus the `SAVE_*` asset-export switches in `ftale.h`.
+  These are harmless and documented by their comments.
+- **Commented-out Amiga OS calls** (disk I/O in `hdrive.c`, layers in `witch_fx`). They show
+  what the original did, so keep them.
+- **Duplication in the modern code**: `RUNLOG`, `DPRINTF` and `ASSERT`/`CHECK` each print the
+  same text twice, to the file and to stdout; several near-identical PNG export routines
+  (`save_png_1bpp_asset`, `save_png_5bpp_asset`, `sdlsubs.c:1117`, `:1161`); the 190-entry
+  `sets[]` table in `hires.c` is data written as code, and accounts for 163 of the code's lines
+  over the 100-column limit.
+
+### Deviations from the original already in the port
+
+Some original behaviour has been changed, and these changes should be listed somewhere so they
+are chosen rather than accidental:
+
+- `an->state == STILL;` (a no-op in 1987) became an assignment (`fmain.c:2442–2444`, marked
+  "Fixme original; bug?").
+- `cycle` is now initialised and kept between passes (`fmain.c:1564`); the original relied on
+  an uninitialised local.
+- `ft_rand` uses the C library's `rand()` (`fsubs.c:358`), not the original's generator
+  (`seed1 * 45821 + 1`, rotated right 6, `asm_68k/fsubs.asm:296`). It is never seeded, so the
+  sequence is fixed per C library, but it isn't the Amiga's. (The original's own notes say "Need
+  to initialize random number generator", `amiga_archive/notes`.)
+- The joystick port reads as "not pressed" (`fmain.c:1571`).
+
+### The build
+
+- One debug configuration: `-g -O0` with `-Werror`, `-O2` only for `xbr.o` and `paintmap.o`.
+  There is no release target, and as above a release build with `-DNDEBUG` fails.
+- **No dependency tracking.** `$(OBJS): $(INCS)` rebuilds everything when any header changes.
+  It's correct but slow; `-MMD -MP` would be precise.
+- **Objects and `fta` are built in the repo root.** With several sessions running `make` in
+  the same folder at once, as now, two builds can write the same `.o` together. A `build/`
+  directory per configuration avoids that.
+- `SRCS = $(wildcard *.c)` links every `.c` in the root into the game, so test sources must live
+  elsewhere (`tests/`).
+- `make debug` runs `killall -9 fta`, which also kills a game another session is running.
+- `-Werror` with whatever compiler is installed means a compiler update can break the build.
+  Under ASan, Apple's headers mark `sprintf` deprecated, so an ASan build with `-Werror` fails
+  on the 16 `sprintf` calls (`fmain.c:5304` and others).
+- The utility tools in `utility/sprites/*.c` are built ad hoc by their shell scripts; all seven
+  are warning-free at `-Wall -Wextra -Wshadow`.
+
+## 2. Improvements, riskiest first
+
+Effort: S is under an hour, M is a few hours, L is a day or more. "Risk" is the risk of the
+change itself.
+
+| # | Problem | Layer | Effort | Risk | Test first |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Saves restore the wrong variables, and trust counts from the file (`fmain2.c:2028–2047`) | original call site, modern save format | M | low | E2E save round trip with a state dump |
+| 2 | `witch_fx`'s `ASSERT(0)` traps outside a debugger (`fmain2.c:1357`) | original | S | none | E2E run with the witch on screen, or call `witch_fx` in a harness |
+| 3 | `c_string` overrun (`sdlsubs.c:112`) | modern | S | none | unit test under ASan |
+| 4 | `char` signedness: add `-fsigned-char` | build | S | none on the Mac | `-funsigned-char` warnings disappear; smoke run unchanged |
+| 5 | `ASSERT`/`RUNLOG` macros break `NDEBUG` and no-log builds; `ASSERT` traps in normal play | modern (`amigaos.h`) | S | low | builds with `-DNDEBUG` and without `FTA_LOG` compile; smoke run |
+| 6 | Misaligned big-endian reads (`fmain.c:1158`, `amigaos.c:118`, `gdriver.c:806`) | original and shim | S | low | log of sample sizes and track lengths identical before and after; UBSan clean |
+| 7 | `newx`/`newy` index `xdir[dir]` for negative `dir`; the assembler's unsigned byte compare would return unchanged (`fsubs.c:1703`, `:1739`) | original | S | low | table test against a model of the assembler |
+| 8 | Logging on every call, flushed, to two places | modern | M | low | log-text comparison in E2E still works at the chosen level |
+| 9 | Cursor leak per frame (`sdlsubs.c:250`) | modern | S | none | smoke run; leak count from ASan's leak checker |
+| 10 | Unchecked `fread`/`malloc` in `OpenFont`, `read_score`, `xbr` | shim, modern | S | none | start-up with a truncated font file in a test directory |
+| 11 | Build: `build/` dirs, `-MMD`, release, `asan`, `analyze`, `test` targets; no `killall` | build | M | none | `make`, `make test` |
+| 12 | `sdl_pump` takes one event per call | modern | S | low | E2E smoke (already in APPLE-TV.md) |
+| 13 | Rotten `ORIGINAL_*` branches | original (dead) | S | none | build |
+| 14 | `hires.c`'s `sets[]` as a data file or generated from file names | modern | M | medium (other sessions edit it daily) | painted-mode smoke run; wait until the painting settles |
+| 15 | Split `sdl_pump`, `paintmap_compose`, `hires_draw` into smaller functions | modern | M | low | E2E screenshots in both art modes |
+
+Notes on the top items:
+
+**1. Saves.** Gather what the save should contain into one `struct save_state` in a new
+modern file: a magic number, a format version, then the original's variables by name (the list
+the 1987 comments describe, from `map_x` to `pad7`, plus `region_num`, `anix`, `anix2`,
+`mdex`, then the arrays). `savegame` copies the globals into it and back. The variables stay
+where they are, so no game code changes. On load, reject a file with the wrong magic or version,
+and clamp `anix` to 20 and each `mapobs[i]` to its table's size. Existing saves can't be trusted
+anyway, so a clean break is reasonable; say so in the commit. Write integers in a fixed byte
+order if the save is ever to move between machines (APPLE-TV.md's tvOS plan).
+
+**2. The witch.** Replace `ASSERT(0)` with a one-off log line. The rest of `witch_fx` is a
+partly done translation (`TODO: Complement rectangle`, `fmain2.c:1397`), so finishing the effect
+is separate work.
+
+**6 and 7.** Both are in the original code but don't change defined behaviour: a
+`read_be32(const uint8_t *)` helper using `memcpy` gives the same values, and `(uint8_t)dir <= 7`
+is what `cmp.b #7,d2; bhi` tests. Pin both with tests before changing them.
+
+**What not to do.** Don't silence the 400-odd conversion warnings in the original code, rename
+its globals, split `main` or `do_option`, or reformat it beyond `.clang-format`. Each of those
+risks play for no gain.
+
+## 3. Unit tests
+
+### Framework
+
+A plain C runner with a small header of its own (`tests/t.h`: `EXPECT`, `EXPECT_EQ`,
+`EXPECT_MEM`, a list of test functions, a count of failures, exit code non-zero on failure).
+That's about 50 lines and needs nothing installed. If something ready-made is preferred,
+`greatest.h` or `utest.h` (single headers, permissive licences) would do; vendor the header into
+`tests/`. Avoid the names `CHECK` and `ASSERT`, which `amigaos.h` already defines.
+
+Layout and build:
+
+- `tests/` for test sources, so the game's `$(wildcard *.c)` never picks them up.
+- `make test` builds into `build/test/` with `-fsanitize=address,undefined` and runs each test
+  binary from the repo root, read-only. Anything a test writes goes to a `mktemp -d` directory.
+- To link game code into a test, compile `fmain.c` for tests with `-Dmain=fta_main`, so a test
+  can have its own `main` and still use everything else unchanged.
+- Each test that touches game globals runs in its own process (a separate binary, or the runner
+  forks per test). There's no way to reset the original's globals cleanly.
+- Set `logfilep` to a temporary file before calling anything, because every `RUNLOGF` writes
+  to it and crashes when it's NULL. Call `SDL_Init` with the dummy video and audio drivers where
+  SDL is needed. That's simpler than stubbing SDL.
+
+### Testable now, with no code changes
+
+These are pure, or nearly so:
+
+1. **`xbr2x`** (`xbr.c`): a flat image stays flat; the output is 2w × 2h; a one-pixel diagonal
+   line gives blended corners; a checksum of a fixed 16 × 16 test image, pinned.
+2. **`swap_endian`, `swap_endian16`** (`sdlsubs.c:43`), with `big_endian` set both ways.
+3. **The key ring buffer**: `add_to_keybuf` and `get_from_keybuf` (`sdlsubs.c:480`): first in,
+   first out; wraps at 128; a full buffer drops the new key and keeps the rest.
+4. **Menu clicks**: `ft_mouse_pos` and `ft_mouse_button` (`sdlsubs.c:506`, `:548`): a click in
+   each of the 12 panel slots queues `'a' + slot`, and the release queues it again with the 0x80
+   up bit.
+5. **`c_string`**: a 300-character string of control characters. Under ASan this fails today,
+   so mark it as a known failure until item 3 is fixed.
+6. **Random numbers**: the first 20 values of `ft_rand`, `bitrand`, `rnd`, pinned as they are
+   now (a characterisation test, not a statement that they're right).
+7. **Movement arithmetic**: `newx`, `newy`, `wrap` (`fsubs.c:1703–1800`) over every direction
+   0–9, speeds 0–8 and x at 0, 1, 0x3fff, 0x7ffe, 0x7fff, y with the top bit set and clear. The
+   expected values come from a few lines in the test that model the assembler's word arithmetic
+   (`muls.w`, `lsr.w #1`, `add.w`, `and.l #$7fff`), so the test checks the translation, not
+   itself. Add the negative-direction case and expect "unchanged", to land with item 7.
+8. **Number printing**: `prdec` (`fsubs.c:503`), by capturing what reaches `Text()`.
+9. **Struct sizes**: `_Static_assert(sizeof(struct shape) == 22)` and the same for `object`,
+   `extent`, `missile`. These could go in `ftale.h` itself; they change nothing.
+
+### Testable with small seams
+
+10. **Text wrapping and narration**: `extract` (`fmain2.c:647`) through `msg`, `event` and
+    `speak`, for every entry in `event_msg` and `speeches` and each of the three brothers.
+    Capture each line `print` receives into a golden text file. Run under ASan, which also
+    checks `mesbuf[200]` never overflows. The seam is `print`/`Text`: the test provides its own
+    `Text()` that records the string. That means linking without `amigaos.o`'s `Text`, or giving
+    the shim a hook pointer.
+11. **Map and collision lookups**: `px_to_im`, `mapxy` (`fsubs.c:867`, `:1531`), `prox`
+    (`:2206`), `proxcheck` and `calc_dist` (`fmain2.c:298`, `:351`). Load region 3's data
+    (`load_new_region`, from `assets/*.bin`), then record the terrain at a grid of points and the
+    results of `prox` near known walls. Pin them as golden values. This is the most valuable
+    characterisation test for the original code, because collision is where a change in
+    arithmetic would show in play.
+12. **The kinds list**: `paintmap.c`'s parser of `assets/hires/map/kinds.txt`. The path is
+    hard-coded inside `load()` (`paintmap.c:140`); split it into `load_kinds(FILE *)` so a test
+    can feed it a fixture with `a>b` bases, tile masks and the 48-kind limit.
+13. **Painted-frame lookup**: `hires_frame` and `hires_record` (`hires.c:368`, `:389`): a frame
+    inside and outside each set's range; a record wider than `MAX_W` or past `MAX_DRAWS` is
+    refused. This needs a fake `SDL_Surface *` as the sheet key, which is easy.
+14. **The save format** (once item 1 exists): fill `struct save_state` with a pattern, write it,
+    read it back into zeroed globals, compare; a truncated file, a wrong version, and an `anix` of
+    200 are all rejected or clamped.
+
+## 4. End-to-end tests
+
+### What already works
+
+I checked this. The game runs headless with `SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy`,
+plays the opening, and reaches play in Tambry with no input. Sent SIGTERM, it gets
+`SDL_QUIT`, saves `logs/fta-screenshot-quit.png` (a full 1280 × 800 painted frame) and exits 0.
+Two runs side by side wrote the same log apart from pointer values and where each was stopped,
+so the game is already close to deterministic. Three things make that so: `rand()` is never
+seeded, `AllocMem` zeroes everything it allocates (`amigaos.c:11`), and the game's time of day
+is its own counter, not the clock.
+
+One catch on this Mac: with ASan, sdl2-compat can't find SDL3 and shows a modal "Failed loading
+SDL3 library" dialog, which hangs a headless run. A symlink to `/opt/homebrew/lib/libSDL3.0.dylib`
+named `libSDL3.dylib` beside the test binary fixes it (sdl2-compat looks in `@executable_path`).
+
+### What it needs: a small test driver in the modern layer
+
+No change to the original code. Add `testdrive.c` and two hooks:
+
+- **A script**, named by `FTA_SCRIPT=path` (an environment variable, so `main`'s argument
+  parsing needn't change). One step per line, keyed to `frame_counter`:
+
+  ```
+  # frame  action
+  10   key 0x20 down        # Space: skip the opening
+  11   key 0x20 up
+  300  key 24 down          # keypad 4, walk west
+  360  key 24 up
+  400  key '0' down         # fight
+  430  key '0' up
+  450  slot 2               # click menu slot 2 ('c'), down then up
+  500  dump walk.txt        # state dump
+  501  shot walk            # screenshot
+  600  art original         # hires_enabled, paintmap_enabled, sdl_smooth off
+  900  quit
+  ```
+
+  Keys go in through `add_to_keybuf`, exactly as `sdl_pump` does it, and menu slots as
+  `'a' + slot` and then `| 0x80`. The hook goes at the top of `sdl_endframe`
+  (`sdlsubs.c:267`), which every frame passes through.
+- **Fast time**: with `FTA_FAST=1`, `Delay` (`amigaos.c:32`) skips its `SDL_Delay(20)` but still
+  calls `sdl_endframe` once. The opening has several one- and two-second delays (only 156 frames
+  were drawn in 30 seconds of a plain run, mostly waiting), and with no real events arriving,
+  sleeping adds nothing. Don't reuse `cheat2` (`-f`) for this; it also speeds up time in play.
+- **A watchdog**: a maximum frame count after which the run fails with a non-zero exit, so a
+  game stuck in a menu doesn't hang the test.
+- **State dumps**: a text file with one `name value` line per field of the save state (item 1's
+  struct gives the list): position, region, stats, brother, day and night, inventories, actors,
+  plus `frame_counter`. Text diffs well and doesn't depend on art.
+- **Run directory**: every run in a fresh `mktemp -d` with symlinks to `assets/` and `game/`
+  and an empty `logs/`, as I did. Saves and the log go there and never touch the repo. (Even
+  better, once there's a save directory setting, as the tvOS plan needs anyway.)
+
+### What to compare
+
+- **State dumps against golden dumps**: the main check, and stable as the art changes.
+- **Original-art screenshots, exactly**: with `art original` the picture is the game's own
+  pixels, so compare exactly. Better than the 1280 × 800 window capture (1.4 MB a picture) is a
+  dump of the 320 × 200 page bitmap and palette, which is small and independent of SDL's scaling.
+- **Painted-art screenshots, loosely**: the painted sprites and ground change daily, so a golden
+  picture would need regenerating every day. Check that the run completes with no sanitiser
+  report, and keep pictures as artefacts to look at, not to compare. Run every script in both
+  modes anyway, because the painted path (`hires.c`, `paintmap.c`) is where most new code is.
+- **Logs**: pointer values, the timestamp line and frame numbers masked, then compared. Useful
+  as a coarse "did anything change" signal while refactoring a modern layer.
+
+### First scripts
+
+1. **Start and quit**: the opening with no input, then quit at a fixed frame. Run in both art
+   modes and with `-ending`.
+2. **Skip the opening and walk**: Space, then each of the eight directions for 60 frames;
+   dump the position after each.
+3. **Fight**: walk to the first enemy that appears near Tambry with the fixed seed (find the
+   frame once, by hand) and hold fight; dump vitality and the enemy's state.
+4. **Every menu**: each category and sub-menu through slot clicks and letter keys (`I`, `T`,
+   `?`, `U`, `G`, `Y`, `S`, `A`, `O`, `R`, `W`, `B`, `E`, F1–F7, `K`), checking it doesn't crash.
+   Use `M` and `F` to toggle music and sound, and Space to pause and resume.
+5. **Save and load round trip**: play to a point, change something visible (pick up an item,
+   walk), save to slot A (Game, Quit, Save, A), dump, quit. Then in a new process with the same
+   run directory: Load A, dump. The two dumps must agree on every saved field. **I expect this
+   to fail today on the stats and brother (section 1); it's the test to write before fixing
+   item 1.**
+6. **Other regions**: the original's Ctrl+arrow jumps (`fmain.c:1699–1717`) move across region
+   borders, which exercises `load_new_region` and the painted-map loader under the sanitisers.
+7. **The witch**: once there's a way to reach her (a saved state next to her), a run that shows
+   the witch, to keep item 2 fixed.
+
+### What could make runs flaky, and how to pin it down
+
+- **Random numbers**: deterministic now only because nothing calls `srand`. Goldens are tied to
+  the C library: macOS's `rand()` differs from glibc's. A test build could swap `ft_rand` for a
+  fixed generator, but that changes play if done in the game itself; leave that to Paul. (The
+  1987 generator is the obvious candidate, and its seed is in a comment at `fmain.c:752`.)
+- **Real input**: with a real window, mouse moves and focus events reach `sdl_pump`. The dummy
+  driver has none.
+- **Wall-clock delays**: only change how many times `sdl_pump` runs in `Delay`, which has no
+  effect when events come from the script. `FTA_FAST` removes them.
+- **The audio thread**: the music runs on SDL's audio callback (`gdriver.c:804`), under the
+  audio lock. *I believe no game logic reads its state, but haven't proved it.* With the dummy
+  audio driver it still runs in real time, so if a test ever shows timing-dependent results, that
+  is the place to look.
+- **Uninitialised locals**: the port has already found one (`cycle`). macOS has no
+  MemorySanitizer, but clang's `-ftrivial-auto-var-init=pattern` against `=zero` gives a cheap
+  check: run the same script both ways, and any difference in the dumps is an uninitialised read.
+- **Vsync**: game speed follows the display, but the dummy renderer doesn't wait, and steps
+  are counted in frames, so that doesn't matter here.
+
+## 5. Tooling
+
+- **`make asan`**: `-g -O1 -fno-omit-frame-pointer -fsanitize=address,undefined` into
+  `build/asan/`, without `-Werror` (or with `-Wno-error=deprecated-declarations` until the
+  `sprintf`s become `snprintf`), plus the `libSDL3.dylib` symlink. Use it for every E2E run.
+  `ASAN_OPTIONS=detect_leaks=1` once the cursor leak is fixed.
+- **`make analyze`**: `clang --analyze` over the files, output to `build/analyze/`; 24 findings
+  today, so record that as the baseline and fail only on new ones. Homebrew's `llvm` would add
+  `scan-build` (HTML reports) and `clang-tidy`. If `clang-tidy` is added, run it on the modern
+  files only, with `bugprone-*`, `cert-*` and `clang-analyzer-*`.
+- **Stricter warnings, modern files only**: add `-Wshadow -Wcast-align -Wstrict-prototypes`
+  for `hires.c`, `paintmap.c`, `xbr.c`, `sdlsubs.c`, `amigaos.c` through per-object `CFLAGS` (the
+  Makefile already does this for `-O2`), and leave the original files at `-Wall -Wextra`.
+- **`-fsigned-char`** in `CFLAGS` for every build.
+- **Formatting.** A `.clang-format` exists (Xark's: Allman braces, aligned declarations,
+  100 columns), and the original files were already put through it in November 2024 ("clang-format
+  all the things"), so it is now the house style for the original code too. `clang-format` isn't
+  installed (`brew install clang-format`). A `make format-check` running `clang-format --dry-run
+  --Werror` on changed files only would keep new code in step without touching untouched
+  original lines. `hires.c`'s table (163 lines over 100 columns) would be its first complaint;
+  leave it until the painting settles. Never reformat a whole original file in the same commit as
+  a fix, so blame and diffs stay readable.
+- **A local check script** (`tests/check.sh`), the nearest thing to CI on one machine, run before
+  a commit: `make`, `make test`, `make analyze` against the baseline, the E2E smoke scripts under
+  ASan in both art modes, and `format-check`. Each step builds in its own `build/` directory, so
+  it doesn't disturb a game being played or another session's `make`.
+
+## 6. Order of work
+
+Each step lands on its own, with Paul's go-ahead for each commit.
+
+1. **Build directories and targets.** Move objects to `build/debug/`; add `-MMD -MP`,
+   `-fsigned-char`, and the `asan`, `analyze` and `test` targets; drop `killall` from `debug`.
+   No source changes. Check: `make` gives the same `fta`, and the smoke run looks the same.
+2. **The test runner and the pure tests** (unit tests 1–4, 6, 7, 9). No game changes.
+3. **Macro fixes in `amigaos.h`**: variadic no-op `ASSERT`/`RUNLOG` so `-DNDEBUG` and no-log
+   builds compile; `ASSERT` logs and carries on outside a debugger. Check: both variants build;
+   smoke run.
+4. **`c_string`** fixed, with its test.
+5. **The test driver** (`testdrive.c`, `FTA_SCRIPT`, `FTA_FAST`, state dump, watchdog) and
+   scripts 1, 2 and 4, with goldens recorded from the current game.
+6. **The save round-trip script** (5), expected to fail; then **the save struct** with magic,
+   version and clamping, after which it passes. Unit test 14 goes in with it.
+7. **The witch's `ASSERT(0)`** removed, with script 7 if a saved state near her can be made.
+8. **Characterisation tests for the original code**: text wrapping (10), map and collision
+   lookups (11), number printing (8).
+9. **Safety fixes in the original code**, one per commit, each with its test already green:
+   the aligned big-endian reads, `newx`/`newy`'s direction check, the unchecked `fread`s.
+10. **Logging levels**: hot-path logs off by default, flushing only on error, the log optional
+    at start (as APPLE-TV.md wants). E2E comparisons switch to state dumps where they relied
+    on log text.
+11. **Smaller modern fixes**: the cursor leak, draining `sdl_pump`, logging when `MAX_DRAWS` and
+    `MAX_KINDS` are hit, `OpenFont`'s leaks.
+12. **Later, when the art settles**: `hires.c`'s table as data, splitting the large modern
+    functions, deleting the `ORIGINAL_*` branches, a written list of deliberate deviations from
+    1987.
+
+## Open questions
+
+- **Was the save problem ever visible?** The nm evidence is clear about what the block holds;
+  whether a loaded game really comes back with the wrong stats needs the round-trip test, or
+  someone to try it.
+- **Does the witch really crash a normal run?** It should, from reading the code; not tried.
+- **The 1987 integer size.** I've inferred 32-bit `int` from the assembler's argument offsets.
+  The original build files aren't in the repo to confirm it.
+- **The random-number generator** (the C library's `rand` against the 1987 generator) is a
+  question of faithfulness, not quality, and is Paul's to decide.
+- **The audio thread's independence** from game logic is assumed, not shown.
+- **Formatting drift**: unmeasured, as `clang-format` isn't installed here.
