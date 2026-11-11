@@ -45,10 +45,11 @@ leaks: fta
 	tests/leaks.sh
 
 # unit tests, each tests/<name>.c with its own main: movement (newx and newy against a model of
-# the 1987 assembler) and input (sdl_pump takes every event waiting). The game's own objects are
-# linked in one piece with its main hidden, so each test can have its own.
+# the 1987 assembler), input (sdl_pump takes every event waiting) and limits (hires_record logs,
+# once, when it drops a record). The game's own objects are linked in one piece with its main
+# hidden, so each test can have its own.
 TESTDIR = logs/test
-TESTS   = movement input
+TESTS   = movement input limits
 test: $(OBJS) $(addprefix tests/,$(addsuffix .c,$(TESTS)))
 	mkdir -p $(TESTDIR)
 	ld -r -unexported_symbol _main $(OBJS) -o $(TESTDIR)/game.o

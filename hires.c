@@ -454,8 +454,29 @@ void hires_record(struct fpage * page, SDL_Surface * img, int row, int fx, int f
 {
     int i = page_index(page);
     int w = x1 - x0 + 1, h = y1 - y0 + 1;
-    if (i < 0 || pages[i].count >= MAX_DRAWS || w <= 0 || h <= 0 || w > MAX_W || h > MAX_H)
+    if (i < 0 || w <= 0 || h <= 0)
         return;
+    /* past a limit the record is left out, and with it a painted figure (the page has no pixels
+       for it) or a sprite over one: said once a run, not every frame */
+    static int said_full, said_big;
+    if (pages[i].count >= MAX_DRAWS)
+    {
+        if (!said_full)
+            RUNLOGF("!!! hires_record: a page has more than MAX_DRAWS (%d) painted frames and "
+                    "sprites over them; the rest aren't drawn (said once)",
+                    MAX_DRAWS);
+        said_full = 1;
+        return;
+    }
+    if (w > MAX_W || h > MAX_H)
+    {
+        if (!said_big)
+            RUNLOGF("!!! hires_record: a %d x %d record is larger than MAX_W x MAX_H (%d x %d); "
+                    "it isn't drawn (said once)",
+                    w, h, MAX_W, MAX_H);
+        said_big = 1;
+        return;
+    }
     struct draw * d = &pages[i].draws[pages[i].count++];
     d->img          = img;
     d->row          = row;

@@ -272,7 +272,16 @@ layout and byte order. That is fine on the Mac and on Apple TV (both little-endi
   strings come out exactly as before.
 - **Silent limits.** `hires_record` drops painted frames beyond `MAX_DRAWS` (96 per page,
   `hires.c:399`) and `kind_index` drops kinds beyond `MAX_KINDS` (48, `paintmap.c:71`) without a
-  word in the log.
+  word in the log. **`hires_record` fixed** (11 November 2026): past `MAX_DRAWS`, or for a
+  record larger than `MAX_W` x `MAX_H` (64 x 64), it now logs a "!!!" line once a run and says
+  what isn't drawn (a painted figure has no pixels in the page, so a dropped one is missing from
+  the screen). `tests/limits.c` (`make test`) records 100 sprites on a page twice over and two
+  oversized ones, and checks each limit is logged exactly once. `paintmap.c`'s `MAX_KINDS`, and
+  its `MAX_RULES` (256 lines of `kinds.txt`, `:147`), belong to the other session's map code,
+  which logs them the same way (its own change, committed with its map work): each once a run,
+  naming the first kind or line left out. Tested there in a scratch build with the limits
+  lowered (`MAX_KINDS` 30, `MAX_RULES` 100): each line appeared once. `kinds.txt` now has 41
+  kinds and 207 lines, against limits of 48 and 256.
 
 ### Logging cost
 
@@ -843,9 +852,9 @@ Each step lands on its own, with Paul's go-ahead for each commit.
     direction check and the unchecked `fread`s).
 11. **Logging levels**: done (item 8). E2E comparisons that rely on log text should run with
     `FTA_LOG_LEVEL=2`, or switch to state dumps.
-12. **Smaller modern fixes**: logging when `MAX_DRAWS` and `MAX_KINDS`
-    are hit. (`OpenFont`'s leak and unchecked `calloc`s and `make_yuv`'s unchecked `malloc`
-    are fixed, item 10.)
+12. **Smaller modern fixes**: done. `MAX_DRAWS` is logged when hit; `paintmap.c`'s
+    `MAX_KINDS` and `MAX_RULES` come with the map work. (`OpenFont`'s leak and unchecked
+    `calloc`s and `make_yuv`'s unchecked `malloc` are fixed, item 10.)
 13. **Later, when the art settles**: `hires.c`'s table as data, splitting the large modern
     functions, deleting the `ORIGINAL_*` branches, a written list of deliberate deviations from
     1987.
