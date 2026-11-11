@@ -1,0 +1,8 @@
+fmain.c: Value stored to 'blithigh' is never read [deadcode.DeadStores]
+fmain.c: Value stored to 'dex' is never read [deadcode.DeadStores]
+fmain.c: Value stored to 'dex' is never read [deadcode.DeadStores]
+fmain.c: Value stored to 'dex' is never read [deadcode.DeadStores]
+fmain.c: Value stored to 'inum' is never read [deadcode.DeadStores]
+fmain.c: Value stored to 'k' is never read [deadcode.DeadStores]
+fmain2.c: Value stored to 'scol' is never read [deadcode.DeadStores]
+hires.c: Access to field 'Surface' results in a dereference of a null pointer (loaded from field 'bm') [core.NullDereference]

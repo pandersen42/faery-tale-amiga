@@ -4,3 +4,4 @@ logs/**/*
 raw_assets/*
 fta
 .faery_tale*.save
+build/

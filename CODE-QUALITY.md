@@ -132,6 +132,12 @@ The ones that matter:
 point at the save code (`fmain2.c:2102`, `2106`): `saveload(&map_x, 80)` passes a 2-byte object
 and reads or writes 80 bytes from it. That's the save problem below.
 
+**Now 8** (11 November 2026, `make analyze`): the 7 dead stores and the `draw_shadow` one, the
+rest gone with the save and `fread` fixes. The `draw_shadow` finding is a false positive: `ink`
+is only ever set together with `bm` (`hires.c:633–636`), so `live(i)` means `bm` isn't null;
+the analyser takes the earlier `shadows[i].bm &&` test to mean it can be. All 8 are the
+baseline in `tests/analyze-baseline.txt`.
+
 ### Sanitiser run
 
 From a cold start through the legals, the opening and into play in Tambry (about a minute), ASan
@@ -439,13 +445,17 @@ are chosen rather than accidental:
 - One debug configuration: `-g -O0` with `-Werror`, `-O2` only for `xbr.o` and `paintmap.o`.
   There is no release target (a build with `-DNDEBUG` compiles now, but nothing makes one).
 - **No dependency tracking.** `$(OBJS): $(INCS)` rebuilds everything when any header changes.
-  It's correct but slow; `-MMD -MP` would be precise.
+  It's correct but slow; `-MMD -MP` would be precise. **Done** (11 November 2026): each object
+  has its `.d`, so touching `hires.h` rebuilds the 7 files that include it, not all 13.
 - **Objects and `fta` are built in the repo root.** With several sessions running `make` in
   the same folder at once, as now, two builds can write the same `.o` together. A `build/`
-  directory per configuration avoids that.
+  directory per configuration avoids that. **Done:** objects go to `build/debug/` (`make`) and
+  `build/asan/` (`make asan`); `fta` stays in the root, where `tests/leaks.sh` and the habit
+  of running `./fta` expect it. The code of `fta` came out the same (`otool -tV` matched).
 - `SRCS = $(wildcard *.c)` links every `.c` in the root into the game, so test sources must live
   elsewhere (`tests/`).
 - `make debug` runs `killall -9 fta`, which also kills a game another session is running.
+  **Removed.**
 - `-Werror` with whatever compiler is installed means a compiler update can break the build.
   Under ASan, Apple's headers mark `sprintf` deprecated, so an ASan build with `-Werror` fails
   on the 16 `sprintf` calls (`fmain.c:5304` and others).
@@ -771,7 +781,9 @@ No change to the original code. Add `testdrive.c` and two hooks:
   `build/asan/`, without `-Werror` (or with `-Wno-error=deprecated-declarations` until the
   `sprintf`s become `snprintf`), plus the `libSDL3.dylib` symlink. Use it for every E2E run.
   It finds overruns and use-after-free, not leaks: LeakSanitizer isn't supported by Apple clang
-  on arm64.
+  on arm64. **Added** (11 November 2026) as described, with `-Wno-deprecated-declarations`; it
+  links `build/asan/fta` and puts the symlink beside it. Run headless for 25 seconds, it played
+  the opening, quit on SIGTERM and saved its quit screenshot, with no ASan or UBSan report.
 - **`make leaks`** (added 11 November 2026): builds `fta` as usual and runs `tests/leaks.sh`,
   which starts the game **in a real window** (the dummy driver hides the cursor leak) under
   `MallocStackLogging=1`, with `FTA_LEAK_TEST` set. That setting, read by `leak_test_tick`
@@ -805,7 +817,10 @@ No change to the original code. Add `testdrive.c` and two hooks:
   `tests/check.sh`. It takes a couple of minutes, so it isn't part of `make test`; the headless
   variant can be, once it is shortened.
 - **`make analyze`**: `clang --analyze` over the files, output to `build/analyze/`; 24 findings
-  today, so record that as the baseline and fail only on new ones. Homebrew's `llvm` would add
+  today, so record that as the baseline and fail only on new ones. **Added** (11 November
+  2026): 8 findings now, recorded in `tests/analyze-baseline.txt` without line numbers (so
+  moving code doesn't trip it); a finding not in the list fails the run and is printed. When a
+  fix removes one, take its line out of the baseline. Homebrew's `llvm` would add
   `scan-build` (HTML reports) and `clang-tidy`. If `clang-tidy` is added, run it on the modern
   files only, with `bugprone-*`, `cert-*` and `clang-analyzer-*`.
 - **Stricter warnings, modern files only**: add `-Wshadow -Wcast-align -Wstrict-prototypes`
@@ -829,9 +844,9 @@ No change to the original code. Add `testdrive.c` and two hooks:
 
 Each step lands on its own, with Paul's go-ahead for each commit.
 
-1. **Build directories and targets.** Move objects to `build/debug/`; add `-MMD -MP` (with
-   `-fsigned-char`, already in) and the `asan`, `analyze` and `test` targets; drop `killall` from `debug`.
-   No source changes. Check: `make` gives the same `fta`, and the smoke run looks the same.
+1. **Build directories and targets. Done** (11 November 2026): objects in `build/debug/` and
+   `build/asan/`, `-MMD -MP`, the `asan` and `analyze` targets (`test` was already in), and no
+   `killall` in `debug`. No source changes; `fta`'s code is unchanged and `make test` passes.
 2. **The test runner and the pure tests** (unit tests 1–4, 6, 7, 9). No game changes.
 3. **Macro fixes in `amigaos.h`. Done:** release and no-log builds compile; `ASSERT` logs and
    carries on outside a debugger, `CHECK` quits cleanly.

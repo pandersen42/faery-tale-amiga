@@ -16,28 +16,74 @@ SHELL := bash
 CC=gcc
 LD=gcc
 
+# each configuration builds in its own folder, so two builds never write the same object:
+#   make           build/debug, linked to ./fta
+#   make asan      build/asan, linked to build/asan/fta (address and undefined-behaviour checks)
+CONFIG ?= debug
+BUILD   = build/$(CONFIG)
+
 # the 1987 code stores negative numbers in plain char (an actor's environ, goal, state):
 # make char signed everywhere, as on the Amiga and the Mac, not only where the platform does
-CFLAGS  = -g -O0 -Wall -Wextra -Werror -fsigned-char $(shell sdl2-config --cflags)
-LDFLAGS =  $(shell sdl2-config --libs) -lSDL2_image
+WARN    = -Wall -Wextra -fsigned-char
+ifeq ($(CONFIG),asan)
+# under ASan Apple's headers mark sprintf deprecated: those warnings are left out until the
+# sprintf calls become snprintf
+SANITIZE = -fsanitize=address,undefined
+CFLAGS   = -g -O1 -fno-omit-frame-pointer $(SANITIZE) $(WARN) -Wno-deprecated-declarations \
+           $(shell sdl2-config --cflags)
+PROG     = $(BUILD)/fta
+else
+SANITIZE =
+CFLAGS   = -g -O0 -Werror $(WARN) $(shell sdl2-config --cflags)
+PROG     = fta
+endif
+LDFLAGS = $(SANITIZE) $(shell sdl2-config --libs) -lSDL2_image
 
-INCS = $(wildcard *.h)
 SRCS = $(wildcard *.c)
-OBJS = $(addsuffix .o,$(basename $(SRCS)))
+OBJS = $(addprefix $(BUILD)/,$(SRCS:.c=.o))
 
-all: fta
+all: $(PROG)
 
-fta: $(OBJS)
+$(PROG): $(OBJS)
 	-mkdir -p logs
 	$(LD) $(OBJS) $(LDFLAGS) -o $@
+ifeq ($(CONFIG),asan)
+	# with ASan, sdl2-compat can't find SDL3 and puts up a dialog; it looks beside the program
+	ln -sf $(shell sdl2-config --prefix)/lib/libSDL3.0.dylib $(BUILD)/libSDL3.dylib
+endif
 
-$(OBJS): $(INCS)
+# -MMD -MP: each object's .d lists the headers it includes, so a header change rebuilds only
+# the files that use it
+$(BUILD)/%.o: %.c
+	@mkdir -p $(BUILD)
+	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
+
+-include $(OBJS:.o=.d)
 
 # the display filter runs every frame, so optimise it even in debug builds
-xbr.o paintmap.o: CFLAGS += -O2
+$(BUILD)/xbr.o $(BUILD)/paintmap.o: CFLAGS += -O2
+
+asan:
+	$(MAKE) CONFIG=asan
+
+# the static analyser over every file; it fails only on findings that aren't in
+# tests/analyze-baseline.txt (compared without line numbers, so moving code doesn't trip it).
+# The full report is in build/analyze/report.txt.
+analyze:
+	mkdir -p build/analyze
+	for f in $(SRCS); do \
+		clang --analyze $(WARN) $(shell sdl2-config --cflags) -o /dev/null $$f || exit 1; \
+	done 2> build/analyze/report.txt
+	{ grep "warning:" build/analyze/report.txt || true; } \
+		| sed -E 's/:[0-9]+:[0-9]+: warning:/:/' | LC_ALL=C sort > build/analyze/found.txt
+	LC_ALL=C comm -23 build/analyze/found.txt tests/analyze-baseline.txt > build/analyze/new.txt
+	if [ -s build/analyze/new.txt ]; then \
+		echo "analyze: new findings (see build/analyze/report.txt):"; \
+		cat build/analyze/new.txt; exit 1; \
+	fi
+	echo "analyze: `wc -l < build/analyze/found.txt | tr -d ' '` findings, none new"
 
 debug: all
-	-killall -9 fta
 	lldb -b -o run ./fta
 
 # check the game gives memory back: about two and a half minutes in a window (tests/leaks.sh)
@@ -48,7 +94,7 @@ leaks: fta
 # the 1987 assembler), input (sdl_pump takes every event waiting) and limits (hires_record logs,
 # once, when it drops a record). The game's own objects are linked in one piece with its main
 # hidden, so each test can have its own.
-TESTDIR = logs/test
+TESTDIR = $(BUILD)/test
 TESTS   = movement input limits
 test: $(OBJS) $(addprefix tests/,$(addsuffix .c,$(TESTS)))
 	mkdir -p $(TESTDIR)
@@ -61,6 +107,7 @@ test: $(OBJS) $(addprefix tests/,$(addsuffix .c,$(TESTS)))
 	done
 
 clean:
-	rm -f $(OBJS) fta
+	rm -rf build
+	rm -f fta
 
-.PHONY: all debug leaks test clean
+.PHONY: all asan analyze debug leaks test clean
