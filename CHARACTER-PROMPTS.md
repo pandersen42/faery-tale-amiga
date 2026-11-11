@@ -1285,6 +1285,8 @@ background.
 
 **Brown brute walking east.** Upload `art/painted/enemies/ogre-brown-walk-south.png`, then `art/seeds/enemies/ogre-brown-walk-east.png`. Save it in Downloads as `ogre-brown-walk-east.png`.
 
+**Done:** 11 November 2026, 10:27. In `art/painted/enemies/`; frames 25, 27, 29 and 31. Packed with `--scale=0.452`, as the west walk.
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
@@ -1306,6 +1308,8 @@ background.
 ```
 
 **Brown brute fighting south.** Upload `art/painted/enemies/ogre-brown-walk-south.png`, then `art/seeds/enemies/ogre-brown-fight-south.png`. Save it in Downloads as `ogre-brown-fight-south.png`.
+
+**Done:** 11 November 2026, 10:30. In `art/painted/enemies/`; frames 33, 35, 37 and 39.
 
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
