@@ -149,6 +149,8 @@ paving|smooth warm orange-tan sandstone paving, faintly worn, with a fine sandy 
 canopy|a dense forest canopy seen from straight above, countless rounded leafy treetops packed tightly together, rich dark greens with deep shadows between the trees
 rock|rough craggy brown-orange mountain rock, weathered stone with fine cracks and small ledges, matte
 KINDS
+# the dungeons' light band is their wall stone in its light grey
+[ -f art/painted/map/dungeonwall.png ] && "$dir/maptiles" calm art/painted/map/dungeonwall.png art/painted/map/dungeonlit.png 1 1 7a7a8a
 b=art/painted/map/longgrass-blades.png
 [ -f "$b" ] && "$dir/maptiles" underlay "$b" art/painted/map/grass.png art/painted/map/longgrass.png
 mkdir -p assets/hires/map

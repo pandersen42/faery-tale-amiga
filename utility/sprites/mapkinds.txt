@@ -227,6 +227,13 @@
 680:1 222233 dungeonwall
 680:1 444455 dungeonwall
 680:1 000000 dungeonwall
+# the light band along each room's top (680:5): the same stone made its light grey
+# (paintmap.sh makes dungeonlit.png from dungeonwall.png); the striped wall faces (680:3): the
+# same stone, in the same slates
+680:5 888899 dungeonlit
+680:5 444455 dungeonlit
+680:3 222233 dungeonwall
+680:3 444455 dungeonwall
 # blue marble with dark veins
 840:37-44 3377ff bluemarble
 840:37-44 0000dd bluemarble
