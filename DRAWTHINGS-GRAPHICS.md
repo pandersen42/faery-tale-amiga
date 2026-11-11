@@ -300,6 +300,12 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
   faces are the same colour (444455) as the pebbles round their feet in the same tiles, so a grey
   rock texture made flat patches of the pebbles; its painting is kept in
   `raw/greyrock-plain-1987.png`.
+- **The things on the walls indoors, and the fires** (torch, banner, tapestry, shelves, doors,
+  fire; seed 99, `preview-wallthings.png`): each with an outline drawn by hand, as the cabinets.
+  Painted alone on white they cover only part of their outline, and where the wall's pixel art
+  showed through the rest the torch and banner sat on a smear of their old pixels. Inside an
+  outline, what isn't the thing is now filled from the nearest wall outside it (maptiles.swift
+  thingpack, `behind`), so they sit on plain wall; the things before were cut again with it.
 - **Next:** nothing planned. Anything else indoors that stands against a wall or is in its floor's
   colours can be painted the same way, with an outline drawn by hand.
 

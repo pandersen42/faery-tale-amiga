@@ -428,6 +428,29 @@ func thingpack(_ region: Int, _ tx: Int, _ ty: Int, _ tw: Int, _ th: Int, _ pain
             keepOrig[y * W + x] = (kd == nil || kd == "keep") && !mask[y * W + x]
         } }
     }
+    // and behind the painting, where the thing stands on what isn't ground (a torch on a wall),
+    // the colour of the nearest pixel round it that isn't the thing, so the pixel art of the
+    // thing doesn't show where the painting doesn't quite cover its outline
+    var behind = [Int](repeating: -1, count: W * H)
+    if keepOrig.contains(true) {
+        var queue: [Int] = [], head = 0
+        for i in 0 ..< W * H where keepOrig[i] { behind[i] = i; queue.append(i) }
+        let k = kinds(0)
+        while head < queue.count {
+            let i = queue[head]; head += 1
+            let x = i % W, y = i / W
+            for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+                let xx = x + dx, yy = y + dy
+                guard xx >= 0, xx < W, yy >= 0, yy < H else { continue }
+                let n = yy * W + xx
+                guard behind[n] < 0, mask[n] else { continue }
+                let kd = w.kind(k, tx * TW + xx, ty * TH + yy)
+                guard kd == nil || kd == "keep" else { continue }
+                behind[n] = behind[i]; queue.append(n)
+            }
+        }
+        for i in 0 ..< W * H where keepOrig[i] { behind[i] = -1 }
+    }
     // THINGGROW=n grows the thing's outline by n game pixels, for things of thin lines (a
     // railing's bars) whose painting doesn't land exactly on the pixels; white in the painting
     // stays see-through, so only the painted thing shows in the grown part
@@ -510,8 +533,9 @@ func thingpack(_ region: Int, _ tx: Int, _ ty: Int, _ tw: Int, _ th: Int, _ pain
                     }
                     let o = ((j * 128 + y) * PW + i * 64 + x) * 4, q = (y * 64 + x) * 4
                     let g = (j * TH + y / 4) * W + i * TW + x / 4
-                    if keepOrig[g] {
-                        for c in 0 ..< 3 { out[q + c] = UInt8(Double(col[o + c]) * a + Double(orig[g * 4 + c]) * (1 - a)) }
+                    if keepOrig[g] || behind[g] >= 0 {
+                        let b = keepOrig[g] ? g : behind[g]
+                        for c in 0 ..< 3 { out[q + c] = UInt8(Double(col[o + c]) * a + Double(orig[b * 4 + c]) * (1 - a)) }
                         out[q + 3] = 255
                     } else {
                         for c in 0 ..< 3 { out[q + c] = UInt8(Double(col[o + c]) * a) }
