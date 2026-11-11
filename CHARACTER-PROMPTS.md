@@ -1237,6 +1237,8 @@ to the seed's. Detailed, but clear when shown small.
 
 **Brown brute walking west.** Upload `art/painted/enemies/ogre-brown-walk-south.png`, then `art/seeds/enemies/ogre-brown-walk-west.png`. Save it in Downloads as `ogre-brown-walk-west.png`.
 
+**Done:** 11 November 2026, 09:57. In `art/painted/enemies/`; frames 9, 11, 13 and 15. Packed with `--scale=0.452`, the brutes' scale.
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
@@ -1258,6 +1260,8 @@ background.
 ```
 
 **Brown brute walking north.** Upload `art/painted/enemies/ogre-brown-walk-south.png`, then `art/seeds/enemies/ogre-brown-walk-north.png`. Save it in Downloads as `ogre-brown-walk-north.png`.
+
+**Done:** 11 November 2026, 10:00. In `art/painted/enemies/`; frames 17, 19, 21 and 23. Packed at its measured scale (0.439): ChatGPT drew this sheet larger, so the brutes' fixed 0.452 would have made it too tall.
 
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
