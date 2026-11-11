@@ -1891,6 +1891,8 @@ background.
 
 **Spider fighting.** Upload `art/painted/enemies/spider-walk-south.png`, then `art/seeds/enemies/spider-fight.png`. Save it in Downloads as `spider-fight.png`.
 
+**Done:** 11 November 2026, 17:54. In `art/painted/enemies/`; frames 32, 34, 40, 42, 48, 50, 56 and 58, at the measured scale (0.540).
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.

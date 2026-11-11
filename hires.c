@@ -313,6 +313,15 @@ static struct
     {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 26, 1, "assets/hires/shape_8_DKnight-Spiders_frames_26.png", NULL, NULL},
     {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 28, 1, "assets/hires/shape_8_DKnight-Spiders_frames_28.png", NULL, NULL},
     {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 30, 1, "assets/hires/shape_8_DKnight-Spiders_frames_30.png", NULL, NULL},
+    /* the spider fighting */
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 32, 1, "assets/hires/shape_8_DKnight-Spiders_frames_32.png", NULL, NULL},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 34, 1, "assets/hires/shape_8_DKnight-Spiders_frames_34.png", NULL, NULL},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 40, 1, "assets/hires/shape_8_DKnight-Spiders_frames_40.png", NULL, NULL},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 42, 1, "assets/hires/shape_8_DKnight-Spiders_frames_42.png", NULL, NULL},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 48, 1, "assets/hires/shape_8_DKnight-Spiders_frames_48.png", NULL, NULL},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 50, 1, "assets/hires/shape_8_DKnight-Spiders_frames_50.png", NULL, NULL},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 56, 1, "assets/hires/shape_8_DKnight-Spiders_frames_56.png", NULL, NULL},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 58, 1, "assets/hires/shape_8_DKnight-Spiders_frames_58.png", NULL, NULL},
     /* the dark knight walking south */
     {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 1, 1, "assets/hires/shape_8_DKnight-Spiders_frames_1.png", NULL, NULL},
     {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 3, 1, "assets/hires/shape_8_DKnight-Spiders_frames_3.png", NULL, NULL},
