@@ -5421,4 +5421,52 @@ void mod1save(void)
     saveload((void *)missile_list, 6 * sizeof(struct missile));
 }
 
+// Xark-era port: the variables the 1987 code saved as one block of 80 bytes from &map_x,
+// trusting the compiler to keep these globals together in source order. Today's linker sorts
+// them by name, so that block held map_y, mdex, missile_list and others instead, and a saved
+// game lost the hero's stats. Each one is now saved by name, in the original order; cheat1,
+// cheat2 and show_ending, which the port added in the middle, are left out.
+#define SAVED(var) {(uint8_t *)&(var), sizeof(var)}
+void save_misc(void)
+{
+    static const struct
+    {
+        uint8_t * var;
+        int32_t   size;
+    } misc[] = {
+        SAVED(map_x),          SAVED(map_y),       SAVED(hero_x),       SAVED(hero_y),
+        SAVED(safe_x),         SAVED(safe_y),      SAVED(safe_r),       SAVED(img_x),
+        SAVED(img_y),          SAVED(riding),      SAVED(flying),       SAVED(wcarry),
+        SAVED(turtleprox),     SAVED(raftprox),    SAVED(brave),        SAVED(luck),
+        SAVED(kind),           SAVED(wealth),      SAVED(hunger),       SAVED(fatigue),
+        SAVED(brother),        SAVED(princess),    SAVED(hero_sector),  SAVED(hero_place),
+        SAVED(daynight),       SAVED(lightlevel),  SAVED(actor_file),   SAVED(set_file),
+        SAVED(active_carrier), SAVED(xtype),       SAVED(leader),       SAVED(secret_timer),
+        SAVED(light_timer),    SAVED(freeze_timer), SAVED(cmode),       SAVED(encounter_type),
+        SAVED(pad1),           SAVED(pad2),        SAVED(pad3),         SAVED(pad4),
+        SAVED(pad5),           SAVED(pad6),        SAVED(pad7),
+    };
+    for (size_t i = 0; i < sizeof(misc) / sizeof(misc[0]); i++)
+        saveload(misc[i].var, misc[i].size);
+}
+
+// the original saved these three as 6 bytes from &anix, meaning anix, anix2 and mdex
+void save_anix(void)
+{
+    saveload((uint8_t *)&anix, sizeof(anix));
+    saveload((uint8_t *)&anix2, sizeof(anix2));
+    saveload((uint8_t *)&mdex, sizeof(mdex));
+    if (!svflag)
+    {
+        // a damaged file mustn't size reads past the end of anim_list or missile_list
+        if (anix < 0 || anix > 20)
+            anix = 20;
+        if (anix2 < 0 || anix2 > 20)
+            anix2 = anix;
+        if (mdex < 0 || mdex > 5)
+            mdex = 0;
+    }
+}
+#undef SAVED
+
 // EOF

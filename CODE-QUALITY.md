@@ -200,6 +200,26 @@ Loading also trusts the counts in the file: `anix` sizes the read into `anim_lis
 (`fmain2.c:2035`) and `mapobs[i]` sizes the reads into `ob_table[i]` (`:2047`). A damaged or
 older save overruns those arrays.
 
+**Fixed** (11 November 2026), and confirmed first. A scratch build with a hook that sets
+distinct stats, saves to slot A, zeroes them and loads showed the bug: before the fix every stat
+came back 0 (brave, luck, kind, wealth, hunger, fatigue, daynight); after it, all came back.
+What changed:
+- `save_misc` (`fmain.c`) saves the variables of the old 80-byte block one by one by name, in
+  the original order, from `map_x` to `pad7`; `cheat1`, `cheat2` and `show_ending` are left
+  out. `save_anix` saves `anix`, `anix2` and `mdex` the same way.
+- A save starts with the tag `FTASAVE2`. A file without it (an old-format save, or anything
+  else) is refused before anything is loaded, with "ERROR: Not a saved game this version can
+  load." Tested with a text file: the game refused it and left the stats alone. Saves made
+  before the fix can't be loaded, which is right, since they never held the stats.
+- On load, `anix` and `anix2` are clamped to 20, `mdex` to 0–5, and each `mapobs[i]` to the
+  room in its list (`ob_room`, from the lists' sizes), so a damaged file can't overrun them.
+- An error in `saveload` now sticks, and nothing more is read or written after it, so a short
+  file can't feed garbage counts to the reads that follow. A short read at the end of a file,
+  which leaves `errno` at 0, now counts as an error.
+Still as before: the arrays (`anim_list`, the objects, the extents, the missiles) are written
+as raw structs in native byte order, so a save moves only between builds with the same struct
+layout and byte order. That is fine on the Mac and on Apple TV (both little-endian ARM).
+
 ### Error handling
 
 - **Asserts trap.** `ASSERT` calls `__builtin_debugtrap()` (`amigaos.h:53`). Outside a
@@ -399,7 +419,7 @@ change itself.
 
 | # | Problem | Layer | Effort | Risk | Test first |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Saves restore the wrong variables, and trust counts from the file (`fmain2.c:2028–2047`) | original call site, modern save format | M | low | E2E save round trip with a state dump |
+| 1 | ~~Saves restore the wrong variables, and trust counts from the file (`fmain2.c:2028–2047`)~~ **Fixed** (11 November 2026) | original call site, modern save format | M | low | E2E save round trip with a state dump |
 | 2 | `witch_fx`'s `ASSERT(0)` traps outside a debugger (`fmain2.c:1357`) | original | S | none | E2E run with the witch on screen, or call `witch_fx` in a harness |
 | 3 | `c_string` overrun (`sdlsubs.c:112`) | modern | S | none | unit test under ASan |
 | 4 | `char` signedness: add `-fsigned-char` | build | S | none on the Mac | `-funsigned-char` warnings disappear; smoke run unchanged |
@@ -417,14 +437,12 @@ change itself.
 
 Notes on the top items:
 
-**1. Saves.** Gather what the save should contain into one `struct save_state` in a new
-modern file: a magic number, a format version, then the original's variables by name (the list
-the 1987 comments describe, from `map_x` to `pad7`, plus `region_num`, `anix`, `anix2`,
-`mdex`, then the arrays). `savegame` copies the globals into it and back. The variables stay
-where they are, so no game code changes. On load, reject a file with the wrong magic or version,
-and clamp `anix` to 20 and each `mapobs[i]` to its table's size. Existing saves can't be trusted
-anyway, so a clean break is reasonable; say so in the commit. Write integers in a fixed byte
-order if the save is ever to move between machines (APPLE-TV.md's tvOS plan).
+**1. Saves. Fixed** on 11 November 2026, more simply than planned here: rather than a new
+`struct save_state`, `save_misc` and `save_anix` save each variable by name through the existing
+`saveload`, after a format tag, with the counts clamped on load (details under "Saved games"
+in section 1). The variables stay where they are, so no game code changed. Old saves are
+refused. Still open: integers in a fixed byte order, if a save is ever to move to a machine
+with a different byte order.
 
 **2. The witch.** Replace `ASSERT(0)` with a one-off log line. The rest of `witch_fx` is a
 partly done translation (`TODO: Complement rectangle`, `fmain2.c:1397`), so finishing the effect
@@ -511,9 +529,9 @@ These are pure, or nearly so:
 13. **Painted-frame lookup**: `hires_frame` and `hires_record` (`hires.c:368`, `:389`): a frame
     inside and outside each set's range; a record wider than `MAX_W` or past `MAX_DRAWS` is
     refused. This needs a fake `SDL_Surface *` as the sheet key, which is easy.
-14. **The save format** (once item 1 exists): fill `struct save_state` with a pattern, write it,
-    read it back into zeroed globals, compare; a truncated file, a wrong version, and an `anix` of
-    200 are all rejected or clamped.
+14. **The save format**: set the saved globals to a pattern, save, zero them, load, compare; a
+    truncated file, a file without the tag, and an `anix` of 200 are all rejected or clamped.
+    (Done once by hand in a scratch build when item 1 was fixed; this makes it a test.)
 
 ## 4. End-to-end tests
 
@@ -595,9 +613,9 @@ No change to the original code. Add `testdrive.c` and two hooks:
    Use `M` and `F` to toggle music and sound, and Space to pause and resume.
 5. **Save and load round trip**: play to a point, change something visible (pick up an item,
    walk), save to slot A (Game, Quit, Save, A), dump, quit. Then in a new process with the same
-   run directory: Load A, dump. The two dumps must agree on every saved field. **I expect this
-   to fail today on the stats and brother (section 1); it's the test to write before fixing
-   item 1.**
+   run directory: Load A, dump. The two dumps must agree on every saved field. (Item 1 is now
+   fixed: a scratch build showed the stats lost before and kept after; this script makes that
+   a test.)
 6. **Other regions**: the original's Ctrl+arrow jumps (`fmain.c:1699–1717`) move across region
    borders, which exercises `load_new_region` and the painted-map loader under the sanitisers.
 7. **The witch**: once there's a way to reach her (a saved state next to her), a run that shows
@@ -701,8 +719,8 @@ Each step lands on its own, with Paul's go-ahead for each commit.
    baseline is in; it fails on a build with the fixes reverted and passes on the current code.
    Left for when the test driver (5) exists: drive the run through revives, region changes,
    saves and art modes, and put a shortened headless growth check into `make test`.
-7. **The save round-trip script** (5), expected to fail; then **the save struct** with magic,
-   version and clamping, after which it passes. Unit test 14 goes in with it.
+7. **Saves. Fixed** (named variables, a format tag, clamped counts). Left: the save
+   round-trip script (5) and unit test 14, to keep it fixed.
 8. **The witch's `ASSERT(0)`** removed, with script 7 if a saved state near her can be made.
 9. **Characterisation tests for the original code**: text wrapping (10), map and collision
    lookups (11), number printing (8).
@@ -719,9 +737,8 @@ Each step lands on its own, with Paul's go-ahead for each commit.
 
 ## Open questions
 
-- **Was the save problem ever visible?** The nm evidence is clear about what the block holds;
-  whether a loaded game really comes back with the wrong stats needs the round-trip test, or
-  someone to try it.
+- **Was the save problem ever visible?** Yes: in a scratch build, a saved and loaded game came
+  back with every stat at 0. It's fixed now.
 - **Does the witch really crash a normal run?** It should, from reading the code; not tried.
 - **The 1987 integer size.** I've inferred 32-bit `int` from the assembler's argument offsets.
   The original build files aren't in the repo to confirm it.
@@ -844,7 +861,8 @@ What would have to be true before even option B:
 
 1. The E2E test driver and state-dump goldens of section 4 exist and pass in both art modes, so
    any replacement can be compared frame by frame with the C.
-2. The save struct (item 1) is in, so the save format is defined by names, not memory layout.
+2. The save format is defined by names, not memory layout (done for the variables, item 1;
+   the arrays are still raw structs).
 3. `make leaks` passes, driven by the test driver through a full route, so the comparison
    starts from a clean baseline.
 4. A release (`-O2`) build exists and its frame time is measured, so a Swift replacement can be

@@ -1694,6 +1694,13 @@ struct object * ob_table[10] = {ob_list0,
                                 ob_list9};
 
 int16_t mapobs[10] = {3, 1, 5, 12, 3, 5, 1, 1, 61 + 16, 9}; /* count */
+#define OB_ROOM(list) ((int16_t)(sizeof(list) / sizeof((list)[0])))
+// Xark-era port: how many objects each ob_table list has room for, so a loaded game can't
+// claim more than fit
+static const int16_t ob_room[10] = {OB_ROOM(ob_list0), OB_ROOM(ob_list1), OB_ROOM(ob_list2),
+                                    OB_ROOM(ob_list3), OB_ROOM(ob_list4), OB_ROOM(ob_list5),
+                                    OB_ROOM(ob_list6), OB_ROOM(ob_list7), OB_ROOM(ob_list8),
+                                    OB_ROOM(ob_list9)};
 int16_t dstobs[10] = {0, 0, 0, 0, 0, 0, 0, 0, 1, 1};        /* distributed */
 int16_t glbobs     = 11;
 
@@ -2026,6 +2033,9 @@ char savename[64];
 //     return FALSE;
 // }
 
+// Xark-era port: the first bytes of a save in the named format (save_misc)
+static const char save_tag[8] = {'F', 'T', 'A', 'S', 'A', 'V', 'E', '2'};
+
 void savegame(int16_t hit)
 {
     int32_t i;
@@ -2047,15 +2057,28 @@ void savegame(int16_t hit)
     else
         svfilep = fopen(savename, "r");
 
+    int wrong_file = 0;
     if (svfilep)
-    { /* save misc variables */
-        saveload((void *)&map_x, 80);
+    {
+        // Xark-era port: the file starts with a tag naming this format, so a save from the
+        // original block format (or any other file) is refused before anything is loaded
+        char tag[sizeof(save_tag)];
+        memcpy(tag, save_tag, sizeof(tag));
+        saveload((uint8_t *)tag, sizeof(tag));
+        if (!svflag && !sverr && memcmp(tag, save_tag, sizeof(tag)) != 0)
+        {
+            sverr      = -1;
+            wrong_file = 1;
+        }
+
+        /* save misc variables */
+        save_misc();
 
         /* save region num */
         saveload((void *)&region_num, 2);
 
         /* save anim_list & length */
-        saveload((void *)&anix, 6);
+        save_anix();
         saveload((void *)anim_list, anix * (sizeof(struct shape)));
 
         mod1save();
@@ -2068,7 +2091,11 @@ void savegame(int16_t hit)
         saveload((void *)mapobs, 20);
         saveload((void *)dstobs, 20);
         for (i = 0; i < 10; i++)
+        {
+            if (!svflag && (mapobs[i] < 0 || mapobs[i] > ob_room[i]))
+                mapobs[i] = ob_room[i];
             saveload((void *)ob_table[i], mapobs[i] * (sizeof(struct object)));
+        }
 
         fclose(svfilep);
     }
@@ -2078,7 +2105,11 @@ void savegame(int16_t hit)
         sverr = IoErr();
     }
 
-    if (sverr)
+    if (wrong_file)
+    {
+        print("ERROR: Not a saved game this version can load.");
+    }
+    else if (sverr)
     {
         if (svflag)
             print("ERROR: Couldn't save game.");
@@ -2095,7 +2126,7 @@ void savegame(int16_t hit)
     }
 #endif
 
-    if (svflag == 0)
+    if (svflag == 0 && !wrong_file)
     {
         wt               = 0;
         encounter_number = 0;
@@ -2117,7 +2148,11 @@ void savegame(int16_t hit)
 void saveload(uint8_t * buffer, int32_t length)
 {
     int16_t err = 0;
-    sverr       = 0;
+
+    // Xark-era port: an error sticks, and nothing more is read or written after it, so a short
+    // or damaged file can't feed garbage counts to the reads that follow (savegame clears sverr)
+    if (sverr)
+        return;
 
     RUNLOGF("<= saveload(%p, %d) [%s]", buffer, length, svflag ? "SAVE" : "LOAD");
 
@@ -2133,6 +2168,8 @@ void saveload(uint8_t * buffer, int32_t length)
     if (err != 0)
     {
         sverr = IoErr();
+        if (!sverr)
+            sverr = -1;        // a short read at the end of the file leaves errno at 0
     }
 }
 
