@@ -106,7 +106,8 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
 - **Kinds:** `paintmap.c` keeps up to 48 kinds (`MAX_KINDS`) and silently leaves out any past
   that. It was 24 when the list reached 31, so the game drew none of the last seven (lava, the
   plank floors and their shadows, the cave floor, the marbles and sandstone) though the previews,
-  which have no such limit, showed them.
+  which have no such limit, showed them. Checked in the game since: a Tambry house's plank floor
+  (the 26th kind) is painted (`preview-planks-game.png`).
 - **On by default:** the game draws the painted ground (`paintmap.c`); `./fta -pixelmap` draws
   the map as the original did (`-paintedmap`, once needed to turn it on, is still accepted). Each frame, every map pixel that still shows its tile's own pixel, and whose
   colour is ground in `assets/hires/map/kinds.txt`, is drawn from that kind's texture at its place
