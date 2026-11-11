@@ -175,9 +175,8 @@ in a ring buffer: `sdl_pump` (`sdlsubs.c:680`) translates SDL keys through `sdl_
 
 **What exists for pads now.** SDL opens a game controller when one connects
 (`sdlsubs.c:834`), but button and axis events are only logged (`:815–833`), and the joystick
-branch of `decode_mouse` is a TODO (`fsubs.c:2157`). Also, `sdl_pump` takes one event per call
-(`if (SDL_PollEvent…)`, `:683`); a stick sends many axis events, so it should drain the queue
-or read the pad's state each frame.
+branch of `decode_mouse` is a TODO (`fsubs.c:2157`). `sdl_pump` now drains the event queue on
+each call (11 November 2026), so a stick's many axis events don't fall behind.
 
 **The seam.** Translate pad input into the same key codes the keyboard produces, through
 `add_to_keybuf`, and the game needs no changes: walk = codes 20–29 down/up, fight = `'0'`
@@ -346,7 +345,7 @@ else asks for typing: talking is Say/Ask/Yell, and save slots are letters chosen
 **Order of work.** Most of it can be done and tested on the Mac first, with a pad connected to
 the Mac, before any Apple TV is involved.
 
-1. **On the Mac.** Drain events in `sdl_pump`; add pad input feeding `add_to_keybuf`; the panel
+1. **On the Mac.** Add pad input feeding `add_to_keybuf`; the panel
    highlight; shortcuts; the magic wheel; the pause list and Settings screen; a settings store;
    the save layer with the `map_x` block turned into a versioned struct; logs out of the way.
    All of this improves the Mac game too.

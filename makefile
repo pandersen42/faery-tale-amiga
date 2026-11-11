@@ -44,15 +44,20 @@ debug: all
 leaks: fta
 	tests/leaks.sh
 
-# unit tests: newx and newy against a model of the 1987 assembler (tests/movement.c). The game's
-# own objects are linked in one piece with its main hidden, so the test can have its own.
+# unit tests, each tests/<name>.c with its own main: movement (newx and newy against a model of
+# the 1987 assembler) and input (sdl_pump takes every event waiting). The game's own objects are
+# linked in one piece with its main hidden, so each test can have its own.
 TESTDIR = logs/test
-test: $(OBJS) tests/movement.c
+TESTS   = movement input
+test: $(OBJS) $(addprefix tests/,$(addsuffix .c,$(TESTS)))
 	mkdir -p $(TESTDIR)
 	ld -r -unexported_symbol _main $(OBJS) -o $(TESTDIR)/game.o
-	$(CC) $(CFLAGS) tests/movement.c $(TESTDIR)/game.o $(filter-out -lSDL2main,$(LDFLAGS)) -o $(TESTDIR)/movement
-	$(TESTDIR)/movement > $(TESTDIR)/movement.txt || { grep -E '^(FAIL|movement:)' $(TESTDIR)/movement.txt; exit 1; }
-	grep '^movement:' $(TESTDIR)/movement.txt
+	for t in $(TESTS); do \
+		$(CC) $(CFLAGS) -I. tests/$$t.c $(TESTDIR)/game.o $(filter-out -lSDL2main,$(LDFLAGS)) \
+			-o $(TESTDIR)/$$t || exit 1; \
+		$(TESTDIR)/$$t > $(TESTDIR)/$$t.txt || { grep -E "^(FAIL|$$t:)" $(TESTDIR)/$$t.txt; exit 1; }; \
+		grep "^$$t:" $(TESTDIR)/$$t.txt; \
+	done
 
 clean:
 	rm -f $(OBJS) fta

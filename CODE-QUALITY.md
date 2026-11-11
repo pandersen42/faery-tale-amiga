@@ -461,7 +461,7 @@ change itself.
 | 9 | ~~Leaks: two cursors a frame (`sdlsubs.c:259`), a shape sheet per load (`fmain2.c:1088`, with `hires.c`'s sheet keys)~~ **Fixed** (`5a19049`, `fa25b12`) | modern; original call site | S, M | none, low | `make leaks` in a window: `NSCursor` count flat, no growth under `read_shapes` |
 | 10 | ~~Unchecked `fread`/`malloc` in `OpenFont`, `read_score`, `xbr`~~ **Fixed** (11 November 2026) | shim, modern | S | none | start-up with a truncated font file in a test directory |
 | 11 | Build: `build/` dirs, `-MMD`, release, `asan`, `analyze`, `test` targets; no `killall` | build | M | none | `make`, `make test` |
-| 12 | `sdl_pump` takes one event per call | modern | S | low | E2E smoke (already in APPLE-TV.md) |
+| 12 | ~~`sdl_pump` takes one event per call~~ **Fixed** (11 November 2026) | modern | S | low | E2E smoke (already in APPLE-TV.md) |
 | 13 | Rotten `ORIGINAL_*` branches | original (dead) | S | none | build |
 | 14 | `hires.c`'s `sets[]` as a data file or generated from file names | modern | M | medium (other sessions edit it daily) | painted-mode smoke run; wait until the painting settles |
 | 15 | Split `sdl_pump`, `paintmap_compose`, `hires_draw` into smaller functions | modern | M | low | E2E screenshots in both art modes |
@@ -543,6 +543,18 @@ to a file; it's larger when a terminal shows it, which wasn't measured. Nothing 
 repository reads the log's text, so no test changed. (Two copies of the game started in the
 same folder write the same `logs/FTA-gamerun.log` and garble it, as they always did; the first
 measurement here was spoiled that way, by another session's run.)
+
+**12. `sdl_pump`. Fixed** on 11 November 2026. It now takes every event waiting (`while`, not
+`if`, round `SDL_PollEvent`), as the Amiga's input handler did on each interrupt, so a pad's
+stream of axis events or a burst of keys can't fall behind. Keys and menu clicks still reach the
+game through the key buffer in the order they came; the mouse's position and held buttons end
+up as they are at the end of the call. One thing changes: a press and release outside the menu
+inside one frame (about 17 ms) now leaves the button up when the game looks, where before the
+game saw the press first. Real clicks last far longer. `tests/input.c` (`make test`) queues
+five key presses and releases and a menu click, calls `sdl_pump` once and checks all 12 codes
+reach the key buffer in order; with the old `if` it got 1. The game also reached its main loop
+headless and quit on SIGTERM (SDL's quit event) with code 0. `make test` now builds and runs
+every test in its `TESTS` list.
 
 **10. Unchecked reads and allocations. Fixed** on 11 November 2026. `read_score` already
 checked its reads (`CHECK`, which reports and quits). `OpenFont` now checks each of its reads
@@ -831,7 +843,7 @@ Each step lands on its own, with Paul's go-ahead for each commit.
     direction check and the unchecked `fread`s).
 11. **Logging levels**: done (item 8). E2E comparisons that rely on log text should run with
     `FTA_LOG_LEVEL=2`, or switch to state dumps.
-12. **Smaller modern fixes**: draining `sdl_pump`, logging when `MAX_DRAWS` and `MAX_KINDS`
+12. **Smaller modern fixes**: logging when `MAX_DRAWS` and `MAX_KINDS`
     are hit. (`OpenFont`'s leak and unchecked `calloc`s and `make_yuv`'s unchecked `malloc`
     are fixed, item 10.)
 13. **Later, when the art settles**: `hires.c`'s table as data, splitting the large modern

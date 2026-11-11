@@ -699,10 +699,13 @@ struct
     {SDLK_F10, 19},                    // 59
 };
 
+/* take every event waiting, as the Amiga's input handler did on each interrupt: keys and menu
+   clicks queue in the key buffer in order, the mouse's position and buttons end up as they are
+   now. (One event a call let a pad's axis events, or a fast typist, fall behind.) */
 void sdl_pump(void)
 {
     SDL_Event e;
-    if (SDL_PollEvent(&e))
+    while (SDL_PollEvent(&e))
     {
         switch (e.type)
         {
