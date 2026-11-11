@@ -1019,6 +1019,8 @@ to the seed's. Detailed, but clear when shown small.
 
 **Grey brute walking west.** Upload `art/painted/enemies/ogre-grey-walk-south.png`, then `art/seeds/enemies/ogre-grey-walk-west.png`. Save it in Downloads as `ogre-grey-walk-west.png`.
 
+**Done:** 11 November 2026, 07:58. In `art/painted/enemies/`; frames 8, 10, 12 and 14.
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
@@ -1040,6 +1042,8 @@ background.
 ```
 
 **Grey brute walking north.** Upload `art/painted/enemies/ogre-grey-walk-south.png`, then `art/seeds/enemies/ogre-grey-walk-north.png`. Save it in Downloads as `ogre-grey-walk-north.png`.
+
+**Done:** 11 November 2026, 08:01. In `art/painted/enemies/`; frames 16, 18, 20 and 22.
 
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
