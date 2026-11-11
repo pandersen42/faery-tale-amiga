@@ -18,36 +18,16 @@ under way and its other parts still to plan.
 | The status bar: the parchment scroll, the compass stone, the lit compass | `hiscreen` | `statusbar.swift`, `paintbar.sh` |
 | The ending picture, its words set in Apple Chancery; the painting follows the sky as the game darkens it (`follows_palette` in `hires.c`). `./fta -ending` plays it at once | `winpic` | `ending.swift` |
 | The magic bolt's burst (objects frame 88): a swirl of blue fire, white in the middle. Its seed is `art/seeds/objects/single/burst.png` (`itemseed.c`, zoom 5 on 128, enlarged to 512); painted with seed 1987 (`art/painted/objects/raw/burst-1987.png`) and packed with `packframes.c --glow` (seed zoom 5, gutter 24), not `packitems.sh`, which adds a ground shadow and cuts out white | `shape_3_Objects` | `drawthings.py`, `packframes.c` |
+| The witch's beam (`witch_fx`, `fmain2.c`): in the 1987 game a wedge of inverted colours, 10 to 100 pixels out from her and 11 degrees wide, sweeping round her; painted, pale sickly green witch-light laid over the map and turned to the beam's direction. Its seed is drawn from that geometry (`art/seeds/effects/witch-beam.png`, `beamseed.swift`: 1024 square on black, 9.6 px to an original pixel); painted with seeds 1987 (a smooth wavy glow) and 99 (curling wisps), which the game alternates so it flickers (`art/painted/effects/witch-beam-1.png`, `-2.png`). Packed at the map's scale, 4 px to an original pixel: 400 x 120, the witch at (0, 60), black see-through with each pixel's brightest channel as its opacity, anything well off the wedge and the last 12 pixels of its far end faded out (`preview-witch-beam.png`, over the grass). Not `packframes.c --glow`, which cuts figures out of white and fits them to an original frame the beam doesn't have | `witchpoints` | `drawthings.py`, `beamseed.swift`, `packbeam.swift` |
 | The raft, and the swan's resting frame | `shape_4_Raft` | `paintmounts.sh` |
 | The dragon: frames 0–2 (it only moves its head a pixel or two) share one painting; falling and dead are their own | `shape_10_Dragon` | `paintdragon.sh` |
 | The map's ground, way A below: outdoors grass, long grass, water, river sand, crop fields, dirt paths, the cobbled road, the towns' building shadows, snow, the swamp, desert sand, the grey stony wastes and lava; indoors the wooden plank floors, the cave floors, green and blue marble and sandstone. Painted under the map (off with `./fta -pixelmap`) | tile sets 320, 200, 240, 280, 360, 480, 520, 560, 600, 640, 680, 720, 760, 800 | `paintmap.c`, `paintmap.sh`, `maptiles.swift`, `mapkinds.txt` |
 | Small things on plain ground, way C below: the standing stone, a boulder, a shrub, the desert's cacti and its patches of cacti on sand and grass, the graveyard's headstones, a rock and a fir in the snow, drawn over the painted ground | tile sets 320, 520, 560, 240 | `painttiles.sh`, `tilethings.txt`, `maptiles.swift tileseed` and `tilepack`, `paintmap.c` |
-| A whole thing made of tiles, way B below: the stone keep (three in Bay/City/Farms), its towers on the town walls too; with way A, the keeps' and the towns' slab roofs and the log cabin's shingle roof | tile sets 280, 240 | `paintthings.sh`, `things.txt`, `maptiles.swift thingseed` and `thingpack` |
+| A whole thing made of tiles, way B below: the stone keep (three in Bay/City/Farms), its towers on the town walls too; the walls of Azal, the hidden desert city; with way A, the keeps' and the towns' slab roofs, their streets' setts and their houses' slate fronts, and the log cabin's shingle roof | tile sets 280, 360, 480, 240 | `paintthings.sh`, `things.txt`, `maptiles.swift thingseed` and `thingpack` |
 
 (The letters of the book and the status bar are set in Mac fonts, not painted.)
 
 ## Pictures and sprites still to do
-
-- **Next, and important: the witch's beam.** In the 1987 game the witch casts a beam that
-  sweeps round her like a lighthouse's: a narrow wedge from 10 to 100 pixels out from her (in
-  the original's own pixels), about 11 degrees wide, so about 20 pixels across at its far end,
-  stepping round 64 directions as it turns. It was drawn by inverting the colours of the map
-  inside the wedge (`witch_fx` and its table `witchpoints`, `fmain2.c`). The port never drew
-  it: until 11 November `witch_fx` stopped the game, and now it draws nothing. The other session
-  (code) will draw the inverted wedge in original art, and in painted art lay a painting over the
-  map, turned to the beam's direction. It needs:
-  1. **The beam**: one painting of the wedge pointing right, its narrow end at the left where
-     the witch stands, as light rather than a solid thing: an eerie glow, brightest along its
-     middle and fading to nothing at its edges and tips, on black, so it packs like the magic
-     bolt's burst (`packframes.c --glow`) and the ground shows through it. Its colour is a
-     choice; pale, sickly green witch-light would set it apart from the blue bolt. No witch,
-     ground or anything else in the picture.
-  2. **A second beam**, painted the same way with another seed, for the game to alternate
-     with the first so the light flickers. Optional; one is enough to start.
-  A seed can be drawn from the geometry above (a wedge 90 long, 2 wide at the narrow end, 20
-  at the far end), at the scale the map is painted at. Paint them at that scale, save them as
-  `art/painted/effects/witch-beam-1.png` (and `-2.png`), and pack them into
-  `assets/hires/witch_beam_1.png` (and `_2`). Then tell the code session they're ready.
 
 - Not for Draw Things: the brothers, the weapons, the other enemies, the turtle, the swan (flying) and
   the giant bird all animate.
@@ -177,12 +157,13 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
   | stars, red marble (the void past the stargate, 840:25-28 and 840:30) | `plain`, each a texture of its own (`preview-void.png`). The starry sky's black and dim dots are deep space with a faint blue haze and sparse tiny stars; its bright stars (0000dd and lighter) stay as pixels on it. Asked for a black sky with many stars, Draw Things painted an even grid of white dots like static (`raw/stars-plain-1987.png`). The red squares' fill is red marble, calmed into their red-orange (e63300), their grid lines kept as the green marble's are |
   | blue brick, and the pools (the crystal palace's floor, 840:49, 51-53, 62, 63; the sandstone rooms' pools, 840:11-12) | the bricks `plain`, a texture of their own: glossy deep blue glazed bricks, calmed into their blue (1530c0) and joined with a narrow band (48); their highlights (77bbff, bbddff) go with them, else they showed as white specks. The light wall tops and the tiles half wall, half brick (840:55-57) stay as pixels. The pools are the painted water inside their stone rims, darker than their flat light blue (`preview-bluebrick.png`) |
   | dungeon wall (the dungeons' field of nested squares, 680:1, their commonest tile) | `plain`, a pattern of its own: dark slate carved blocks with fine cracks, calmed into their slate (2c2c3a), joined with a narrow band (48) (`preview-dungeon.png`). Their nested squares had been lost under the slabs' texture (`preview-dungeon-tried.png`); here they're replaced on purpose. The light band along each room's top (680:5) is the same stone in its light grey (`dungeonlit`, made by `paintmap.sh` from the texture, calmed to 7a7a8a), and the striped wall faces (680:3) the same stone as the floor; their black is left out, being the void's edge. Borrowing the texture (`dungeonlit>dungeonwall`) made the band white, since a borrowed kind is lightened by the ratio of the two colours. The slanted corners and the edge tiles half black void (680:2, 6, 7, 19) stay as pixels |
-  | slabs (the grey roofs of sets 280 and 360) | `plain`, calmed into the grey of the keep's painting (898c88): only the slabs' fill (888899 in the roof tiles 280:5-9, 16, 19, 26, 28, 32, 50, 59 and 360:26, 28, 29, 31-33, 35-38: the halls' roofs and the stone bridge's deck), the grid lines kept |
-  | bricks (the dark brick faces of set 280's walls, and the dark ruins and fortress of sets 440 and 640) | no painting of its own: `bricks>slabs`, the slabs' texture as much darker as the bricks' fill (333333) is, their mortar lines kept. A painting of dark stone came out as cracked asphalt with bright edges (`raw/bricks-plain-1987.png`). The light streaked faces of the houses' sunlit sides stay as they are: most are in tiles with the street's cobbles (280:18). The houses' dark fronts (280:0-3,16,17) are kept as pixels: they're dithered stone, not bricks, and with only the 333333 dots textured they looked blotchy in the game |
+  | slabs (the grey roofs of sets 280 and 360) | `plain`, calmed into the grey of the keep's painting (898c88): only the slabs' fill (888899 in the roof tiles 280:5-9, 16, 19, 26, 28, 32, 50, 59 and 360:26, 28, 29, 31-33, 35-38: the halls' roofs and the stone bridge's deck), the grid lines kept. Since then every 888899 in sets 280 and 360 (the walls' tops and the flagstones too), and indoors in sets 720 and 800 (the grey blocks the walls are built of) and 680:33-38, 51-53; the blocks' highlights and edges kept (`preview-indoorwalls.png`) |
+  | bricks (the dark brick faces of set 280's walls, and the dark ruins and fortress of sets 440 and 640) | no painting of its own: `bricks>slabs`, the slabs' texture as much darker as the bricks' fill (333333) is, their mortar lines kept. A painting of dark stone came out as cracked asphalt with bright edges (`raw/bricks-plain-1987.png`). The light streaked faces of the houses' sunlit sides stay as they are: most are in tiles with the street's cobbles (280:18). The houses' dark fronts (280:0, 1, 3, 16, 17 and 360:0, 1, 9, 16, 25) were first kept as pixels: they're dithered stone, not bricks, and with only the 333333 dots textured they looked blotchy in the game. Now both their colours (333333 and 222233) are the dungeon wall's slate blocks, which fill the fronts evenly (`things/preview-houses.png`); 280:2, the shadow beside a front, was slate too until left out. Indoors, sets 720 and 800 have the same `bricks>slabs` for their 333333 brick faces, and set 720's dark brick rooms (222233) are the dungeon wall's slate, which keeps their blue; `bricks>slabs` made them a flat grey. The pale streaked wall faces indoors (bbbbcc), textured as the slabs lightened, blurred into the blocks beside them and lost their slant, so they stay as pixels, as the houses' sunlit sides do |
   | shingles (the log cabin's roof, 240:2-5, which a first rule had painted as cobbled road) | `copy`, as wooden shingles: a thatch was tried first, before the game's "Julian came to a log cabin" said what it is |
   | boards (the flat wooden roofs of set 360's timber halls, 360:48-55) | `plain`, calmed into the boards' tan (ddbb88): only their fill, the beams kept. The halls' log fronts stay as they are |
   | paving (the desert towns' square paving, 480:12, 13) | `plain`, calmed into the paving's orange-tan (eeaa55), the grid kept. The indoor sandstone, tinted darker (`paving>sandstone`), came out a dull grey-brown |
-  | clay (the desert houses' roofs of small diamond tiles, 480:26, 28-31) | `plain`, calmed into their red-brown (994411): only the diamonds' fill, their lines and glints kept |
+  | clay (the desert houses' roofs of small diamond tiles, 480:26, 28-31) | `plain`, calmed into their red-brown (994411): only the diamonds' fill, their lines and glints kept. The houses' rounded walls as sandstone (eeaa55) and their shaded faces as darker sandstone (`adobeshade>sandstone`, 663311) barely showed on the light faces and turned the shaded ones grey-olive, so they stay as they are; they're painted whole instead (way B, `deserttown`) |
+  | setts (the towns' streets of small grey squares, 280:10-12, 14 and 360:14, 20, 21, 27) | `plain`, a texture of its own: small square grey granite setts in rows, calmed into the streets' blue-grey (7a7a8b) and joined with a narrow band (48); all three of the grid's colours (444455, 888899, bbbbcc) go, so the setts replace the grid. Under the houses' shadows (222233 in 280:2, 10-12, 19 and 360:19-21, 24, 27; and 444455 in 280:2 and 360:24) `settsshade>setts`, the setts darker; a thin strip at a shadow's edge stays as pixels, since there 444455 is the house's edge as well (`things/preview-houses.png`) |
   | rubble (round the ruins of set 440) | no painting of its own: the road's cobbles (994411, 552211, ff8822); in the walls' shadows `rubbleshade>road`, the cobbles as much darker as the shaded rubble is, in the tiles with no lit rubble (440:4, 9, 14, 15, 17, 18, 21, 25, 31, 34, 38, 39, 41) |
   | canopy (the forest's treetops, set 400) | `copy` of the Witch Woods' canopy, as rounded leafy treetops: its dark greens and the black between them in every set 400 tile, and its middle green (007700) only in the canopy tiles 400:28-30, since round the forest's edges that green is the grass. The banks of roots and rocks at the forest's edges stay as they are |
   | rock (the brown mountains, set 200) | `plain`, calmed into the sunlit faces' orange-brown (bb6633): the sunlit faces, and the faces turned away (663311) as `rockside>rock`, the same rock as much darker; their light streaks kept. The dark faces in shadow (222233) stay as they are: tinted as rock they came out mid-brown and the mountains lost their shape (`preview-mountains.png`) |
@@ -260,9 +241,21 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
   crypt and the town wall's towers; the log cabin's roof in the game.
 - **Set 280 so far:** the walled city in Bay/City/Farms (`art/painted/map/things/preview-city.png`):
   the castle's and the houses' slab roofs and the walls' bricks are textures, the towers are the
-  keep's; the streets' small cobbles, the houses' dark fronts and sunlit sides and the doors are
-  still pixels. `preview-houses.png` shows a house close up, original and painted, with its front
-  kept.
+  keep's. Since then the streets are setts and the houses' fronts slate (way A); their sunlit
+  sides and the doors are still pixels. `preview-houses.png` shows houses close up, original and
+  painted. The setts, the slate fronts and the indoor walls are checked in the game: the city of
+  Marheim, a small keep in the Witch Woods (`preview-keep-game.png`) and King Mar's castle.
+- **Azal**, the hidden desert city (set 480, `things.txt` deserttown, `preview-azal.png`; in the
+  game `preview-azal-game.png`): its rounded sandstone walls, their shaded faces and doors,
+  painted whole from a part of the city 22 x 9 tiles. The first cut took in the paving (480:10-13)
+  and the clay roofs (480:26, 28-31), which are way A's: the paving's grid became large slabs and
+  the roofs a pale lattice, so those tiles are left out. The city is on the map only once Julian
+  has five gold statues (`fmain.c`), so seeing it in the game took a scratch build that gives
+  him them.
+- **The timber halls' log fronts** (set 360) were tried as a thing too
+  (`raw/tried/timberhall-1987.png`): Draw Things painted a fine log wall, but at an angle, in
+  perspective, and its middle tile (360:44, eight times along each front) cut from one place of
+  it made a sawtooth of log ends. They stay as pixels.
 - **The crystal palace** in the Snowy Region (set 480, `things.txt` crystal,
   `art/painted/map/things/preview-crystal.png`): the first painting (`raw/crystal-house-1987.png`)
   ignored the layout and drew a little crystal house with stone steps, which the prompt had

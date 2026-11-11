@@ -76,7 +76,7 @@ PROMPT
     [ "$kind" = longgrass ] && tex=${tex%.png}-blades.png
     # a busy texture (stones, the carpet's rings) shows a wide cross-fade as a blur or doubled, so
     # its band is narrow
-    band=256; [ "$kind" = stones ] && band=48; [ "$kind" = carpet ] && band=48; [ "$kind" = stars ] && band=48; [ "$kind" = bluebrick ] && band=48; [ "$kind" = dungeonwall ] && band=48
+    band=256; [ "$kind" = stones ] && band=48; [ "$kind" = carpet ] && band=48; [ "$kind" = stars ] && band=48; [ "$kind" = bluebrick ] && band=48; [ "$kind" = dungeonwall ] && band=48; [ "$kind" = setts ] && band=48
     "$dir/maptiles" seamless "$out" "$tex" $band
     # Draw Things paints water with strong swirls and glints; this keeps them faint
     [ "$kind" = water ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.9
@@ -106,6 +106,7 @@ PROMPT
         [ "$kind" = clay ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.3 994411
         [ "$kind" = paving ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.3 eeaa55
         [ "$kind" = rock ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.5 bb6633
+        [ "$kind" = setts ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.6 7a7a8b
     fi
     # cobbles painted at 1024 are as big as a person on the map; half that fits the houses
     [ "$kind" = road ] && "$dir/maptiles" shrink "$tex" "$tex" 2
@@ -147,6 +148,7 @@ boards|a flat roof of smooth pale wooden boards, light tan wood with a fine stra
 clay|a roof of dark reddish-brown baked clay, matte and faintly weathered, with soft mottling
 paving|smooth warm orange-tan sandstone paving, faintly worn, with a fine sandy grain
 canopy|a dense forest canopy seen from straight above, countless rounded leafy treetops packed tightly together, rich dark greens with deep shadows between the trees
+setts|a town street paved with small square grey granite setts in neat straight rows, cool blue-grey stone with thin dark joints, worn smooth
 rock|rough craggy brown-orange mountain rock, weathered stone with fine cracks and small ledges, matte
 KINDS
 # the dungeons' light band is their wall stone in its light grey

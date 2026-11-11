@@ -38,7 +38,8 @@
 # their mortar lines kept
 280 333333 bricks>slabs
 # but the houses' fronts in the city are dithered stone, not bricks: textured they look blotchy
-280:0-3,16,17 333333 keep
+280:0,1,3,16,17 333333 dungeonwall
+280:0,1,3,16,17 222233 dungeonwall
 # the grass's speckles round the buildings
 280 00bb00 grass
 280 66ff66 grass
@@ -252,3 +253,29 @@
 720:14,21,22 eeaa55 sandstone
 840:0-2 ffcc77 sandstone
 840:0-2 eeaa55 sandstone
+# indoor walls (sets 680, 720, 800): the light grey blocks' fill the roofs' slabs, the dark
+# bricks the slabs darker; their lines kept. The pale streaked faces stay as pixels: textured,
+# they blurred into the blocks and lost their slant
+800 888899 slabs
+800 333333 bricks>slabs
+720 888899 slabs
+720 333333 bricks>slabs
+720 222233 dungeonwall
+680:33-38,51-53 888899 slabs
+# the towns' streets of small grey setts (set 280), painted as setts, their grid with them
+280:10-12,14 444455 setts
+280:10-12,14 888899 setts
+280:10-12,14 bbbbcc setts
+280 888899 slabs
+360:14,20,21,27 444455 setts
+360:14,20,21,27 888899 setts
+360:14,20,21,27 bbbbcc setts
+360 888899 slabs
+360 333333 bricks>slabs
+360:0,1,9,16,25 333333 dungeonwall
+360:0,1,9,16,25 222233 dungeonwall
+# the setts in the houses' shadows, darker
+280:2,10-12,19 222233 settsshade>setts
+280:2 444455 settsshade>setts
+360:19-21,24,27 222233 settsshade>setts
+360:24 444455 settsshade>setts
