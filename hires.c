@@ -201,6 +201,16 @@ static struct
     {"assets/shape_6_Ogre_16x32_x64.png", 35, 1, "assets/hires/shape_6_Ogre_frames_35.png", NULL, NULL},
     {"assets/shape_6_Ogre_16x32_x64.png", 37, 1, "assets/hires/shape_6_Ogre_frames_37.png", NULL, NULL},
     {"assets/shape_6_Ogre_16x32_x64.png", 39, 1, "assets/hires/shape_6_Ogre_frames_39.png", NULL, NULL},
+    /* the brown brute fighting west */
+    {"assets/shape_6_Ogre_16x32_x64.png", 41, 1, "assets/hires/shape_6_Ogre_frames_41.png", NULL, NULL},
+    {"assets/shape_6_Ogre_16x32_x64.png", 43, 1, "assets/hires/shape_6_Ogre_frames_43.png", NULL, NULL},
+    {"assets/shape_6_Ogre_16x32_x64.png", 45, 1, "assets/hires/shape_6_Ogre_frames_45.png", NULL, NULL},
+    {"assets/shape_6_Ogre_16x32_x64.png", 47, 1, "assets/hires/shape_6_Ogre_frames_47.png", NULL, NULL},
+    /* the brown brute fighting north */
+    {"assets/shape_6_Ogre_16x32_x64.png", 49, 1, "assets/hires/shape_6_Ogre_frames_49.png", NULL, NULL},
+    {"assets/shape_6_Ogre_16x32_x64.png", 51, 1, "assets/hires/shape_6_Ogre_frames_51.png", NULL, NULL},
+    {"assets/shape_6_Ogre_16x32_x64.png", 53, 1, "assets/hires/shape_6_Ogre_frames_53.png", NULL, NULL},
+    {"assets/shape_6_Ogre_16x32_x64.png", 55, 1, "assets/hires/shape_6_Ogre_frames_55.png", NULL, NULL},
     /* the standing characters: see utility/sprites/paintfigures.sh */
     {"assets/shape_13_Wizard-Priest_16x32_x8.png", 0, 8, "assets/hires/shape_13_Wizard-Priest_frames_0-7.png", NULL,
      NULL},

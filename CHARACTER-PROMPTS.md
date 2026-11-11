@@ -1334,6 +1334,8 @@ background.
 
 **Brown brute fighting west.** Upload `art/painted/enemies/ogre-brown-walk-south.png`, then `art/seeds/enemies/ogre-brown-fight-west.png`. Save it in Downloads as `ogre-brown-fight-west.png`.
 
+**Done:** 11 November 2026, 10:57. In `art/painted/enemies/`; frames 41, 43, 45 and 47. Packed with `--scale=0.434`, the south fight's scale: the lunging figures measured larger.
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
@@ -1356,6 +1358,8 @@ background.
 ```
 
 **Brown brute fighting north.** Upload `art/painted/enemies/ogre-brown-walk-south.png`, then `art/seeds/enemies/ogre-brown-fight-north.png`. Save it in Downloads as `ogre-brown-fight-north.png`.
+
+**Done:** 11 November 2026, 11:01. In `art/painted/enemies/`; frames 49, 51, 53 and 55. Packed with `--scale=0.452`, the brown walks' scale for a painting of the same size: measured, the figures came out larger.
 
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
