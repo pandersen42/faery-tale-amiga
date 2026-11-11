@@ -76,7 +76,7 @@ PROMPT
     [ "$kind" = longgrass ] && tex=${tex%.png}-blades.png
     # a busy texture (stones, the carpet's rings) shows a wide cross-fade as a blur or doubled, so
     # its band is narrow
-    band=256; [ "$kind" = stones ] && band=48; [ "$kind" = carpet ] && band=48; [ "$kind" = stars ] && band=48; [ "$kind" = bluebrick ] && band=48
+    band=256; [ "$kind" = stones ] && band=48; [ "$kind" = carpet ] && band=48; [ "$kind" = stars ] && band=48; [ "$kind" = bluebrick ] && band=48; [ "$kind" = dungeonwall ] && band=48
     "$dir/maptiles" seamless "$out" "$tex" $band
     # Draw Things paints water with strong swirls and glints; this keeps them faint
     [ "$kind" = water ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.9
@@ -98,6 +98,7 @@ PROMPT
         [ "$kind" = sandstone ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.3 f6bb66
         [ "$kind" = redmarble ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.3 e63300
         [ "$kind" = bluebrick ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.3 1530c0
+        [ "$kind" = dungeonwall ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.3 2c2c3a
         # the roofs' slabs in the grey of the keep's painting (things.txt)
         [ "$kind" = slabs ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.3 898c88
         # the wooden roofs of set 360's timber halls in their boards' tan
@@ -138,6 +139,7 @@ carpet|a deep red woven wool carpet with a fine, even, all-over pattern of small
 stars|deep dark space seen far off, nearly black with a faint deep blue haze, and only a sparse scattering of very tiny dim blue stars, far apart and unevenly spaced
 redmarble|a polished red marble floor, rich red and orange with soft lighter clouding and the faintest fine gold veins
 bluebrick|a floor of small glossy deep blue glazed bricks laid in neat rows, deep royal blue with lighter blue sheen and dark blue joints
+dungeonwall|the flat top of a thick dungeon wall built of dark slate-grey carved stone blocks of different sizes fitted closely together, each block with a faintly bevelled edge and fine chisel marks, deep black joints between them, cold blue-grey tint
 sandstone|a smooth worn sandstone floor, warm pale tan stone with a fine sandy grain and faint soft mottling
 shingles|a log cabin roof of rough split wooden shingles in brown and orange, laid in neat overlapping rows
 slabs|a flat roof of smooth worn grey stone, faintly weathered

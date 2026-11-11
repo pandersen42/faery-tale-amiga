@@ -222,6 +222,11 @@
 840:49,51-53,62,63 3377ff bluebrick
 840:49,51-53,62,63 77bbff bluebrick
 840:49,51-53,62,63 bbddff bluebrick
+# the dungeons' walls seen from above (680:1, their nested squares): a carved stone texture of
+# their own in their slate greys
+680:1 222233 dungeonwall
+680:1 444455 dungeonwall
+680:1 000000 dungeonwall
 # blue marble with dark veins
 840:37-44 3377ff bluemarble
 840:37-44 0000dd bluemarble
