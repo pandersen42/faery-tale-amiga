@@ -238,7 +238,8 @@ I went through every allocation in the C files (`malloc`, `calloc`, `AllocMem`, 
 `SDL_Create*`, `SDL_ConvertSurfaceFormat`, `fopen`) and then measured, in a scratch build, with
 macOS's `leaks`, `heap` and `malloc_history` (how, below). Two leaks matter. Both grow while the
 game is played, and **neither shows up as a leak in `leaks`**, which is the most important thing
-to know before setting up a routine check.
+to know before setting up a routine check. **Both are now fixed** (11 November 2026: the cursor
+in `5a19049`, the shape sheets in `fa25b12`); the line numbers below are from before the fixes.
 
 **1. A cursor per frame, twice (serious).** `sdl_update_cursor` (`sdlsubs.c:259`) makes a new
 colour cursor from the pointer sprite and never frees the old one. It is called from
@@ -253,9 +254,13 @@ where the rest goes: CoreGraphics image regions grew from 481 to 951 (45 to 80 M
 space), which is the cursors' image data, held outside malloc; that run's footprint grew
 38 MB. At these rates an hour's play costs one to two gigabytes. Headless runs don't show it
 at all: the dummy video driver has no cursors, so `SDL_CreateColorCursor` fails and allocates
-nothing. The fix is in the modern layer: build the cursor only when the sprite or its four colours change (remember the last ones), and
-`SDL_FreeCursor` the old one after `SDL_SetCursor` of the new. On tvOS it goes entirely
-(APPLE-TV.md).
+nothing. On tvOS it goes entirely (APPLE-TV.md).
+
+**Fixed** (`5a19049`): `sdl_update_cursor` now builds a cursor only when there is none or its
+four colours change, and frees the one it replaces; `ChangeSprite` (`amigaos.c`) frees the
+cursor when the sprite itself changes, so the next update builds a new one. Measured the same
+way in a window: live `NSCursor` objects stayed at 4 at 90 and 150 seconds (3,656 before), the
+heap's block count was flat (54,001 then 53,988) and the footprint didn't grow.
 
 **2. A shape sheet per load (serious over a long game).** `read_shapes` (`fmain2.c:1088`)
 stores a freshly decoded PNG in `seq_list[slot].surface` without freeing the sheet already
@@ -270,9 +275,14 @@ encounter or set figure, so megabytes over an evening rather than gigabytes, but
 The fix needs care, because the old pointer is still used as a key: `hires_attach` stores it in
 `sets[i].sheet` (`hires.c:368`), and `hires_frame` and `hires_draw` compare against it. Freeing
 the sheet leaves those keys dangling, and a new surface at the same address would pick up the
-wrong painted frames. Either add `hires_detach(sheet)` and call it before the free, or, simpler,
-load each of the 18 sheet files (`cfiles`, `fmain2.c:852`) once and keep it, which also saves
-decoding the PNG again.
+wrong painted frames.
+
+**Fixed** (`fa25b12`) the simpler way: `read_shapes` decodes each of the 18 sheet files
+(`cfiles`, `fmain2.c:852`) once and keeps it, so a later load reuses it. Nothing is freed, so
+`hires.c`'s keys and a shape being drawn can't be left dangling, and the PNG isn't decoded
+again. All 18 together take under 3 MB. Measured with a hook that loads the objects sheet 50
+extra times: the 32 KB blocks holding copies of it went from 51 to 1, and the heap held 600
+fewer blocks (7,328 against 7,928).
 
 **Why `leaks` reports nothing.** In every run `leaks` found no leaks in the game's or SDL's
 code: zero headless, and in a window 288 leaks (18.4 KB) that are all AppKit's own
@@ -397,7 +407,7 @@ change itself.
 | 6 | Misaligned big-endian reads (`fmain.c:1158`, `amigaos.c:118`, `gdriver.c:806`) | original and shim | S | low | log of sample sizes and track lengths identical before and after; UBSan clean |
 | 7 | `newx`/`newy` index `xdir[dir]` for negative `dir`; the assembler's unsigned byte compare would return unchanged (`fsubs.c:1703`, `:1739`) | original | S | low | table test against a model of the assembler |
 | 8 | Logging on every call, flushed, to two places | modern | M | low | log-text comparison in E2E still works at the chosen level |
-| 9 | Leaks: two cursors a frame (`sdlsubs.c:259`), a shape sheet per load (`fmain2.c:1088`, with `hires.c`'s sheet keys) | modern; original call site | S, M | none, low | `make leaks` in a window: `NSCursor` count flat, no growth under `read_shapes` |
+| 9 | ~~Leaks: two cursors a frame (`sdlsubs.c:259`), a shape sheet per load (`fmain2.c:1088`, with `hires.c`'s sheet keys)~~ **Fixed** (`5a19049`, `fa25b12`) | modern; original call site | S, M | none, low | `make leaks` in a window: `NSCursor` count flat, no growth under `read_shapes` |
 | 10 | Unchecked `fread`/`malloc` in `OpenFont`, `read_score`, `xbr` | shim, modern | S | none | start-up with a truncated font file in a test directory |
 | 11 | Build: `build/` dirs, `-MMD`, release, `asan`, `analyze`, `test` targets; no `killall` | build | M | none | `make`, `make test` |
 | 12 | `sdl_pump` takes one event per call | modern | S | low | E2E smoke (already in APPLE-TV.md) |
@@ -424,11 +434,10 @@ is separate work.
 `read_be32(const uint8_t *)` helper using `memcpy` gives the same values, and `(uint8_t)dir <= 7`
 is what `cmp.b #7,d2; bhi` tests. Pin both with tests before changing them.
 
-**9. Leaks.** Lower in the table only because the fixes are easy and safe; the cursor leak is
-the biggest measured fault in the port (over a gigabyte an hour in a window) and should go in
-early. `read_shapes` is original code, but the leak is the port's (the 1987 code loaded into
-fixed `shape_mem`); freeing or caching the sheet changes nothing the game can see, provided
-`hires.c` lets go of the old pointer first.
+**9. Leaks. Fixed** on 11 November 2026. The cursor leak was the biggest measured fault in the
+port (over a gigabyte an hour in a window). `read_shapes` is original code, but the leak was the
+port's (the 1987 code loaded into fixed `shape_mem`); keeping each sheet changes nothing the
+game can see. `make leaks` (section 5) is still to do, to keep them from coming back.
 
 **What not to do.** Don't silence the 400-odd conversion warnings in the original code, rename
 its globals, split `main` or `do_option`, or reformat it beyond `.clang-format`. Each of those
@@ -678,10 +687,10 @@ Each step lands on its own, with Paul's go-ahead for each commit.
 4. **`c_string`** fixed, with its test.
 5. **The test driver** (`testdrive.c`, `FTA_SCRIPT`, `FTA_FAST`, state dump, watchdog) and
    scripts 1, 2 and 4, with goldens recorded from the current game.
-6. **Leaks.** `make leaks` and its baseline, recorded first with the two leaks still in (it
-   should fail on the cursor count and on `read_shapes`); then the cursor made only when it
-   changes, and the shape sheets cached or freed with `hires_detach`, each in its own commit,
-   after which it passes. The quick headless growth check goes into `make test`.
+6. **Leaks.** The two leaks are fixed (`5a19049`, `fa25b12`). Still to do: `make leaks` and
+   its baseline. Check it catches them by running it once against a build with the fixes
+   reverted (it should fail on the cursor count and on `read_shapes`), then against the
+   current code, where it should pass. The quick headless growth check goes into `make test`.
 7. **The save round-trip script** (5), expected to fail; then **the save struct** with magic,
    version and clamping, after which it passes. Unit test 14 goes in with it.
 8. **The witch's `ASSERT(0)`** removed, with script 7 if a saved state near her can be made.
@@ -826,7 +835,8 @@ What would have to be true before even option B:
 1. The E2E test driver and state-dump goldens of section 4 exist and pass in both art modes, so
    any replacement can be compared frame by frame with the C.
 2. The save struct (item 1) is in, so the save format is defined by names, not memory layout.
-3. The leaks are fixed and `make leaks` passes, so the comparison starts from a clean baseline.
+3. `make leaks` exists and passes (the two leaks are already fixed), so the comparison starts
+   from a clean baseline.
 4. A release (`-O2`) build exists and its frame time is measured, so a Swift replacement can be
    held to the same number.
 5. The painted art has settled, so `hires.c` isn't being rewritten under someone's feet.
