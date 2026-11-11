@@ -360,6 +360,10 @@ static struct
     {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 53, 1, "assets/hires/shape_8_DKnight-Spiders_frames_53.png", NULL, NULL},
     {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 60, 1, "assets/hires/shape_8_DKnight-Spiders_frames_60.png", NULL, NULL},
     {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 61, 1, "assets/hires/shape_8_DKnight-Spiders_frames_61.png", NULL, NULL},
+    /* the snake coiled (frame 55 is empty in the original) */
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 39, 1, "assets/hires/shape_8_DKnight-Spiders_frames_39.png", NULL, NULL},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 47, 1, "assets/hires/shape_8_DKnight-Spiders_frames_47.png", NULL, NULL},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 63, 1, "assets/hires/shape_8_DKnight-Spiders_frames_63.png", NULL, NULL},
     /* the standing characters: see utility/sprites/paintfigures.sh */
     {"assets/shape_13_Wizard-Priest_16x32_x8.png", 0, 8, "assets/hires/shape_13_Wizard-Priest_frames_0-7.png", NULL,
      NULL},

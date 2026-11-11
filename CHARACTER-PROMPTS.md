@@ -1965,6 +1965,8 @@ the upper left, rich colours close to the seed's. Detailed, but clear when shown
 
 **Snake coiled.** Upload `art/painted/enemies/snake.png`, then `art/seeds/enemies/snake-more.png`. Save it in Downloads as `snake-more.png`.
 
+**Done:** 11 November 2026, 18:35. In `art/painted/enemies/`; frames 39, 47 and 63, at the measured scale (0.372). Frame 55 is empty in the original, and ChatGPT left its cell empty too, so the sheet was packed in two crops (cells 0 and 1, then cell 3) at the one scale.
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
