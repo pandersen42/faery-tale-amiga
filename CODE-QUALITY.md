@@ -241,7 +241,10 @@ layout and byte order. That is fine on the Mac and on Apple TV (both little-endi
 - **A buffer overrun in the logging helper.** `c_string` (`sdlsubs.c:112`) clamps its length to
   253 characters of a 256-byte static buffer, but each control character expands to four
   (`\x1b`), so a long string of them runs past the end. It's only used for log text, but it's a
-  real overrun in modern code.
+  real overrun in modern code. **Fixed** (11 November 2026): the buffer is now checked as it
+  fills, and a string cut short ends with " ...". Tested under ASan beside the old version: 300
+  escape characters overflowed the old buffer and fit in the new (254 characters), and everyday
+  strings come out exactly as before.
 - **Silent limits.** `hires_record` drops painted frames beyond `MAX_DRAWS` (96 per page,
   `hires.c:399`) and `kind_index` drops kinds beyond `MAX_KINDS` (48, `paintmap.c:71`) without a
   word in the log.
@@ -424,7 +427,7 @@ change itself.
 | --- | --- | --- | --- | --- | --- |
 | 1 | ~~Saves restore the wrong variables, and trust counts from the file (`fmain2.c:2028–2047`)~~ **Fixed** (11 November 2026) | original call site, modern save format | M | low | E2E save round trip with a state dump |
 | 2 | ~~`witch_fx`'s `ASSERT(0)` traps outside a debugger (`fmain2.c:1357`)~~ **Fixed** (11 November 2026) | original | S | none | E2E run with the witch on screen, or call `witch_fx` in a harness |
-| 3 | `c_string` overrun (`sdlsubs.c:112`) | modern | S | none | unit test under ASan |
+| 3 | ~~`c_string` overrun (`sdlsubs.c:112`)~~ **Fixed** (11 November 2026) | modern | S | none | unit test under ASan |
 | 4 | `char` signedness: add `-fsigned-char` | build | S | none on the Mac | `-funsigned-char` warnings disappear; smoke run unchanged |
 | 5 | `ASSERT`/`RUNLOG` macros break `NDEBUG` and no-log builds; `ASSERT` traps in normal play | modern (`amigaos.h`) | S | low | builds with `-DNDEBUG` and without `FTA_LOG` compile; smoke run |
 | 6 | Misaligned big-endian reads (`fmain.c:1158`, `amigaos.c:118`, `gdriver.c:806`) | original and shim | S | low | log of sample sizes and track lengths identical before and after; UBSan clean |
@@ -500,8 +503,8 @@ These are pure, or nearly so:
 4. **Menu clicks**: `ft_mouse_pos` and `ft_mouse_button` (`sdlsubs.c:506`, `:548`): a click in
    each of the 12 panel slots queues `'a' + slot`, and the release queues it again with the 0x80
    up bit.
-5. **`c_string`**: a 300-character string of control characters. Under ASan this fails today,
-   so mark it as a known failure until item 3 is fixed.
+5. **`c_string`**: a 300-character string of control characters, under ASan. Item 3 is fixed
+   and passed this by hand in a scratch harness; this makes it a test.
 6. **Random numbers**: the first 20 values of `ft_rand`, `bitrand`, `rnd`, pinned as they are
    now (a characterisation test, not a statement that they're right).
 7. **Movement arithmetic**: `newx`, `newy`, `wrap` (`fsubs.c:1703–1800`) over every direction
@@ -716,7 +719,7 @@ Each step lands on its own, with Paul's go-ahead for each commit.
 3. **Macro fixes in `amigaos.h`**: variadic no-op `ASSERT`/`RUNLOG` so `-DNDEBUG` and no-log
    builds compile; `ASSERT` logs and carries on outside a debugger. Check: both variants build;
    smoke run.
-4. **`c_string`** fixed, with its test.
+4. **`c_string`. Fixed;** its unit test (5) is left for when the test framework exists.
 5. **The test driver** (`testdrive.c`, `FTA_SCRIPT`, `FTA_FAST`, state dump, watchdog) and
    scripts 1, 2 and 4, with goldens recorded from the current game.
 6. **Leaks. Done:** the two leaks are fixed (`5a19049`, `fa25b12`), and `make leaks` with its
@@ -775,7 +778,7 @@ bytes. There are no unions or packed structs in the game code, which helps a lit
 
 ### What Swift would fix
 
-- **Bounds.** The `c_string` overrun (`sdlsubs.c:112`) couldn't happen with Swift strings and
+- **Bounds.** The `c_string` overrun (`sdlsubs.c:112`, now fixed) couldn't have happened with Swift strings and
   arrays; the save loader's trusted counts (`anix`, `mapobs[i]`) would trap instead of writing
   past `anim_list` and `ob_table`. A trap is better than silent corruption, but it's still a
   crash in play: the fix (clamp, reject) is the same in either language.

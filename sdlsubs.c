@@ -109,50 +109,47 @@ void print_surface_info(char * msg, SDL_Surface * s)
     }
 }
 
+// For the log: up to maxlen characters of s, quoted, with control and non-ASCII characters
+// escaped. An escape takes up to four characters (\x1b), so the buffer is checked as it fills,
+// not just maxlen: a string cut short, by maxlen or by room, ends with " ...".
 const char * c_string(const char * s, int maxlen)
 {
-    static char str[256];
-    char *      p = str;
-    if (maxlen >= (int)sizeof(str))
-    {
-        maxlen = (int)sizeof(str) - 3;
-    }
+    static char  str[256];
+    char *       p    = str;
+    const char * tail = " ...";
+    // room kept at the end for the closing quote, the tail and the terminating 0
+    char * const limit = str + sizeof(str) - 1 - strlen(tail) - 1;
 
     *p++ = '\"';
     int l;
-    for (l = 0; l < maxlen; l++)
+    for (l = 0; l < maxlen && *s; l++, s++)
     {
         uint8_t c = *s;
-        if (c == 0)
-        {
-            break;
-        }
-        else if (c == '\"')
-        {
-            p += sprintf(p, "\\\"");
-        }
+        char    esc[8];
+        int     n;
+        if (c == '\"')
+            n = snprintf(esc, sizeof(esc), "\\\"");
         else if (c == '\r')
-        {
-            p += sprintf(p, "\\r");
-        }
+            n = snprintf(esc, sizeof(esc), "\\r");
         else if (c == '\b')
-        {
-            p += sprintf(p, "\\b");
-        }
+            n = snprintf(esc, sizeof(esc), "\\b");
         else if (c < ' ' || c > '~')
-        {
-            p += sprintf(p, "\\x%02x", c);
-        }
+            n = snprintf(esc, sizeof(esc), "\\x%02x", c);
         else
         {
-            *p++ = c;
+            esc[0] = c;
+            n      = 1;
         }
-        s++;
+        if (p + n > limit)
+            break;
+        memcpy(p, esc, n);
+        p += n;
     }
     *p++ = '\"';
     if (*s)
     {
-        p += sprintf(p, " ...");
+        strcpy(p, tail);
+        p += strlen(tail);
     }
     *p = '\0';
 
