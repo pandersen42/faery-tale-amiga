@@ -1508,6 +1508,8 @@ background.
 
 **Skeleton walking south (first).** Upload `art/painted/brothers/julian-south.png`, then `art/seeds/enemies/skeleton-walk-south.png`. Save it in Downloads as `skeleton-walk-south.png`.
 
+**Done:** 11 November 2026, 12:30. In `art/painted/enemies/`; frames 1, 3, 5 and 7, at the measured scale (0.482). Packed with `--pale`, added to packframes for this: without it the skull's highlight and the pelvis were cut out as paper and the ankle bones turned to shadow. Pack the other skeleton sheets with `--pale` too.
+
 ```text
 The first image is a finished sheet of a different character: use it only for the painting
 style. The second image is a seed sheet of the character to paint, a skeleton warrior of pale
@@ -1531,6 +1533,8 @@ to the seed's. Detailed, but clear when shown small.
 
 **Skeleton walking west.** Upload `art/painted/enemies/skeleton-walk-south.png`, then `art/seeds/enemies/skeleton-walk-west.png`. Save it in Downloads as `skeleton-walk-west.png`.
 
+**Done:** 11 November 2026, 12:57. In `art/painted/enemies/`; frames 9, 11, 13 and 15, at the measured scale (0.486), with `--pale`.
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
@@ -1551,6 +1555,8 @@ background.
 ```
 
 **Skeleton walking north.** Upload `art/painted/enemies/skeleton-walk-south.png`, then `art/seeds/enemies/skeleton-walk-north.png`. Save it in Downloads as `skeleton-walk-north.png`.
+
+**Done:** 11 November 2026, 13:00. In `art/painted/enemies/`; frames 17, 19, 21 and 23, with `--pale`, at the measured scale (0.461): ChatGPT drew these a little taller, so the south sheet's 0.482 would have cut off the skulls.
 
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new

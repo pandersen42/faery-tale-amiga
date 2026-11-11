@@ -16,10 +16,13 @@
 //   gcc -O2 $(sdl2-config --cflags) utility/sprites/packframes.c $(sdl2-config --libs) -lSDL2_image -lm -o /tmp/packframes
 //   /tmp/packframes <painted.png> <original sheet.png> <frame w> <frame h> <first> <count> \
 //                   <columns> <seed zoom> <seed gutter> <out zoom> <strip.png> <preview.png> [--glow]
-//                   [--scale=S]
+//                   [--scale=S] [--pale]
 // --scale=S uses that scale instead of measuring one: for a sheet of crouching or
 // lunging poses, give the scale printed for the same figure's walk, so it keeps
 // its size.
+// --pale is for a pale figure (bare bone, white cloth): its larger highlights are
+// near-white too, so an enclosed patch counts as paper only when it is as white
+// as the ground, and only a grey with no warmth at all under the feet is shadow.
 // For Julian walking south, painted from a seed made with zoom 8 and gutter 96:
 //   /tmp/packframes julian-south-painted.png assets/shape_0_Julian_16x32_x67.png 16 32 0 8 4 8 96 8 \
 //                   assets/hires/julian_south.png preview.png
@@ -81,11 +84,13 @@ int main(int argc, char ** argv)
 {
     /* --glow: the items are white inside (a magic bolt's core), so keep enclosed
        near-white and pale grey as paint, not paper or shadow */
-    int   glow = 0, bad = argc < 13;
+    int   glow = 0, pale = 0, bad = argc < 13;
     float fixed = 0;
     for (int i = 13; i < argc; i++)
         if (!strcmp(argv[i], "--glow"))
             glow = 1;
+        else if (!strcmp(argv[i], "--pale"))
+            pale = 1;
         else if (!strncmp(argv[i], "--scale=", 8) && (fixed = strtof(argv[i] + 8, NULL)) > 0)
             ;
         else
@@ -94,7 +99,7 @@ int main(int argc, char ** argv)
     {
         fprintf(stderr,
                 "usage: %s painted.png original.png frame_w frame_h first count columns seed_zoom "
-                "seed_gutter out_zoom strip.png preview.png [--glow] [--scale=S]\n",
+                "seed_gutter out_zoom strip.png preview.png [--glow] [--scale=S] [--pale]\n",
                 argv[0]);
         return 1;
     }
@@ -207,7 +212,7 @@ int main(int argc, char ** argv)
                 for (int j = 0; j < np; j++)
                     mean += dark[patch[j]];
                 mean /= np;
-                if (np > 150 || (np > 20 && mean < 0.04))
+                if ((np > 150 && !pale) || (np > 20 && mean < 0.04))
                     for (int j = 0; j < np; j++)
                         ground[patch[j]] = 1;
             }
@@ -233,7 +238,7 @@ int main(int argc, char ** argv)
                 px4   q   = c[i];
                 float mx  = fmaxf(q.r, fmaxf(q.g, q.b)), mn = fminf(q.r, fminf(q.g, q.b));
                 float lum = 0.3f * q.r + 0.59f * q.g + 0.11f * q.b;
-                if (mx - mn < 0.10f && lum > 0.25f)
+                if (mx - mn < (pale ? 0.05f : 0.10f) && lum > 0.25f)
                     shadow[i] = 1;
             }
 
