@@ -96,7 +96,7 @@ the style reference, which keeps the three brothers looking like one set.
 | --- | --- | --- |
 | Julian | Done: all four directions, in `art/painted/brothers/` and in the game | Done: all four directions, in `art/painted/brothers/` and in the game |
 | Phillip | Done: all four directions, in `art/painted/brothers/` and in the game | Done: all four directions, in `art/painted/brothers/` and in the game |
-| Kevin | South done, in the game; west, north and east to do | To do |
+| Kevin | Done: all four directions, in `art/painted/brothers/` and in the game | Done: all four directions, in `art/painted/brothers/` and in the game |
 
 ### Julian fighting
 
@@ -430,6 +430,8 @@ small soft shadow under them, on a plain white background.
 
 **Kevin walking west** (sheet frames 8–15). Upload `art/painted/brothers/kevin-south.png`, then `art/seeds/brothers/kevin-west.png`. Save it in Downloads as `kevin-west.png`.
 
+**Done:** 10 November 2026, 20:59
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
@@ -450,6 +452,8 @@ plain white background.
 
 **Kevin walking north** (sheet frames 16–23). Upload `art/painted/brothers/kevin-south.png`, then `art/seeds/brothers/kevin-north.png`. Save it in Downloads as `kevin-north.png`.
 
+**Done:** 10 November 2026, 21:29
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
@@ -469,6 +473,8 @@ the same height in every cell, with a small soft shadow under them, on a plain w
 ```
 
 **Kevin walking east** (sheet frames 24–31). Upload `art/painted/brothers/kevin-south.png`, then `art/seeds/brothers/kevin-east.png`. Save it in Downloads as `kevin-east.png`.
+
+**Done:** 10 November 2026, 21:59
 
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
@@ -491,6 +497,8 @@ plain white background.
 ### Kevin fighting
 
 **Kevin fighting south** (sheet frames 32–38). Upload `art/painted/brothers/kevin-south.png`, then `art/seeds/brothers/kevin-fight-south.png`. Save it in Downloads as `kevin-fight-south.png`.
+
+**Done:** 10 November 2026, 22:29
 
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
@@ -516,6 +524,9 @@ height in every cell, with a small soft shadow under them, on a plain white back
 
 **Kevin fighting west** (sheet frames 40–46). Upload `art/painted/brothers/kevin-west.png`, then `art/seeds/brothers/kevin-fight-west.png`. Save it in Downloads as `kevin-fight-west.png`.
 
+**Done:** 10 November 2026, 23:00
+
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
@@ -539,6 +550,9 @@ height in every cell, with a small soft shadow under them, on a plain white back
 ```
 
 **Kevin fighting north** (sheet frames 48–54). Upload `art/painted/brothers/kevin-north.png`, then `art/seeds/brothers/kevin-fight-north.png`. Save it in Downloads as `kevin-fight-north.png`.
+
+**Done:** 10 November 2026, 23:29
+
 
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
@@ -564,6 +578,9 @@ height in every cell, with a small soft shadow under them, on a plain white back
 ```
 
 **Kevin fighting east** (sheet frames 56–62). Upload `art/painted/brothers/kevin-east.png`, then `art/seeds/brothers/kevin-fight-east.png`. Save it in Downloads as `kevin-fight-east.png`.
+
+**Done:** 10 November 2026, 23:59
+
 
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
@@ -605,6 +622,9 @@ shorter. That is deliberate and has to stay.
 
 **Dirk** (objects frames 64–79, 16 cells). Upload `art/seeds/weapons/dirk.png`. Save it in Downloads as `dirk.png`.
 
+**Done:** 11 November 2026, 00:29
+
+
 ```text
 A sheet of 16 painted game items on a plain white background, arranged exactly as in the
 reference image: four across and four down, each item whole and separate in its own cell, with
@@ -622,6 +642,9 @@ reference's. Detailed, but clear when shown small.
 ```
 
 **Mace** (objects frames 32–47, 16 cells). Upload `art/seeds/weapons/mace.png`. Save it in Downloads as `mace.png`.
+
+**Done:** 11 November 2026, 00:59
+
 
 ```text
 A sheet of 16 painted game items on a plain white background, arranged exactly as in the
@@ -641,6 +664,9 @@ reference's. Detailed, but clear when shown small.
 
 **Sword** (objects frames 48–63, 16 cells). Upload `art/seeds/weapons/sword.png`. Save it in Downloads as `sword.png`.
 
+**Done:** 11 November 2026, 01:29
+
+
 ```text
 A sheet of 16 painted game items on a plain white background, arranged exactly as in the
 reference image: four across and four down, each item whole and separate in its own cell, with
@@ -658,6 +684,9 @@ reference's. Detailed, but clear when shown small.
 ```
 
 **Bow** (objects frames 80–87, 8 cells). Upload `art/seeds/weapons/bow.png`. Save it in Downloads as `bow.png`.
+
+**Skipped:** 11 November 2026, 01:59. ChatGPT refused the prompt twice, in two new chats, saying it "may violate our guardrails around harassment, discrimination, bullying, or similar prohibited content". No sheet was made. The loop moves past it; it needs rewording or Draw Things.
+
 
 ```text
 A sheet of 8 painted game items on a plain white background, arranged exactly as in the
@@ -678,6 +707,9 @@ reference's. Detailed, but clear when shown small.
 
 **Wand** (objects frames 103–110, 8 cells). Upload `art/seeds/weapons/wand.png`. Save it in Downloads as `wand.png`.
 
+**Done:** 11 November 2026, 02:29
+
+
 ```text
 A sheet of 8 painted game items on a plain white background, arranged exactly as in the
 reference image: four across and two down, each item whole and separate in its own cell, with
@@ -695,6 +727,9 @@ reference's. Detailed, but clear when shown small.
 ```
 
 **Arrows** (objects frames 0–7, 8 cells). Upload `art/seeds/weapons/arrows.png`. Save it in Downloads as `arrows.png`.
+
+**Skipped:** 11 November 2026, 02:59. ChatGPT's sheet had the top row right, but the bottom row copied the top row's directions, so all four arrows there point the wrong way (the seed's bottom row has the heads at the opposite end). The follow-up for figures drifting from the seed was sent once; it mentions arms and legs, so ChatGPT replied in words and painted nothing. The rejected sheet is in Downloads as `arrows.png`, not used. The loop moves past it; it needs a follow-up written for items, such as "the bottom row points the other way: put each arrowhead at the red end of the seed".
+
 
 ```text
 A sheet of 8 painted game items on a plain white background, arranged exactly as in the
@@ -714,6 +749,9 @@ reference's. Detailed, but clear when shown small.
 ```
 
 **Magic bolts** (objects frames 89–96, 8 cells). Upload `art/seeds/weapons/bolts.png`. Save it in Downloads as `bolts.png`.
+
+**Done:** 11 November 2026, 03:29. Packed with `--glow`, so packframes keeps the bolts' white cores instead of cutting them out as paper.
+
 
 ```text
 A sheet of 8 painted game items on a plain white background, arranged exactly as in the
@@ -735,6 +773,9 @@ reference's. Detailed, but clear when shown small.
 **Bow carried while walking** (objects frame 30). While a brother walks with the bow, the game
 shows it slung, from frames 30, 81 and 83; 81 and 83 are in the bow sheet above. Upload
 `art/seeds/weapons/bow-walking.png`. Save it in Downloads as `bow-walking.png`.
+
+**Done:** 11 November 2026, 04:01
+
 
 ```text
 A single painted game item on a plain white background, in the middle of the image, the same
@@ -775,6 +816,9 @@ these after that brother's walking sheets.
 
 **Julian falling.** Upload `art/painted/brothers/julian-south.png`, then `art/seeds/brothers/julian-falling.png`. Save it in Downloads as `julian-falling.png`.
 
+**Done:** 11 November 2026, 04:29. Its frames are not consecutive, so frames 39, 47, 55 and 63–66 were copied from the sheet into one strip, packed together, and the result split into four hires.c strips: 39, 47, 55 and 63–66.
+
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
@@ -801,6 +845,9 @@ background.
 
 **Phillip falling.** Upload `art/painted/brothers/phillip-south.png`, then `art/seeds/brothers/phillip-falling.png`. Save it in Downloads as `phillip-falling.png`.
 
+**Done:** 11 November 2026, 04:59. Packed and split the same way as Julian's: strips 39, 47, 55 and 63–66.
+
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
@@ -826,6 +873,9 @@ background.
 ```
 
 **Kevin falling.** Upload `art/painted/brothers/kevin-south.png`, then `art/seeds/brothers/kevin-falling.png`. Save it in Downloads as `kevin-falling.png`.
+
+**Done:** 11 November 2026, 05:29, except frame 66 (cell 7, asleep). ChatGPT painted him lying sideways across the cell, not seen from above lengthwise as in the seed, and still did after the follow-up for figures drifting from the seed. So only frames 39, 47, 55 and 63–65 are in the game (strips 39, 47, 55 and 63–65); frame 66 keeps the original pixels. The second attempt is in Downloads as `kevin-falling-2.png`, not used.
+
 
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new

@@ -15,7 +15,7 @@
 // Not part of the game build. From the repo root:
 //   gcc -O2 $(sdl2-config --cflags) utility/sprites/packframes.c $(sdl2-config --libs) -lSDL2_image -lm -o /tmp/packframes
 //   /tmp/packframes <painted.png> <original sheet.png> <frame w> <frame h> <first> <count> \
-//                   <columns> <seed zoom> <seed gutter> <out zoom> <strip.png> <preview.png>
+//                   <columns> <seed zoom> <seed gutter> <out zoom> <strip.png> <preview.png> [--glow]
 // For Julian walking south, painted from a seed made with zoom 8 and gutter 96:
 //   /tmp/packframes julian-south-painted.png assets/shape_0_Julian_16x32_x67.png 16 32 0 8 4 8 96 8 \
 //                   assets/hires/julian_south.png preview.png
@@ -75,11 +75,14 @@ static extent measure(const uint8_t * solid, int w, int h)
 
 int main(int argc, char ** argv)
 {
-    if (argc != 13)
+    /* --glow: the items are white inside (a magic bolt's core), so keep enclosed
+       near-white and pale grey as paint, not paper or shadow */
+    int glow = argc == 14 && !strcmp(argv[13], "--glow");
+    if (argc != 13 && !glow)
     {
         fprintf(stderr,
                 "usage: %s painted.png original.png frame_w frame_h first count columns seed_zoom "
-                "seed_gutter out_zoom strip.png preview.png\n",
+                "seed_gutter out_zoom strip.png preview.png [--glow]\n",
                 argv[0]);
         return 1;
     }
@@ -162,6 +165,7 @@ int main(int argc, char ** argv)
         }
         /* and enclosed paper: a near-white patch too large to be a highlight,
            such as the gap between the legs */
+        if (!glow)
         {
             uint8_t * seen  = malloc((size_t)cw * ch);
             int *     patch = malloc(sizeof(int) * cw * ch);
@@ -208,7 +212,7 @@ int main(int argc, char ** argv)
         extent    all    = measure(solid, cw, ch);
         uint8_t * shadow = calloc((size_t)cw * ch, 1);
         int       foot   = all.bottom - (all.bottom - all.top) / 8;
-        for (int y = foot; y <= all.bottom && y >= 0; y++)
+        for (int y = foot; y <= all.bottom && y >= 0 && !glow; y++)
             for (int x = 0; x < cw; x++)
             {
                 int i = y * cw + x;
