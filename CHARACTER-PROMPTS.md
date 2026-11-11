@@ -1728,6 +1728,8 @@ to the seed's. Detailed, but clear when shown small.
 
 **Spider crawling west.** Upload `art/painted/enemies/spider-walk-south.png`, then `art/seeds/enemies/spider-walk-west.png`. Save it in Downloads as `spider-walk-west.png`.
 
+**Done:** 11 November 2026, 14:50. In `art/painted/enemies/`; frames 8, 10, 12 and 14. Packed with `--scale=0.45`, near the south sheet's 0.472: ChatGPT drew the profile low and long, so the measured 0.361 made it much smaller than the original.
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
@@ -1748,6 +1750,8 @@ background.
 ```
 
 **Spider crawling north.** Upload `art/painted/enemies/spider-walk-south.png`, then `art/seeds/enemies/spider-walk-north.png`. Save it in Downloads as `spider-walk-north.png`.
+
+**Done:** 11 November 2026, 15:05. In `art/painted/enemies/`; frames 16, 18, 20 and 22. Packed with `--scale=0.472`, the south sheet's scale: at the measured 0.504 the legs touched the sides of the frame.
 
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
