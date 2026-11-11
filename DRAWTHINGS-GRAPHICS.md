@@ -29,6 +29,12 @@ under way and its other parts still to plan.
 
 - **The parchment scrap** (objects frame 20, top half). Draw Things kept copying its pixel
   pattern; it's on ChatGPT now.
+- **The magic bolt's burst** (objects frame 88), moved here from `CHARACTER-PROMPTS.md`: one
+  still picture. Its seed is `art/seeds/objects/single/burst.png` (made with `itemseed.c`, zoom 5
+  on 128, enlarged to 512, as `paintitems.sh` makes the objects' seeds). It's painted with
+  `drawthings.py` and packed with `packframes.c --glow` (seed zoom 5, gutter 24), not
+  `packitems.sh`: that adds a ground shadow and cuts out white, and the burst flies and is white
+  in the middle.
 - Not for Draw Things: the brothers, the weapons, the other enemies, the turtle, the swan (flying) and
   the giant bird all animate.
 

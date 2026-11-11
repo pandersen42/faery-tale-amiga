@@ -793,8 +793,8 @@ reference's. Detailed, but clear when shown small.
   with the original's outline instead.
 - **The walking bow is different.** While a brother walks with the bow, the game shows it slung,
   using objects frames 30, 81 and 83, not the shooting frames; frame 30 has its own prompt above.
-- **The magic bolt's burst** (frame 88) has its own seed, `weapons/bolt-burst.png`; its prompt
-  is under "The magic bolt's burst" further down.
+- **The magic bolt's burst** (frame 88) is a single still picture, so it moved to Draw Things:
+  see `DRAWTHINGS-GRAPHICS.md`.
 
 ## Everything else
 
@@ -899,20 +899,6 @@ what he looks like. His hands are empty: no weapon of any kind.
 
 Each figure has a small soft shadow under it, as in the second image, on a plain white
 background.
-```
-
-### The magic bolt's burst
-
-Seed in `art/seeds/weapons/`, from objects frame 88.
-
-**Bolt burst.** Upload `art/seeds/weapons/bolt-burst.png`. Save it in Downloads as `bolt-burst.png`.
-
-```text
-A single painted game effect on a plain white background, in the middle of the image, the same
-size and place as in the reference image, with no text, no labels, no frames and no shadow: a
-burst of blue magical fire, a ragged ball of blue flame with a bright white centre and sparks
-flying out, the same shape and colours as the reference. Crisp clean outlines, soft cel shading,
-lit from the upper left, rich colours close to the seed's. Detailed, but clear when shown small.
 ```
 
 ### Objects
