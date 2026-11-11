@@ -803,8 +803,7 @@ static int paula_output(int v)
 
 static void SDLCALL music_mix(void * userdata, Uint8 * stream, int len)
 {
-    int16_t * out    = (int16_t *)stream;
-    int       frames = len / (int)(2 * sizeof(int16_t));
+    int frames = len / (int)(2 * sizeof(int16_t));
 
     (void)userdata;
 
@@ -827,8 +826,9 @@ static void SDLCALL music_mix(void * userdata, Uint8 * stream, int len)
         lp_right += lp * ((b * 0.75f + a * 0.25f) - lp_right);
 
         float l = lp_left * 2.0f, r = lp_right * 2.0f;
-        out[i * 2]     = (int16_t)(l > 32767.f ? 32767.f : l < -32768.f ? -32768.f : l);
-        out[i * 2 + 1] = (int16_t)(r > 32767.f ? 32767.f : r < -32768.f ? -32768.f : r);
+        int16_t out[2] = {(int16_t)(l > 32767.f ? 32767.f : l < -32768.f ? -32768.f : l),
+                          (int16_t)(r > 32767.f ? 32767.f : r < -32768.f ? -32768.f : r)};
+        memcpy(stream + i * sizeof(out), out, sizeof(out));        // no alignment assumed of SDL's buffer
     }
 }
 

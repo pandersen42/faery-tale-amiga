@@ -52,6 +52,13 @@ uint32_t swap_endian(uint32_t v)
            ((v << 24) & 0xff000000);        // byte 0 to byte 3
 }
 
+// a big-endian 32-bit number (the Amiga's order) from bytes at any address: no alignment
+// needed, and the same answer whatever the host's byte order, before or after sdl_init
+uint32_t read_be32(const uint8_t * p)
+{
+    return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | p[3];
+}
+
 uint16_t swap_endian16(uint16_t v)
 {
     if (big_endian)

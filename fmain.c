@@ -1155,7 +1155,7 @@ void read_sample(void)
     smem = sample_mem;
     for (i = 0; i < 6; i++)
     {
-        ifflen = swap_endian(*(uint32_t *)smem);
+        ifflen = read_be32(smem);        // Xark-era port: was *(uint32_t *)smem, misaligned after an odd-length sample
         smem += 4;
         sample[i]      = smem;
         sample_size[i] = ifflen;

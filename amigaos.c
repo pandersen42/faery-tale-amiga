@@ -143,7 +143,7 @@ void ChangeSprite(struct ViewPort * vp, uint16_t width, uint16_t height, UBYTE *
     sdl_cursor_image = SDL_CreateRGBSurfaceWithFormat(0, width, height, 8, SDL_PIXELFORMAT_INDEX8);
     if (!SDL_LockSurface(sdl_cursor_image))
     {
-        uint16_t * sb = (uint16_t *)newData;
+        const UBYTE * sb = newData;        // pairs of native uint16_t (sprite_data), read with memcpy
         UBYTE *    pb = sdl_cursor_image->pixels;
         //            DPRINT("cursor sprite:\n");
         for (int y = 0; y < 16; y++)
@@ -152,11 +152,14 @@ void ChangeSprite(struct ViewPort * vp, uint16_t width, uint16_t height, UBYTE *
             uint32_t m  = 0x8000;
             for (int x = 0; x < 16; x++)
             {
-                pl[x] = ((sb[0] & m) ? 1 : 0) + ((sb[1] & m) ? 2 : 0);
+                uint16_t w0, w1;
+                memcpy(&w0, sb, sizeof(w0));
+                memcpy(&w1, sb + 2, sizeof(w1));
+                pl[x] = ((w0 & m) ? 1 : 0) + ((w1 & m) ? 2 : 0);
                 //                    DPRINTF("%c", '0' + pl[x]);
                 m >>= 1;
             }
-            sb += 2;
+            sb += 4;
             //                DPRINT("\n");
         }
         SDL_UnlockSurface(sdl_cursor_image);

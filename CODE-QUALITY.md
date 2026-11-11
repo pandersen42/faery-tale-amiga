@@ -146,6 +146,17 @@ fmain.c:1158:30: runtime error: load of misaligned address … for type 'uint32_
 Apple silicon and Intel, but it's undefined behaviour and would trap on some CPUs. The other
 `-Wcast-align` sites (`amigaos.c:118`, `gdriver.c:806` and a few more) are the same pattern.
 
+**Fixed** (11 November 2026). `read_sample` now reads each length with `read_be32`
+(`sdlsubs.c`), which builds the number from its four bytes, so it works at any address and on
+any host, before or after `sdl_init` sets `big_endian`. `ChangeSprite` (`amigaos.c`) reads the
+pointer's words with `memcpy` (they're native `uint16_t` from `sprite_data`, aligned in practice,
+but the function took a byte pointer), and `music_mix` (`gdriver.c`) writes its samples with
+`memcpy`. Checked with UBSan builds run headless for a minute: before, UBSan stopped the game at
+`fmain.c:1158` on the fourth sample (exit 134); after, no reports, and the six sample lengths
+(1012, 684, 786, 1604, 952, 550) match the old build's exactly. The `-Wcast-align` warnings left
+are row pointers into SDL's own 32-bit surfaces (`hires.c:465`, `:1373`, `:1374`, `:1489`,
+`:1490`; `paintmap.c:123`), which SDL aligns and which read no Amiga data, so they stay.
+
 ### Portability
 
 - **`char` signedness: a real hazard.** The original relies on `char` being signed: actor
@@ -443,7 +454,7 @@ change itself.
 | 3 | ~~`c_string` overrun (`sdlsubs.c:112`)~~ **Fixed** (11 November 2026) | modern | S | none | unit test under ASan |
 | 4 | ~~`char` signedness: add `-fsigned-char`~~ **Done** (11 November 2026) | build | S | none on the Mac | `-funsigned-char` warnings disappear; smoke run unchanged |
 | 5 | ~~`ASSERT`/`RUNLOG` macros break `NDEBUG` and no-log builds; `ASSERT` traps in normal play~~ **Fixed** (11 November 2026) | modern (`amigaos.h`) | S | low | builds with `-DNDEBUG` and without `FTA_LOG` compile; smoke run |
-| 6 | Misaligned big-endian reads (`fmain.c:1158`, `amigaos.c:118`, `gdriver.c:806`) | original and shim | S | low | log of sample sizes and track lengths identical before and after; UBSan clean |
+| 6 | ~~Misaligned big-endian reads (`fmain.c:1158`, `amigaos.c:118`, `gdriver.c:806`)~~ **Fixed** (11 November 2026) | original and shim | S | low | log of sample sizes and track lengths identical before and after; UBSan clean |
 | 7 | `newx`/`newy` index `xdir[dir]` for negative `dir`; the assembler's unsigned byte compare would return unchanged (`fsubs.c:1703`, `:1739`) | original | S | low | table test against a model of the assembler |
 | 8 | Logging on every call, flushed, to two places | modern | M | low | log-text comparison in E2E still works at the chosen level |
 | 9 | ~~Leaks: two cursors a frame (`sdlsubs.c:259`), a shape sheet per load (`fmain2.c:1088`, with `hires.c`'s sheet keys)~~ **Fixed** (`5a19049`, `fa25b12`) | modern; original call site | S, M | none, low | `make leaks` in a window: `NSCursor` count flat, no growth under `read_shapes` |
@@ -470,8 +481,9 @@ within 100 pixels of her (`fmain.c:3327`), but it draws nothing, so the beam tha
 invisible. Drawing it is separate work (now in DRAWTHINGS-GRAPHICS.md for the painting).
 
 **6 and 7.** Both are in the original code but don't change defined behaviour: a
-`read_be32(const uint8_t *)` helper using `memcpy` gives the same values, and `(uint8_t)dir <= 7`
-is what `cmp.b #7,d2; bhi` tests. Pin both with tests before changing them.
+`read_be32(const uint8_t *)` helper gives the same values (item 6, now fixed: the sample lengths
+were compared before and after), and `(uint8_t)dir <= 7` is what `cmp.b #7,d2; bhi` tests. Pin
+item 7 with a test before changing it.
 
 **9. Leaks. Fixed** on 11 November 2026. The cursor leak was the biggest measured fault in the
 port (over a gigabyte an hour in a window). `read_shapes` is original code, but the leak was the
@@ -746,7 +758,8 @@ Each step lands on its own, with Paul's go-ahead for each commit.
 9. **Characterisation tests for the original code**: text wrapping (10), map and collision
    lookups (11), number printing (8).
 10. **Safety fixes in the original code**, one per commit, each with its test already green:
-    the aligned big-endian reads, `newx`/`newy`'s direction check, the unchecked `fread`s.
+    `newx`/`newy`'s direction check, the unchecked `fread`s. (The aligned big-endian reads are
+    done.)
 11. **Logging levels**: hot-path logs off by default, flushing only on error, the log optional
     at start (as APPLE-TV.md wants). E2E comparisons switch to state dumps where they relied
     on log text.
