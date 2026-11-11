@@ -211,6 +211,17 @@
 840:30 ffaa00 redmarble
 840:30 ffff66 redmarble
 840:30 00bb00 redmarble
+# the sandstone rooms' pools (840:11-12): the painted water, their stone rims kept
+840:11,12 77bbff water
+840:11,12 3377ff water
+840:11,12 0000dd water
+# the crystal palace's floor of small blue bricks: a texture of its own in their blues, the light
+# wall tops round it kept
+840:49,51-53,62,63 000099 bluebrick
+840:49,51-53,62,63 0000dd bluebrick
+840:49,51-53,62,63 3377ff bluebrick
+840:49,51-53,62,63 77bbff bluebrick
+840:49,51-53,62,63 bbddff bluebrick
 # blue marble with dark veins
 840:37-44 3377ff bluemarble
 840:37-44 0000dd bluemarble
