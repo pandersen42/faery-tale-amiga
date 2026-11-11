@@ -7,6 +7,29 @@
 #include "ftale.h"
 #include "hires.h"
 
+#if defined(__APPLE__)
+#include <sys/sysctl.h>
+#include <unistd.h>
+#endif
+
+// true when a debugger is attached: the kernel marks a traced process with P_TRACED (Apple's
+// own way to ask, from its technical Q&A). Elsewhere it says no, so ASSERT and CHECK never
+// break outside a debugger.
+int fta_debugger_attached(void)
+{
+#if defined(__APPLE__)
+    struct kinfo_proc info;
+    size_t            size   = sizeof(info);
+    int               mib[4] = {CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid()};
+    info.kp_proc.p_flag      = 0;
+    if (sysctl(mib, 4, &info, &size, NULL, 0) != 0)
+        return 0;
+    return (info.kp_proc.p_flag & P_TRACED) != 0;
+#else
+    return 0;
+#endif
+}
+
 // AllocMem -- allocate memory given certain requirements
 APTR AllocMem(uint32_t bytesize, uint32_t attributes)
 {

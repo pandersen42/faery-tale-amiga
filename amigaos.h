@@ -6,16 +6,22 @@
 #include <assert.h>
 #include <errno.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <SDL.h>
 #include <SDL_image.h>
 
-#define FTA_LOG  1        // log messages
+// Log messages: 1 writes RUNLOG and RUNLOGF lines to the log and the terminal, 0 turns them off
+// (build with -DFTA_LOG=0). Off, each still type-checks its arguments, so a variable used only
+// in a log line doesn't become an unused-variable error under -Werror.
+#ifndef FTA_LOG
+#define FTA_LOG 1
+#endif
 
 extern FILE * logfilep;
 
-#if defined(FTA_LOG)
+#if FTA_LOG
 #define RUNLOG(msg)                                                                                \
     do                                                                                             \
     {                                                                                              \
@@ -31,8 +37,18 @@ extern FILE * logfilep;
         fflush(logfilep);                                                                          \
     } while (0)
 #else
-#define RUNLOG()  (void)
-#define RUNLOGF() (void)
+#define RUNLOG(msg)                                                                                \
+    do                                                                                             \
+    {                                                                                              \
+        if (0)                                                                                     \
+            fprintf(stdout, "%s\n", msg);                                                          \
+    } while (0)
+#define RUNLOGF(fmtmsg, ...)                                                                       \
+    do                                                                                             \
+    {                                                                                              \
+        if (0)                                                                                     \
+            fprintf(stdout, fmtmsg "\n", ##__VA_ARGS__);                                           \
+    } while (0)
 #endif
 
 #define DPRINT(msg)                                                                                \
@@ -57,54 +73,58 @@ extern FILE * logfilep;
 
 #define __debugbreak() DEBUGBREAK()
 
-// only for debug assertions (debug only)
+// true when a debugger (lldb, Xcode) is attached; outside one, a break instruction would kill
+// the game with SIGTRAP, so ASSERT and CHECK break only when this says so (amigaos.c)
+int fta_debugger_attached(void);
+
+// writes "<what> FAILED: file:line: function(): <what>(expression);" to the log and terminal
+#define FTA_REPORT_FAILURE(what, text)                                                             \
+    do                                                                                             \
+    {                                                                                              \
+        fprintf(logfilep, what " FAILED: %s:%d: %s(): " what "(%s);\n", __FILE__, __LINE__,       \
+                __FUNCTION__, text);                                                               \
+        fprintf(stdout, what " FAILED: %s:%d: %s(): " what "(%s);\n", __FILE__, __LINE__,         \
+                __FUNCTION__, text);                                                               \
+        fflush(logfilep);                                                                          \
+    } while (0)
+
+// Debug assertions. A failure is logged; in a debugger it stops there, outside one the game
+// carries on. With -DNDEBUG they're off: the expression isn't evaluated, only type-checked.
 #ifndef NDEBUG
 #define ASSERT(e)                                                                                  \
     do                                                                                             \
     {                                                                                              \
         if (!(e))                                                                                  \
         {                                                                                          \
-            fprintf(logfilep,                                                                      \
-                    "ASSERT FAILED: %s:%d: %s(): ASSERT(%s);\n",                                   \
-                    __FILE__,                                                                      \
-                    __LINE__,                                                                      \
-                    __FUNCTION__,                                                                  \
-                    #e);                                                                           \
-            fprintf(stdout,                                                                        \
-                    "ASSERT FAILED: %s:%d: %s(): ASSERT(%s);\n",                                   \
-                    __FILE__,                                                                      \
-                    __LINE__,                                                                      \
-                    __FUNCTION__,                                                                  \
-                    #e);                                                                           \
-            fflush(logfilep);                                                                      \
-            __debugbreak();                                                                        \
+            FTA_REPORT_FAILURE("ASSERT", #e);                                                      \
+            if (fta_debugger_attached())                                                           \
+                __debugbreak();                                                                    \
         }                                                                                          \
     } while (0)
 #else
-#define ASSERT() (void)
+#define ASSERT(e)                                                                                  \
+    do                                                                                             \
+    {                                                                                              \
+        (void)sizeof(e);                                                                           \
+    } while (0)
 #endif
 
-// cheesy error result checking (always performed)
+// Things the game can't go on without, such as reading its data files (always performed, in
+// every build). A failure is logged; in a debugger it stops there, and otherwise the game
+// says what failed on stderr and quits with exit code 1, rather than crashing later.
 #define CHECK(chk)                                                                                 \
     do                                                                                             \
     {                                                                                              \
-        char result = !!(chk);                                                                     \
-        if (!result)                                                                               \
+        if (!(chk))                                                                                \
         {                                                                                          \
-            fprintf(logfilep,                                                                      \
-                    "CHECK FAILED: %s:%d: %s(): CHECK(%s);\n",                                     \
-                    __FILE__,                                                                      \
-                    __LINE__,                                                                      \
-                    __FUNCTION__,                                                                  \
-                    #chk);                                                                         \
-            fprintf(stdout,                                                                        \
-                    "CHECK FAILED: %s:%d: %s(): CHECK(%s);\n",                                     \
-                    __FILE__,                                                                      \
-                    __LINE__,                                                                      \
-                    __FUNCTION__,                                                                  \
-                    #chk);                                                                         \
-            fflush(logfilep);                                                                      \
-            ASSERT(result);                                                                        \
+            FTA_REPORT_FAILURE("CHECK", #chk);                                                     \
+            if (fta_debugger_attached())                                                           \
+                __debugbreak();                                                                    \
+            fprintf(stderr,                                                                        \
+                    "The Faery Tale Adventure can't go on: %s failed (%s:%d). See the log in "     \
+                    "logs/.\n",                                                                    \
+                    #chk, __FILE__, __LINE__);                                                     \
+            exit(1);                                                                               \
         }                                                                                          \
     } while (0)
 

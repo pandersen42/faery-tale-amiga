@@ -231,12 +231,22 @@ layout and byte order. That is fine on the Mac and on Apple TV (both little-endi
   so meeting the witch should crash a normal run. **Confirmed and fixed** (11 November 2026):
   a scratch build that called `witch_fx` once play had started died with SIGTRAP (exit 133);
   the `ASSERT(0)` is now a one-off log line, "the witch's beam isn't drawn yet", and the same
-  test runs on. `CHECK` (used round `fread` at start-up) still falls through to the same
-  `ASSERT`.
+  test runs on. **The macros themselves are fixed too** (11 November 2026, with the next
+  bullet): `ASSERT` and `CHECK` now break only when a debugger is attached
+  (`fta_debugger_attached`, `amigaos.c`, which asks the kernel for `P_TRACED`). Outside one, a
+  failed `ASSERT` is logged and the game carries on; a failed `CHECK` (reading the game's files)
+  is logged, says what failed on stderr and quits with exit code 1, where it used to crash.
+  Tested in a small harness: `ASSERT` carried on and `CHECK` quit with 1 in a normal run, and
+  under lldb `ASSERT` stopped at its line.
 - **Release builds don't compile.** With `-DNDEBUG`, `ASSERT` becomes `#define ASSERT() (void)`,
   a macro with no parameters, and every `ASSERT(x)` is an error (tried: `amigaos.c:88`).
   Removing `FTA_LOG` breaks `RUNLOG`/`RUNLOGF` in the same way (`amigaos.c:19`). And since the
-  test is `#if defined(FTA_LOG)`, setting it to 0 doesn't turn logging off.
+  test is `#if defined(FTA_LOG)`, setting it to 0 doesn't turn logging off. **Fixed** (11
+  November 2026): the off forms take their arguments and only type-check them, and logging is
+  `#if FTA_LOG`, so `-DFTA_LOG=0` turns it off. `-DNDEBUG`, `-DFTA_LOG=0` and both together now
+  compile and link with `-Werror`, and the build with both ran a minute headless. Its log falls
+  from about 6,300 lines to 1,900: the rest is `DPRINT`/`DPRINTF` and direct prints, which
+  item 8 (logging levels) is for.
 - **Unchecked I/O.** `OpenFont` ignores `fread` results and leaks the font when the picture
   fails to load (`amigaos.c:191–235`). `make_yuv` doesn't check `malloc` (`xbr.c:27`).
   `open_all` returns numeric codes for `do_error` (`fsubs.c:1943`), which is the original's way
@@ -406,7 +416,7 @@ are chosen rather than accidental:
 ### The build
 
 - One debug configuration: `-g -O0` with `-Werror`, `-O2` only for `xbr.o` and `paintmap.o`.
-  There is no release target, and as above a release build with `-DNDEBUG` fails.
+  There is no release target (a build with `-DNDEBUG` compiles now, but nothing makes one).
 - **No dependency tracking.** `$(OBJS): $(INCS)` rebuilds everything when any header changes.
   It's correct but slow; `-MMD -MP` would be precise.
 - **Objects and `fta` are built in the repo root.** With several sessions running `make` in
@@ -432,7 +442,7 @@ change itself.
 | 2 | ~~`witch_fx`'s `ASSERT(0)` traps outside a debugger (`fmain2.c:1357`)~~ **Fixed** (11 November 2026) | original | S | none | E2E run with the witch on screen, or call `witch_fx` in a harness |
 | 3 | ~~`c_string` overrun (`sdlsubs.c:112`)~~ **Fixed** (11 November 2026) | modern | S | none | unit test under ASan |
 | 4 | ~~`char` signedness: add `-fsigned-char`~~ **Done** (11 November 2026) | build | S | none on the Mac | `-funsigned-char` warnings disappear; smoke run unchanged |
-| 5 | `ASSERT`/`RUNLOG` macros break `NDEBUG` and no-log builds; `ASSERT` traps in normal play | modern (`amigaos.h`) | S | low | builds with `-DNDEBUG` and without `FTA_LOG` compile; smoke run |
+| 5 | ~~`ASSERT`/`RUNLOG` macros break `NDEBUG` and no-log builds; `ASSERT` traps in normal play~~ **Fixed** (11 November 2026) | modern (`amigaos.h`) | S | low | builds with `-DNDEBUG` and without `FTA_LOG` compile; smoke run |
 | 6 | Misaligned big-endian reads (`fmain.c:1158`, `amigaos.c:118`, `gdriver.c:806`) | original and shim | S | low | log of sample sizes and track lengths identical before and after; UBSan clean |
 | 7 | `newx`/`newy` index `xdir[dir]` for negative `dir`; the assembler's unsigned byte compare would return unchanged (`fsubs.c:1703`, `:1739`) | original | S | low | table test against a model of the assembler |
 | 8 | Logging on every call, flushed, to two places | modern | M | low | log-text comparison in E2E still works at the chosen level |
@@ -720,9 +730,8 @@ Each step lands on its own, with Paul's go-ahead for each commit.
    `-fsigned-char`, already in) and the `asan`, `analyze` and `test` targets; drop `killall` from `debug`.
    No source changes. Check: `make` gives the same `fta`, and the smoke run looks the same.
 2. **The test runner and the pure tests** (unit tests 1–4, 6, 7, 9). No game changes.
-3. **Macro fixes in `amigaos.h`**: variadic no-op `ASSERT`/`RUNLOG` so `-DNDEBUG` and no-log
-   builds compile; `ASSERT` logs and carries on outside a debugger. Check: both variants build;
-   smoke run.
+3. **Macro fixes in `amigaos.h`. Done:** release and no-log builds compile; `ASSERT` logs and
+   carries on outside a debugger, `CHECK` quits cleanly.
 4. **`c_string`. Fixed;** its unit test (5) is left for when the test framework exists.
 5. **The test driver** (`testdrive.c`, `FTA_SCRIPT`, `FTA_FAST`, state dump, watchdog) and
    scripts 1, 2 and 4, with goldens recorded from the current game.
