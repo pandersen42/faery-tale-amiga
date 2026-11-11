@@ -201,6 +201,16 @@
 800:42 ffaa00 carpet
 # the walls' shadow along the top of the green rooms, darker marble
 800:16-19 004400 shadow>greenmarble
+# the void past the stargate: its dark sky and faint dots a painted night sky of its own, its
+# bright stars kept; its red squares red marble, their grid lines kept
+840:25-28 000000 stars
+840:25-28 000055 stars
+840:25-28 000099 stars
+840:30 cc0000 redmarble
+840:30 ff5500 redmarble
+840:30 ffaa00 redmarble
+840:30 ffff66 redmarble
+840:30 00bb00 redmarble
 # blue marble with dark veins
 840:37-44 3377ff bluemarble
 840:37-44 0000dd bluemarble

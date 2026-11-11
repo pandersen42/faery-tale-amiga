@@ -76,7 +76,7 @@ PROMPT
     [ "$kind" = longgrass ] && tex=${tex%.png}-blades.png
     # a busy texture (stones, the carpet's rings) shows a wide cross-fade as a blur or doubled, so
     # its band is narrow
-    band=256; [ "$kind" = stones ] && band=48; [ "$kind" = carpet ] && band=48
+    band=256; [ "$kind" = stones ] && band=48; [ "$kind" = carpet ] && band=48; [ "$kind" = stars ] && band=48
     "$dir/maptiles" seamless "$out" "$tex" $band
     # Draw Things paints water with strong swirls and glints; this keeps them faint
     [ "$kind" = water ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.9
@@ -96,6 +96,7 @@ PROMPT
         [ "$kind" = greenmarble ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.3 009a00
         [ "$kind" = bluemarble ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.3 1a3bee
         [ "$kind" = sandstone ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.3 f6bb66
+        [ "$kind" = redmarble ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.3 e63300
         # the roofs' slabs in the grey of the keep's painting (things.txt)
         [ "$kind" = slabs ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.3 898c88
         # the wooden roofs of set 360's timber halls in their boards' tan
@@ -133,6 +134,8 @@ cavefloor|the rough dark grey stone floor of a cave, uneven matte rock and packe
 greenmarble|a polished dark green marble floor, deep green with soft lighter green clouding and the faintest fine veins
 bluemarble|a polished blue marble floor, rich royal blue with soft lighter blue clouding
 carpet|a deep red woven wool carpet with a fine, even, all-over pattern of small orange and golden rings set in neat rows, soft wool pile
+stars|deep dark space seen far off, nearly black with a faint deep blue haze, and only a sparse scattering of very tiny dim blue stars, far apart and unevenly spaced
+redmarble|a polished red marble floor, rich red and orange with soft lighter clouding and the faintest fine gold veins
 sandstone|a smooth worn sandstone floor, warm pale tan stone with a fine sandy grain and faint soft mottling
 shingles|a log cabin roof of rough split wooden shingles in brown and orange, laid in neat overlapping rows
 slabs|a flat roof of smooth worn grey stone, faintly weathered
