@@ -321,13 +321,13 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
 | **Ground cover:** grass, long grass, swamp, snow, sand, desert, crop fields, stony wastes | 320, 520, 240, 560, 600 | A | all |
 | **Paths and roads:** dirt paths, the cobbled road, town cobbles | 320, 240, 280, 440 | A, with the edges from the tiles | dirt paths, the cobbled road; the town cobbles aren't worth it |
 | **Shadows** of buildings and walls on the grass | 280, 360, 480 | A, darker grass | yes |
-| **Water:** rivers, lakes, banks, the sea, the waterfall, pools | 320, 520, 720, 840 | A; the waterfall B | rivers, lakes and their banks |
+| **Water:** rivers, lakes, banks, the sea, the waterfall, pools | 320, 520, 720, 840 | A; the waterfall B | rivers, lakes and their banks; the waterfall (520:55-56, a dark cleft of blue ice in the snowy mountains) stays as pixels like the mountain faces round it. It had been in the boulder fields' stones rule as grey pebbles (`preview-waterfall.png`, before and after); that rule is now 520:45-54 and 57-63 |
 | **Lava** | 640 | A | yes, with the stony ground round it |
 | **Trees and forest:** canopy, trunks, the pine, shrubs, hedges | 400, 560, 320, 240 | B for the forest's edges, C for lone trees and shrubs | a shrub (320), a fir in the snow (560), the desert's cacti and patches of cacti (520) |
 | **Stones and rocks:** standing stones, boulders, boulder fields | 320, 400, 520, 600 | C; boulder fields A | the stony wastes (600); the standing stone, a boulder and a rock in the snow |
 | **Mountains and cliffs:** brown, grey and snowy | 200, 600, 560 | B | |
 | **Building exteriors:** stone walls, towers, roofs, doors, bridges, sandstone and crystal buildings, ruins | 360, 280, 480, 440, 640 | B; A for repeated roofs | the stone keep; the slab roofs (280) and the log cabin's shingles (240) |
-| **Farm things:** fences, gates, the well, the jetty, the graveyard's headstones | 240 | B; C for the headstones | the headstones, the cabins' palisades, the graveyard's railing |
+| **Farm things:** fences, gates, the well, the jetty, the graveyard's headstones | 240 | B; C for the headstones | all: the headstones, the cabins and their palisades, the graveyard's railing; set 240 has no well, gate or jetty of its own |
 | **Interiors, walls and floors:** stone, wood panelling, sandstone, marble, tiled floors | 680, 800, 840 | A for floors, B for walls | the plank, marble and sandstone floors |
-| **Interiors, furnishings:** tables, beds, chairs, chests, rugs, the throne, shelves, the fireplace | 680, 720, 800 | C | |
+| **Interiors, furnishings:** tables, beds, chairs, chests, rugs, the throne, shelves, the fireplace | 680, 720, 800 | B, with outlines drawn by hand | all: the beds, tables, long tables, stove, cabinets, throne, urns, rugs, torches, banners, tapestries, shelves, doors, fires, a window and the golden door |
 | **Caves and dungeons:** cave walls and floors, crystals, the starry void | 760, 840 | A for floors, B for walls | the cave floors |

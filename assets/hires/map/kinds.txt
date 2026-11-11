@@ -135,10 +135,10 @@
 600:55-59 000000 stones
 600:55-59 888899 stones
 # the boulders at the boulder fields' edges, on sand and grass: the stones of the fields' middles
-520:45-54,56-63 444455 stones
-520:45-54,56-63 222233 stones
-520:45-54,56-63 000000 stones
-520:45-54,56-63 888899 stones
+520:45-54,57-63 444455 stones
+520:45-54,57-63 222233 stones
+520:45-54,57-63 000000 stones
+520:45-54,57-63 888899 stones
 600:60-63 444455 stones
 600:60-63 222233 stones
 600:60-63 000000 stones
