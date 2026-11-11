@@ -191,6 +191,16 @@
 720:20 00bb00 greenmarble
 840:22,23,31-35 007700 greenmarble
 840:22,23,31-35 00bb00 greenmarble
+# the red carpets: a woven texture of their own in their colours, not their pixel pattern (720:19's
+# gold staff stays)
+720:18,19 cc0000 carpet
+720:18,19 ff5500 carpet
+720:18,19 ffaa00 carpet
+800:42 cc0000 carpet
+800:42 ff5500 carpet
+800:42 ffaa00 carpet
+# the walls' shadow along the top of the green rooms, darker marble
+800:16-19 004400 shadow>greenmarble
 # blue marble with dark veins
 840:37-44 3377ff bluemarble
 840:37-44 0000dd bluemarble

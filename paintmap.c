@@ -34,7 +34,7 @@ void paintmap_fade(int r, int g, int b, int g2)
 
 extern struct need current_loads;
 
-#define MAX_KINDS 24
+#define MAX_KINDS 48 /* kinds.txt has 31; past this a kind is silently left out */
 #define TEX       512 /* a texture's size here: painted at 8 pixels to a game pixel, shown at 4 */
 #define NONE      255
 

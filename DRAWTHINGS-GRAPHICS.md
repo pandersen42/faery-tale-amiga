@@ -103,6 +103,10 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
 
 ### Way A in the game
 
+- **Kinds:** `paintmap.c` keeps up to 48 kinds (`MAX_KINDS`) and silently leaves out any past
+  that. It was 24 when the list reached 31, so the game drew none of the last seven (lava, the
+  plank floors and their shadows, the cave floor, the marbles and sandstone) though the previews,
+  which have no such limit, showed them.
 - **On by default:** the game draws the painted ground (`paintmap.c`); `./fta -pixelmap` draws
   the map as the original did (`-paintedmap`, once needed to turn it on, is still accepted). Each frame, every map pixel that still shows its tile's own pixel, and whose
   colour is ground in `assets/hires/map/kinds.txt`, is drawn from that kind's texture at its place
@@ -147,6 +151,7 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
   | planks | `plain`: long diagonal planks of warm orange-brown wood, as the tiles have them. Only the floor tiles (680:46–49, 55, 60, 61; 800:43–45; 720:4–5), since the same browns make the walls, stairs and furniture; the walls' shadows on them are `shadow>planks`. The tables' tiles (680:57–59) draw their tops in the floor's colours, so they're left as they were: each table stands on a patch of the old hatched floor, like a rug |
   | cave floor | `felt`, made the floor's dark grey with its grain stronger. `plain` gave a swirling starfield, then big cartoon boulders with outlines |
   | green marble, blue marble, sandstone | `plain`, calmed hard into the tiles' colours: the marbles came out with glowing lightning veins and glare, the sandstone with big slab seams. These floors are tiled designs, so only their fill colours are painted (green marble 007700 and 00bb00, blue marble 3377ff and 0000dd, sandstone ffcc77 and eeaa55): each tile's grid lines, veins, sparkles and flecks stay as they were. The grey slab tiles (680:38, 720:15, 800:25) turned out to be the blocks the walls are built of, so they stay as they are; their painting is kept in `raw/greystone-plain-1987.png` |
+  | carpet (the red carpets, 720:18-19 and 800:42) | `plain`, a texture of its own rather than the tiles' pattern of rings and squares: deep red wool with small gold rings in rows, in the carpets' colours, joined with a narrow band (48) since a wide one doubled the rings (`preview-carpet.png`). Repainting the tiles' own pattern at lower strength doesn't work: Qwen Image Edit at 0.5-0.7, and Flux Schnell at 0.5-0.7 asked for by name in the request, both gave back the pixel squares barely softened (`raw/tried/`). The first texture, rings and squares asked for, came out blocky and yellow (`raw/carpet-plain-1987.png`). The green rooms' dark band under their north walls (800:16-19's 004400, not 800:41 as once noted) is `shadow>greenmarble`, darker marble |
   | slabs (the grey roofs of sets 280 and 360) | `plain`, calmed into the grey of the keep's painting (898c88): only the slabs' fill (888899 in the roof tiles 280:5-9, 16, 19, 26, 28, 32, 50, 59 and 360:26, 28, 29, 31-33, 35-38: the halls' roofs and the stone bridge's deck), the grid lines kept |
   | bricks (the dark brick faces of set 280's walls, and the dark ruins and fortress of sets 440 and 640) | no painting of its own: `bricks>slabs`, the slabs' texture as much darker as the bricks' fill (333333) is, their mortar lines kept. A painting of dark stone came out as cracked asphalt with bright edges (`raw/bricks-plain-1987.png`). The light streaked faces of the houses' sunlit sides stay as they are: most are in tiles with the street's cobbles (280:18). The houses' dark fronts (280:0-3,16,17) are kept as pixels: they're dithered stone, not bricks, and with only the 333333 dots textured they looked blotchy in the game |
   | shingles (the log cabin's roof, 240:2-5, which a first rule had painted as cobbled road) | `copy`, as wooden shingles: a thatch was tried first, before the game's "Julian came to a log cabin" said what it is |
@@ -165,9 +170,7 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
   `preview-fortress.png`, `preview-forest.png`, `preview-boulders.png`, `preview-bridge.png`, `preview-mountains.png`, `preview-snowmountains.png`); `overview`, `colours`,
   `tiles` and `tileat` help sort new regions.
 - **Next:**
-  - The carpets: the green rooms' dark patterned border (800:41) and the big red carpet (720:18,
-    19) are bold repeating patterns, which a texture would only blur, so they stay as they are.
-    The void's starfield, its red squares and the blue brick tiles stay as they are too.
+  - The void's starfield, its red squares and the blue brick tiles stay as they are.
   - Not needed: the towns' cobbles (sets 280, 440). Set 280's commonest tiles are flagstones
     and battlement tops, and 440's cobbles are rare.
 - **Fixed in the farmland (240):** its crop-field rules took the brown of the log cabin's walls

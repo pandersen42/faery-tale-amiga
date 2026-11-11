@@ -74,8 +74,9 @@ PROMPT
         ${PAINT:-python3 -I utility/sprites/drawthings.py} "$s" "$out" "$dir/prompt" "$seed" 1024 < /dev/null
     fi
     [ "$kind" = longgrass ] && tex=${tex%.png}-blades.png
-    # a busy texture (stones) shows a wide cross-fade as a blur, so its band is narrow
-    band=256; [ "$kind" = stones ] && band=48
+    # a busy texture (stones, the carpet's rings) shows a wide cross-fade as a blur or doubled, so
+    # its band is narrow
+    band=256; [ "$kind" = stones ] && band=48; [ "$kind" = carpet ] && band=48
     "$dir/maptiles" seamless "$out" "$tex" $band
     # Draw Things paints water with strong swirls and glints; this keeps them faint
     [ "$kind" = water ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.9
@@ -131,6 +132,7 @@ planks|a wooden floor of long narrow planks laid diagonally, warm orange-brown w
 cavefloor|the rough dark grey stone floor of a cave, uneven matte rock and packed grit with scattered small pebbles, evenly lit, no circles, no swirls, no stars
 greenmarble|a polished dark green marble floor, deep green with soft lighter green clouding and the faintest fine veins
 bluemarble|a polished blue marble floor, rich royal blue with soft lighter blue clouding
+carpet|a deep red woven wool carpet with a fine, even, all-over pattern of small orange and golden rings set in neat rows, soft wool pile
 sandstone|a smooth worn sandstone floor, warm pale tan stone with a fine sandy grain and faint soft mottling
 shingles|a log cabin roof of rough split wooden shingles in brown and orange, laid in neat overlapping rows
 slabs|a flat roof of smooth worn grey stone, faintly weathered
