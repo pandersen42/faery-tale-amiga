@@ -9,7 +9,15 @@
 480 004400 shadow>grass
 # the flat grey stone roofs of the towns' buildings and the keeps: their slabs' fill, the grid
 # lines kept
-280:26,28 888899 slabs
+280:5-9,16,19,26,28,32,50,59 888899 slabs
+# the dark brick faces of set 280's walls: the slabs' texture, as much darker as the bricks are,
+# their mortar lines kept
+280 333333 bricks>slabs
+# but the houses' fronts in the city are dithered stone, not bricks: textured they look blotchy
+280:0-3,16,17 333333 keep
+# the grass's speckles round the buildings
+280 00bb00 grass
+280 66ff66 grass
 # the farm's shadows: the pen's fences, the graveyard's headstones and fence
 240:6-15,37,46-54,63 004400 shadow>grass
 # the green and the speckles of long grass; a lone speckle in grass becomes grass

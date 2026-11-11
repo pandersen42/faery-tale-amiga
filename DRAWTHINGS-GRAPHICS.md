@@ -148,7 +148,8 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
   | planks | `plain`: long diagonal planks of warm orange-brown wood, as the tiles have them. Only the floor tiles (680:46–49, 55, 60, 61; 800:43–45; 720:4–5), since the same browns make the walls, stairs and furniture; the walls' shadows on them are `shadow>planks`. The tables' tiles (680:57–59) draw their tops in the floor's colours, so they're left as they were: each table stands on a patch of the old hatched floor, like a rug |
   | cave floor | `felt`, made the floor's dark grey with its grain stronger. `plain` gave a swirling starfield, then big cartoon boulders with outlines |
   | green marble, blue marble, sandstone | `plain`, calmed hard into the tiles' colours: the marbles came out with glowing lightning veins and glare, the sandstone with big slab seams. These floors are tiled designs, so only their fill colours are painted (green marble 007700 and 00bb00, blue marble 3377ff and 0000dd, sandstone ffcc77 and eeaa55): each tile's grid lines, veins, sparkles and flecks stay as they were. The grey slab tiles (680:38, 720:15, 800:25) turned out to be the blocks the walls are built of, so they stay as they are; their painting is kept in `raw/greystone-plain-1987.png` |
-  | slabs (the grey roofs of set 280) | `plain`, calmed into the grey of the keep's painting (898c88): only the slabs' fill (888899 in 280:26 and 28), the grid lines kept |
+  | slabs (the grey roofs of set 280) | `plain`, calmed into the grey of the keep's painting (898c88): only the slabs' fill (888899 in the roof tiles 280:5-9, 16, 19, 26, 28, 32, 50, 59), the grid lines kept |
+  | bricks (the dark brick faces of set 280's walls) | no painting of its own: `bricks>slabs`, the slabs' texture as much darker as the bricks' fill (333333) is, their mortar lines kept. A painting of dark stone came out as cracked asphalt with bright edges (`raw/bricks-plain-1987.png`). The light streaked faces of the houses' sunlit sides stay as they are: most are in tiles with the street's cobbles (280:18). The houses' dark fronts (280:0-3,16,17) are kept as pixels: they're dithered stone, not bricks, and with only the 333333 dots textured they looked blotchy in the game |
   | shingles (the log cabin's roof, 240:2-5, which a first rule had painted as cobbled road) | `copy`, as wooden shingles: a thatch was tried first, before the game's "Julian came to a log cabin" said what it is |
 
 - **Offline:** `maptiles.swift preview` draws any part of the map with the painted ground
@@ -218,12 +219,17 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
   (`-set-tile` in `things.txt`); the slabs' grey fill is a texture instead (way A, `slabs`, in
   the grey of the keep's painting), with their grid lines kept, on every building.
 - **Seams:** where a painted piece meets tiles still drawn as pixels, the painting's shading
-  shows: the towers on the town walls have darker blocks where they meet the wall's bricks. They
-  go once the walls round them are painted too.
+  shows: the towers on the town walls had darker blocks where they met the wall's bricks. With
+  the bricks a texture (way A), their fill is ground to `thingpack`, so the keep's cut leaves it
+  out and the texture carries on under the towers' pieces: the seam went.
 - **Checked:** the keep in its preview (`art/painted/map/things/preview-keep.png`), with the
   crypt and the town wall's towers; the log cabin's roof in the game.
-- **Next:** the town walls and the stone buildings of set 280, so the seams go; then the other
-  sets' buildings (360, 480, 440, 640) and the forest's edges.
+- **Set 280 so far:** the walled city in Bay/City/Farms (`art/painted/map/things/preview-city.png`):
+  the castle's and the houses' slab roofs and the walls' bricks are textures, the towers are the
+  keep's; the streets' small cobbles, the houses' dark fronts and sunlit sides and the doors are
+  still pixels. `preview-houses.png` shows a house close up, original and painted, with its front
+  kept.
+- **Next:** the other sets' buildings (360, 480, 440, 640) and the forest's edges.
 
 ### By kind
 
