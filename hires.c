@@ -342,6 +342,15 @@ static struct
     {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 27, 1, "assets/hires/shape_8_DKnight-Spiders_frames_27.png", NULL, NULL},
     {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 29, 1, "assets/hires/shape_8_DKnight-Spiders_frames_29.png", NULL, NULL},
     {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 31, 1, "assets/hires/shape_8_DKnight-Spiders_frames_31.png", NULL, NULL},
+    /* the dark knight fighting */
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 33, 1, "assets/hires/shape_8_DKnight-Spiders_frames_33.png", NULL, NULL},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 35, 1, "assets/hires/shape_8_DKnight-Spiders_frames_35.png", NULL, NULL},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 41, 1, "assets/hires/shape_8_DKnight-Spiders_frames_41.png", NULL, NULL},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 43, 1, "assets/hires/shape_8_DKnight-Spiders_frames_43.png", NULL, NULL},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 49, 1, "assets/hires/shape_8_DKnight-Spiders_frames_49.png", NULL, NULL},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 51, 1, "assets/hires/shape_8_DKnight-Spiders_frames_51.png", NULL, NULL},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 57, 1, "assets/hires/shape_8_DKnight-Spiders_frames_57.png", NULL, NULL},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 59, 1, "assets/hires/shape_8_DKnight-Spiders_frames_59.png", NULL, NULL},
     /* the standing characters: see utility/sprites/paintfigures.sh */
     {"assets/shape_13_Wizard-Priest_16x32_x8.png", 0, 8, "assets/hires/shape_13_Wizard-Priest_frames_0-7.png", NULL,
      NULL},

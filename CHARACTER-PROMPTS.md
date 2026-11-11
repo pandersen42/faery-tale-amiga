@@ -1915,6 +1915,8 @@ background.
 
 **Dark knight fighting.** Upload `art/painted/enemies/dark-knight-walk-south.png`, then `art/seeds/enemies/dark-knight-fight.png`. Save it in Downloads as `dark-knight-fight.png`.
 
+**Done:** 11 November 2026, 18:08. In `art/painted/enemies/`; frames 33, 35, 41, 43, 49, 51, 57 and 59, at the measured scale (0.643). ChatGPT painted a boxer's guard, both fists up, where the seed's arms reach out; the facings and order are the seed's.
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
