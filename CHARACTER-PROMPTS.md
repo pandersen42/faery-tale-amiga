@@ -994,6 +994,8 @@ The seeds pick out one creature at a time.
 
 **Grey brute walking south (first).** Upload `art/painted/brothers/julian-south.png`, then `art/seeds/enemies/ogre-grey-walk-south.png`. Save it in Downloads as `ogre-grey-walk-south.png`.
 
+**Done:** 11 November 2026, 07:37. In `art/painted/enemies/`; frames 0, 2, 4 and 6.
+
 ```text
 The first image is a finished sheet of a different character: use it only for the painting
 style. The second image is a seed sheet of the character to paint, a hulking hooded brute with

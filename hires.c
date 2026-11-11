@@ -128,6 +128,11 @@ static struct
     {"assets/shape_4_Raft_32x32_x2.png", 0, 2, "assets/hires/shape_4_Raft_frames_0-1.png", NULL, NULL},
     /* the dragon: see utility/sprites/paintdragon.sh */
     {"assets/shape_10_Dragon_48x40_x5.png", 0, 5, "assets/hires/shape_10_Dragon_frames_0-4.png", NULL, NULL},
+    /* the grey brute walking south: painted from its seed in CHARACTER-PROMPTS.md */
+    {"assets/shape_6_Ogre_16x32_x64.png", 0, 1, "assets/hires/shape_6_Ogre_frames_0.png", NULL, NULL},
+    {"assets/shape_6_Ogre_16x32_x64.png", 2, 1, "assets/hires/shape_6_Ogre_frames_2.png", NULL, NULL},
+    {"assets/shape_6_Ogre_16x32_x64.png", 4, 1, "assets/hires/shape_6_Ogre_frames_4.png", NULL, NULL},
+    {"assets/shape_6_Ogre_16x32_x64.png", 6, 1, "assets/hires/shape_6_Ogre_frames_6.png", NULL, NULL},
     /* the standing characters: see utility/sprites/paintfigures.sh */
     {"assets/shape_13_Wizard-Priest_16x32_x8.png", 0, 8, "assets/hires/shape_13_Wizard-Priest_frames_0-7.png", NULL,
      NULL},
