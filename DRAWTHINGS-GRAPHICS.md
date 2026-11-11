@@ -12,7 +12,7 @@ under way and its other parts still to plan.
 
 | What | Where it came from | Tools |
 | --- | --- | --- |
-| The 42 objects lying about the world (frames 8–29, 31, 99, 102, 114) | `shape_3_Objects` | `paintitems.sh`, `packitems.sh` |
+| The 42 objects lying about the world (frames 8–29, 31, 99, 102, 114). The parchment scrap (frame 20, top half) copied its pixels into the painting until its seed was blurred (`art/seeds/objects/single/scrap-soft.png`) and the prompt asked for one scrap and no pixel pattern: `raw/scrap-soft2024.png` | `shape_3_Objects` | `paintitems.sh`, `packitems.sh` |
 | The standing characters: wizard, priest, guards, princess, king, noble, sorceress, bartender, witch, spectre, ghost, ranger, beggar | `shape_13` to `shape_17` | `paintfigures.sh`, `packfigures.sh` |
 | The storybook of the opening: the book, the village, the three portraits, the capitals | `page0`, `p1a`–`p3b` | `bookpages.swift`, `paintbook.sh` |
 | The status bar: the parchment scroll, the compass stone, the lit compass | `hiscreen` | `statusbar.swift`, `paintbar.sh` |
@@ -28,8 +28,6 @@ under way and its other parts still to plan.
 
 ## Pictures and sprites still to do
 
-- **The parchment scrap** (objects frame 20, top half). Draw Things kept copying its pixel
-  pattern; it's on ChatGPT now.
 - Not for Draw Things: the brothers, the weapons, the other enemies, the turtle, the swan (flying) and
   the giant bird all animate.
 
@@ -268,6 +266,14 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
   slabs and its timber halls the boards; the desert towns (480) their paving and clay roofs; the
   dark ruins (440) and fortress (640) the darkened slabs as bricks, with the ruins' rubble as the
   road's cobbles.
+- **Tried and dropped, round 6:** the castle's throne (720:16-17, `raw/throne-chair-99.png`) came out
+  a small chair on a dark rug, the pixel dais round it; its golden urns (720:20,
+  `raw/urn-horn-99.png`, `raw/urn-half-7.png`) a horn on its side, then half a pot. The cave walls'
+  rock as a texture (`raw/caverock-plain-1987.png`, `preview-caverock-tried.png`) made the walls'
+  stripes noisy and the cave mouths' gravel flat slabs, as the grey rock did the pebbles; the
+  dungeons' carved walls (680) with the slabs' texture (`preview-dungeon-tried.png`) lost their
+  nested squares. The forest's banks of roots are too small and varied to be worth painting.
+  All stay as pixels.
 - **Left as they are:** the grey mountains of the desert and volcanic lands (600). Their sunlit
   faces are the same colour (444455) as the pebbles round their feet in the same tiles, so a grey
   rock texture made flat patches of the pebbles; its painting is kept in
