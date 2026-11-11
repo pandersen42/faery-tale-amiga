@@ -1,0 +1,6 @@
+# Root leak types that tests/leaks.sh (make leaks) accepts: macOS's own, not the game's.
+# One type per line, as `leaks` names it inside 'ROOT CYCLE: <...>' or 'ROOT LEAK: <...>'.
+# Add a type only after checking its stack in logs/leaks/leaks.txt runs through system code alone.
+
+# AppKit's connection to a system service, in a window: 288 blocks, 18.4 KB, on macOS 26.6.
+NSXPCConnection

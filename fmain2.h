@@ -23,6 +23,7 @@ void      fade_normal(void);
 void      stillscreen(void);
 void      shape_read(void);
 void      read_shapes(int32_t num);
+void      leak_test_tick(void);
 void      load_track_range(int16_t f_block, int16_t b_count, APTR buffer, int16_t dr);
 void      motor_off(void);
 // void      seekn(void);

@@ -38,7 +38,11 @@ debug: all
 	-killall -9 fta
 	lldb -b -o run ./fta
 
+# check the game gives memory back: about two and a half minutes in a window (tests/leaks.sh)
+leaks: fta
+	tests/leaks.sh
+
 clean:
 	rm -f $(OBJS) fta
 
-.PHONY: all debug clean
+.PHONY: all debug leaks clean

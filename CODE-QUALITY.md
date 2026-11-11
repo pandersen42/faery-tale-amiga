@@ -437,7 +437,7 @@ is what `cmp.b #7,d2; bhi` tests. Pin both with tests before changing them.
 **9. Leaks. Fixed** on 11 November 2026. The cursor leak was the biggest measured fault in the
 port (over a gigabyte an hour in a window). `read_shapes` is original code, but the leak was the
 port's (the 1987 code loaded into fixed `shape_mem`); keeping each sheet changes nothing the
-game can see. `make leaks` (section 5) is still to do, to keep them from coming back.
+game can see. `make leaks` (section 5) now keeps them from coming back.
 
 **What not to do.** Don't silence the 400-odd conversion warnings in the original code, rename
 its globals, split `main` or `do_option`, or reformat it beyond `.clang-format`. Each of those
@@ -630,28 +630,38 @@ No change to the original code. Add `testdrive.c` and two hooks:
   `sprintf`s become `snprintf`), plus the `libSDL3.dylib` symlink. Use it for every E2E run.
   It finds overruns and use-after-free, not leaks: LeakSanitizer isn't supported by Apple clang
   on arm64.
-- **`make leaks`**: a plain debug build in `build/leaks/` (not ASan: `leaks` and ASan's
-  allocator don't mix), run under `MallocStackLogging=1` through a script (`tests/leaks.sh`):
-  1. Run a test-driver script (section 4) **in a real window**, since the dummy driver hides
-     the cursor leak. It should revive, reload shapes, meet two kinds of enemy, change region,
-     save and load, switch art modes with `art`, and toggle F10/F12. A hidden window
-     (`SDL_WINDOW_HIDDEN` behind an `FTA_HIDDEN` setting) would keep it off the screen; *untried
-     whether Cocoa cursors are still made for a hidden window.*
-  2. At two frames in steady play, say 600 and 1,800, the driver pauses and the script takes
-     `heap -s <pid>`. **Pass: total malloc bytes grow by no more than 256 KB between them, and
-     the `NSCursor` count doesn't grow at all.** Caches fill early (painted tiles and frames
-     load as they're first seen), so the first sample must come after the script has been
-     everywhere it will go; repeat the route between the samples.
-  3. Then quit through the game's own Quit, under `leaks --atExit`. **Pass: nothing beyond a
-     baseline file (`tests/leaks-baseline.txt`) listing the system's root leaks by type**:
-     today the 288 `NSXPCConnection` cycles (18.4 KB) in a window, none headless. Compare by
-     root type, not by count, so a macOS update changing the number doesn't fail the run, and
-     fail on any stack that passes through the game's own files.
-  4. Keep `heap` and `malloc_history -allBySize` output as artefacts, so a failure comes with
-     the stacks.
+- **`make leaks`** (added 11 November 2026): builds `fta` as usual and runs `tests/leaks.sh`,
+  which starts the game **in a real window** (the dummy driver hides the cursor leak) under
+  `MallocStackLogging=1`, with `FTA_LEAK_TEST` set. That setting, read by `leak_test_tick`
+  (`fmain2.c`, called from `sdl_endframe`), reloads the objects sheet and the current enemies'
+  sheet every 25 frames once play has loaded them, so a sheet leak shows within the run. The
+  window is open for about two and a half minutes.
+  1. **Growth.** `heap -s <pid>` at 90 and 150 seconds. **Pass: the heap grows by no more than
+     256 KB between them, and the `NSCursor` count doesn't grow at all.**
+  2. **Leaks.** `leaks <pid>` on the live game. **Pass: no stack frame of a leaked block in the
+     game's own code, and every root leak of a type listed in `tests/leaks-baseline.txt`**,
+     today only `NSXPCConnection` (288 blocks, 18.4 KB, AppKit's own). Compared by type, not by
+     count, so a macOS update changing the number doesn't fail the run.
+  3. The `heap` and `leaks` reports stay in `logs/leaks/`, so a failure comes with the stacks.
+  Settings: `LEAKS_HEADLESS=1` (no window and no cursor check), `LEAKS_FIRST`, `LEAKS_SECOND`,
+  `LEAKS_LIMIT_KB`, and `LEAKS_BIN` to check another build.
+
+  **Checked both ways.** On the current code it passes: the heap grew 61 KB between the samples,
+  live cursors stayed at 5, and the run made 247 sheet loads. On a scratch build with the two
+  fixes reverted (and the test switch kept) it fails on both counts: the heap grew 8.2 MB and
+  live cursors went from 3,608 to 7,100.
+
+  **Still to do:** without the test driver of section 4 the game sits on its opening and first
+  steps of play, so the run doesn't revive, change region, save and load, or switch art modes.
+  When the driver exists, have it walk a route that does, repeat the route between the two
+  samples, and take the first sample only after the route has been walked once (caches fill as
+  tiles and frames are first seen). A hidden window (`SDL_WINDOW_HIDDEN` behind an
+  `FTA_HIDDEN` setting) would keep it off the screen; *untried whether Cocoa still makes
+  cursors for a hidden window.*
+
   Run it before a commit that touches the SDL layer, `hires.c`, `paintmap.c` or loading, and in
-  `tests/check.sh`. It takes a couple of minutes, so it isn't part of `make test`; a quick
-  headless variant (step 2 only, no cursor check) can be.
+  `tests/check.sh`. It takes a couple of minutes, so it isn't part of `make test`; the headless
+  variant can be, once it is shortened.
 - **`make analyze`**: `clang --analyze` over the files, output to `build/analyze/`; 24 findings
   today, so record that as the baseline and fail only on new ones. Homebrew's `llvm` would add
   `scan-build` (HTML reports) and `clang-tidy`. If `clang-tidy` is added, run it on the modern
@@ -687,10 +697,10 @@ Each step lands on its own, with Paul's go-ahead for each commit.
 4. **`c_string`** fixed, with its test.
 5. **The test driver** (`testdrive.c`, `FTA_SCRIPT`, `FTA_FAST`, state dump, watchdog) and
    scripts 1, 2 and 4, with goldens recorded from the current game.
-6. **Leaks.** The two leaks are fixed (`5a19049`, `fa25b12`). Still to do: `make leaks` and
-   its baseline. Check it catches them by running it once against a build with the fixes
-   reverted (it should fail on the cursor count and on `read_shapes`), then against the
-   current code, where it should pass. The quick headless growth check goes into `make test`.
+6. **Leaks. Done:** the two leaks are fixed (`5a19049`, `fa25b12`), and `make leaks` with its
+   baseline is in; it fails on a build with the fixes reverted and passes on the current code.
+   Left for when the test driver (5) exists: drive the run through revives, region changes,
+   saves and art modes, and put a shortened headless growth check into `make test`.
 7. **The save round-trip script** (5), expected to fail; then **the save struct** with magic,
    version and clamping, after which it passes. Unit test 14 goes in with it.
 8. **The witch's `ASSERT(0)`** removed, with script 7 if a saved state near her can be made.
@@ -835,8 +845,8 @@ What would have to be true before even option B:
 1. The E2E test driver and state-dump goldens of section 4 exist and pass in both art modes, so
    any replacement can be compared frame by frame with the C.
 2. The save struct (item 1) is in, so the save format is defined by names, not memory layout.
-3. `make leaks` exists and passes (the two leaks are already fixed), so the comparison starts
-   from a clean baseline.
+3. `make leaks` passes, driven by the test driver through a full route, so the comparison
+   starts from a clean baseline.
 4. A release (`-O2`) build exists and its frame time is measured, so a Swift replacement can be
    held to the same number.
 5. The painted art has settled, so `hires.c` isn't being rewritten under someone's feet.

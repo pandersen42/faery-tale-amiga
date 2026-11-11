@@ -1112,6 +1112,21 @@ void read_shapes(int32_t num)
     //     RUNLOG("!!! out of shape mem for shape");
     // }
 }
+
+// Xark-era port, test only: with FTA_LEAK_TEST set (tests/leaks.sh sets it), reload the objects
+// sheet and the current enemies' sheet every 25 frames once play has loaded them, so that
+// make leaks sees any memory a sheet load fails to give back.
+void leak_test_tick(void)
+{
+    static int      on = -1;
+    static uint32_t frames;
+    if (on < 0)
+        on = getenv("FTA_LEAK_TEST") != NULL;
+    if (!on || ++frames % 25 || !seq_list[cfiles[3].seq_num].surface)
+        return;
+    read_shapes(3);
+    read_shapes(actor_file);
+}
 #endif
 
 #if 0

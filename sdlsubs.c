@@ -288,6 +288,7 @@ void sdl_endframe(void)
 {
     sdl_pump();
 
+    leak_test_tick();
     sdl_update_cursor(v.ViewPort);
     sdl_drawframe();
 
