@@ -93,6 +93,9 @@ static struct
      NULL, NULL},
     {"assets/shape_2_Kevin_16x32_x67.png", 63, 3, "assets/hires/shape_2_Kevin_frames_63-65.png",
      NULL, NULL},
+    /* the arrows in flight: painted from their seed in CHARACTER-PROMPTS.md */
+    {"assets/shape_3_Objects_16x16_x116.png", 0, 8, "assets/hires/shape_3_Objects_frames_0-7.png",
+     NULL, NULL},
     /* objects lying about: see utility/sprites/paintitems.sh */
     {"assets/shape_3_Objects_16x16_x116.png", 8, 22, "assets/hires/shape_3_Objects_frames_8-29.png",
      NULL, NULL},
@@ -109,6 +112,8 @@ static struct
      NULL, NULL},
     {"assets/shape_3_Objects_16x16_x116.png", 64, 16, "assets/hires/shape_3_Objects_frames_64-79.png",
      NULL, NULL},
+    {"assets/shape_3_Objects_16x16_x116.png", 80, 4, "assets/hires/shape_3_Objects_frames_80-83.png",
+     NULL, NULL},
     /* frame 88, the magic bolt's burst: painted by Draw Things from
        art/seeds/objects/single/burst.png, packed with packframes --glow */
     {"assets/shape_3_Objects_16x16_x116.png", 88, 1, "assets/hires/shape_3_Objects_frames_88.png",
@@ -116,6 +121,9 @@ static struct
     {"assets/shape_3_Objects_16x16_x116.png", 89, 8, "assets/hires/shape_3_Objects_frames_89-96.png",
      NULL, NULL},
     {"assets/shape_3_Objects_16x16_x116.png", 99, 1, "assets/hires/shape_3_Objects_frames_99.png",
+     NULL, NULL},
+    /* the fairy, frames 100 and 101: painted from its seed in CHARACTER-PROMPTS.md */
+    {"assets/shape_3_Objects_16x16_x116.png", 100, 2, "assets/hires/shape_3_Objects_frames_100-101.png",
      NULL, NULL},
     {"assets/shape_3_Objects_16x16_x116.png", 102, 1, "assets/hires/shape_3_Objects_frames_102.png",
      NULL, NULL},

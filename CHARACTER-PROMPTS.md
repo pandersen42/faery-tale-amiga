@@ -685,7 +685,9 @@ reference's. Detailed, but clear when shown small.
 
 **Bow** (objects frames 80–87, 8 cells). Upload `art/seeds/weapons/bow.png`. Save it in Downloads as `bow.png`.
 
-**Skipped:** 11 November 2026, 01:59. ChatGPT refused the prompt twice, in two new chats, saying it "may violate our guardrails around harassment, discrimination, bullying, or similar prohibited content". No sheet was made. The loop moves past it; it needs rewording or Draw Things.
+**Done:** 11 November 2026, 06:29, the top row only (frames 80–83, the bow at rest, which include 81 and 83 for walking). The prompt went through this time. On the bottom row ChatGPT mirrored cells 5 and 6, with the grip on the left where the seed has it on the right, and cell 8 is too small in the seed to check; the follow-up for items pointing the wrong way was refused with the guardrails message. So frames 84–87, the bow drawn, keep the original pixels.
+
+**Tried:** 11 November 2026, 01:59. ChatGPT refused the prompt twice, in two new chats, saying it "may violate our guardrails around harassment, discrimination, bullying, or similar prohibited content". No sheet was made. To be tried again with the follow-up for a refused item sheet.
 
 
 ```text
@@ -728,7 +730,9 @@ reference's. Detailed, but clear when shown small.
 
 **Arrows** (objects frames 0–7, 8 cells). Upload `art/seeds/weapons/arrows.png`. Save it in Downloads as `arrows.png`.
 
-**Skipped:** 11 November 2026, 02:59. ChatGPT's sheet had the top row right, but the bottom row copied the top row's directions, so all four arrows there point the wrong way (the seed's bottom row has the heads at the opposite end). The follow-up for figures drifting from the seed was sent once; it mentions arms and legs, so ChatGPT replied in words and painted nothing. The rejected sheet is in Downloads as `arrows.png`, not used. The loop moves past it; it needs a follow-up written for items, such as "the bottom row points the other way: put each arrowhead at the red end of the seed".
+**Done:** 11 November 2026, 06:34. The second try, in a new chat, was right first time: every arrowhead at the seed's red end, the bottom row pointing the other way.
+
+**Tried:** 11 November 2026, 02:59. ChatGPT's sheet had the top row right, but the bottom row copied the top row's directions, so all four arrows there point the wrong way (the seed's bottom row has the heads at the opposite end). The follow-up for figures drifting from the seed was sent once; it mentions arms and legs, so ChatGPT replied in words and painted nothing. The rejected sheet is in Downloads as `arrows-rejected.png`, not used. To be tried again with the follow-up for items pointing the wrong way.
 
 
 ```text
@@ -932,6 +936,8 @@ under Weapons. What is left on the objects sheet is below.
 **Objects 100–101.** Two frames of the same small figure. Upload
 `art/painted/brothers/julian-south.png`, then `art/seeds/objects/items-100-101.png`. Save it in
 Downloads as `items-100-101.png`.
+
+**Done:** 11 November 2026, 06:59. In `art/painted/objects/`.
 
 ```text
 The first image is a finished sheet of a character: use it only for the painting style. The
