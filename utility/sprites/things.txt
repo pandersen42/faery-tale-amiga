@@ -2,3 +2,5 @@
 # The area is tw x th world tiles from (tx, ty) in that region (maptiles.swift tileat shows them);
 # tiles written -set-tile are left out, to be a texture (way A) or left as the game draws them.
 keep|5|1760|656|16|8|a grey stone keep with four round corner towers with flat round tops, a flat roof of square grey stone slabs, dark grey brick walls below, and a small wooden door in its right side|1987|-280-14 -280-26 -280-28 -280-31
+crystal|0|977|208|30|16|a cross-shaped palace of blue ice crystal seen from above, its flat roofs covered in a fine grid of small faceted crystal studs, rows of tall sharp pale blue crystal spikes standing along every wall's edge, deep blue shadows; no house, no stairs, no doorway arch|99|
+rug|8|419|1055|2|1|a flat woven rug lying perfectly flat, seen from straight above, an exact upright rectangle filling the whole shape of the pixel rug edge to edge, deep red with rows of orange and yellow square medallions and a dotted yellow border, soft wool texture; not tilted, not in perspective, no fringe|99|

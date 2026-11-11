@@ -139,27 +139,36 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
   | water | `plain`, calmed (`maptiles.swift calm`) so its swirls and glints stay faint. Copied water came out as big circular ripples |
   | road | copied cobbles, shrunk to half and tiled (`maptiles.swift shrink`) so they suit the houses |
   | sand, field, path | copied |
-  | snow | copied drifts (set 560's snowfield tiles 55–59 and set 520's snow patches) |
+  | snow | copied drifts (set 560's snowfield tiles 55–59 and set 520's snow patches). The snowy mountains' faces (560:0-54) are snow too, their light blue shading (77bbff) as `snowshade>snow`, a grey-blue; their deep blue shadows and rock stay as they are (`preview-snowmountains.png`) |
   | desert | copied, calmed into the tiles' sand colour so its big dunes stay soft |
-  | stones | copied, a narrow seamless band, moved to the tiles' dark blue-grey |
+  | stones | copied, a narrow seamless band, moved to the tiles' dark blue-grey. The boulders at the boulder fields' edges (520:45-54, 56-63; 600:60-63), on sand and grass, are stones too, so a field is one painted field to its edge (`preview-boulders.png`) |
   | swamp | `felt`, in the mud's near-black. The copied swamp came out glossy, with squiggly highlights |
   | lava | copied, calmed redder so it reads as molten. The first painting gave its crust a bright blue (`raw/lava-blue-crust-1987.png`); the second asked for black cooled rock |
   | shadows | `shadow>grass` in sets 280, 360 and 480, and the swamp's dark grass in set 520 |
   | planks | `plain`: long diagonal planks of warm orange-brown wood, as the tiles have them. Only the floor tiles (680:46–49, 55, 60, 61; 800:43–45; 720:4–5), since the same browns make the walls, stairs and furniture; the walls' shadows on them are `shadow>planks`. The tables' tiles (680:57–59) draw their tops in the floor's colours, so they're left as they were: each table stands on a patch of the old hatched floor, like a rug |
   | cave floor | `felt`, made the floor's dark grey with its grain stronger. `plain` gave a swirling starfield, then big cartoon boulders with outlines |
   | green marble, blue marble, sandstone | `plain`, calmed hard into the tiles' colours: the marbles came out with glowing lightning veins and glare, the sandstone with big slab seams. These floors are tiled designs, so only their fill colours are painted (green marble 007700 and 00bb00, blue marble 3377ff and 0000dd, sandstone ffcc77 and eeaa55): each tile's grid lines, veins, sparkles and flecks stay as they were. The grey slab tiles (680:38, 720:15, 800:25) turned out to be the blocks the walls are built of, so they stay as they are; their painting is kept in `raw/greystone-plain-1987.png` |
-  | slabs (the grey roofs of set 280) | `plain`, calmed into the grey of the keep's painting (898c88): only the slabs' fill (888899 in the roof tiles 280:5-9, 16, 19, 26, 28, 32, 50, 59), the grid lines kept |
-  | bricks (the dark brick faces of set 280's walls) | no painting of its own: `bricks>slabs`, the slabs' texture as much darker as the bricks' fill (333333) is, their mortar lines kept. A painting of dark stone came out as cracked asphalt with bright edges (`raw/bricks-plain-1987.png`). The light streaked faces of the houses' sunlit sides stay as they are: most are in tiles with the street's cobbles (280:18). The houses' dark fronts (280:0-3,16,17) are kept as pixels: they're dithered stone, not bricks, and with only the 333333 dots textured they looked blotchy in the game |
+  | slabs (the grey roofs of sets 280 and 360) | `plain`, calmed into the grey of the keep's painting (898c88): only the slabs' fill (888899 in the roof tiles 280:5-9, 16, 19, 26, 28, 32, 50, 59 and 360:26, 28, 29, 31-33, 35-38: the halls' roofs and the stone bridge's deck), the grid lines kept |
+  | bricks (the dark brick faces of set 280's walls, and the dark ruins and fortress of sets 440 and 640) | no painting of its own: `bricks>slabs`, the slabs' texture as much darker as the bricks' fill (333333) is, their mortar lines kept. A painting of dark stone came out as cracked asphalt with bright edges (`raw/bricks-plain-1987.png`). The light streaked faces of the houses' sunlit sides stay as they are: most are in tiles with the street's cobbles (280:18). The houses' dark fronts (280:0-3,16,17) are kept as pixels: they're dithered stone, not bricks, and with only the 333333 dots textured they looked blotchy in the game |
   | shingles (the log cabin's roof, 240:2-5, which a first rule had painted as cobbled road) | `copy`, as wooden shingles: a thatch was tried first, before the game's "Julian came to a log cabin" said what it is |
+  | boards (the flat wooden roofs of set 360's timber halls, 360:48-55) | `plain`, calmed into the boards' tan (ddbb88): only their fill, the beams kept. The halls' log fronts stay as they are |
+  | paving (the desert towns' square paving, 480:12, 13) | `plain`, calmed into the paving's orange-tan (eeaa55), the grid kept. The indoor sandstone, tinted darker (`paving>sandstone`), came out a dull grey-brown |
+  | clay (the desert houses' roofs of small diamond tiles, 480:26, 28-31) | `plain`, calmed into their red-brown (994411): only the diamonds' fill, their lines and glints kept |
+  | rubble (round the ruins of set 440) | no painting of its own: the road's cobbles (994411, 552211, ff8822); in the walls' shadows `rubbleshade>road`, the cobbles as much darker as the shaded rubble is, in the tiles with no lit rubble (440:4, 9, 14, 15, 17, 18, 21, 25, 31, 34, 38, 39, 41) |
+  | canopy (the forest's treetops, set 400) | `copy` of the Witch Woods' canopy, as rounded leafy treetops: its dark greens and the black between them in every set 400 tile, and its middle green (007700) only in the canopy tiles 400:28-30, since round the forest's edges that green is the grass. The banks of roots and rocks at the forest's edges stay as they are |
+  | rock (the brown mountains, set 200) | `plain`, calmed into the sunlit faces' orange-brown (bb6633): the sunlit faces, and the faces turned away (663311) as `rockside>rock`, the same rock as much darker; their light streaks kept. The dark faces in shadow (222233) stay as they are: tinted as rock they came out mid-brown and the mountains lost their shape (`preview-mountains.png`) |
 
 - **Offline:** `maptiles.swift preview` draws any part of the map with the painted ground
   (`art/painted/map/preview-river.png`, `preview-snow.png`, `preview-desert.png`,
   `preview-stones.png`, `preview-lava.png`, `preview-swamp.png`, `preview-planks.png`,
-  `preview-cave.png`, `preview-greenmarble.png`, `preview-bluemarble.png`, `preview-sandstone.png`); `overview`, `colours`,
+  `preview-cave.png`, `preview-greenmarble.png`, `preview-bluemarble.png`, `preview-sandstone.png`, and the buildings and forest:
+  `preview-stonehall.png`, `preview-timberhall.png`, `preview-deserttown.png`, `preview-ruins.png`,
+  `preview-fortress.png`, `preview-forest.png`, `preview-boulders.png`, `preview-bridge.png`, `preview-mountains.png`, `preview-snowmountains.png`); `overview`, `colours`,
   `tiles` and `tileat` help sort new regions.
 - **Next:**
-  - The carpets and rugs (800:41, 46, 47 and the blue ones) are patterns of their own, for way C.
-    The void's starfield, its red squares and the blue brick tiles stay as they are.
+  - The carpets: the green rooms' dark patterned border (800:41) and the big red carpet (720:18,
+    19) are bold repeating patterns, which a texture would only blur, so they stay as they are.
+    The void's starfield, its red squares and the blue brick tiles stay as they are too.
   - Not needed: the towns' cobbles (sets 280, 440). Set 280's commonest tiles are flagstones
     and battlement tops, and 440's cobbles are rare.
   - Once all the ground is painted, `-paintedmap` could become the default.
@@ -229,7 +238,24 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
   keep's; the streets' small cobbles, the houses' dark fronts and sunlit sides and the doors are
   still pixels. `preview-houses.png` shows a house close up, original and painted, with its front
   kept.
-- **Next:** the other sets' buildings (360, 480, 440, 640) and the forest's edges.
+- **The crystal palace** in the Snowy Region (set 480, `things.txt` crystal,
+  `art/painted/map/things/preview-crystal.png`): the first painting (`raw/crystal-house-1987.png`)
+  ignored the layout and drew a little crystal house with stone steps, which the prompt had
+  mentioned; the second (seed 99, asking for the cross-shaped palace and no house or stairs) keeps
+  the shape, its studded roofs and its spikes, a paler ice blue than the pixels' deep blue. The
+  door at the front is lost among the spikes.
+- **The red rug** indoors (800:46, 47, `things.txt` rug, `preview-rug.png`): the first painting
+  (`raw/rug-tilted-1987.png`) drew a smaller rug tilted in perspective with a fringe; the second
+  (seed 99, a flat rectangle seen from straight above) fills the pixel rug's shape.
+- **The other buildings** are textures (way A, in the table above): set 360's stone halls take the
+  slabs and its timber halls the boards; the desert towns (480) their paving and clay roofs; the
+  dark ruins (440) and fortress (640) the darkened slabs as bricks, with the ruins' rubble as the
+  road's cobbles.
+- **Left as they are:** the grey mountains of the desert and volcanic lands (600). Their sunlit
+  faces are the same colour (444455) as the pebbles round their feet in the same tiles, so a grey
+  rock texture made flat patches of the pebbles; its painting is kept in
+  `raw/greyrock-plain-1987.png`.
+- **Next:** the farm's fences and the graveyard's railings.
 
 ### By kind
 

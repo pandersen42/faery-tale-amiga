@@ -97,6 +97,11 @@ PROMPT
         [ "$kind" = sandstone ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.3 f6bb66
         # the roofs' slabs in the grey of the keep's painting (things.txt)
         [ "$kind" = slabs ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.3 898c88
+        # the wooden roofs of set 360's timber halls in their boards' tan
+        [ "$kind" = boards ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.3 ddbb88
+        [ "$kind" = clay ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.3 994411
+        [ "$kind" = paving ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.3 eeaa55
+        [ "$kind" = rock ] && "$dir/maptiles" calm "$tex" "$tex" 0.3 0.5 bb6633
     fi
     # cobbles painted at 1024 are as big as a person on the map; half that fits the houses
     [ "$kind" = road ] && "$dir/maptiles" shrink "$tex" "$tex" 2
@@ -129,6 +134,11 @@ bluemarble|a polished blue marble floor, rich royal blue with soft lighter blue 
 sandstone|a smooth worn sandstone floor, warm pale tan stone with a fine sandy grain and faint soft mottling
 shingles|a log cabin roof of rough split wooden shingles in brown and orange, laid in neat overlapping rows
 slabs|a flat roof of smooth worn grey stone, faintly weathered
+boards|a flat roof of smooth pale wooden boards, light tan wood with a fine straight grain, faintly weathered
+clay|a roof of dark reddish-brown baked clay, matte and faintly weathered, with soft mottling
+paving|smooth warm orange-tan sandstone paving, faintly worn, with a fine sandy grain
+canopy|a dense forest canopy seen from straight above, countless rounded leafy treetops packed tightly together, rich dark greens with deep shadows between the trees
+rock|rough craggy brown-orange mountain rock, weathered stone with fine cracks and small ledges, matte
 KINDS
 b=art/painted/map/longgrass-blades.png
 [ -f "$b" ] && "$dir/maptiles" underlay "$b" art/painted/map/grass.png art/painted/map/longgrass.png

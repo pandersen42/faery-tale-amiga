@@ -42,6 +42,8 @@ PROMPT
     fi
     # shellcheck disable=SC2086
     "$dir/maptiles" thingpack "$region" "$tx" "$ty" "$tw" "$th" "$out" art/painted/map/tiles $tiles |
-        while read -r what f _; do [ "$what" = wrote ] && cp "$f" assets/hires/map/tiles/ && echo "$f"; done
+        while read -r what f _; do
+            if [ "$what" = wrote ]; then cp "$f" assets/hires/map/tiles/ && echo "$f"; fi
+        done
 done
 rm -r "$dir"

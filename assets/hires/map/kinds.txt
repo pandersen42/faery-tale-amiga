@@ -10,6 +10,30 @@
 # the flat grey stone roofs of the towns' buildings and the keeps: their slabs' fill, the grid
 # lines kept
 280:5-9,16,19,26,28,32,50,59 888899 slabs
+360:26,28,29,31-33,35-38 888899 slabs
+# the flat wooden roofs of set 360's timber halls: their boards' fill, the beams kept
+360:48-55 ddbb88 boards
+# the desert towns of set 480: their square paving, the grid kept; their
+# roofs' small diamond tiles as baked clay, the diamonds' lines and glints kept
+480:12,13 eeaa55 paving
+480:26,28-31 994411 clay
+# the dark ruins of set 440: their bricks as the slabs' texture, much darker, the mortar and
+# highlights kept; the orange rubble round them as the cobbled road
+440 222233 bricks>slabs
+440 994411 road
+440 552211 road
+440 ff8822 road
+# the rubble in the walls' shadows: the road's texture, as much darker as the shaded rubble is
+440:4,9,14,15,17,18,21,25,31,34,38,39,41 552211 rubbleshade>road
+440:14 000000 rubbleshade>road
+# set 640's dark fortress in the volcanic lands: the same bricks
+640:0-47 222233 bricks>slabs
+# the forest's canopy (set 400): its leaves' greens and the black between them; the canopy's
+# middle green only in the canopy tiles, since round the forest's edges it's the grass
+400 004400 canopy
+400 00bb00 canopy
+400 000000 canopy
+400:28-30 007700 canopy
 # the dark brick faces of set 280's walls: the slabs' texture, as much darker as the bricks are,
 # their mortar lines kept
 280 333333 bricks>slabs
@@ -27,6 +51,14 @@
 200 004400 longgrass
 200 00bb00 longgrass
 200 66ff66 longgrass
+# the brown mountains (set 200): their sunlit faces painted rock, the faces turned away the same
+# rock as much darker as they are; the dark faces in shadow and the light streaks kept
+200:0-54 bb6633 rock
+200:0-54 663311 rockside>rock
+# the snowy mountains (set 560): their snowy faces the snow, the blue shading and rock kept
+560:0-54 ffffff snow
+560:0-54 bbddff snow
+560:0-54 77bbff snowshade>snow
 # water, its ripples and the foam along the banks
 320 000055 water
 320 000099 water
@@ -102,6 +134,15 @@
 600:55-59 222233 stones
 600:55-59 000000 stones
 600:55-59 888899 stones
+# the boulders at the boulder fields' edges, on sand and grass: the stones of the fields' middles
+520:45-54,56-63 444455 stones
+520:45-54,56-63 222233 stones
+520:45-54,56-63 000000 stones
+520:45-54,56-63 888899 stones
+600:60-63 444455 stones
+600:60-63 222233 stones
+600:60-63 000000 stones
+600:60-63 888899 stones
 # lava, and the stony ground round it (tiles 48-63 of set 640 are only lava and rock; the rest
 # of the set is dark walls in the same greys)
 640:48-63 444455 stones
