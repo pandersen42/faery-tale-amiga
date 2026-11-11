@@ -34,6 +34,7 @@ void      copypage(char * br1, char * br2, int16_t x, int16_t y);
 void      flipscan(void);
 int       skipint(void);
 void      witch_fx(struct fpage * fp);
+void      witch_fx_undo(struct fpage * fp);
 void      do_objects(void);
 void      leave_item(int16_t i, int16_t object);
 void      change_object(int32_t id, int32_t flag);

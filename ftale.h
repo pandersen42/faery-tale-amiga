@@ -132,6 +132,7 @@ struct fpage
     int16_t          witchx, witchy;
     int16_t          witchdir;
     int16_t          wflag; /* for erasure */
+    int16_t          wdrawn; /* the beam is complemented into the page (not painted over it) */
 };
 
 #if ORIGINAL_OBJECT_DATA

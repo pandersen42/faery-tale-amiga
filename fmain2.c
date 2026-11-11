@@ -2,6 +2,9 @@
 #include "hires.h"
 #include "paintmap.h"
 
+#include <limits.h>
+#include <math.h>
+
 #define NO_PROTECT
 
 extern uint16_t xreg, yreg; /* where the region is */
@@ -1369,7 +1372,73 @@ BYTE witchpoints[] = {
 // extern struct Layer_Info * li;
 SHORT s1, s2;
 
-void witch_fx(struct fpage * fp)
+/* the Amiga's COMPLEMENT draw mode over a filled area: every pixel inside the quad, edges
+   included, has all its bitplanes inverted, clipped to the map's 19 x 6 tiles (the layer the
+   original made for this). Done twice with the same corners it leaves the page as it was. */
+static void complement_quad(struct BitMap * bm, const SHORT * qx, const SHORT * qy)
+{
+    SDL_Surface * s = bm ? bm->Surface : NULL;
+    if (!s || s->format->BytesPerPixel != 1)
+        return;
+    int     clip_w = s->w < 16 * 19 ? s->w : 16 * 19;
+    int     clip_h = s->h < 6 * 32 ? s->h : 6 * 32;
+    uint8_t mask   = (uint8_t)((1 << (bm->Depth ? bm->Depth : 5)) - 1);
+
+    int top = qy[0], bottom = qy[0];
+    for (int i = 1; i < 4; i++)
+    {
+        if (qy[i] < top)
+            top = qy[i];
+        if (qy[i] > bottom)
+            bottom = qy[i];
+    }
+    if (top < 0)
+        top = 0;
+    if (bottom > clip_h - 1)
+        bottom = clip_h - 1;
+
+    if (SDL_MUSTLOCK(s))
+        SDL_LockSurface(s);
+    for (int y = top; y <= bottom; y++)
+    {
+        /* the quad is convex: its span on this row runs between the edges that cross it */
+        int left = INT_MAX, right = INT_MIN;
+        for (int i = 0; i < 4; i++)
+        {
+            int ax = qx[i], ay = qy[i], bx = qx[(i + 1) & 3], by = qy[(i + 1) & 3];
+            if (y < (ay < by ? ay : by) || y > (ay > by ? ay : by))
+                continue;
+            int xa, xb;
+            if (ay == by)
+                xa = ax, xb = bx;
+            else
+                xa = xb = ax + (int)lroundf((float)(y - ay) * (bx - ax) / (by - ay));
+            if (xa < left)
+                left = xa;
+            if (xb < left)
+                left = xb;
+            if (xa > right)
+                right = xa;
+            if (xb > right)
+                right = xb;
+        }
+        if (left < 0)
+            left = 0;
+        if (right > clip_w - 1)
+            right = clip_w - 1;
+        uint8_t * row = (uint8_t *)s->pixels + y * s->pitch;
+        for (int x = left; x <= right; x++)
+            row[x] ^= mask;
+    }
+    if (SDL_MUSTLOCK(s))
+        SDL_UnlockSurface(s);
+}
+
+/* The witch's beam: a wedge two of 64 directions wide, from 10 to 100 pixels out from her,
+   complemented into the page, and complemented again to take it off before the page is next
+   drawn on. In painted art the page is left alone and hires_draw lays the painted beam over
+   it. Both calls work out s1 and s2, which say whether the hero is inside the wedge. */
+static void witch_beam(struct fpage * fp, int undo)
 {
     UBYTE           w1;
     register BYTE * w;
@@ -1377,16 +1446,7 @@ void witch_fx(struct fpage * fp)
     SHORT x1, y1, x2, y2, x3, y3, x4, y4;
     SHORT xh, yh, dx, dy, dx1, dy1;
 
-    RUNLOGF("<= witch_fx(%p)", fp);
-    // TODO: draw the witch's beam (the complemented area below). This used to be ASSERT(0),
-    // which outside a debugger killed the game with SIGTRAP as soon as the witch was on screen;
-    // now the beam is simply not drawn, and the log says so once.
-    static int warned;
-    if (!warned)
-    {
-        warned = 1;
-        RUNLOG("!!! witch_fx: the witch's beam isn't drawn yet");
-    }
+    RUNLOGF("<= witch_fx(%p)%s", fp, undo ? " undo" : "");
 
     xh = hero_x - (map_x & 0xfff0);
     yh = hero_y - (map_y & 0xffe0);
@@ -1426,7 +1486,18 @@ void witch_fx(struct fpage * fp)
     if (s2 >= 0)
         sg2 = 1;
 
-    // TODO: Complement rectangle for witch effect
+    SHORT qx[4] = {x1, x2, x4, x3}, qy[4] = {y1, y2, y4, y3};
+    if (undo)
+    {
+        if (fp->wdrawn)
+            complement_quad(fp->ri_page->BitMap, qx, qy);
+        fp->wdrawn = 0;
+    }
+    else if (!hires_witch_beam())
+    {
+        complement_quad(fp->ri_page->BitMap, qx, qy);
+        fp->wdrawn = 1;
+    }
 
     // SetDrMd(r, COMPLEMENT);
     // if ((myras = AllocRaster(100, 100)))
@@ -1449,6 +1520,16 @@ void witch_fx(struct fpage * fp)
     // }
     // r->Layer = oldlayer;
     // DeleteLayer(0, layer);        // Xark: NULL -> 0 (int32_t dummy)
+}
+
+void witch_fx(struct fpage * fp)
+{
+    witch_beam(fp, 0);
+}
+
+void witch_fx_undo(struct fpage * fp)
+{
+    witch_beam(fp, 1);
 }
 
 enum obytes

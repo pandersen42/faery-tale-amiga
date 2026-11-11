@@ -5,6 +5,7 @@
 #include "ftale.h"
 
 #include <SDL_image.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1453,11 +1454,94 @@ static void draw_shadow(SDL_Renderer * r, SDL_Surface * page_surface, const SDL_
     }
 }
 
+/* MARK: the witch's beam */
+
+/* two paintings of the beam, shown in turn so it flickers: 400 x 120, 4 to a page pixel,
+   pointing right from the witch at (0, 60); premultiplied, see-through where black */
+#define BEAM_Z      4
+#define BEAM_PIVOT  60
+#define BEAM_FLICK  120 /* milliseconds each painting is shown */
+static const char * beam_file[2] = {"assets/hires/witch_beam_1.png", "assets/hires/witch_beam_2.png"};
+static SDL_Surface * beam_img[2];
+static SDL_Texture * beam_tex[2];
+static int           beam_tried;
+
+extern BYTE witchpoints[];
+
+int hires_witch_beam(void)
+{
+    if (!hires_enabled)
+        return 0;
+    if (!beam_tried)
+    {
+        beam_tried = 1;
+        for (int i = 0; i < 2; i++)
+        {
+            beam_img[i] = IMG_Load(beam_file[i]);
+            RUNLOGF("... witch's beam %s: %s", beam_file[i], beam_img[i] ? "loaded" : IMG_GetError());
+        }
+    }
+    return beam_img[0] && beam_img[1];
+}
+
+/* the beam of the page shown, if it wasn't complemented into the page: drawn under the
+   painted figures, as the original drew it under the figures */
+static void draw_witch_beam(SDL_Renderer * r, SDL_Surface * page_surface, const SDL_Rect * sr,
+                            const SDL_Rect * dr)
+{
+    struct fpage * p = NULL;
+    if (fp_viewing && fp_viewing->ri_page->BitMap->Surface == page_surface)
+        p = fp_viewing;
+    else if (fp_drawing && fp_drawing->ri_page->BitMap->Surface == page_surface)
+        p = fp_drawing;
+    if (!p || !p->wflag || p->wdrawn || !hires_witch_beam())
+        return;
+
+    int i = (SDL_GetTicks() / BEAM_FLICK) & 1;
+    if (!beam_tex[i])
+    {
+        beam_tex[i] = SDL_CreateTextureFromSurface(r, beam_img[i]);
+        if (!beam_tex[i])
+            return;
+        SDL_SetTextureScaleMode(beam_tex[i], SDL_ScaleModeLinear);
+        /* premultiplied alpha: the painting's colour is added, the page dimmed by its opacity */
+        SDL_BlendMode pre = SDL_ComposeCustomBlendMode(
+            SDL_BLENDFACTOR_ONE, SDL_BLENDFACTOR_ONE_MINUS_SRC_ALPHA, SDL_BLENDOPERATION_ADD,
+            SDL_BLENDFACTOR_ONE, SDL_BLENDFACTOR_ONE_MINUS_SRC_ALPHA, SDL_BLENDOPERATION_ADD);
+        if (SDL_SetTextureBlendMode(beam_tex[i], pre) != 0)
+        {
+            RUNLOGF("... witch's beam: no premultiplied blending here (%s), adding instead", SDL_GetError());
+            SDL_SetTextureBlendMode(beam_tex[i], SDL_BLENDMODE_ADD);
+        }
+    }
+
+    /* the middle of the wedge: the table's far point for witchdir, 100 pixels out */
+    const BYTE * w     = witchpoints + (p->witchdir & 63) * 4;
+    double       angle = atan2(w[1], w[0]) * 180.0 / M_PI;
+
+    float sx = (float)dr->w / sr->w, sy = (float)dr->h / sr->h;
+    float px = dr->x + (p->witchx - sr->x) * sx, py = dr->y + (p->witchy - sr->y) * sy;
+    SDL_FRect  to     = {px, py - BEAM_PIVOT * sy / BEAM_Z, beam_img[i]->w * sx / BEAM_Z,
+                         beam_img[i]->h * sy / BEAM_Z};
+    SDL_FPoint centre = {0, BEAM_PIVOT * sy / BEAM_Z};
+
+    /* the original drew it through a layer over the map's 19 x 6 tiles */
+    SDL_Rect map  = {dr->x + (int)((0 - sr->x) * sx), dr->y + (int)((0 - sr->y) * sy),
+                     (int)(16 * 19 * sx), (int)(6 * 32 * sy)};
+    SDL_Rect clip;
+    if (!SDL_IntersectRect(&map, dr, &clip))
+        return;
+    SDL_RenderSetClipRect(r, &clip);
+    SDL_RenderCopyExF(r, beam_tex[i], NULL, &to, angle, &centre, SDL_FLIP_NONE);
+    SDL_RenderSetClipRect(r, NULL);
+}
+
 void hires_draw(SDL_Renderer * r, SDL_Surface * page_surface, const SDL_Rect * sr,
                 const SDL_Rect * dr)
 {
     if (!hires_enabled || sr->w <= 0 || sr->h <= 0)
         return;
+    draw_witch_beam(r, page_surface, sr, dr);
     draw_shadow(r, page_surface, sr, dr);
     for (int i = 0; i < 2; i++)
     {

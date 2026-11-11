@@ -2674,7 +2674,7 @@ no_intro:
 
         rp_map.BitMap = fp_drawing->ri_page->BitMap;
         if (fp_drawing->wflag)
-            witch_fx(fp_drawing);
+            witch_fx_undo(fp_drawing);
 
         img_x = map_x >> 4;
         img_y = map_y >> 5;

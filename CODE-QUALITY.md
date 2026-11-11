@@ -241,8 +241,8 @@ layout and byte order. That is fine on the Mac and on Apple TV (both little-endi
   (`fmain2.c:1357`) and is called whenever the witch is on screen (`fmain.c:2677`, `:3326`),
   so meeting the witch should crash a normal run. **Confirmed and fixed** (11 November 2026):
   a scratch build that called `witch_fx` once play had started died with SIGTRAP (exit 133);
-  the `ASSERT(0)` is now a one-off log line, "the witch's beam isn't drawn yet", and the same
-  test runs on. **The macros themselves are fixed too** (11 November 2026, with the next
+  the `ASSERT(0)` became a one-off log line and the same test ran on. (The beam is now drawn,
+  and the log line is gone: see item 2.) **The macros themselves are fixed too** (11 November 2026, with the next
   bullet): `ASSERT` and `CHECK` now break only when a debugger is attached
   (`fta_debugger_attached`, `amigaos.c`, which asks the kernel for `P_TRACED`). Outside one, a
   failed `ASSERT` is logged and the game carries on; a failed `CHECK` (reading the game's files)
@@ -477,8 +477,29 @@ with a different byte order.
 **2. The witch. Fixed:** `ASSERT(0)` is now a one-off log line. The rest of `witch_fx` is a
 partly done translation (`TODO: Complement rectangle`): it works out where the hero is against
 the beam's two edges (`s1`, `s2`), which the main loop uses to hurt him when he stands in it
-within 100 pixels of her (`fmain.c:3327`), but it draws nothing, so the beam that hurts him is
-invisible. Drawing it is separate work (now in DRAWTHINGS-GRAPHICS.md for the painting).
+within 100 pixels of her (`fmain.c:3327`), but it drew nothing, so the beam that hurt him was
+invisible.
+
+**The beam is drawn** (11 November 2026). The wedge is the original's: corners from
+`witchpoints` for the directions either side of `witchdir`, 10 to 100 pixels out, about 11
+degrees wide. In original art `witch_fx` complements it into the page, as the Amiga's
+`COMPLEMENT` area fill did: every pixel inside, edges included, has its five bitplanes inverted
+(`^ 31`), clipped to the map's 19 x 6 tiles, the layer the original made. The main loop's "undo
+witch fx" call is now `witch_fx_undo`, which complements the same wedge again, so the page is
+as it was before it scrolls; each page remembers whether its wedge went in (`wdrawn` in `struct
+fpage`), so the undo never inverts a page that wasn't. In painted art (F10) the page is left
+alone and `hires_draw` lays one of the other session's two paintings
+(`assets/hires/witch_beam_1.png`, `_2.png`) over it, turned about the witch to the wedge's
+middle direction, clipped the same way, alternating every 120 ms so it flickers, premultiplied
+(SDL's additive blend if a renderer can't do that). It's drawn before the painted figures,
+which stay over it as the original's figures did; figures still in pixels are in the page
+under it. Both calls still work out `s1` and `s2` as before, so the hurting is unchanged.
+
+Checked in a scratch harness linked with the game's objects: in original art, all 140
+directions from -70 to 69, and wedges clipped at each edge and corner, come off again exactly
+(the page byte for byte as before). In painted art the page is untouched and the painting, drawn
+by Metal, lines up with the original wedge's corners at four directions. Not yet seen with the
+witch herself in the game: there's no way to reach her quickly (script 7).
 
 **6 and 7.** Both are in the original code but don't change defined behaviour: a
 `read_be32(const uint8_t *)` helper gives the same values (item 6, now fixed: the sample lengths
@@ -766,8 +787,8 @@ Each step lands on its own, with Paul's go-ahead for each commit.
    saves and art modes, and put a shortened headless growth check into `make test`.
 7. **Saves. Fixed** (named variables, a format tag, clamped counts). Left: the save
    round-trip script (5) and unit test 14, to keep it fixed.
-8. **The witch's `ASSERT(0)`. Fixed.** Left: script 7, if a saved state near her can be made,
-   and drawing her beam.
+8. **The witch's `ASSERT(0)`. Fixed**, and her beam drawn. Left: script 7, if a saved state
+   near her can be made, to see the beam in play.
 9. **Characterisation tests for the original code**: text wrapping (10), map and collision
    lookups (11), number printing (8).
 10. **Safety fixes in the original code**, one per commit, each with its test already green:

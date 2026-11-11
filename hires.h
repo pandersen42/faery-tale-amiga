@@ -39,6 +39,11 @@ int hires_overlaps(struct fpage * page, int x0, int y0, int x1, int y1);
 void hires_record_sprite(struct fpage * page, int x0, int y0, int x1, int y1,
                          const uint8_t * pixels);
 
+/* The witch's beam in painted art: true when painted frames are on and the beam's paintings
+   (assets/hires/witch_beam_1.png and _2.png) are loaded. Then witch_fx leaves the page alone
+   and hires_draw lays the painting over it, turned to the page's witchdir about the witch. */
+int hires_witch_beam(void);
+
 /* draw the painted frames recorded for the page whose bitmap is shown, after
    the page itself: sr is the part of the bitmap shown, dr where it is drawn */
 void hires_draw(SDL_Renderer * r, SDL_Surface * page_surface, const SDL_Rect * sr,
