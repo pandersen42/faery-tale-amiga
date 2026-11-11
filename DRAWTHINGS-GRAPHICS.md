@@ -306,8 +306,13 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
   showed through the rest the torch and banner sat on a smear of their old pixels. Inside an
   outline, what isn't the thing is now filled from the nearest wall outside it (maptiles.swift
   thingpack, `behind`), so they sit on plain wall; the things before were cut again with it.
-- **Next:** nothing planned. Anything else indoors that stands against a wall or is in its floor's
-  colours can be painted the same way, with an outline drawn by hand.
+- **A cabin's window and the golden door** (`preview-windowdoor.png`), the last things indoors
+  still in pixels, with outlines drawn by hand. The door runs into the tile beside it, so it is
+  two tiles wide. Asked for a door, Draw Things painted an open door in its frame, smaller and
+  upright (`raw/golddoor-99.png`, dropped); asked for the panel alone, with no frame or doorway,
+  it painted the slanted slab the pixel art shows (seed 7).
+- **Next:** nothing planned: every thing indoors is painted. Anything new against a wall or in
+  its floor's colours can be painted the same way, with an outline drawn by hand.
 
 ### By kind
 

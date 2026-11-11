@@ -28,3 +28,6 @@ tapestry|8|710|1112|2|1|a blue woven tapestry seen slanted as a parallelogram ex
 shelves|8|707|1115|2|1|dark wooden wall shelves seen slanted as a parallelogram exactly as in the pixel art: three long dark brown boards one above another with black shadowed gaps between them; plain, nothing on them|99|
 doors|8|345|1051|3|1|a pair of wooden double doors seen slanted as a parallelogram exactly as in the pixel art, warm brown planks with rows of small gold studs along their edges, a gold ring handle on each door, a thin gold line where they meet; flat, closed|99|
 fire|8|751|1146|1|1|a fire burning in a hearth seen from the front, tall red and orange flames with a few yellow tongues rising from glowing embers, a black iron bar across its top|99|
+# a cabin's window and a golden door, the last things indoors, outlines drawn by hand
+window|8|241|1046|1|1|a small wooden window in a plank wall seen slanted as a parallelogram exactly as in the pixel art: a thick light brown wooden frame round a pane showing blue sky and green treetops outside|99|
+golddoor|8|362|1052|2|1|a single flat golden door panel on its own, no door frame, no doorway, no opening: a tall narrow slab of bright gold with raised carved ornament, leaning diagonally exactly as in the pixel art, its left edge a thin warm brown wooden edge|7|
