@@ -299,7 +299,10 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
   rock as a texture (`raw/caverock-plain-1987.png`, `preview-caverock-tried.png`) made the walls'
   stripes noisy and the cave mouths' gravel flat slabs, as the grey rock did the pebbles; the
   dungeons' carved walls (680) with the slabs' texture (`preview-dungeon-tried.png`) lost their
-  nested squares (since given a pattern of their own, `dungeonwall` above). The forest's banks of
+  nested squares (since given a pattern of their own, `dungeonwall` above). Tried again with a
+  rock of their own (`raw/caveridge-plain-1987.png`, `preview-caveridge-tried.png`), the cave
+  walls failed twice over: Draw Things painted a starburst, not an even rock, and the walls' black
+  cracks, the same black as the void above them, stayed as pixels in broken lines like a barcode. The forest's banks of
   roots are too small and varied to be worth painting. The rest stay as pixels.
 - **Left as they are:** the grey mountains of the desert and volcanic lands (600). Their sunlit
   faces are the same colour (444455) as the pebbles round their feet in the same tiles, so a grey
