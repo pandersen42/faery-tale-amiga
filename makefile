@@ -44,7 +44,17 @@ debug: all
 leaks: fta
 	tests/leaks.sh
 
+# unit tests: newx and newy against a model of the 1987 assembler (tests/movement.c). The game's
+# own objects are linked in one piece with its main hidden, so the test can have its own.
+TESTDIR = logs/test
+test: $(OBJS) tests/movement.c
+	mkdir -p $(TESTDIR)
+	ld -r -unexported_symbol _main $(OBJS) -o $(TESTDIR)/game.o
+	$(CC) $(CFLAGS) tests/movement.c $(TESTDIR)/game.o $(filter-out -lSDL2main,$(LDFLAGS)) -o $(TESTDIR)/movement
+	$(TESTDIR)/movement > $(TESTDIR)/movement.txt || { grep -E '^(FAIL|movement:)' $(TESTDIR)/movement.txt; exit 1; }
+	grep '^movement:' $(TESTDIR)/movement.txt
+
 clean:
 	rm -f $(OBJS) fta
 
-.PHONY: all debug leaks clean
+.PHONY: all debug leaks test clean

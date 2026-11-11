@@ -1704,9 +1704,12 @@ int16_t newx(int16_t x, int16_t dir, int16_t speed)
 {
     static int16_t xdir[] = {-2, 0, 2, 3, 2, 0, -2, -3, 0, 0};
     int32_t        res    = x;
-    if (dir < 8)
+    // cmp.b #7,d2; bhi: an unsigned compare of the low byte, so a negative direction leaves
+    // the coordinate unchanged. Index with that byte too, so the table read stays in bounds.
+    uint8_t d = (uint8_t)dir;
+    if (d <= 7)
     {
-        res = (x + ((xdir[dir] * speed) >> 1)) & 0x7fff;
+        res = (x + ((xdir[d] * speed) >> 1)) & 0x7fff;
     }
     RUNLOGF("%d <= newx(%d, %d, %d)", res, x, dir, speed);
     return res;
@@ -1740,10 +1743,13 @@ int16_t newy(int16_t y, int16_t dir, int16_t speed)
 {
     static int16_t ydir[] = {-2, -3, -2, 0, 2, 3, 2, 0, 0, 0};
     int32_t        res    = y;
-    if (dir < 8)
+    // cmp.b #7,d2; bhi: an unsigned compare of the low byte, so a negative direction leaves
+    // the coordinate unchanged. Index with that byte too, so the table read stays in bounds.
+    uint8_t d = (uint8_t)dir;
+    if (d <= 7)
     {
         int16_t signbit = y & 0x8000;
-        res             = (y + ((ydir[dir] * speed) >> 1)) & 0x7fff;
+        res             = (y + ((ydir[d] * speed) >> 1)) & 0x7fff;
         res |= signbit;
     }
     RUNLOGF("%d <= newy(%d, %d, %d)", res, y, dir, speed);

@@ -455,7 +455,7 @@ change itself.
 | 4 | ~~`char` signedness: add `-fsigned-char`~~ **Done** (11 November 2026) | build | S | none on the Mac | `-funsigned-char` warnings disappear; smoke run unchanged |
 | 5 | ~~`ASSERT`/`RUNLOG` macros break `NDEBUG` and no-log builds; `ASSERT` traps in normal play~~ **Fixed** (11 November 2026) | modern (`amigaos.h`) | S | low | builds with `-DNDEBUG` and without `FTA_LOG` compile; smoke run |
 | 6 | ~~Misaligned big-endian reads (`fmain.c:1158`, `amigaos.c:118`, `gdriver.c:806`)~~ **Fixed** (11 November 2026) | original and shim | S | low | log of sample sizes and track lengths identical before and after; UBSan clean |
-| 7 | `newx`/`newy` index `xdir[dir]` for negative `dir`; the assembler's unsigned byte compare would return unchanged (`fsubs.c:1703`, `:1739`) | original | S | low | table test against a model of the assembler |
+| 7 | ~~`newx`/`newy` index `xdir[dir]` for negative `dir`; the assembler's unsigned byte compare would return unchanged (`fsubs.c:1703`, `:1739`)~~ **Fixed** (11 November 2026) | original | S | low | table test against a model of the assembler |
 | 8 | Logging on every call, flushed, to two places | modern | M | low | log-text comparison in E2E still works at the chosen level |
 | 9 | ~~Leaks: two cursors a frame (`sdlsubs.c:259`), a shape sheet per load (`fmain2.c:1088`, with `hires.c`'s sheet keys)~~ **Fixed** (`5a19049`, `fa25b12`) | modern; original call site | S, M | none, low | `make leaks` in a window: `NSCursor` count flat, no growth under `read_shapes` |
 | 10 | Unchecked `fread`/`malloc` in `OpenFont`, `read_score`, `xbr` | shim, modern | S | none | start-up with a truncated font file in a test directory |
@@ -482,8 +482,20 @@ invisible. Drawing it is separate work (now in DRAWTHINGS-GRAPHICS.md for the pa
 
 **6 and 7.** Both are in the original code but don't change defined behaviour: a
 `read_be32(const uint8_t *)` helper gives the same values (item 6, now fixed: the sample lengths
-were compared before and after), and `(uint8_t)dir <= 7` is what `cmp.b #7,d2; bhi` tests. Pin
-item 7 with a test before changing it.
+were compared before and after), and `(uint8_t)dir <= 7` is what `cmp.b #7,d2; bhi` tests.
+
+**7. Fixed** on 11 November 2026, test first. `newx` and `newy` now take the direction's low
+byte, `uint8_t d = (uint8_t)dir`, and move only when `d <= 7`, as `cmp.b #7,d2; bhi` does; they
+index the tables with `d`, so the read stays in bounds. `tests/movement.c` (`make test`) checks
+both against a model of the assembler that works on 32-bit registers as the 68000 does
+(`add.b`, `muls.w`, `lsr.w #1`, `add.w`, `and.l #$7fff`, `or.w`): directions 0–9, 10, 127, 128,
+255, -1, -2, -8 and -128, speeds 0–8, and twelve coordinates with the top bit set and clear,
+3888 checks. Before the fix 528 failed, all at negative directions; after it, none. For
+directions 0–9, the ones the game passes, nothing changes. A direction whose high byte is set
+and low byte is 0–7 isn't modelled: the assembler reads past its table there, and the C moves by
+the low byte instead. `make test` links the game's objects in one piece with `ld -r
+-unexported_symbol _main`, so the test can have its own `main`; item 11 can fold this into its
+`build/test/` layout.
 
 **9. Leaks. Fixed** on 11 November 2026. The cursor leak was the biggest measured fault in the
 port (over a gigabyte an hour in a window). `read_shapes` is original code, but the leak was the
@@ -537,7 +549,8 @@ These are pure, or nearly so:
    0–9, speeds 0–8 and x at 0, 1, 0x3fff, 0x7ffe, 0x7fff, y with the top bit set and clear. The
    expected values come from a few lines in the test that model the assembler's word arithmetic
    (`muls.w`, `lsr.w #1`, `add.w`, `and.l #$7fff`), so the test checks the translation, not
-   itself. Add the negative-direction case and expect "unchanged", to land with item 7.
+   itself. Done for `newx` and `newy`, with the negative directions, in `tests/movement.c`
+   (item 7); `wrap` is still to add.
 8. **Number printing**: `prdec` (`fsubs.c:503`), by capturing what reaches `Text()`.
 9. **Struct sizes**: `_Static_assert(sizeof(struct shape) == 22)` and the same for `object`,
    `extent`, `missile`. These could go in `ftale.h` itself; they change nothing.
@@ -758,8 +771,8 @@ Each step lands on its own, with Paul's go-ahead for each commit.
 9. **Characterisation tests for the original code**: text wrapping (10), map and collision
    lookups (11), number printing (8).
 10. **Safety fixes in the original code**, one per commit, each with its test already green:
-    `newx`/`newy`'s direction check, the unchecked `fread`s. (The aligned big-endian reads are
-    done.)
+    the unchecked `fread`s. (The aligned big-endian reads and `newx`/`newy`'s direction check
+    are done.)
 11. **Logging levels**: hot-path logs off by default, flushing only on error, the log optional
     at start (as APPLE-TV.md wants). E2E comparisons switch to state dumps where they relied
     on log text.
