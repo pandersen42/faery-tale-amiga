@@ -251,6 +251,20 @@ static struct
     {"assets/shape_7_Ghost_16x32_x64.png", 19, 1, "assets/hires/shape_7_Ghost_frames_19.png", NULL, NULL},
     {"assets/shape_7_Ghost_16x32_x64.png", 21, 1, "assets/hires/shape_7_Ghost_frames_21.png", NULL, NULL},
     {"assets/shape_7_Ghost_16x32_x64.png", 23, 1, "assets/hires/shape_7_Ghost_frames_23.png", NULL, NULL},
+    /* the skeleton walking east */
+    {"assets/shape_7_Ghost_16x32_x64.png", 25, 1, "assets/hires/shape_7_Ghost_frames_25.png", NULL, NULL},
+    {"assets/shape_7_Ghost_16x32_x64.png", 27, 1, "assets/hires/shape_7_Ghost_frames_27.png", NULL, NULL},
+    {"assets/shape_7_Ghost_16x32_x64.png", 29, 1, "assets/hires/shape_7_Ghost_frames_29.png", NULL, NULL},
+    {"assets/shape_7_Ghost_16x32_x64.png", 31, 1, "assets/hires/shape_7_Ghost_frames_31.png", NULL, NULL},
+    /* the wraith fighting */
+    {"assets/shape_7_Ghost_16x32_x64.png", 32, 1, "assets/hires/shape_7_Ghost_frames_32.png", NULL, NULL},
+    {"assets/shape_7_Ghost_16x32_x64.png", 34, 1, "assets/hires/shape_7_Ghost_frames_34.png", NULL, NULL},
+    {"assets/shape_7_Ghost_16x32_x64.png", 40, 1, "assets/hires/shape_7_Ghost_frames_40.png", NULL, NULL},
+    {"assets/shape_7_Ghost_16x32_x64.png", 42, 1, "assets/hires/shape_7_Ghost_frames_42.png", NULL, NULL},
+    {"assets/shape_7_Ghost_16x32_x64.png", 48, 1, "assets/hires/shape_7_Ghost_frames_48.png", NULL, NULL},
+    {"assets/shape_7_Ghost_16x32_x64.png", 50, 1, "assets/hires/shape_7_Ghost_frames_50.png", NULL, NULL},
+    {"assets/shape_7_Ghost_16x32_x64.png", 56, 1, "assets/hires/shape_7_Ghost_frames_56.png", NULL, NULL},
+    {"assets/shape_7_Ghost_16x32_x64.png", 58, 1, "assets/hires/shape_7_Ghost_frames_58.png", NULL, NULL},
     /* the standing characters: see utility/sprites/paintfigures.sh */
     {"assets/shape_13_Wizard-Priest_16x32_x8.png", 0, 8, "assets/hires/shape_13_Wizard-Priest_frames_0-7.png", NULL,
      NULL},

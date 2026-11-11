@@ -1579,6 +1579,8 @@ background.
 
 **Skeleton walking east.** Upload `art/painted/enemies/skeleton-walk-south.png`, then `art/seeds/enemies/skeleton-walk-east.png`. Save it in Downloads as `skeleton-walk-east.png`.
 
+**Done:** 11 November 2026, 13:26. In `art/painted/enemies/`; frames 25, 27, 29 and 31, with `--pale` and `--scale=0.465`: at the measured 0.482 the fourth skull touched the top of the frame.
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
@@ -1599,6 +1601,8 @@ background.
 ```
 
 **Wraith fighting.** Upload `art/painted/enemies/wraith-walk-south.png`, then `art/seeds/enemies/wraith-fight.png`. Save it in Downloads as `wraith-fight.png`.
+
+**Done:** 11 November 2026, 13:30. In `art/painted/enemies/`; frames 32, 34, 40, 42, 48, 50, 56 and 58, at the measured scale (0.719): ChatGPT squeezed the two rows into a 1774 x 887 sheet and drew the figures smaller, so the number is higher than the walks' but the wraith comes out the same size.
 
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
