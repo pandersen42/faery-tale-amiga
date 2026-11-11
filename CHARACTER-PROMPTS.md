@@ -1067,6 +1067,8 @@ background.
 
 **Grey brute walking east.** Upload `art/painted/enemies/ogre-grey-walk-south.png`, then `art/seeds/enemies/ogre-grey-walk-east.png`. Save it in Downloads as `ogre-grey-walk-east.png`.
 
+**Done:** 11 November 2026, 08:26. In `art/painted/enemies/`; frames 24, 26, 28 and 30.
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
@@ -1088,6 +1090,8 @@ background.
 ```
 
 **Grey brute fighting south.** Upload `art/painted/enemies/ogre-grey-walk-south.png`, then `art/seeds/enemies/ogre-grey-fight-south.png`. Save it in Downloads as `ogre-grey-fight-south.png`.
+
+**Done:** 11 November 2026, 08:30. In `art/painted/enemies/`; frames 32, 34, 36 and 38. ChatGPT offered two versions; the first, whose crouch is nearer the seed's, was kept.
 
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
