@@ -5,7 +5,7 @@
 # its pixels that aren't ground on white (maptiles.swift thingseed, art/seeds/map/things/<name>.png);
 # a painting (art/painted/map/things/raw/<name>-<seed>.png); and the painting cut back into its
 # tiles (maptiles.swift thingpack, art/painted/map/tiles/<set>-<tile>.png), copied to
-# assets/hires/map/tiles/, where ./fta -paintedmap draws them as it does the small things of way C.
+# assets/hires/map/tiles/, where the game draws them as it does the small things of way C.
 # A tile used more than once in the thing is cut where it is first used. Things already painted
 # with that seed are only cut again, so it can be stopped and run again. Draw Things must be
 # running with its HTTP API server on port 7860.

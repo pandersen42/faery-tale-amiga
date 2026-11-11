@@ -23,7 +23,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-int paintmap_enabled = 0;
+int paintmap_enabled = 1; /* off with -pixelmap */
 
 static float fade_r = 1, fade_g = 1, fade_b = 1, fade_gb = 0;
 

@@ -5,7 +5,7 @@
 # ground, on white (maptiles.swift tileseed, art/seeds/map/tiles/<set>-<tile>.png); a painting
 # (art/painted/map/tiles/raw/<set>-<tile>-<seed>.png); and the painting cut back to a 64 x 128
 # tile with see-through ground (maptiles.swift tilepack), copied to assets/hires/map/tiles/,
-# where ./fta -paintedmap draws it over the painted ground. Tiles already painted with that
+# where the game draws it over the painted ground. Tiles already painted with that
 # seed are only packed again, so it can be stopped and run again. Draw Things must be running
 # with its HTTP API server on port 7860.
 #

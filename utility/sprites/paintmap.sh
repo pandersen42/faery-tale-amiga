@@ -5,7 +5,7 @@
 # (art/seeds/map/<kind>.png), a painting (art/painted/map/raw/<kind>-<seed>.png, skipped if
 # there), and the painting made to join itself at its edges (art/painted/map/<kind>.png), which
 # maptiles.swift preview uses; then copies them and the kinds list into assets/hires/map/ for the
-# game's painted ground (paintmap.c, ./fta -paintedmap).
+# game's painted ground (paintmap.c).
 #
 # With "plain", Draw Things invents the ground instead, from a seed of one flat colour
 # (art/seeds/map/plain/<kind>.png): paintings in raw/<kind>-plain-<seed>.png and textures in

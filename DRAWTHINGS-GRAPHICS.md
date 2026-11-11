@@ -20,8 +20,8 @@ under way and its other parts still to plan.
 | The magic bolt's burst (objects frame 88): a swirl of blue fire, white in the middle. Its seed is `art/seeds/objects/single/burst.png` (`itemseed.c`, zoom 5 on 128, enlarged to 512); painted with seed 1987 (`art/painted/objects/raw/burst-1987.png`) and packed with `packframes.c --glow` (seed zoom 5, gutter 24), not `packitems.sh`, which adds a ground shadow and cuts out white | `shape_3_Objects` | `drawthings.py`, `packframes.c` |
 | The raft, and the swan's resting frame | `shape_4_Raft` | `paintmounts.sh` |
 | The dragon: frames 0–2 (it only moves its head a pixel or two) share one painting; falling and dead are their own | `shape_10_Dragon` | `paintdragon.sh` |
-| The map's ground, way A below: outdoors grass, long grass, water, river sand, crop fields, dirt paths, the cobbled road, the towns' building shadows, snow, the swamp, desert sand, the grey stony wastes and lava; indoors the wooden plank floors, the cave floors, green and blue marble and sandstone. Painted under the map with `./fta -paintedmap` | tile sets 320, 200, 240, 280, 360, 480, 520, 560, 600, 640, 680, 720, 760, 800 | `paintmap.c`, `paintmap.sh`, `maptiles.swift`, `mapkinds.txt` |
-| Small things on plain ground, way C below: the standing stone, a boulder, a shrub, the desert's cacti and its patches of cacti on sand and grass, the graveyard's headstones, a rock and a fir in the snow, drawn over the painted ground with `./fta -paintedmap` | tile sets 320, 520, 560, 240 | `painttiles.sh`, `tilethings.txt`, `maptiles.swift tileseed` and `tilepack`, `paintmap.c` |
+| The map's ground, way A below: outdoors grass, long grass, water, river sand, crop fields, dirt paths, the cobbled road, the towns' building shadows, snow, the swamp, desert sand, the grey stony wastes and lava; indoors the wooden plank floors, the cave floors, green and blue marble and sandstone. Painted under the map (off with `./fta -pixelmap`) | tile sets 320, 200, 240, 280, 360, 480, 520, 560, 600, 640, 680, 720, 760, 800 | `paintmap.c`, `paintmap.sh`, `maptiles.swift`, `mapkinds.txt` |
+| Small things on plain ground, way C below: the standing stone, a boulder, a shrub, the desert's cacti and its patches of cacti on sand and grass, the graveyard's headstones, a rock and a fir in the snow, drawn over the painted ground | tile sets 320, 520, 560, 240 | `painttiles.sh`, `tilethings.txt`, `maptiles.swift tileseed` and `tilepack`, `paintmap.c` |
 | A whole thing made of tiles, way B below: the stone keep (three in Bay/City/Farms), its towers on the town walls too; with way A, the keeps' and the towns' slab roofs and the log cabin's shingle roof | tile sets 280, 240 | `paintthings.sh`, `things.txt`, `maptiles.swift thingseed` and `thingpack` |
 
 (The letters of the book and the status bar are set in Mac fonts, not painted.)
@@ -103,8 +103,8 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
 
 ### Way A in the game
 
-- **Turning it on:** `./fta -paintedmap` draws the painted ground (`paintmap.c`); without it the
-  game is as before. Each frame, every map pixel that still shows its tile's own pixel, and whose
+- **On by default:** the game draws the painted ground (`paintmap.c`); `./fta -pixelmap` draws
+  the map as the original did (`-paintedmap`, once needed to turn it on, is still accepted). Each frame, every map pixel that still shows its tile's own pixel, and whose
   colour is ground in `assets/hires/map/kinds.txt`, is drawn from that kind's texture at its place
   in the world, blended where kinds meet. Anything else (walls, roofs, trees, and every figure,
   object or effect drawn over the tiles) stays as the game draws it, so walking behind things and
@@ -170,7 +170,6 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
     The void's starfield, its red squares and the blue brick tiles stay as they are too.
   - Not needed: the towns' cobbles (sets 280, 440). Set 280's commonest tiles are flagstones
     and battlement tops, and 440's cobbles are rare.
-  - Once all the ground is painted, `-paintedmap` could become the default.
 - **Fixed in the farmland (240):** its crop-field rules took the brown of the log cabin's walls
   and the green speckles of the grass round the fences, which came out as crop rows; they now
   apply to the crop tiles only (17-25, 29-32, 34-36). The dithered shadows of the fences and the

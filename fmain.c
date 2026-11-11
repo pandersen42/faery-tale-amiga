@@ -1315,9 +1315,13 @@ int main(int argc, char ** argv)
         {
             show_ending = TRUE;
         }
+        else if (strcmp("-pixelmap", argv[a]) == 0)
+        {
+            paintmap_enabled = FALSE; /* the map as the original drew it */
+        }
         else if (strcmp("-paintedmap", argv[a]) == 0)
         {
-            paintmap_enabled = TRUE;
+            paintmap_enabled = TRUE; /* the default now; still accepted */
         }
         else if (strncmp("-f", argv[a], 2) == 0)
         {

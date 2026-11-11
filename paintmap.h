@@ -5,7 +5,7 @@
 #include <SDL.h>
 #include <stdint.h>
 
-extern int paintmap_enabled; /* -paintedmap on the command line */
+extern int paintmap_enabled; /* on unless -pixelmap is on the command line */
 
 /* paints the ground into a map page's smoothed picture: out is sr->w * Z by sr->h * Z */
 void paintmap_compose(SDL_Surface * s, const SDL_Rect * sr, uint32_t * out, int Z);
