@@ -1868,6 +1868,8 @@ background.
 
 **Dark knight walking east.** Upload `art/painted/enemies/dark-knight-walk-south.png`, then `art/seeds/enemies/dark-knight-walk-east.png`. Save it in Downloads as `dark-knight-walk-east.png`.
 
+**Done:** 11 November 2026, 17:36. In `art/painted/enemies/`; frames 25, 27, 29 and 31, at the measured scale (0.460): ChatGPT drew this sheet larger, so the other sheets' 0.499 cut off the helms.
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
