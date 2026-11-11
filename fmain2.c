@@ -1378,7 +1378,15 @@ void witch_fx(struct fpage * fp)
     SHORT xh, yh, dx, dy, dx1, dy1;
 
     RUNLOGF("<= witch_fx(%p)", fp);
-    ASSERT(0);        // TODO: witdh_fx
+    // TODO: draw the witch's beam (the complemented area below). This used to be ASSERT(0),
+    // which outside a debugger killed the game with SIGTRAP as soon as the witch was on screen;
+    // now the beam is simply not drawn, and the log says so once.
+    static int warned;
+    if (!warned)
+    {
+        warned = 1;
+        RUNLOG("!!! witch_fx: the witch's beam isn't drawn yet");
+    }
 
     xh = hero_x - (map_x & 0xfff0);
     yh = hero_y - (map_y & 0xffe0);

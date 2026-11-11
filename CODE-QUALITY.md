@@ -225,8 +225,11 @@ layout and byte order. That is fine on the Mac and on Apple TV (both little-endi
 - **Asserts trap.** `ASSERT` calls `__builtin_debugtrap()` (`amigaos.h:53`). Outside a
   debugger, that kills the game with SIGTRAP. `witch_fx` opens with `ASSERT(0)`
   (`fmain2.c:1357`) and is called whenever the witch is on screen (`fmain.c:2677`, `:3326`),
-  so meeting the witch should crash a normal run. *I haven't reproduced this.* `CHECK` (used
-  round `fread` at start-up) falls through to the same `ASSERT`.
+  so meeting the witch should crash a normal run. **Confirmed and fixed** (11 November 2026):
+  a scratch build that called `witch_fx` once play had started died with SIGTRAP (exit 133);
+  the `ASSERT(0)` is now a one-off log line, "the witch's beam isn't drawn yet", and the same
+  test runs on. `CHECK` (used round `fread` at start-up) still falls through to the same
+  `ASSERT`.
 - **Release builds don't compile.** With `-DNDEBUG`, `ASSERT` becomes `#define ASSERT() (void)`,
   a macro with no parameters, and every `ASSERT(x)` is an error (tried: `amigaos.c:88`).
   Removing `FTA_LOG` breaks `RUNLOG`/`RUNLOGF` in the same way (`amigaos.c:19`). And since the
@@ -420,7 +423,7 @@ change itself.
 | # | Problem | Layer | Effort | Risk | Test first |
 | --- | --- | --- | --- | --- | --- |
 | 1 | ~~Saves restore the wrong variables, and trust counts from the file (`fmain2.c:2028–2047`)~~ **Fixed** (11 November 2026) | original call site, modern save format | M | low | E2E save round trip with a state dump |
-| 2 | `witch_fx`'s `ASSERT(0)` traps outside a debugger (`fmain2.c:1357`) | original | S | none | E2E run with the witch on screen, or call `witch_fx` in a harness |
+| 2 | ~~`witch_fx`'s `ASSERT(0)` traps outside a debugger (`fmain2.c:1357`)~~ **Fixed** (11 November 2026) | original | S | none | E2E run with the witch on screen, or call `witch_fx` in a harness |
 | 3 | `c_string` overrun (`sdlsubs.c:112`) | modern | S | none | unit test under ASan |
 | 4 | `char` signedness: add `-fsigned-char` | build | S | none on the Mac | `-funsigned-char` warnings disappear; smoke run unchanged |
 | 5 | `ASSERT`/`RUNLOG` macros break `NDEBUG` and no-log builds; `ASSERT` traps in normal play | modern (`amigaos.h`) | S | low | builds with `-DNDEBUG` and without `FTA_LOG` compile; smoke run |
@@ -444,9 +447,10 @@ in section 1). The variables stay where they are, so no game code changed. Old s
 refused. Still open: integers in a fixed byte order, if a save is ever to move to a machine
 with a different byte order.
 
-**2. The witch.** Replace `ASSERT(0)` with a one-off log line. The rest of `witch_fx` is a
-partly done translation (`TODO: Complement rectangle`, `fmain2.c:1397`), so finishing the effect
-is separate work.
+**2. The witch. Fixed:** `ASSERT(0)` is now a one-off log line. The rest of `witch_fx` is a
+partly done translation (`TODO: Complement rectangle`): it works out which side of the beam the
+hero is on (`sg1`, `sg2`, which nothing reads yet) but draws nothing, so the witch's beam is
+missing. Drawing it is separate work.
 
 **6 and 7.** Both are in the original code but don't change defined behaviour: a
 `read_be32(const uint8_t *)` helper using `memcpy` gives the same values, and `(uint8_t)dir <= 7`
@@ -721,7 +725,8 @@ Each step lands on its own, with Paul's go-ahead for each commit.
    saves and art modes, and put a shortened headless growth check into `make test`.
 7. **Saves. Fixed** (named variables, a format tag, clamped counts). Left: the save
    round-trip script (5) and unit test 14, to keep it fixed.
-8. **The witch's `ASSERT(0)`** removed, with script 7 if a saved state near her can be made.
+8. **The witch's `ASSERT(0)`. Fixed.** Left: script 7, if a saved state near her can be made,
+   and drawing her beam.
 9. **Characterisation tests for the original code**: text wrapping (10), map and collision
    lookups (11), number printing (8).
 10. **Safety fixes in the original code**, one per commit, each with its test already green:
@@ -739,7 +744,8 @@ Each step lands on its own, with Paul's go-ahead for each commit.
 
 - **Was the save problem ever visible?** Yes: in a scratch build, a saved and loaded game came
   back with every stat at 0. It's fixed now.
-- **Does the witch really crash a normal run?** It should, from reading the code; not tried.
+- **Does the witch really crash a normal run?** Yes: calling `witch_fx` in play stopped the
+  game with SIGTRAP. Fixed now; not yet seen with the witch herself on screen.
 - **The 1987 integer size.** I've inferred 32-bit `int` from the assembler's argument offsets.
   The original build files aren't in the repo to confirm it.
 - **The random-number generator** (the C library's `rand` against the 1987 generator) is a
