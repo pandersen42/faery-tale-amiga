@@ -109,6 +109,10 @@ static struct
      NULL, NULL},
     {"assets/shape_3_Objects_16x16_x116.png", 64, 16, "assets/hires/shape_3_Objects_frames_64-79.png",
      NULL, NULL},
+    /* frame 88, the magic bolt's burst: painted by Draw Things from
+       art/seeds/objects/single/burst.png, packed with packframes --glow */
+    {"assets/shape_3_Objects_16x16_x116.png", 88, 1, "assets/hires/shape_3_Objects_frames_88.png",
+     NULL, NULL},
     {"assets/shape_3_Objects_16x16_x116.png", 89, 8, "assets/hires/shape_3_Objects_frames_89-96.png",
      NULL, NULL},
     {"assets/shape_3_Objects_16x16_x116.png", 99, 1, "assets/hires/shape_3_Objects_frames_99.png",

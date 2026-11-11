@@ -17,6 +17,7 @@ under way and its other parts still to plan.
 | The storybook of the opening: the book, the village, the three portraits, the capitals | `page0`, `p1a`–`p3b` | `bookpages.swift`, `paintbook.sh` |
 | The status bar: the parchment scroll, the compass stone, the lit compass | `hiscreen` | `statusbar.swift`, `paintbar.sh` |
 | The ending picture, its words set in Apple Chancery; the painting follows the sky as the game darkens it (`follows_palette` in `hires.c`). `./fta -ending` plays it at once | `winpic` | `ending.swift` |
+| The magic bolt's burst (objects frame 88): a swirl of blue fire, white in the middle. Its seed is `art/seeds/objects/single/burst.png` (`itemseed.c`, zoom 5 on 128, enlarged to 512); painted with seed 1987 (`art/painted/objects/raw/burst-1987.png`) and packed with `packframes.c --glow` (seed zoom 5, gutter 24), not `packitems.sh`, which adds a ground shadow and cuts out white | `shape_3_Objects` | `drawthings.py`, `packframes.c` |
 | The raft, and the swan's resting frame | `shape_4_Raft` | `paintmounts.sh` |
 | The dragon: frames 0–2 (it only moves its head a pixel or two) share one painting; falling and dead are their own | `shape_10_Dragon` | `paintdragon.sh` |
 | The map's ground, way A below: outdoors grass, long grass, water, river sand, crop fields, dirt paths, the cobbled road, the towns' building shadows, snow, the swamp, desert sand, the grey stony wastes and lava; indoors the wooden plank floors, the cave floors, green and blue marble and sandstone. Painted under the map with `./fta -paintedmap` | tile sets 320, 200, 240, 280, 360, 480, 520, 560, 600, 640, 680, 720, 760, 800 | `paintmap.c`, `paintmap.sh`, `maptiles.swift`, `mapkinds.txt` |
@@ -29,12 +30,6 @@ under way and its other parts still to plan.
 
 - **The parchment scrap** (objects frame 20, top half). Draw Things kept copying its pixel
   pattern; it's on ChatGPT now.
-- **The magic bolt's burst** (objects frame 88), moved here from `CHARACTER-PROMPTS.md`: one
-  still picture. Its seed is `art/seeds/objects/single/burst.png` (made with `itemseed.c`, zoom 5
-  on 128, enlarged to 512, as `paintitems.sh` makes the objects' seeds). It's painted with
-  `drawthings.py` and packed with `packframes.c --glow` (seed zoom 5, gutter 24), not
-  `packitems.sh`: that adds a ground shadow and cuts out white, and the burst flies and is white
-  in the middle.
 - Not for Draw Things: the brothers, the weapons, the other enemies, the turtle, the swan (flying) and
   the giant bird all animate.
 
@@ -253,6 +248,22 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
 - **The red rug** indoors (800:46, 47, `things.txt` rug, `preview-rug.png`): the first painting
   (`raw/rug-tilted-1987.png`) drew a smaller rug tilted in perspective with a fringe; the second
   (seed 99, a flat rectangle seen from straight above) fills the pixel rug's shape.
+- **The log cabins** in Bay/City/Farms (six alike, `things.txt` cabin, `preview-cabin.png`): the
+  palisade of pointed stakes round the yard and the cabin's front wall of round logs with its
+  doorway, painted whole round the shingle roof (way A). The stakes stand a little sparser than
+  the pixels' and the left side repeats one piece; the yard's and the walls' shadows stay shadow
+  on the grass.
+- **The bed and the small table** indoors (800:33-34 and 35-36, `things.txt` bed and table,
+  `preview-bedroom.png`): painted whole, flat from above. The sandstone floor round them in those
+  tiles is ground now (`800:33-36` in `mapkinds.txt`), so the painting covers only the furniture.
+  The bed is a little smaller than the pixel bed.
+- **Tried and dropped indoors:** the wardrobe (800:61-62, `raw/wardrobe-standing-99.png`) was
+  painted standing upright against a wall; the inns' long tables (680:57-59,
+  `raw/longtable-slanted-99.png`, `raw/longtable-7.png`) came out slanting, then lower than the pixel
+  table with grey round the stools; the stone stove (720:4-7, `raw/stove-chimney-99.png`,
+  `raw/stove-7.png`) as a tall chimney, then a dome out of its place. All stay as pixels. A
+  thing that fills its tiles and stands against a wall (no ground round it in the seed) doesn't
+  keep its place.
 - **The other buildings** are textures (way A, in the table above): set 360's stone halls take the
   slabs and its timber halls the boards; the desert towns (480) their paving and clay roofs; the
   dark ruins (440) and fortress (640) the darkened slabs as bricks, with the ruins' rubble as the
@@ -261,7 +272,8 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
   faces are the same colour (444455) as the pebbles round their feet in the same tiles, so a grey
   rock texture made flat patches of the pebbles; its painting is kept in
   `raw/greyrock-plain-1987.png`.
-- **Next:** the farm's fences and the graveyard's railings.
+- **Next:** the farm's fences and the graveyard's railings, if they're wanted; the inns' long
+  tables and the stove need another approach (see above).
 
 ### By kind
 

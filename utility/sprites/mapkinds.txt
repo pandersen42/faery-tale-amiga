@@ -193,6 +193,9 @@
 # tan sandstone floors, and the squares of 840:0-2 (their grid lines are bb6633)
 800:37-40 ffcc77 sandstone
 800:37-40 eeaa55 sandstone
+# the floor round the beds and tables (800:33-36), painted whole (things.txt bed, table)
+800:33-36 ffcc77 sandstone
+800:33-36 eeaa55 sandstone
 720:14,21,22 ffcc77 sandstone
 720:14,21,22 eeaa55 sandstone
 840:0-2 ffcc77 sandstone
