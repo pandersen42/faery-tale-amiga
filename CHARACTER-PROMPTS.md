@@ -1116,6 +1116,8 @@ background.
 
 **Grey brute fighting west.** Upload `art/painted/enemies/ogre-grey-walk-south.png`, then `art/seeds/enemies/ogre-grey-fight-west.png`. Save it in Downloads as `ogre-grey-fight-west.png`.
 
+**Done:** 11 November 2026, 08:57. In `art/painted/enemies/`; frames 40, 42, 44 and 46. The lunging figures are shorter than the seed's, so the measured scale made them too big; packed with `--scale=0.43`, close to the walk's. The front fist still reaches the frame's left edge, as the original's does.
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
@@ -1138,6 +1140,8 @@ background.
 ```
 
 **Grey brute fighting north.** Upload `art/painted/enemies/ogre-grey-walk-south.png`, then `art/seeds/enemies/ogre-grey-fight-north.png`. Save it in Downloads as `ogre-grey-fight-north.png`.
+
+**Done:** 11 November 2026, 09:02. In `art/painted/enemies/`; frames 48, 50, 52 and 54. Packed with `--scale=0.452`, the walk's scale, so it stays the same size.
 
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
