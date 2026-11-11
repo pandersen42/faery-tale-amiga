@@ -1627,6 +1627,8 @@ background.
 
 **Skeleton fighting.** Upload `art/painted/enemies/skeleton-walk-south.png`, then `art/seeds/enemies/skeleton-fight.png`. Save it in Downloads as `skeleton-fight.png`.
 
+**Done:** 11 November 2026, 13:56. In `art/painted/enemies/`; frames 33, 35, 41, 43, 49, 51, 57 and 59, with `--pale` and `--scale=0.60`: at the measured 0.615 the skulls seen from behind touched the top of the frame. The punches are bolder than the seed's; the fists reach the frame's edge, as the originals' arms do.
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
@@ -1648,6 +1650,8 @@ background.
 ```
 
 **Brute on the ghost sheet.** Upload `art/painted/enemies/ogre-brown-walk-south.png`, then `art/seeds/enemies/ghost-sheet-brute-walk.png`. Save it in Downloads as `ghost-sheet-brute-walk.png`.
+
+**Done:** 11 November 2026, 14:00. In `art/painted/enemies/`; frames 36, 37, 44, 45, 52, 53, 60 and 61, at the measured scale (0.603). ChatGPT painted the hooded brute in all eight cells; in the original the odd frames have a grey, skull-like head.
 
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
