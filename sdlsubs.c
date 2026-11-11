@@ -208,6 +208,15 @@ int sdl_init(void)
                                   640 * sdl_window_scale,
                                   400 * sdl_window_scale,
                                   SDL_WINDOW_SHOWN);
+
+    // the game's icon: run as a plain binary, macOS shows the window's icon in the Dock
+    SDL_Surface * icon = IMG_Load("assets/icon.png");
+    if (icon)
+    {
+        SDL_SetWindowIcon(sdl_window, icon);
+        SDL_FreeSurface(icon);
+    }
+
     sdl_renderer =
         SDL_CreateRenderer(sdl_window, -1, /* SDL_RENDERER_SOFTWARE | */ SDL_RENDERER_PRESENTVSYNC);
     SDL_RenderSetScale(
