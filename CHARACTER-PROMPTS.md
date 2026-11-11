@@ -1822,6 +1822,8 @@ to the seed's. Detailed, but clear when shown small.
 
 **Dark knight walking west.** Upload `art/painted/enemies/dark-knight-walk-south.png`, then `art/seeds/enemies/dark-knight-walk-west.png`. Save it in Downloads as `dark-knight-walk-west.png`.
 
+**Done:** 11 November 2026, 17:08. In `art/painted/enemies/`; frames 9, 11, 13 and 15. Packed with `--scale=0.499`, as the south sheet: the measured 0.524 put the second helm against the top edge.
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
@@ -1842,6 +1844,8 @@ background.
 ```
 
 **Dark knight walking north.** Upload `art/painted/enemies/dark-knight-walk-south.png`, then `art/seeds/enemies/dark-knight-walk-north.png`. Save it in Downloads as `dark-knight-walk-north.png`.
+
+**Done:** 11 November 2026, 17:21. In `art/painted/enemies/`; frames 17, 19, 21 and 23. Packed with `--scale=0.499`, the south and west sheets' scale (measured, 0.496 to 0.501).
 
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
