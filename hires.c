@@ -43,6 +43,18 @@ static struct
      NULL, NULL},
     {"assets/shape_1_Phillip_16x32_x67.png", 16, 8, "assets/hires/shape_1_Phillip_frames_16-23.png",
      NULL, NULL},
+    {"assets/shape_1_Phillip_16x32_x67.png", 24, 8, "assets/hires/shape_1_Phillip_frames_24-31.png",
+     NULL, NULL},
+    {"assets/shape_1_Phillip_16x32_x67.png", 32, 7, "assets/hires/shape_1_Phillip_frames_32-38.png",
+     NULL, NULL},
+    {"assets/shape_1_Phillip_16x32_x67.png", 40, 7, "assets/hires/shape_1_Phillip_frames_40-46.png",
+     NULL, NULL},
+    {"assets/shape_1_Phillip_16x32_x67.png", 48, 7, "assets/hires/shape_1_Phillip_frames_48-54.png",
+     NULL, NULL},
+    {"assets/shape_1_Phillip_16x32_x67.png", 56, 7, "assets/hires/shape_1_Phillip_frames_56-62.png",
+     NULL, NULL},
+    {"assets/shape_2_Kevin_16x32_x67.png", 0, 8, "assets/hires/shape_2_Kevin_frames_0-7.png",
+     NULL, NULL},
     /* objects lying about: see utility/sprites/paintitems.sh. Frame 30 is the
        bow carried while walking, drawn with the hero, so it is left alone */
     {"assets/shape_3_Objects_16x16_x116.png", 8, 22, "assets/hires/shape_3_Objects_frames_8-29.png",

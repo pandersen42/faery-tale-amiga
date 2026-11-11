@@ -95,8 +95,8 @@ the style reference, which keeps the three brothers looking like one set.
 | Brother | Walking | Fighting |
 | --- | --- | --- |
 | Julian | Done: all four directions, in `art/painted/brothers/` and in the game | Done: all four directions, in `art/painted/brothers/` and in the game |
-| Phillip | South, west and north done, in the game; east to do | To do |
-| Kevin | To do | To do |
+| Phillip | Done: all four directions, in `art/painted/brothers/` and in the game | Done: all four directions, in `art/painted/brothers/` and in the game |
+| Kevin | South done, in the game; west, north and east to do | To do |
 
 ### Julian fighting
 
@@ -276,6 +276,8 @@ the same height in every cell, with a small soft shadow under them, on a plain w
 
 **Phillip walking east** (sheet frames 24–31). Upload `art/painted/brothers/phillip-south.png`, then `art/seeds/brothers/phillip-east.png`. Save it in Downloads as `phillip-east.png`.
 
+**Done:** 10 November 2026, 17:59
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
@@ -297,6 +299,8 @@ plain white background.
 ### Phillip fighting
 
 **Phillip fighting south** (sheet frames 32–38). Upload `art/painted/brothers/phillip-south.png`, then `art/seeds/brothers/phillip-fight-south.png`. Save it in Downloads as `phillip-fight-south.png`.
+
+**Done:** 10 November 2026, 18:29
 
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
@@ -322,6 +326,8 @@ height in every cell, with a small soft shadow under them, on a plain white back
 
 **Phillip fighting west** (sheet frames 40–46). Upload `art/painted/brothers/phillip-west.png`, then `art/seeds/brothers/phillip-fight-west.png`. Save it in Downloads as `phillip-fight-west.png`.
 
+**Done:** 10 November 2026, 18:59
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
@@ -345,6 +351,8 @@ height in every cell, with a small soft shadow under them, on a plain white back
 ```
 
 **Phillip fighting north** (sheet frames 48–54). Upload `art/painted/brothers/phillip-north.png`, then `art/seeds/brothers/phillip-fight-north.png`. Save it in Downloads as `phillip-fight-north.png`.
+
+**Done:** 10 November 2026, 19:28
 
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
@@ -371,6 +379,8 @@ height in every cell, with a small soft shadow under them, on a plain white back
 
 **Phillip fighting east** (sheet frames 56–62). Upload `art/painted/brothers/phillip-east.png`, then `art/seeds/brothers/phillip-fight-east.png`. Save it in Downloads as `phillip-fight-east.png`.
 
+**Done:** 10 November 2026, 19:59
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
@@ -396,6 +406,8 @@ height in every cell, with a small soft shadow under them, on a plain white back
 ### Kevin walking
 
 **Kevin walking south** (sheet frames 0–7). Upload `art/painted/brothers/julian-south.png`, then `art/seeds/brothers/kevin-south.png`. Save it in Downloads as `kevin-south.png`.
+
+**Done:** 10 November 2026, 20:32
 
 ```text
 The first image is a finished sheet of a different character: use it only for the painting
