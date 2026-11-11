@@ -1774,6 +1774,8 @@ background.
 
 **Spider crawling east.** Upload `art/painted/enemies/spider-walk-south.png`, then `art/seeds/enemies/spider-walk-east.png`. Save it in Downloads as `spider-walk-east.png`.
 
+**Done:** 11 November 2026, 15:20. In `art/painted/enemies/`; frames 24, 26, 28 and 30. Packed with `--scale=0.45`, as the west sheet: the measured 0.359 made it much smaller than the original.
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.

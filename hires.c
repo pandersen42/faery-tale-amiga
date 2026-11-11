@@ -307,6 +307,11 @@ static struct
     {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 18, 1, "assets/hires/shape_8_DKnight-Spiders_frames_18.png", NULL, NULL},
     {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 20, 1, "assets/hires/shape_8_DKnight-Spiders_frames_20.png", NULL, NULL},
     {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 22, 1, "assets/hires/shape_8_DKnight-Spiders_frames_22.png", NULL, NULL},
+    /* the spider crawling east */
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 24, 1, "assets/hires/shape_8_DKnight-Spiders_frames_24.png", NULL, NULL},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 26, 1, "assets/hires/shape_8_DKnight-Spiders_frames_26.png", NULL, NULL},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 28, 1, "assets/hires/shape_8_DKnight-Spiders_frames_28.png", NULL, NULL},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 30, 1, "assets/hires/shape_8_DKnight-Spiders_frames_30.png", NULL, NULL},
     /* the standing characters: see utility/sprites/paintfigures.sh */
     {"assets/shape_13_Wizard-Priest_16x32_x8.png", 0, 8, "assets/hires/shape_13_Wizard-Priest_frames_0-7.png", NULL,
      NULL},
