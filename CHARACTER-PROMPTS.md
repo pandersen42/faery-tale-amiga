@@ -1676,6 +1676,8 @@ background.
 
 **Wraith and skeleton endings.** Upload `art/painted/enemies/wraith-walk-south.png`, then `art/painted/enemies/skeleton-walk-south.png`, then `art/seeds/enemies/wraith-skeleton-endings.png`. Save it in Downloads as `wraith-skeleton-endings.png`.
 
+**Done:** 11 November 2026, 14:20. In `art/painted/enemies/`; frames 38, 39, 46, 47, 54, 55, 62 and 63, with `--pale` and `--scale=0.57`: the measured 0.665 (the cells range from 0.57 to 0.82, being heaps, shreds and figures) cut off the brute, the shreds and the falling skeleton.
+
 ```text
 The first two images show finished sheets of the characters, for what they look like. The last
 image is a seed sheet of new poses: the wraith and the skeleton destroyed, and one other figure.
@@ -1700,6 +1702,8 @@ seed's. Detailed, but clear when shown small.
 #### Spider, dark knight and snake (`shape_8_DKnight-Spiders`)
 
 **Spider crawling south (first).** Upload `art/painted/brothers/julian-south.png`, then `art/seeds/enemies/spider-walk-south.png`. Save it in Downloads as `spider-walk-south.png`.
+
+**Done:** 11 November 2026, 14:35. In `art/painted/enemies/`; frames 0, 2, 4 and 6. Packed with `--scale=0.472`, the low end of its measured range: at the measured 0.512 the legs ran off the sides of the frame.
 
 ```text
 The first image is a finished sheet of a different character: use it only for the painting
