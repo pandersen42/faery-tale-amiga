@@ -1,0 +1,5 @@
+# Script 1, start and quit: the opening with no input, into play in Tambry, then quit.
+# The opening's title and story take until about frame 600, when Julian appears.
+300  dump opening.txt        # still in the opening
+700  dump tambry.txt         # Julian in Tambry, standing
+800  quit

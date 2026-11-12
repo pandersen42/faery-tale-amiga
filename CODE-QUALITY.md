@@ -738,6 +738,35 @@ No change to the original code. Add `testdrive.c` and two hooks:
   and an empty `logs/`, as I did. Saves and the log go there and never touch the repo. (Even
   better, once there's a save directory setting, as the tvOS plan needs anyway.)
 
+**As built** (11 November 2026), as above with these details:
+
+- `testdrive.c` and `testdrive.h`; the hooks are one call at the top of `sdl_endframe` and one
+  test in `Delay`. With none of the settings in the environment, nothing changes.
+- Steps: `key K down|up`, `tap K` (released on the next frame), `slot N`, `dump FILE`, `shot`
+  (the ` key's screenshot, into the run's `logs/`), `art original|painted`, `quit`. Keys are
+  the game's codes, a quoted character, or names such as `space` and `kp1`–`kp9`. A bad
+  script stops the run with exit code 4; the watchdog (`FTA_MAX_FRAMES`) with 3.
+- The dump (`dump_state`, `fmain2.c`, with `dump_misc` in `fmain.c` reading the same named
+  table `save_misc` writes) holds everything a save holds: the 43 saved variables, the actors,
+  the three brothers' inventories, the missiles, the extents and every object list.
+- `tests/e2e.sh` (`make e2e`) runs each `tests/e2e/<name>.txt` in a fresh `mktemp -d` folder with
+  the 1987 art, and compares every dump with `tests/e2e/golden/<name>/` exactly; `--record`
+  keeps a run's dumps as the new golden state. `E2E_BIN=build/asan/fta` runs it sanitised,
+  `E2E_ART=painted` with the painted art. On a failure the folder is kept, with a `.diff` for
+  each dump that differs.
+- Scripts 1 (`start`), 2 (`walk`) and 4 (`menus`) are in. With `FTA_FAST` and the 1987 art a
+  thousand frames take about 18 seconds, and all three about 50; with the painted art about
+  2½ minutes. Two runs side by side gave identical dumps; the painted art gives the same dumps
+  as the 1987 art; ASan and UBSan report nothing. Script 1 isn't run with `-ending` yet (the
+  runner passes no arguments).
+- **Found at once under ASan**, and fixed: the menu-key loop (`fmain.c`) searched `LMENUS`
+  (38) entries of a 37-entry `letter_list`, as in 1987, reading past its end whenever a key
+  matched none; and `map_adjust` (`fsubs.c`) shifted a negative number left. The second was
+  also a translation slip: the assembler's `lsl.w`/`asr.w` sign-extends from bit 14, and the
+  port's `(x << 1) >> 1` on an `int` did nothing. It now does as the assembler does, which
+  changed one dumped value during the opening (`map_x`, before Julian is placed and the map is
+  shown) and nothing in play so far; the start script's golden state was recorded again.
+
 ### What to compare
 
 - **State dumps against golden dumps**: the main check, and stable as the art changes.
@@ -871,7 +900,10 @@ Each step lands on its own, with Paul's go-ahead for each commit.
    carries on outside a debugger, `CHECK` quits cleanly.
 4. **`c_string`. Fixed,** and its unit test (5) is in (`tests/cstring.c`).
 5. **The test driver** (`testdrive.c`, `FTA_SCRIPT`, `FTA_FAST`, state dump, watchdog) and
-   scripts 1, 2 and 4, with goldens recorded from the current game.
+   scripts 1, 2 and 4, with goldens recorded from the current game. **Done** (11 November
+   2026): `make e2e`, described under section 4's "As built". Under ASan it found two bugs at
+   once, both fixed: the menu keys read past `letter_list`, and `map_adjust` shifted negative
+   numbers.
 6. **Leaks. Done:** the two leaks are fixed (`5a19049`, `fa25b12`), and `make leaks` with its
    baseline is in; it fails on a build with the fixes reverted and passes on the current code.
    Left for when the test driver (5) exists: drive the run through revives, region changes,

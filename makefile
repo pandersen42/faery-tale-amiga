@@ -90,6 +90,12 @@ debug: all
 leaks: fta
 	tests/leaks.sh
 
+# play the game from the scripts in tests/e2e/ and compare its state with the recorded state
+# (tests/e2e.sh: headless, about 50 seconds). E2E_BIN=build/asan/fta runs the sanitised game;
+# E2E_ART=painted runs with the painted art; tests/e2e.sh --record NAME records a script anew.
+e2e: fta
+	tests/e2e.sh
+
 # unit tests, each tests/<name>.c with its own main, most with the checks in tests/t.h:
 #   movement  newx, newy and wrap against a model of the 1987 assembler
 #   input     sdl_pump takes every event waiting
@@ -121,4 +127,4 @@ clean:
 	rm -rf build
 	rm -f fta
 
-.PHONY: all asan analyze debug leaks test clean
+.PHONY: all asan analyze debug leaks e2e test clean

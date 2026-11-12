@@ -1741,7 +1741,9 @@ no_intro:
             }
             else if (key == ' ' || notpause)
             {
-                for (i = 0; i < LMENUS; i++)
+                // Xark-era port: LMENUS is 38 (as in 1987) but the list has 37, so a key that
+                // matched none read one entry past the end; only the list itself is searched now
+                for (i = 0; i < (int32_t)(sizeof(letter_list) / sizeof(letter_list[0])); i++)
                 {
                     if (letter_list[i].letter == key)
                     {
@@ -5441,28 +5443,73 @@ void mod1save(void)
 // them by name, so that block held map_y, mdex, missile_list and others instead, and a saved
 // game lost the hero's stats. Each one is now saved by name, in the original order; cheat1,
 // cheat2 and show_ending, which the port added in the middle, are left out.
-#define SAVED(var) {(uint8_t *)&(var), sizeof(var)}
+#define SAVED(var) {(uint8_t *)&(var), sizeof(var), #var}
+static const struct
+{
+    uint8_t *    var;
+    int32_t      size;
+    const char * name; /* for the test driver's state dump */
+} saved_misc[] = {
+    SAVED(map_x),          SAVED(map_y),       SAVED(hero_x),       SAVED(hero_y),
+    SAVED(safe_x),         SAVED(safe_y),      SAVED(safe_r),       SAVED(img_x),
+    SAVED(img_y),          SAVED(riding),      SAVED(flying),       SAVED(wcarry),
+    SAVED(turtleprox),     SAVED(raftprox),    SAVED(brave),        SAVED(luck),
+    SAVED(kind),           SAVED(wealth),      SAVED(hunger),       SAVED(fatigue),
+    SAVED(brother),        SAVED(princess),    SAVED(hero_sector),  SAVED(hero_place),
+    SAVED(daynight),       SAVED(lightlevel),  SAVED(actor_file),   SAVED(set_file),
+    SAVED(active_carrier), SAVED(xtype),       SAVED(leader),       SAVED(secret_timer),
+    SAVED(light_timer),    SAVED(freeze_timer), SAVED(cmode),       SAVED(encounter_type),
+    SAVED(pad1),           SAVED(pad2),        SAVED(pad3),         SAVED(pad4),
+    SAVED(pad5),           SAVED(pad6),        SAVED(pad7),
+};
+
 void save_misc(void)
 {
-    static const struct
+    for (size_t i = 0; i < sizeof(saved_misc) / sizeof(saved_misc[0]); i++)
+        saveload(saved_misc[i].var, saved_misc[i].size);
+}
+
+/* the test driver's state dump (testdrive.c): the part of the saved state this file holds, one
+   "name value" line each, values as unsigned numbers of the variable's own size */
+static unsigned long dump_value(const void * p, int size)
+{
+    if (size == 1)
+        return *(const uint8_t *)p;
+    if (size == 2)
+        return *(const uint16_t *)p;
+    return *(const uint32_t *)p;
+}
+
+void dump_misc(FILE * f)
+{
+    for (size_t i = 0; i < sizeof(saved_misc) / sizeof(saved_misc[0]); i++)
+        fprintf(f, "%s %lu\n", saved_misc[i].name, dump_value(saved_misc[i].var, saved_misc[i].size));
+    fprintf(f, "anix %d\nanix2 %d\nmdex %d\n", anix, anix2, mdex);
+    for (int i = 0; i < anix && i < 20; i++)
     {
-        uint8_t * var;
-        int32_t   size;
-    } misc[] = {
-        SAVED(map_x),          SAVED(map_y),       SAVED(hero_x),       SAVED(hero_y),
-        SAVED(safe_x),         SAVED(safe_y),      SAVED(safe_r),       SAVED(img_x),
-        SAVED(img_y),          SAVED(riding),      SAVED(flying),       SAVED(wcarry),
-        SAVED(turtleprox),     SAVED(raftprox),    SAVED(brave),        SAVED(luck),
-        SAVED(kind),           SAVED(wealth),      SAVED(hunger),       SAVED(fatigue),
-        SAVED(brother),        SAVED(princess),    SAVED(hero_sector),  SAVED(hero_place),
-        SAVED(daynight),       SAVED(lightlevel),  SAVED(actor_file),   SAVED(set_file),
-        SAVED(active_carrier), SAVED(xtype),       SAVED(leader),       SAVED(secret_timer),
-        SAVED(light_timer),    SAVED(freeze_timer), SAVED(cmode),       SAVED(encounter_type),
-        SAVED(pad1),           SAVED(pad2),        SAVED(pad3),         SAVED(pad4),
-        SAVED(pad5),           SAVED(pad6),        SAVED(pad7),
-    };
-    for (size_t i = 0; i < sizeof(misc) / sizeof(misc[0]); i++)
-        saveload(misc[i].var, misc[i].size);
+        const struct shape * s = &anim_list[i];
+        fprintf(f,
+                "actor %d at %u,%u rel %u,%u type %d race %u index %d visible %d weapon %d "
+                "environ %d goal %d tactic %d state %d facing %d vitality %d vel %d,%d\n",
+                i, s->abs_x, s->abs_y, s->rel_x, s->rel_y, s->type, s->race, s->index, s->visible,
+                s->weapon, s->environ, s->goal, s->tactic, s->state, s->facing, s->vitality,
+                s->vel_x, s->vel_y);
+    }
+    UBYTE * stuffs[3] = {julstuff, philstuff, kevstuff};
+    for (int b = 0; b < 3; b++)
+    {
+        fprintf(f, "stuff %d", b + 1);
+        for (int i = 0; i < 35; i++)
+            fprintf(f, " %u", stuffs[b][i]);
+        fprintf(f, "\n");
+    }
+    for (int i = 0; i < 6; i++)
+    {
+        const struct missile * m = &missile_list[i];
+        fprintf(f, "missile %d at %u,%u type %d flight %d speed %d direction %d archer %d\n", i,
+                m->abs_x, m->abs_y, m->missile_type, m->time_of_flight, m->speed, m->direction,
+                m->archer);
+    }
 }
 
 // the original saved these three as 6 bytes from &anix, meaning anix, anix2 and mdex

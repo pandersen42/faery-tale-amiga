@@ -1,0 +1,29 @@
+# Script 2, walk: Space skips the opening (play starts by frame 200), then Julian walks each of
+# the eight directions for 60 frames, with the state dumped after each.
+5    tap space
+240  dump start.txt
+250  key kp8 down
+310  key kp8 up
+320  dump north.txt
+330  key kp9 down
+390  key kp9 up
+400  dump northeast.txt
+410  key kp6 down
+470  key kp6 up
+480  dump east.txt
+490  key kp3 down
+550  key kp3 up
+560  dump southeast.txt
+570  key kp2 down
+630  key kp2 up
+640  dump south.txt
+650  key kp1 down
+710  key kp1 up
+720  dump southwest.txt
+730  key kp4 down
+790  key kp4 up
+800  dump west.txt
+810  key kp7 down
+870  key kp7 up
+880  dump northwest.txt
+890 quit

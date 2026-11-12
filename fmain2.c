@@ -2262,6 +2262,35 @@ void saveload(uint8_t * buffer, int32_t length)
     }
 }
 
+/* the test driver's state dump (testdrive.c): everything savegame writes, as text, so two
+   dumps can be compared line by line. False if the file can't be written. */
+int dump_state(const char * path)
+{
+    FILE * f = fopen(path, "w");
+    if (!f)
+        return 0;
+    fprintf(f, "region_num %u\n", region_num);
+    dump_misc(f);
+    for (int i = 0; i < 2; i++)
+    {
+        const struct extent * e = &extent_list[i];
+        fprintf(f, "extent %d %u,%u %u,%u type %u %u %u %u\n", i, e->x1, e->y1, e->x2, e->y2,
+                e->etype, e->v1, e->v2, e->v3);
+    }
+    for (int i = 0; i < glbobs; i++)
+        fprintf(f, "global object %d at %u,%u id %d stat %d\n", i, ob_listg[i].xc, ob_listg[i].yc,
+                ob_listg[i].ob_id, ob_listg[i].ob_stat);
+    for (int r = 0; r < 10; r++)
+    {
+        fprintf(f, "region %d objects %d distributed %d\n", r, mapobs[r], dstobs[r]);
+        for (int i = 0; i < mapobs[r] && i < ob_room[r]; i++)
+            fprintf(f, "region %d object %d at %u,%u id %d stat %d\n", r, i, ob_table[r][i].xc,
+                    ob_table[r][i].yc, ob_table[r][i].ob_id, ob_table[r][i].ob_stat);
+    }
+    fclose(f);
+    return 1;
+}
+
 void move_extent(int16_t e, int16_t x, int16_t y)
 {
     register struct extent * ex;

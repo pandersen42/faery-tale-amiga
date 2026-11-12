@@ -29,3 +29,4 @@ void effect(int16_t num, int32_t speed);
 void mod1save(void);
 void save_misc(void);
 void save_anix(void);
+void dump_misc(FILE * f); /* the test driver's state dump */

@@ -7,6 +7,7 @@
 
 #include "ftale.h"
 #include "hires.h"
+#include "testdrive.h"
 
 #if defined(__APPLE__)
 #include <sys/sysctl.h>
@@ -116,7 +117,8 @@ void Delay(int32_t timeout)
         sdl_pump();
         if (cheat2 || sdl_quit)
             break;
-        SDL_Delay(20);        // convert to milliseconds
+        if (!testdrive_fast())        // a test run (FTA_FAST) doesn't wait
+            SDL_Delay(20);            // convert to milliseconds
     }
 }
 

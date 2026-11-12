@@ -8,6 +8,7 @@
 #include "xbr.h"
 #include "paintmap.h"
 #include "hires.h"
+#include "testdrive.h"
 #include <time.h>
 
 #include "ftale.h"
@@ -286,6 +287,7 @@ void sdl_update_cursor(struct ViewPort * vp)
 
 void sdl_endframe(void)
 {
+    testdrive_frame(); /* a test script's steps due this frame (testdrive.c); nothing otherwise */
     sdl_pump();
 
     leak_test_tick();

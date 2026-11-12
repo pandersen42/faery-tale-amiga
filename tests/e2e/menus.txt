@@ -1,0 +1,55 @@
+# Script 4, every menu: each shortcut key and every menu slot, 15 frames apart, checking the
+# game neither crashes nor stalls. Q (quit) and L (load) are left out. M and F turn music and
+# sound off and on again; Space pauses and resumes.
+5    tap space
+250  tap 'I'
+265  tap 'T'
+280  tap 'U'
+295  tap 'G'
+310  tap 'S'
+325  tap 'A'
+340  tap 'Y'
+355  tap 'O'
+370  tap 'R'
+385  tap '8'
+400  tap 'C'
+415  tap 'W'
+430  tap 'B'
+445  tap 'E'
+460  tap 'K'
+475  tap '1'
+490  tap '2'
+505  tap '3'
+520  tap '4'
+535  tap '5'
+550  tap '6'
+565  tap '7'
+580  tap f1
+595  tap f2
+610  tap f3
+625  tap f4
+640  tap f5
+655  tap f6
+670  tap f7
+685  tap 'M'
+700  tap 'M'
+715  tap 'F'
+730  tap 'F'
+745  tap space
+760  tap space
+775  tap 'X'
+790 dump keys.txt
+800  slot 0
+815  slot 1
+830  slot 2
+845  slot 3
+860  slot 4
+875  slot 5
+890  slot 6
+905  slot 7
+920  slot 8
+935  slot 9
+950  slot 10
+965  slot 11
+980 dump slots.txt
+990 quit

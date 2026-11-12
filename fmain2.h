@@ -45,6 +45,7 @@ int       cpytest(void);
 BOOL      waitnewdisk(void);
 void      savegame(int16_t hit);
 void      saveload(uint8_t * buffer, int32_t length);
+int       dump_state(const char * path); /* the test driver's state dump */
 void      move_extent(int16_t e, int16_t x, int16_t y);
 void      rescue(void);
 void      win_colors(void);

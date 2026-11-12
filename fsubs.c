@@ -1882,8 +1882,11 @@ void map_adjust(int16_t x, int16_t y)
     int16_t x_d2 = x - map_x;
     int16_t y_d3 = y - map_y;
 
-    x_d2 = (x_d2 << 1) >> 1;
-    y_d3 = (y_d3 << 1) >> 1;
+    // lsl.w #1 then asr.w #1: sign-extend from bit 14, so a distance across the world's wrap
+    // comes out small. The port had (x << 1) >> 1 on an int, which changed nothing (and is
+    // undefined for a negative x); this is the word arithmetic the assembler does.
+    x_d2 = (int16_t)(uint16_t)((uint16_t)x_d2 << 1) >> 1;
+    y_d3 = (int16_t)(uint16_t)((uint16_t)y_d3 << 1) >> 1;
 
     if (x_d2 < -70)
     {
