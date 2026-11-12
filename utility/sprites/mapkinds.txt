@@ -279,3 +279,8 @@
 280:2 444455 settsshade>setts
 360:19-21,24,27 222233 settsshade>setts
 360:24 444455 settsshade>setts
+# the houses' wooden doors (sets 280, 360): the plank floor's wood, darkened (paintmap.sh makes it)
+280:0,1 552211 door
+280:0,1 663311 door
+360:0,1 552211 door
+360:0,1 663311 door

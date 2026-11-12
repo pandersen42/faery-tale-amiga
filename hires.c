@@ -364,6 +364,11 @@ static struct
     {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 39, 1, "assets/hires/shape_8_DKnight-Spiders_frames_39.png", NULL, NULL},
     {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 47, 1, "assets/hires/shape_8_DKnight-Spiders_frames_47.png", NULL, NULL},
     {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 63, 1, "assets/hires/shape_8_DKnight-Spiders_frames_63.png", NULL, NULL},
+    /* the farmer walking south */
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 0, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_0.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 2, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_2.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 4, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_4.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 6, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_6.png", NULL, NULL},
     /* the standing characters: see utility/sprites/paintfigures.sh */
     {"assets/shape_13_Wizard-Priest_16x32_x8.png", 0, 8, "assets/hires/shape_13_Wizard-Priest_frames_0-7.png", NULL,
      NULL},

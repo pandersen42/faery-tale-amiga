@@ -2009,6 +2009,8 @@ seed's. Detailed, but clear when shown small.
 
 **Farmer walking south (first).** Upload `art/painted/brothers/julian-south.png`, then `art/seeds/enemies/farmer-walk-south.png`. Save it in Downloads as `farmer-walk-south.png`.
 
+**Done:** 11 November 2026, 19:05. In `art/painted/enemies/`; frames 0, 2, 4 and 6, at the measured scale (0.506). Passed the checklist first time; the trousers are brown, as the prompt asks, where the seed's are green.
+
 ```text
 The first image is a finished sheet of a different character: use it only for the painting
 style. The second image is a seed sheet of the character to paint, a sturdy farmer in a green

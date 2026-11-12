@@ -153,6 +153,9 @@ rock|rough craggy brown-orange mountain rock, weathered stone with fine cracks a
 KINDS
 # the dungeons' light band is their wall stone in its light grey
 [ -f art/painted/map/dungeonwall.png ] && "$dir/maptiles" calm art/painted/map/dungeonwall.png art/painted/map/dungeonlit.png 1 1 7a7a8a
+# the houses' doors are the plank floor's wood in their dark brown (borrowed, a kind is tinted by
+# its colour against the planks' in the same tile set, and the towns' sets have no planks)
+[ -f art/painted/map/planks.png ] && "$dir/maptiles" calm art/painted/map/planks.png art/painted/map/door.png 1 1 5a2a12
 b=art/painted/map/longgrass-blades.png
 [ -f "$b" ] && "$dir/maptiles" underlay "$b" art/painted/map/grass.png art/painted/map/longgrass.png
 mkdir -p assets/hires/map
