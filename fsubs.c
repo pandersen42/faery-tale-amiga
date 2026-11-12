@@ -355,9 +355,15 @@ int32_t getkey(void)
 //             rts
 
 // ft_rand - 31-bit pseudo random (renamed from original rand())
+// The C library's generator, but with the game's own state (rand_r): rand() keeps one state for
+// the whole process, and macOS's libdispatch calls it from its own threads when they're busy, so
+// the game's numbers depended on timing. rand_r from the same seed gives the same numbers as
+// rand() did (tests/random.c).
+static unsigned int ft_seed = 1;
+
 int32_t ft_rand(void)
 {
-    int32_t res = rand() & 0x7fffffff;
+    int32_t res = rand_r(&ft_seed) & 0x7fffffff;
     // spammy    RUNLOGF("%d <= ft_rand()", res);
     return res;
 }

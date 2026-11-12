@@ -4,6 +4,8 @@
 // rand() (never seeded, so every run starts the same), not the 1987 generator, and whether to
 // change that is Paul's call. These are the first 20 values of ft_rand, then of bitrand(0xff),
 // then of rnd(100), in one fresh process. If the generator is changed on purpose, update them.
+// Other code calling the C library's rand() mustn't move them (macOS's libdispatch does, from its
+// own threads), so the test calls it between the game's draws.
 // Run with `make test`.
 
 #define SDL_MAIN_HANDLED /* this test is its own program: SDL mustn't rename main */
@@ -26,11 +28,20 @@ int main(int argc, char ** argv)
                                          1,  53, 8,  44, 68, 90, 24, 96, 30, 3};
 
     for (int i = 0; i < 20; i++)
+    {
+        (void)rand(); /* someone else's draw */
         EXPECT_EQ(ft_rand(), want_rand[i]);
+    }
     for (int i = 0; i < 20; i++)
+    {
+        (void)rand();
         EXPECT_EQ(bitrand(0xff), want_bitrand[i]);
+    }
     for (int i = 0; i < 20; i++)
+    {
+        (void)rand();
         EXPECT_EQ(rnd(100), want_rnd[i]);
+    }
 
     /* and the ranges hold over many more */
     int in_range = 1;
@@ -41,5 +52,6 @@ int main(int argc, char ** argv)
     }
     EXPECT(in_range);
 
-    return t_done("random", "the first 20 of ft_rand, bitrand and rnd, and their ranges");
+    return t_done("random", "the first 20 of ft_rand, bitrand and rnd, and their ranges, with "
+                            "other callers of rand() between");
 }

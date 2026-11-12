@@ -436,9 +436,12 @@ are chosen rather than accidental:
   (`extract`, `fmain2.c`; chosen by Paul, 12 November 2026): six speeches read whole.
 - `cycle` is now initialised and kept between passes (`fmain.c:1564`); the original relied on
   an uninitialised local.
-- `ft_rand` uses the C library's `rand()` (`fsubs.c:358`), not the original's generator
-  (`seed1 * 45821 + 1`, rotated right 6, `asm_68k/fsubs.asm:296`). It is never seeded, so the
-  sequence is fixed per C library, but it isn't the Amiga's. (The original's own notes say "Need
+- `ft_rand` uses the C library's generator (`fsubs.c:358`), not the original's
+  (`seed1 * 45821 + 1`, rotated right 6, `asm_68k/fsubs.asm:296`). It starts from the default
+  seed, so the sequence is fixed per C library, but it isn't the Amiga's. Since 12 November 2026
+  it keeps its own state (`rand_r`), the same numbers as `rand()` gave: `rand()`'s state is the
+  whole process's, and macOS's libdispatch draws from it on its own threads (see "Play that
+  changed when frames were very slow" under Open questions). (The original's own notes say "Need
   to initialize random number generator", `amiga_archive/notes`.)
 - The joystick port reads as "not pressed" (`fmain.c:1571`).
 
@@ -663,7 +666,8 @@ it changes no colour difference, so no output.
 5. **`c_string`**: a 300-character string of control characters, under ASan. Item 3 is fixed
    and passed this by hand in a scratch harness; this makes it a test.
 6. **Random numbers**: the first 20 values of `ft_rand`, `bitrand`, `rnd`, pinned as they are
-   now (a characterisation test, not a statement that they're right).
+   now (a characterisation test, not a statement that they're right), with a call to the C
+   library's `rand()` before each, which mustn't move them.
 7. **Movement arithmetic**: `newx`, `newy`, `wrap` (`fsubs.c:1703–1800`) over every direction
    0–9, speeds 0–8 and x at 0, 1, 0x3fff, 0x7ffe, 0x7fff, y with the top bit set and clear. The
    expected values come from a few lines in the test that model the assembler's word arithmetic
@@ -987,8 +991,10 @@ No change to the original code. Add `testdrive.c` and two hooks:
 
 ### What could make runs flaky, and how to pin it down
 
-- **Random numbers**: deterministic now only because nothing calls `srand`. Goldens are tied to
-  the C library: macOS's `rand()` differs from glibc's. A test build could swap `ft_rand` for a
+- **Random numbers**: deterministic because nothing reseeds the game's generator and nothing
+  else draws from it (it has its own state, `rand_r`; the shared `rand()` let libdispatch's
+  threads take numbers, depending on timing). Goldens are tied to the C library: macOS's
+  generator differs from glibc's. A test build could swap `ft_rand` for a
   fixed generator, but that changes play if done in the game itself; leave that to Paul. (The
   1987 generator is the obvious candidate, and its seed is in a comment at `fmain.c:752`.)
 - **Real input**: with a real window, mouse moves and focus events reach `sdl_pump`. The dummy
@@ -1028,7 +1034,7 @@ No change to the original code. Add `testdrive.c` and two hooks:
   scripts that go below ground (dungeon, witch). After it, all ten scripts and the leak round pass
   with no report, with the dummy audio driver and with the real one (Core Audio, the device
   opened, so the callback ran as in play), and two scripts with the painted art had no report
-  either (but see "Play that changes when frames are very slow" under Open questions). Not in
+  either (but see "Play that changed when frames were very slow" under Open questions). Not in
   `make test`: the 1987-art scripts take about a quarter longer under it, and the painted art
   crawls (17 minutes for the regions script).
 - **`make leaks`** (added 11 November 2026): builds `fta` as usual and runs `tests/leaks.sh`,
@@ -1184,13 +1190,20 @@ Each step lands on its own, with Paul's go-ahead for each commit.
   question of faithfulness, not quality, and is Paul's to decide.
 - **The audio thread's independence** from game logic: shown by `make tsan` (section 5), after
   one fix (`new_wave`, section 4).
-- **Play that changes when frames are very slow.** Under `make tsan` with the painted art (about
-  a frame a second), the regions and witch scripts came out with different enemy encounters and
-  different objects scattered in region 2, so the random numbers were drawn a different number
-  of times; ThreadSanitizer reported nothing, and the same scripts match their golden state on
-  the normal build with either art. Nothing in the game's logic reads the clock (`SDL_GetTicks`
-  only times the witch's beam flicker), so the cause is unknown. Worth finding before a slow
-  device does the same.
+- **Play that changed when frames were very slow. Found and fixed** (12 November 2026). Under
+  `make tsan` with the painted art (about a frame a second), the regions and witch scripts came
+  out with different enemy encounters and different objects scattered in region 2: the random
+  numbers had been drawn a different number of times. Nothing in the game reads the clock, and
+  slow frames alone (a scratch build sleeping 100 ms a frame) didn't do it. A library injected
+  to report every caller of `rand()` from outside the game found libdispatch
+  (`__DISPATCH_ROOT_QUEUE_CONTENDED_WAIT__`, on its own threads), 7 times in one painted run
+  with Core Audio: `ft_rand` used `rand()`, whose state is the whole process's, so each of those
+  took a number from the game, more often the busier the machine. On a slow device the same play
+  could have gone differently. `ft_rand` now has its own state (`rand_r`, which gives the same
+  sequence as `rand()` from the same seed: checked for ten million values), so every golden
+  state is unchanged, and unit test 6 now calls `rand()` between the game's draws: it fails on
+  the old `ft_rand`. With the fix, the regions and witch scripts match their golden state under
+  `make tsan` with the painted art and Core Audio, the runs that diverged before.
 - **Formatting drift**: unmeasured, as `clang-format` isn't installed here.
 - **Why `leaks` can't see the old shape sheets.** My explanation (SDL3's table of valid
   objects) is from memory of SDL3, not from its source.
