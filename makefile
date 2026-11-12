@@ -115,6 +115,11 @@ leaks: fta
 # five minutes, sampled late, since some 60 painted sheets load together at the first encounter
 leaks-regions: fta
 	LEAKS_SCRIPT=tests/leaks-regions.txt LEAKS_FIRST=180 LEAKS_SECOND=300 tests/leaks.sh
+# headless, the heap measured by the game itself over a round of saving, dying and reviving,
+# loading, region crossings and art switches (tests/leaks-quick.sh: about 70 seconds); make test
+# ends with it, except under ASan
+leaks-quick: fta
+	tests/leaks-quick.sh
 
 # play the game from the scripts in tests/e2e/ and compare its state with the recorded state
 # (tests/e2e.sh: headless, about two minutes). E2E_BIN=build/asan/fta runs the sanitised game;
@@ -153,9 +158,12 @@ endif
 		$(TESTDIR)/$$t > $(TESTDIR)/$$t.txt || { grep -E "^(FAIL|$$t:)" $(TESTDIR)/$$t.txt; exit 1; }; \
 		grep "^$$t:" $(TESTDIR)/$$t.txt; \
 	done
+ifneq ($(CONFIG),asan)
+	$(MAKE) leaks-quick
+endif
 
 clean:
 	rm -rf build
 	rm -f fta
 
-.PHONY: all asan release analyze check debug leaks leaks-regions e2e test clean
+.PHONY: all asan release analyze check debug leaks leaks-regions leaks-quick e2e test clean

@@ -28,6 +28,9 @@
 //                           its encoder)
 //   art original | painted  the 1987 pixels (painted frames, painted map and smoothing off) or
 //                           the painted art
+//   heap mark               note how much the heap holds now (all malloc zones' bytes in use)
+//   heap check KB           the run stops with exit code 5 if the heap has grown by more than KB
+//                           since the mark (tests/leaks-quick.txt: make leaks-quick)
 //   quit                    the run ends after this frame, with exit code 0
 //
 // K is the game's key code: a number (24 or 0x18), a character in quotes ('c'), or one of the
@@ -42,6 +45,7 @@
 
 #include <SDL_image.h>
 #include <ctype.h>
+#include <malloc/malloc.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -54,7 +58,7 @@ extern int      sdl_smooth;    /* sdlsubs.c */
 enum action
 {
     KEY_DOWN, KEY_UP, CTRL_DOWN, CTRL_UP, TAP, SLOT, DUMP, SHOT, PICTURE, ART_ORIGINAL, ART_PAINTED,
-    QUIT
+    HEAP_MARK, HEAP_CHECK, QUIT
 };
 
 static struct step
@@ -68,6 +72,15 @@ static struct step
 static int      nsteps, next_step, started, fast;
 static uint32_t max_frames;
 static int      release_key = -1; /* a tap's or a slot's release, due on the next frame */
+static size_t   heap_marked;      /* the heap's bytes in use at the last "heap mark" */
+
+/* the bytes in use in every malloc zone */
+static size_t heap_in_use(void)
+{
+    malloc_statistics_t st;
+    malloc_zone_statistics(NULL, &st);
+    return st.size_in_use;
+}
 
 static const struct
 {
@@ -138,6 +151,14 @@ static int parse_step(char * line, int lineno, struct step * st)
         st->action = ART_ORIGINAL;
     else if (!strcmp(a, "art") && n == 3 && !strcmp(word[1], "painted"))
         st->action = ART_PAINTED;
+    else if (!strcmp(a, "heap") && n == 3 && !strcmp(word[1], "mark"))
+        st->action = HEAP_MARK;
+    else if (!strcmp(a, "heap") && n == 4 && !strcmp(word[1], "check") &&
+             isdigit((unsigned char)word[2][0]))
+    {
+        st->action = HEAP_CHECK;
+        st->key    = atoi(word[2]);
+    }
     else if (!strcmp(a, "quit") && n == 2)
         st->action = QUIT;
     else
@@ -352,6 +373,21 @@ void testdrive_frame(void)
             case ART_PAINTED:
                 hires_enabled = paintmap_enabled = sdl_smooth = st->action == ART_PAINTED;
                 break;
+            case HEAP_MARK:
+                heap_marked = heap_in_use();
+                RUNLOGF("*TEST* heap: %zu KB in use", heap_marked / 1024);
+                break;
+            case HEAP_CHECK:
+            {
+                long grown = ((long)heap_in_use() - (long)heap_marked) / 1024;
+                RUNLOGF("*TEST* heap: grew %ld KB since the mark (limit %d KB)", grown, st->key);
+                if (grown > st->key)
+                {
+                    RUNLOGF("!!! testdrive: the heap grew %ld KB, more than %d KB", grown, st->key);
+                    sdl_exit(5);
+                }
+                break;
+            }
             case QUIT:
                 sdl_quit = TRUE;
                 break;

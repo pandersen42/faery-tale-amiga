@@ -848,9 +848,10 @@ No change to the original code. Add `testdrive.c` and two hooks:
   test in `Delay`. With none of the settings in the environment, nothing changes.
 - Steps: `key K down|up`, `ctrl down|up`, `tap K` (released on the next frame), `slot N`,
   `dump FILE`, `shot` (the ` key's screenshot, into the run's `logs/`), `picture FILE` (below,
-  "What to compare"), `art original|painted`, `quit`. Keys are
-  the game's codes, a quoted character, or names such as `space` and `kp1`–`kp9`. A bad
-  script stops the run with exit code 4; the watchdog (`FTA_MAX_FRAMES`) with 3.
+  "What to compare"), `art original|painted`, `heap mark` and `heap check KB` (`make
+  leaks-quick`, section 5), `quit`. Keys are the game's codes, a quoted character, or names
+  such as `space` and `kp1`–`kp9`. A bad script stops the run with exit code 4; the watchdog
+  (`FTA_MAX_FRAMES`) with 3; a failed `heap check` with 5.
 - The dump (`dump_state`, `fmain2.c`, with `dump_misc` in `fmain.c` reading the same named
   table `save_misc` writes) holds everything a save holds: the 43 saved variables, the actors,
   the three brothers' inventories, the missiles, the extents and every object list.
@@ -1025,13 +1026,30 @@ No change to the original code. Add `testdrive.c` and two hooks:
   on growth alone: 11.4 MB between the samples, with `leaks` finding nothing new. (Frame rates
   under `MallocStackLogging` vary from run to run, so the number of laps does too.)
 
-  **Still to do:** the runs don't yet revive, save and load, or switch art modes. A hidden
-  window (`SDL_WINDOW_HIDDEN` behind an `FTA_HIDDEN` setting) would keep them off the screen;
-  *untried whether Cocoa still makes cursors for a hidden window.*
+- **`make leaks-quick`** (added 12 November 2026), the last step of `make test` (not under
+  ASan, whose allocator is its own): headless and without waiting, about 70 seconds, with no
+  `MallocStackLogging`. The game measures its own heap: two test driver steps, `heap mark` and
+  `heap check KB`, read the bytes in use in every malloc zone (`malloc_zone_statistics`), and
+  the run exits with 5 if the heap grew by more than KB since the mark. `tests/leaks-quick.sh`
+  plays `tests/leaks-quick.txt` in a fresh folder, as the E2E runs do, so its saved game doesn't
+  touch the player's. The script plays a round twice, marking the heap between: save in slot 0;
+  die to the witch (script 7's route) and be revived by the fairy; load slot 0, which gives back
+  his luck, so the rounds never run out of lives; jumps to the corner of regions 2 to 5 and laps
+  of it (6, then 12); the painted art for 90 frames and back; and load again. The first round
+  fills the caches. Each death, revive and load was checked with state dumps in a scratch run.
+  **Checked both ways.** On the current code the heap grew 0 KB in each of four runs (limit
+  128 KB). It fails on a scratch build that keeps 16 KB at each call of `load_new_region` (3 MB
+  grown) and on one that keeps 256 KB at each `revive` (256 KB grown: one death in the measured
+  round, so a smaller leak per death passes; the windowed checks are for those).
 
-  Run it before a commit that touches the SDL layer, `hires.c`, `paintmap.c` or loading, and in
-  `tests/check.sh`. It takes a couple of minutes, so it isn't part of `make test`; the headless
-  variant can be, once it is shortened.
+  **Still to do:** the windowed runs don't revive, save and load, or switch art modes (the quick
+  check does, but without a window, so not the cursor). A hidden window (`SDL_WINDOW_HIDDEN`
+  behind an `FTA_HIDDEN` setting) would keep them off the screen; *untried whether Cocoa still
+  makes cursors for a hidden window.*
+
+  Run `make leaks` before a commit that touches the SDL layer, `hires.c`, `paintmap.c` or
+  loading, and in `tests/check.sh`. It takes a couple of minutes in a window, so it isn't part
+  of `make test`; `make leaks-quick` is.
 - **`make analyze`**: `clang --analyze` over the files, output to `build/analyze/`; 24 findings
   today, so record that as the baseline and fail only on new ones. **Added** (11 November
   2026): 8 findings now, recorded in `tests/analyze-baseline.txt` without line numbers (so
@@ -1089,8 +1107,11 @@ Each step lands on its own, with Paul's go-ahead for each commit.
 6. **Leaks. Done:** the two leaks are fixed (`5a19049`, `fa25b12`), and `make leaks` with its
    baseline is in; it fails on a build with the fixes reverted and passes on the current code.
    `make leaks-regions` (12 November 2026) drives it through some 260 region loads with the
-   painted map and passes, and fails with a deliberate leak at each load. Left: revives, saves
-   and art modes in the run, and a shortened headless growth check in `make test`.
+   painted map and passes, and fails with a deliberate leak at each load. `make leaks-quick`
+   (the same day) ends `make test`: a headless round of saving, dying and reviving, loading,
+   region crossings and art switches, measured by the game itself; it fails with a deliberate
+   leak at each region load or each revive. Left: the windowed runs don't revive, save or
+   switch art modes.
 7. **Saves. Fixed** (named variables, a format tag, clamped counts), and kept fixed by unit
    test 14 (`tests/save.c`) and script 5 (`tests/e2e/save.txt`), both done. A damaged save
    now loads nothing, rather than half loading or crashing (unit test 14 above).
