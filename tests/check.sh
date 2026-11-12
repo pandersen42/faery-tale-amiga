@@ -2,35 +2,55 @@
 # make check: everything to run before a commit, in order, stopping at the first failure.
 #
 #   1. the debug build (./fta, warnings are errors)
-#   2. the unit tests (make test)
+#   2. the unit tests and the quick leak check (make test)
 #   3. the static analyser, against tests/analyze-baseline.txt (make analyze)
 #   4. the end-to-end scripts (make e2e)
-#   5. the sanitised build, its unit tests and the end-to-end scripts under it
-#   6. the release build
+#   5. the sanitised build, its unit tests and the end-to-end scripts under it (make asan)
+#   6. the release build, and the end-to-end scripts on it (the build the Apple TV runs)
+#   with --full, also:
+#   7. the end-to-end scripts under ThreadSanitizer (make tsan): races with the sound thread
+#   8. the end-to-end scripts with locals started as a pattern and as zero (make uninit)
 #
-# About two and a half minutes, most of it the two e2e passes. tests/check.sh --quick stops
-# after step 3.
-# The leak check (make leaks) opens a window and takes two and a half minutes more, so it is
-# left out: run it by hand after a change to loading or freeing.
+#   tests/check.sh           steps 1 to 6, about twelve minutes
+#   tests/check.sh --quick   steps 1 to 3, about three and a half minutes
+#   tests/check.sh --full    every step, about 26 minutes: before merging into another
+#                            branch (appletv) or a release
+#
+# The windowed leak checks (make leaks, make leaks-regions) open a window for minutes, so they
+# are left out: run them by hand after a change to loading or freeing.
 
 set -eu -o pipefail
 cd "$(dirname "$0")/.."
 
-quick=0
-[ "${1:-}" = "--quick" ] && quick=1
+mode=normal
+case "${1:-}" in
+    "") ;;
+    --quick) mode=quick ;;
+    --full) mode=full ;;
+    *) echo "check: tests/check.sh [--quick | --full]" >&2; exit 2 ;;
+esac
 
-step() { printf '\n== %s\n' "$*"; }
+start=$(date +%s)
+step() { printf '\n== %s (%d s in)\n' "$*" $(($(date +%s) - start)); }
+done_() { printf '\ncheck: %s passed, in %d s\n' "$1" $(($(date +%s) - start)); }
 
-step "debug build";            make -s
-step "unit tests";             make -s test
-step "static analysis";        make -s analyze
-if [ $quick = 1 ]; then
-    printf '\ncheck: the quick checks passed\n'
+step "debug build";                make -s
+step "unit tests and quick leaks"; make -s test
+step "static analysis";            make -s analyze
+if [ $mode = quick ]; then
+    done_ "the quick checks"
     exit 0
 fi
-step "end to end";             make -s e2e
-step "asan build and tests";   make -s CONFIG=asan all test
-step "end to end under asan";  E2E_BIN=build/asan/fta tests/e2e.sh
-step "release build";          make -s release
-
-printf '\ncheck: everything passed\n'
+step "end to end";                 make -s e2e
+step "asan build and tests";       make -s CONFIG=asan all test
+step "end to end under asan";      E2E_BIN=build/asan/fta tests/e2e.sh
+step "release build";              make -s release
+step "end to end on release";      E2E_BIN=build/release/fta tests/e2e.sh
+if [ $mode = normal ]; then
+    done_ "everything but --full's"
+    exit 0
+fi
+step "tsan build";                 make -s tsan
+step "end to end under tsan";      E2E_BIN=build/tsan/fta tests/e2e.sh
+step "uninitialised locals";       make -s uninit
+done_ "everything"

@@ -127,10 +127,15 @@ analyze:
 	fi
 	echo "analyze: `wc -l < build/analyze/found.txt | tr -d ' '` findings, none new"
 
-# everything to run before a commit: builds, unit tests, analyser, e2e, the same under ASan,
-# and the release build (tests/check.sh; tests/check.sh --quick skips the slow half)
+# everything to run before a commit: builds, unit tests, analyser, e2e, the same under ASan
+# and on the release build (tests/check.sh, about twelve minutes; tests/check.sh --quick stops
+# after the analyser, and make check-full or tests/check.sh --full adds ThreadSanitizer and
+# make uninit, about 26 minutes)
 check:
 	tests/check.sh
+
+check-full:
+	tests/check.sh --full
 
 debug: all
 	lldb -b -o run ./fta
@@ -193,4 +198,4 @@ clean:
 	rm -rf build
 	rm -f fta
 
-.PHONY: all asan tsan uninit release analyze check debug leaks leaks-regions leaks-quick e2e test clean
+.PHONY: all asan tsan uninit release analyze check check-full debug leaks leaks-regions leaks-quick e2e test clean

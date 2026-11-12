@@ -1120,7 +1120,14 @@ No change to the original code. Add `testdrive.c` and two hooks:
   `make analyze`, `make e2e`, the ASan build with its unit tests and the e2e scripts under it,
   then `make release`, stopping at the first failure. About two and a half minutes;
   `tests/check.sh --quick` stops after the analyser. `make leaks` stays out: it needs a window
-  and two and a half minutes of its own.
+  and two and a half minutes of its own. **Brought up to date** (12 November 2026): it now also
+  plays the e2e scripts on the release build (the kind of build the Apple TV runs), and
+  `make check-full` (`tests/check.sh --full`) adds the e2e scripts under `make tsan` and
+  `make uninit`; each step prints how long the run has taken. Measured in one full run, all
+  passing: `--quick` (build, `make test` with its leak check, analyser) about three and a half
+  minutes, `make check` about twelve, `make check-full` about 26. Use `--quick` while working,
+  `make check` before a commit, and `make check-full` before merging into `appletv` or a
+  release.
 - **Stricter warnings, modern files only**: add `-Wshadow -Wcast-align -Wstrict-prototypes`
   for `hires.c`, `paintmap.c`, `xbr.c`, `sdlsubs.c`, `amigaos.c` through per-object `CFLAGS` (the
   Makefile already does this for `-O2`), and leave the original files at `-Wall -Wextra`.
