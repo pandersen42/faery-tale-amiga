@@ -8,6 +8,7 @@
 #include "xbr.h"
 #include "paintmap.h"
 #include "hires.h"
+#include "pad.h"
 #include "testdrive.h"
 #include "settings.h"
 #include <time.h>
@@ -704,6 +705,140 @@ struct
     {SDLK_F10, 19},                    // 59
 };
 
+/* the game's code for an SDL key, or 0 if it has none */
+static int ft_key_for(SDL_Keycode sym)
+{
+    for (uint32_t ki = 0; ki < NUM_ELEMENTS(sdl_to_ft_key); ki++)
+        if (sym == sdl_to_ft_key[ki].sdl_keycode)
+            return sdl_to_ft_key[ki].ft_keycode;
+    return 0;
+}
+
+/* Ctrl and Alt are the original's cheat keys: they follow each key's modifiers */
+static void set_cheat_keys(const SDL_KeyboardEvent * k)
+{
+    cheat1 = (k->keysym.mod & (KMOD_LCTRL | KMOD_RCTRL)) ? TRUE : FALSE;
+    cheat2 = (k->keysym.mod & (KMOD_LALT | KMOD_RALT)) ? TRUE : FALSE;
+}
+
+/* the port's own keys, which the game never sees: settings, screenshot, painted frames, smoothing.
+   Returns TRUE if the key is used up here (Cmd+comma) */
+static BOOL port_key(const SDL_KeyboardEvent * k)
+{
+    // Cmd+comma: the menu item normally takes it first, but not always
+    if (k->keysym.sym == SDLK_COMMA && (k->keysym.mod & KMOD_GUI))
+    {
+        settings_show();
+        return TRUE;
+    }
+    if (k->keysym.sym == SDLK_BACKQUOTE)
+        sdl_screenshot = TRUE;
+    if (k->keysym.sym == SDLK_F10 && !cheat1)
+    {
+        hires_enabled = !hires_enabled;
+        RUNLOGF("*SDL* painted frames %s", hires_enabled ? "on" : "off");
+    }
+    if (k->keysym.sym == SDLK_F12)
+    {
+        sdl_smooth = !sdl_smooth;
+        RUNLOGF("*SDL* smoothing filter %s", sdl_smooth ? "on" : "off");
+    }
+    return FALSE;
+}
+
+static void key_down(const SDL_KeyboardEvent * k)
+{
+    // Ctrl-C or Ctrl-ESC to quit
+    if (k->keysym.mod & (KMOD_LCTRL | KMOD_RCTRL) &&
+        ((k->keysym.sym == SDLK_c) || (k->keysym.sym == SDLK_ESCAPE)))
+    {
+        sdl_quit = TRUE;
+        return;
+    }
+    if (k->repeat) // ignore autorepeat
+        return;
+    set_cheat_keys(k);
+    if (port_key(k))
+        return;
+    int code = ft_key_for(k->keysym.sym);
+    if (code)
+        add_to_keybuf(code);
+}
+
+static void key_up(const SDL_KeyboardEvent * k)
+{
+    set_cheat_keys(k);
+    int code = ft_key_for(k->keysym.sym);
+    if (code)
+        add_to_keybuf(code | IECODE_UP_PREFIX);
+}
+
+/* the Amiga qualifier bit for an SDL mouse button, or 0 */
+static int16_t button_qualifier(Uint8 button)
+{
+    switch (button)
+    {
+        case SDL_BUTTON_LEFT:
+            return IEQUALIFIER_LEFTBUTTON;
+        case SDL_BUTTON_RIGHT:
+            return IEQUALIFIER_RBUTTON;
+        case SDL_BUTTON_MIDDLE:
+            return IEQUALIFIER_MIDBUTTON;
+        default:
+            return 0;
+    }
+}
+
+static void mouse_button(const SDL_MouseButtonEvent * b, BOOL down)
+{
+    static const char * names[] = {"?", "LEFT", "MIDDLE", "RIGHT"};
+    int16_t             q       = button_qualifier(b->button);
+    if (down)
+        ft_mouse_pos(b->x, b->y);
+    if (q)
+    {
+        RUNLOGF("*SDL* %s: %d,%d %s",
+                down ? "SDL_MOUSEBUTTONDOWN" : "SDL_MOUSEBUTTONUP",
+                handler_data.xsprite,
+                handler_data.ysprite,
+                names[b->button]);
+        if (down)
+            sdl_qualifier |= q;
+        else
+            sdl_qualifier &= ~q;
+    }
+    ft_mouse_button(sdl_qualifier);
+}
+
+static void controller_added(int which)
+{
+    RUNLOGF("*SDL* SDL_CONTROLLERDEVICEADDED: #%d", which);
+    if (sdl_controller != NULL)
+        return;
+    sdl_controller = SDL_GameControllerOpen(which);
+    if (sdl_controller)
+    {
+        sdl_controllerIndex = which;
+        RUNLOGF("*SDL* Controller %d ADDED : %s\n", which, SDL_GameControllerName(sdl_controller));
+    }
+    else
+    {
+        RUNLOGF("*SDL* Controller #%d ERROR : %s\n", which, SDL_GetError());
+    }
+}
+
+static void controller_removed(int which)
+{
+    RUNLOGF("*SDL* SDL_CONTROLLERDEVICEREMOVED: #%d", which);
+    if (sdl_controllerIndex != which)
+        return;
+    SDL_GameControllerClose(sdl_controller);
+    pad_reset(); /* let go of what it held: a walk or fight mustn't stick */
+    sdl_controller      = NULL;
+    sdl_controllerIndex = -1;
+    RUNLOGF("*SDL* Controller #%d REMOVED\n", which);
+}
+
 /* take every event waiting, as the Amiga's input handler did on each interrupt: keys and menu
    clicks queue in the key buffer in order, the mouse's position and buttons end up as they are
    now. (One event a call let a pad's axis events, or a fast typist, fall behind.) */
@@ -715,15 +850,8 @@ void sdl_pump(void)
         switch (e.type)
         {
             case SDL_WINDOWEVENT:
-                switch (e.window.event)
-                {
-                    case SDL_WINDOWEVENT_CLOSE:
-                        sdl_quit = TRUE;
-                        break;
-
-                    default:
-                        break;
-                }
+                if (e.window.event == SDL_WINDOWEVENT_CLOSE)
+                    sdl_quit = TRUE;
                 break;
 
             case SDL_QUIT:
@@ -731,61 +859,11 @@ void sdl_pump(void)
                 break;
 
             case SDL_KEYDOWN:
-                // Ctrl-C or Ctrl-ESC to quit
-                if (e.key.keysym.mod & (KMOD_LCTRL | KMOD_RCTRL) &&
-                    ((e.key.keysym.sym == SDLK_c) || (e.key.keysym.sym == SDLK_ESCAPE)))
-                {
-                    sdl_quit = TRUE;
-                }
-                else if (e.key.repeat == 0)        // ignore autorepeat
-                {
-                    cheat1 = (e.key.keysym.mod & (KMOD_LCTRL | KMOD_RCTRL)) ? TRUE : FALSE;
-                    cheat2 = (e.key.keysym.mod & (KMOD_LALT | KMOD_RALT)) ? TRUE : FALSE;
-
-                    // Cmd+comma: the menu item normally takes it first, but not always
-                    if (e.key.keysym.sym == SDLK_COMMA && (e.key.keysym.mod & KMOD_GUI))
-                    {
-                        settings_show();
-                        break;
-                    }
-                    if (e.key.keysym.sym == SDLK_BACKQUOTE)
-                    {
-                        sdl_screenshot = TRUE;
-                    }
-                    if (e.key.keysym.sym == SDLK_F10 && !cheat1)
-                    {
-                        hires_enabled = !hires_enabled;
-                        RUNLOGF("*SDL* painted frames %s", hires_enabled ? "on" : "off");
-                    }
-                    if (e.key.keysym.sym == SDLK_F12)
-                    {
-                        sdl_smooth = !sdl_smooth;
-                        RUNLOGF("*SDL* smoothing filter %s", sdl_smooth ? "on" : "off");
-                    }
-
-                    for (uint32_t ki = 0; ki < NUM_ELEMENTS(sdl_to_ft_key); ki++)
-                    {
-                        if (e.key.keysym.sym == sdl_to_ft_key[ki].sdl_keycode)
-                        {
-                            add_to_keybuf(sdl_to_ft_key[ki].ft_keycode);
-                            break;
-                        }
-                    }
-                }
+                key_down(&e.key);
                 break;
 
             case SDL_KEYUP:
-                cheat1 = (e.key.keysym.mod & (KMOD_LCTRL | KMOD_RCTRL)) ? TRUE : FALSE;
-                cheat2 = (e.key.keysym.mod & (KMOD_LALT | KMOD_RALT)) ? TRUE : FALSE;
-
-                for (uint32_t ki = 0; ki < NUM_ELEMENTS(sdl_to_ft_key); ki++)
-                {
-                    if (e.key.keysym.sym == sdl_to_ft_key[ki].sdl_keycode)
-                    {
-                        add_to_keybuf(sdl_to_ft_key[ki].ft_keycode | IECODE_UP_PREFIX);
-                        break;
-                    }
-                }
+                key_up(&e.key);
                 break;
 
             case SDL_MOUSEMOTION:
@@ -793,115 +871,33 @@ void sdl_pump(void)
                 break;
 
             case SDL_MOUSEBUTTONDOWN:
-                ft_mouse_pos(e.motion.x, e.motion.y);
-                switch (e.button.button)
-                {
-                    case SDL_BUTTON_LEFT:
-                        RUNLOGF("*SDL* SDL_MOUSEBUTTONDOWN: %d,%d LEFT",
-                                handler_data.xsprite,
-                                handler_data.ysprite);
-
-                        sdl_qualifier |= IEQUALIFIER_LEFTBUTTON;
-                        break;
-
-                    case SDL_BUTTON_RIGHT:
-                        RUNLOGF("*SDL* SDL_MOUSEBUTTONDOWN: %d,%d RIGHT",
-                                handler_data.xsprite,
-                                handler_data.ysprite);
-                        sdl_qualifier |= IEQUALIFIER_RBUTTON;
-                        break;
-
-                    case SDL_BUTTON_MIDDLE:
-                        RUNLOGF("*SDL* SDL_MOUSEBUTTONDOWN: %d,%d MIDDLE",
-                                handler_data.xsprite,
-                                handler_data.ysprite);
-                        sdl_qualifier |= IEQUALIFIER_MIDBUTTON;
-                        break;
-                }
-                ft_mouse_button(sdl_qualifier);
-                break;
-
             case SDL_MOUSEBUTTONUP:
-                switch (e.button.button)
-                {
-                    case SDL_BUTTON_LEFT:
-                        RUNLOGF("*SDL* SDL_MOUSEBUTTONUP: %d,%d LEFT",
-                                handler_data.xsprite,
-                                handler_data.ysprite);
-                        sdl_qualifier &= ~IEQUALIFIER_LEFTBUTTON;
-                        break;
-
-                    case SDL_BUTTON_RIGHT:
-                        RUNLOGF("*SDL* SDL_MOUSEBUTTONUP: %d,%d RIGHT",
-                                handler_data.xsprite,
-                                handler_data.ysprite);
-                        sdl_qualifier &= ~IEQUALIFIER_RBUTTON;
-                        break;
-
-                    case SDL_BUTTON_MIDDLE:
-                        RUNLOGF("*SDL* SDL_MOUSEBUTTONUP: %d,%d MIDDLE",
-                                handler_data.xsprite,
-                                handler_data.ysprite);
-                        sdl_qualifier &= ~IEQUALIFIER_MIDBUTTON;
-                        break;
-                }
-                ft_mouse_button(sdl_qualifier);
+                mouse_button(&e.button, e.type == SDL_MOUSEBUTTONDOWN);
                 break;
 
             case SDL_CONTROLLERBUTTONDOWN:
-                RUNLOGF("*SDL* SDL_CONTROLLERBUTTONDOWN: #%d button[%d] DOWN",
-                        e.cdevice.which,
-                        e.cbutton.button);
-                break;
-
             case SDL_CONTROLLERBUTTONUP:
-                RUNLOGF("*SDL* SDL_CONTROLLERBUTTONUP: #%d button[%d] UP",
-                        e.cdevice.which,
-                        e.cbutton.button);
+                RUNLOGF("*SDL* controller #%d button %d %s",
+                        e.cbutton.which,
+                        e.cbutton.button,
+                        e.type == SDL_CONTROLLERBUTTONDOWN ? "down" : "up");
+                pad_button(e.cbutton.button, e.type == SDL_CONTROLLERBUTTONDOWN);
                 break;
 
-            case SDL_CONTROLLERAXISMOTION:
-                RUNLOGF("*SDL* SDL_CONTROLLERAXISMOTION: #%d, axis[%d]=%d",
-                        e.cdevice.which,
-                        e.caxis.axis,
-                        e.caxis.value);
+            case SDL_CONTROLLERAXISMOTION: /* many a second: not logged */
+                pad_axis(e.caxis.axis, e.caxis.value);
                 break;
 
             case SDL_CONTROLLERDEVICEADDED:
-                RUNLOGF("*SDL* SDL_CONTROLLERDEVICEADDED: #%d", e.cdevice.which);
-                if (sdl_controller == NULL)
-                {
-                    sdl_controller = SDL_GameControllerOpen(e.cdevice.which);
-
-                    if (sdl_controller)
-                    {
-                        sdl_controllerIndex = e.cdevice.which;
-                        RUNLOGF("*SDL* Controller %d ADDED : %s\n",
-                                e.cdevice.which,
-                                SDL_GameControllerName(sdl_controller));
-                    }
-                    else
-                    {
-                        RUNLOGF(
-                            "*SDL* Controller #%d ERROR : %s\n", e.cdevice.which, SDL_GetError());
-                    }
-                }
+                controller_added(e.cdevice.which);
                 break;
 
             case SDL_CONTROLLERDEVICEREMOVED:
-                RUNLOGF("*SDL* SDL_CONTROLLERDEVICEREMOVED: #%d", e.cdevice.which);
-
-                if (sdl_controllerIndex == e.cdevice.which)
-                {
-                    SDL_GameControllerClose(sdl_controller);
-                    sdl_controller      = NULL;
-                    sdl_controllerIndex = -1;
-
-                    RUNLOGF("*SDL* Controller #%d REMOVED\n", e.cdevice.which);
-                }
+                controller_removed(e.cdevice.which);
                 break;
         }
     }
+    pad_update();
 }
 
 // Load a palette PNG keeping its palette indices (SDL_PIXELFORMAT_INDEX8).

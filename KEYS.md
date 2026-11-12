@@ -104,6 +104,29 @@ To save, open the Save menu with the mouse, then press **V** to save. **X** leav
 | \` (backquote) | Save a screenshot into `logs/` |
 | Ctrl+C or Ctrl+Esc | Quit at once |
 
+## Game pad
+
+Any pad the Mac recognises works: an Xbox or PlayStation pad, for example. Buttons are named by
+position as on an Xbox pad (on a PlayStation pad A is Cross, B Circle, X Square, Y Triangle).
+The pad gives the game the same keys as the keyboard (`pad.c`).
+
+| Control | What it does |
+| --- | --- |
+| Left stick | Walk, in eight directions; let go to stop |
+| A or R2, held | Fight |
+| B | Look |
+| X | Take |
+| Y | Say |
+| Press the left stick (L3) | Ask |
+| Press the right stick (R3) | Yell |
+| L1 / R1 | The previous / next weapon you carry |
+| Menu (Start) | Pause; skips the opening |
+| View (Back) | List what you are carrying |
+
+The d-pad, L2 and the right stick do nothing yet: they are kept for moving a highlight over the
+menu bar, a magic wheel and a pause list (APPLE-TV.md, section 5). Until then, the other menu
+commands need the keyboard or the mouse.
+
 ## Debug cheats left in the original code
 
 These work while **Ctrl** is held. They were the author's testing aids, not part of the game.

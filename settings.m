@@ -68,6 +68,16 @@ static const key_row key_rows[] = {
     {"` (backquote)", "Save a screenshot in logs/"},
     {"Ctrl+C or Ctrl+Esc", "Quit at once"},
 
+    {NULL, "Game pad (buttons named as on an Xbox pad)"},
+    {"PlayStation pad", "A is Cross, B Circle, X Square, Y Triangle"},
+    {"Left stick", "Walk; let go to stop"},
+    {"A or R2, held", "Fight"},
+    {"B / X / Y", "Look / Take / Say"},
+    {"L3 / R3 (press a stick)", "Ask / Yell"},
+    {"L1 / R1", "Previous / next weapon you carry"},
+    {"Menu", "Pause; skips the opening"},
+    {"View", "List what you are carrying"},
+
     {NULL, "Debug cheats left in the 1987 code"},
     {"Ctrl+arrow keys", "Jump a long way in that direction"},
     {"Ctrl+F9", "Move time on (day to night)"},

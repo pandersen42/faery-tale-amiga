@@ -173,10 +173,17 @@ in a ring buffer: `sdl_pump` (`sdlsubs.c:680`) translates SDL keys through `sdl_
   `ftale.h:332`); it only clicks menu words and the compass. Nothing in the play area is
   pointed at, so the pad needs no cursor for play.
 
-**What exists for pads now.** SDL opens a game controller when one connects
-(`sdlsubs.c:834`), but button and axis events are only logged (`:815–833`), and the joystick
-branch of `decode_mouse` is a TODO (`fsubs.c:2157`). `sdl_pump` now drains the event queue on
-each call (11 November 2026), so a stick's many axis events don't fall behind.
+**What exists for pads now.** SDL opens a game controller when one connects, and since
+12 November 2026 its events reach the game: `pad.c` turns them into the keyboard's codes
+through `add_to_keybuf`, as proposed below. Built: the left stick walks (eight 45° sectors, a
+dead zone, settled once per `sdl_pump` because a move's two axes come as two events); A and R2
+fight, held, as long as either is; B Look, X Take, Y Say, L3 Ask, R3 Yell; L1/R1 step through
+the weapons the hero carries; Menu is Space (pause, skip the opening); View is the inventory.
+Each button's key goes down and up with the button, and a pad taken away lets go of what it
+held. Not built: the d-pad's panel highlight, the L2 magic wheel and the Menu pause list
+(section 5), which need drawing; until then the d-pad, L2 and the right stick do nothing.
+`tests/input.c` pushes pad events through `sdl_pump` and checks the codes (`make test`). The
+joystick branch of `decode_mouse` is still a TODO (`fsubs.c:2157`); nothing needs it.
 
 **The seam.** Translate pad input into the same key codes the keyboard produces, through
 `add_to_keybuf`, and the game needs no changes: walk = codes 20–29 down/up, fight = `'0'`
