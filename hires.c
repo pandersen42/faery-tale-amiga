@@ -364,6 +364,11 @@ static struct
     {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 39, 1, "assets/hires/shape_8_DKnight-Spiders_frames_39.png", NULL, NULL},
     {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 47, 1, "assets/hires/shape_8_DKnight-Spiders_frames_47.png", NULL, NULL},
     {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 63, 1, "assets/hires/shape_8_DKnight-Spiders_frames_63.png", NULL, NULL},
+    /* the spider's endings: dead, from above, a hooded figure sinking, from above */
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 38, 1, "assets/hires/shape_8_DKnight-Spiders_frames_38.png", NULL, NULL},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 46, 1, "assets/hires/shape_8_DKnight-Spiders_frames_46.png", NULL, NULL},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 54, 1, "assets/hires/shape_8_DKnight-Spiders_frames_54.png", NULL, NULL},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 62, 1, "assets/hires/shape_8_DKnight-Spiders_frames_62.png", NULL, NULL},
     /* the farmer walking south */
     {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 0, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_0.png", NULL, NULL},
     {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 2, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_2.png", NULL, NULL},

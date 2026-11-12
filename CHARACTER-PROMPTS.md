@@ -1986,6 +1986,8 @@ On a plain white background, with no shadow.
 
 **Spider endings.** Upload `art/painted/enemies/spider-walk-south.png`, then `art/seeds/enemies/spider-endings.png`. Save it in Downloads as `spider-endings.png`.
 
+**Done:** 11 November 2026, 18:55. In `art/painted/enemies/`; frames 38, 46, 54 and 62, at the measured scale (0.438). Passed the checklist first time.
+
 ```text
 The first image is a finished sheet of the spider, for what it looks like. The last image is a
 seed sheet of new poses: the spider dead and other one-off poses, and one other figure. Paint a
