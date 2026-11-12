@@ -1,8 +1,10 @@
 # Script 4, every menu: each shortcut key and every menu slot, 15 frames apart, checking the
 # game neither crashes nor stalls. Q (quit) and L (load) are left out. M and F turn music and
-# sound off and on again; Space pauses and resumes.
+# sound off and on again; Space pauses and resumes. Pictures of the (empty) inventory, after
+# the keys and after the slots.
 5    tap space
 250  tap 'I'
+260  picture items.png
 265  tap 'T'
 280  tap 'U'
 295  tap 'G'
@@ -39,6 +41,7 @@
 760  tap space
 775  tap 'X'
 790 dump keys.txt
+790  picture keys.png
 800  slot 0
 815  slot 1
 830  slot 2
@@ -52,4 +55,5 @@
 950  slot 10
 965  slot 11
 980 dump slots.txt
+980  picture slots.png
 990 quit

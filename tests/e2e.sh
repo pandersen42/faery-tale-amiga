@@ -12,6 +12,11 @@
 # dumps are the saved state as text (dump_state, fmain2.c), so they don't change with the art.
 # On a failure the run's folder is kept and named, with the log and the differences.
 #
+# A "picture FILE.png" step also writes FILE.png.sum, a checksum of the picture's colours and
+# pixels. With the 1987 art each one must match its golden copy too; the golden PNG is kept
+# beside it to look at, and the run's own is in its folder. With the painted art the pictures
+# aren't compared: painted figures are drawn over the 1987 bitmaps, not into them.
+#
 # A script can go on in a second run of the game in the same folder: tests/e2e/<name>.2.txt (then
 # .3.txt...), started once the one before has quit, so it finds the files that one left, such as
 # a saved game. A comment line "# same A B except V..." in the first part checks that dumps A and
@@ -91,13 +96,18 @@ for name in "${names[@]}"; do
         problem="exit code $code in part $part"
     elif [ $record -eq 1 ]; then
         mkdir -p "$golden"
-        for d in "$run"/*.txt; do
+        for d in "$run"/*.txt "$run"/*.png "$run"/*.png.sum; do
+            [ -f "$d" ] || continue
             case "$(basename "$d")" in script*.txt | stdout*.txt | stderr*.txt) continue ;; esac
+            # pictures are golden only from the 1987 art
+            case "$d" in *.png | *.png.sum) [ "$art" = original ] || continue ;; esac
             cp "$d" "$golden/"
         done
     else
         [ -d "$golden" ] || problem="no golden state in $golden (run with --record)"
-        for g in "$golden"/*.txt; do
+        sums=""
+        [ "$art" = original ] && sums=$(ls "$golden"/*.png.sum 2> /dev/null)
+        for g in "$golden"/*.txt $sums; do
             [ -f "$g" ] || continue
             d=$run/$(basename "$g")
             if [ ! -f "$d" ]; then

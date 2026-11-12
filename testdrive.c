@@ -18,6 +18,14 @@
 //   slot N                  a click on menu slot N (0-11): 'a' + N, released on the next frame
 //   dump FILE               the saved state as text (dump_state, fmain2.c)
 //   shot                    a screenshot, as the ` key takes: logs/fta-screenshot-fNNNNNN.png
+//   picture FILE            the picture the game shows, as a 640 x 400 paletted PNG: each
+//                           viewport's visible part of its bitmap, at its place, each line
+//                           doubled and low-resolution pixels doubled across; the play area's
+//                           32 colours are entries 0-31, the text area's 32-63 (write_picture).
+//                           It is the 1987 pixels only (no smoothing, no painted overlays).
+//                           With it, FILE.sum: one line, the size and a checksum of the colours
+//                           and pixels, which tests/e2e.sh compares (a PNG's bytes depend on
+//                           its encoder)
 //   art original | painted  the 1987 pixels (painted frames, painted map and smoothing off) or
 //                           the painted art
 //   quit                    the run ends after this frame, with exit code 0
@@ -32,6 +40,7 @@
 #include "paintmap.h"
 #include "testdrive.h"
 
+#include <SDL_image.h>
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -42,7 +51,11 @@ extern int      sdl_smooth;    /* sdlsubs.c */
 
 #define MAX_STEPS 1024
 
-enum action { KEY_DOWN, KEY_UP, CTRL_DOWN, CTRL_UP, TAP, SLOT, DUMP, SHOT, ART_ORIGINAL, ART_PAINTED, QUIT };
+enum action
+{
+    KEY_DOWN, KEY_UP, CTRL_DOWN, CTRL_UP, TAP, SLOT, DUMP, SHOT, PICTURE, ART_ORIGINAL, ART_PAINTED,
+    QUIT
+};
 
 static struct step
 {
@@ -108,6 +121,11 @@ static int parse_step(char * line, int lineno, struct step * st)
     {
         st->action = SLOT;
         st->key    = 'a' + atoi(word[1]);
+    }
+    else if (!strcmp(a, "picture") && n == 3)
+    {
+        st->action = PICTURE;
+        snprintf(st->file, sizeof st->file, "%s", word[1]);
     }
     else if (!strcmp(a, "dump") && n == 3)
     {
@@ -198,6 +216,85 @@ int testdrive_fast(void)
     return fast;
 }
 
+/* The picture the viewports show, as sdl_drawframe lays them out but at the Amiga's own size,
+   with its lines doubled so it looks right: 640 x 400, low-resolution viewports doubled
+   across. Each viewport's colours go in a block of 32 palette entries of their own (two
+   viewports at most, as the game has), so the picture keeps its pixels' colour numbers and
+   stays small. */
+static int write_picture(const char * file)
+{
+    enum { W = 640, H = 400, VIEWPORTS = 2 };
+    SDL_Surface * pic = SDL_CreateRGBSurfaceWithFormat(0, W, H, 8, SDL_PIXELFORMAT_INDEX8);
+    if (!pic)
+        return 0;
+    SDL_Color colors[VIEWPORTS * NUM_AMIGA_COLORS];
+    for (int i = 0; i < VIEWPORTS * NUM_AMIGA_COLORS; i++)
+        colors[i] = (SDL_Color){0, 0, 0, 255};
+    SDL_FillRect(pic, NULL, 0);
+
+    int vnum = 0;
+    for (struct ViewPort * vp = v.ViewPort; vp && vnum < VIEWPORTS; vp = vp->Next, vnum++)
+    {
+        SDL_Surface * s = vp->RasInfo->BitMap->Surface;
+        for (int i = 0; i < NUM_AMIGA_COLORS; i++)
+        {
+            colors[vnum * NUM_AMIGA_COLORS + i]   = vp->ColorMap->colors[i];
+            colors[vnum * NUM_AMIGA_COLORS + i].a = 255;
+        }
+        if (vp->DHeight <= 0)
+            continue;
+        /* the visible part, clipped as sdl_drawframe clips it */
+        int sx = vp->RasInfo->RxOffset < 0 ? 0 : vp->RasInfo->RxOffset;
+        int sy = vp->RasInfo->RyOffset < 0 ? 0 : vp->RasInfo->RyOffset;
+        int sw = vp->DWidth, sh = vp->DHeight;
+        if (sx + sw > s->w)
+            sw = s->w - sx;
+        if (sy + sh > s->h)
+            sh = s->h - sy;
+        int xs = (vp->Modes & HIRES) ? 1 : 2;
+        for (int y = 0; y < sh; y++)
+        {
+            int dy = 2 * (vp->DyOffset + y);
+            if (dy < 0 || dy + 1 >= H)
+                continue;
+            const uint8_t * in  = (const uint8_t *)s->pixels + (sy + y) * s->pitch + sx;
+            uint8_t *       out = (uint8_t *)pic->pixels + dy * pic->pitch;
+            for (int x = 0; x < sw; x++)
+                for (int k = 0; k < xs; k++)
+                {
+                    int dx = vp->DxOffset * xs + x * xs + k;
+                    if (dx >= 0 && dx < W)
+                        /* five bitplanes: colours 0-31, as on the Amiga */
+                        out[dx] = (uint8_t)(vnum * NUM_AMIGA_COLORS +
+                                            (in[x] & (NUM_AMIGA_COLORS - 1)));
+                }
+            memcpy(out + pic->pitch, out, W);
+        }
+    }
+    SDL_SetPaletteColors(pic->format->palette, colors, 0, VIEWPORTS * NUM_AMIGA_COLORS);
+    int ok = IMG_SavePNG(pic, file) == 0;
+
+    /* FNV-1a, 64 bits, over the colours (r, g, b) and then the pixels, row by row */
+    uint64_t sum = 0xcbf29ce484222325ull;
+    for (int i = 0; i < VIEWPORTS * NUM_AMIGA_COLORS; i++)
+    {
+        const uint8_t rgb[3] = {colors[i].r, colors[i].g, colors[i].b};
+        for (int k = 0; k < 3; k++)
+            sum = (sum ^ rgb[k]) * 0x100000001b3ull;
+    }
+    for (int y = 0; y < H; y++)
+        for (int x = 0; x < W; x++)
+            sum = (sum ^ ((const uint8_t *)pic->pixels)[y * pic->pitch + x]) * 0x100000001b3ull;
+    SDL_FreeSurface(pic);
+    char   sum_file[160];
+    snprintf(sum_file, sizeof sum_file, "%s.sum", file);
+    FILE * f = fopen(sum_file, "w");
+    if (!f)
+        return 0;
+    fprintf(f, "picture %dx%d fnv1a64 %016llx\n", W, H, (unsigned long long)sum);
+    return fclose(f) == 0 && ok;
+}
+
 void testdrive_frame(void)
 {
     if (!started)
@@ -243,6 +340,13 @@ void testdrive_frame(void)
                 break;
             case SHOT:
                 sdl_screenshot = TRUE;
+                break;
+            case PICTURE:
+                if (!write_picture(st->file))
+                {
+                    RUNLOGF("!!! testdrive: can't write %s", st->file);
+                    sdl_exit(4);
+                }
                 break;
             case ART_ORIGINAL:
             case ART_PAINTED:

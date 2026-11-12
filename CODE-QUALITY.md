@@ -846,8 +846,9 @@ No change to the original code. Add `testdrive.c` and two hooks:
 
 - `testdrive.c` and `testdrive.h`; the hooks are one call at the top of `sdl_endframe` and one
   test in `Delay`. With none of the settings in the environment, nothing changes.
-- Steps: `key K down|up`, `tap K` (released on the next frame), `slot N`, `dump FILE`, `shot`
-  (the ` key's screenshot, into the run's `logs/`), `art original|painted`, `quit`. Keys are
+- Steps: `key K down|up`, `ctrl down|up`, `tap K` (released on the next frame), `slot N`,
+  `dump FILE`, `shot` (the ` key's screenshot, into the run's `logs/`), `picture FILE` (below,
+  "What to compare"), `art original|painted`, `quit`. Keys are
   the game's codes, a quoted character, or names such as `space` and `kp1`–`kp9`. A bad
   script stops the run with exit code 4; the watchdog (`FTA_MAX_FRAMES`) with 3.
 - The dump (`dump_state`, `fmain2.c`, with `dump_misc` in `fmain.c` reading the same named
@@ -879,10 +880,27 @@ No change to the original code. Add `testdrive.c` and two hooks:
 ### What to compare
 
 - **State dumps against golden dumps**: the main check, and stable as the art changes.
-- **Original-art screenshots, exactly**: with `art original` the picture is the game's own
+- **Original-art pictures, exactly**: with `art original` the picture is the game's own
   pixels, so compare exactly. Better than the 1280 × 800 window capture (1.4 MB a picture) is a
-  dump of the 320 × 200 page bitmap and palette, which is small and independent of SDL's scaling.
-- **Painted-art screenshots, loosely**: the painted sprites and ground change daily, so a golden
+  dump of the page bitmaps and palettes, which is small and independent of SDL's scaling.
+  **Done** (12 November 2026): the driver's `picture FILE.png` step (`write_picture`,
+  `testdrive.c`) lays out what the viewports show, each viewport's visible part of its bitmap
+  at its place, as a 640 × 400 paletted PNG (Amiga lines doubled, low-resolution pixels
+  doubled across; the play area's 32 colours are entries 0–31, the text area's 32–63), about
+  10 KB. It never goes through SDL's renderer, the 2xBR smoothing or the painted overlays. Beside
+  it, `FILE.png.sum` holds the size and a 64-bit FNV-1a checksum of the colours and pixels;
+  `tests/e2e.sh` compares that, not the PNG's bytes, which depend on the encoder (SDL_image on
+  tvOS may not be the Mac's). The golden PNG is kept to look at. Every script has pictures, 23
+  in all: the opening and Tambry, walking, the menus, saved and loaded, the fight, each outdoor
+  region, the witch's beam, the troll cave and the ending's three screens.
+  Pictures are compared only with the 1987 art: with the painted art on, painted figures are
+  drawn over the bitmaps instead of into them, so the bitmaps differ (the opening's are the
+  same). Repeat runs give identical sums, and the debug, ASan and release builds agree.
+  **Checked it catches what the dumps can't:** a scratch build whose paletted-PNG loader
+  (`load_indexed_png`) read colour 1 as colour 2 passed every state dump, and failed two
+  scripts on their pictures (a region and the witch's). That is the shape of APPLE-TV.md's
+  first risk, SDL_image on tvOS handing back the wrong pixels.
+- **Painted-art screenshots, loosely** (as planned, and as it is): the painted sprites and ground change daily, so a golden
   picture would need regenerating every day. Check that the run completes with no sanitiser
   report, and keep pictures as artefacts to look at, not to compare. Run every script in both
   modes anyway, because the painted path (`hires.c`, `paintmap.c`) is where most new code is.

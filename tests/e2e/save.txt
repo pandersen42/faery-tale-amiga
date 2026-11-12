@@ -1,6 +1,6 @@
 # Script 5, save and load: Julian walks east, stops, and the game is saved to slot A (Q, then
 # V for Save, then the file menu's first slot); the second part (save.2.txt) is a new run in the
-# same folder that loads slot A. Each dumps the state on the frame after.
+# same folder that loads slot A. Each dumps the state, and takes a picture, on the frame after.
 # same saved.txt loaded.txt except daynight
 5    tap space
 250  key kp6 down
@@ -9,4 +9,5 @@
 315  tap 'V'
 330  slot 0
 331  dump saved.txt
+331  picture saved.png
 345  quit

@@ -1,7 +1,8 @@
 # Script 8, dungeon: Julian jumps to the troll cave north-east of Tambry with the 1987 debug
 # cheats (Ctrl held: 13 jumps east, 26 north), walks south-east into its mouth and so into the
 # dungeons (region 9), walks east inside, then back west out through the same door to region 3.
-# The state is dumped just inside, further in (with a screenshot) and outside again.
+# The state is dumped just inside, further in and outside again, with a picture (and a
+# screenshot) of the cave and of the outside.
 5    tap space
 240  ctrl down
 250  tap right
@@ -50,9 +51,11 @@
 432  key kp6 down
 492  key kp6 up
 497  dump cave.txt
+498  picture cave.png
 498  shot
 502  key kp4 down
 592  key kp4 up
 597  dump outside.txt
+598  picture outside.png
 598  shot
 607  quit

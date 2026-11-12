@@ -3,7 +3,7 @@
 # 27 jumps east and 57 north bring him near the castle door; he walks east, then north through it
 # ("He entered the castle."); one more jump north puts him beside her. The state is dumped just
 # inside the door, beside her, as his vitality falls and as he falls (vitality 0), with a
-# screenshot of the beam.
+# picture and a screenshot of the beam.
 5    tap space
 240  ctrl down
 250  tap right
@@ -100,6 +100,7 @@
 688  tap up
 690  ctrl up
 702  dump witch.txt
+712  picture beam.png
 712  shot
 772  dump drained.txt
 842  dump dying.txt

@@ -1,7 +1,8 @@
 # Script 6, regions: with Ctrl held, Julian jumps across the region borders with the 1987 debug
 # cheats (Ctrl+arrows: 280 map pixels east or west, 150 north or south), from Tambry (region 3)
 # through 2, 4, 5, 7, 6 and 0 to 1, so each outdoor region is loaded in turn (load_new_region, and
-# with E2E_ART=painted the painted map). The state is dumped and the screen shot in each region.
+# with E2E_ART=painted the painted map). In each region the state is dumped, and a picture and
+# a screenshot are taken.
 5    tap space
 240  dump tambry.txt
 245  ctrl down
@@ -16,6 +17,7 @@
 274  tap left
 277  tap left
 310  dump region2.txt
+311  picture region2.png
 311  shot
 315  tap down
 318  tap down
@@ -48,6 +50,7 @@
 399  tap down
 402  tap down
 435  dump region4.txt
+436  picture region4.png
 436  shot
 440  tap right
 443  tap right
@@ -60,6 +63,7 @@
 464  tap right
 467  tap right
 500  dump region5.txt
+501  picture region5.png
 501  shot
 505  tap down
 508  tap down
@@ -117,6 +121,7 @@
 664  tap down
 667  tap down
 700  dump region7.txt
+701  picture region7.png
 701  shot
 705  tap left
 708  tap left
@@ -129,6 +134,7 @@
 729  tap left
 732  tap left
 765  dump region6.txt
+766  picture region6.png
 766  shot
 770  tap up
 773  tap up
@@ -271,6 +277,7 @@
 1184 tap up
 1187 tap up
 1220 dump region0.txt
+1221 picture region0.png
 1221 shot
 1225 tap right
 1228 tap right
@@ -283,6 +290,7 @@
 1249 tap right
 1252 tap right
 1285 dump region1.txt
+1286 picture region1.png
 1286 shot
 1290 ctrl up
 1300 quit
