@@ -56,17 +56,16 @@ static void clear(void)
     calls               = 0;
 }
 
-/* the message's characters as they are shown: the brother's name for %, no spaces or line
-   breaks. After a line break (13), the next line's first character is lost: extract ends the line
-   at the break, which it didn't store, then starts the next one a character further on, where
-   that character was written (1987; "nstantly Julian felt much better.") */
+/* the message's characters as they should be shown: the brother's name for %, no spaces or
+   line breaks. (In 1987 a forced line break (13) lost the next line's first character, "nstantly
+   Julian felt much better."; fixed in extract.) */
 static void expected(const char * m, char * out, size_t size)
 {
     size_t n = 0;
     for (; *m && n + 1 < size; m++)
     {
-        if (*m == 13 && m[1])
-            m++;
+        if (*m == 13)
+            continue;
         else if (*m == '%')
         {
             for (const char * s = datanames[brother - 1]; *s && n + 1 < size; s++)

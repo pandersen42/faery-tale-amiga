@@ -432,6 +432,8 @@ are chosen rather than accidental:
 
 - `an->state == STILL;` (a no-op in 1987) became an assignment (`fmain.c:2442–2444`, marked
   "Fixme original; bug?").
+- A forced line break in a message no longer loses the next line's first character
+  (`extract`, `fmain2.c`; chosen by Paul, 12 November 2026): six speeches read whole.
 - `cycle` is now initialised and kept between passes (`fmain.c:1564`); the original relied on
   an uninitialised local.
 - `ft_rand` uses the C library's `rand()` (`fsubs.c:358`), not the original's generator
@@ -696,9 +698,10 @@ it changes no colour difference, so no output.
     It found a bug from 1987: after a forced line break (character 13), the next line's first
     character is lost, in six speeches (15, 38, 45, 46, 48 and 50): "nstantly Julian felt much
     better.", and five lose an opening quotation mark. `extract` ends the line at the break,
-    which it never stored, then starts the next line a character further on. The test pins it
-    as it is; fixing it (`lbreak = mbuf++;` in the break's case) is a change to what the game
-    shows and Paul's to decide (Open questions).
+    which it never stored, then starts the next line a character further on. **Fixed** at
+    Paul's word (12 November 2026): the break now takes its place in `mesbuf` as a space does
+    (`lbreak = mbuf++;`). The six speeches' lines, for each brother, are the only answers that
+    changed, and the test now expects no character lost.
 11. **Map and collision lookups**: `px_to_im`, `mapxy` (`fsubs.c:867`, `:1531`), `prox`
     (`:2206`), `proxcheck` and `calc_dist` (`fmain2.c:298`, `:351`). Load region 3's data
     (`load_new_region`, from `assets/*.bin`), then record the terrain at a grid of points and the
@@ -1038,8 +1041,7 @@ Each step lands on its own, with Paul's go-ahead for each commit.
 - **The 1987 integer size.** I've inferred 32-bit `int` from the assembler's argument offsets.
   The original build files aren't in the repo to confirm it.
 - **The lost first character after a forced line break** (item 10): a 1987 bug in `extract`
-  that six speeches show. Fixing it is one line, and the text test's golden file would be
-  recorded again; it changes what the game shows, so it is Paul's to decide.
+  that six speeches showed. Paul chose to fix it; fixed.
 - **The random-number generator** (the C library's `rand` against the 1987 generator) is a
   question of faithfulness, not quality, and is Paul's to decide.
 - **The audio thread's independence** from game logic is assumed, not shown.

@@ -671,7 +671,10 @@ void extract(char * start)
             }
             if (c == 13)
             {
-                lbreak  = mbuf;
+                /* the break takes a place in mesbuf as a space does, so the next line starts
+                   after it; in 1987 it didn't, and that line's first character was lost
+                   (tests/text.c) */
+                lbreak  = mbuf++;
                 *lbreak = 0;
                 break;
             }

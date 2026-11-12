@@ -110,9 +110,9 @@ speech 11: "If you need to cross the lake" said / the ranger, "There's a raft ju
 speech 12: "Would you like to buy something?" / said the tavern keeper. "Or do you / just need lodging for the night?"
 speech 13: "Good Morning." said the tavern / keeper. "Hope you slept well."
 speech 14: "Have a drink!" said the tavern / keeper.
-speech 15 Julian: "State your business!" said the / guard. / My business is with the king." / stated Julian, respectfully.
-speech 15 Phillip: "State your business!" said the / guard. / My business is with the king." / stated Phillip, respectfully.
-speech 15 Kevin: "State your business!" said the / guard. / My business is with the king." / stated Kevin, respectfully.
+speech 15 Julian: "State your business!" said the / guard. / "My business is with the king." / stated Julian, respectfully.
+speech 15 Phillip: "State your business!" said the / guard. / "My business is with the king." / stated Phillip, respectfully.
+speech 15 Kevin: "State your business!" said the / guard. / "My business is with the king." / stated Kevin, respectfully.
 speech 16: "Please, sir, rescue me from this / horrible prison!" pleaded the / princess.
 speech 17: "I cannot help you, young man." said / the king. "My armies are decimated, / and I fear that with the loss of my / children, I have lost all hope."
 speech 18: "Here is a writ designating you as / my official agent. Be sure and show / this to the Priest before you leave / Marheim."
@@ -135,9 +135,9 @@ speech 34: "Just what I needed!" he said.
 speech 35: "Away with you, young ruffian!" said / the Wizard. "Perhaps you can find / some small animal to torment if that / pleases you!"
 speech 36: You must seek your enemy on the / spirit plane. It is hazardous in the / extreme. Space may twist, and time / itself may run backwards!"
 speech 37: "When you wish to travel quickly, / seek the power of the Stones." he / said.
-speech 38 Julian: "Since you are brave of heart, I / shall Heal all your wounds." / nstantly Julian felt much better.
-speech 38 Phillip: "Since you are brave of heart, I / shall Heal all your wounds." / nstantly Phillip felt much better.
-speech 38 Kevin: "Since you are brave of heart, I / shall Heal all your wounds." / nstantly Kevin felt much better.
+speech 38 Julian: "Since you are brave of heart, I / shall Heal all your wounds." / Instantly Julian felt much better.
+speech 38 Phillip: "Since you are brave of heart, I / shall Heal all your wounds." / Instantly Phillip felt much better.
+speech 38 Kevin: "Since you are brave of heart, I / shall Heal all your wounds." / Instantly Kevin felt much better.
 speech 39: "Ah! You have a writ from the king. / Here is one of the golden statues of / Azal-Car-Ithil. Find all five and / you'll find the vanishing city."
 speech 40: "Repent, Sinner! Thou art an uncouth / brute and I have no interest in your / conversation!"
 speech 41: "Ho there, young traveler!" said the / black figure. "None may enter the / sacred shrine of the People who came / Before!"
@@ -146,22 +146,22 @@ speech 43: "So this is the so-called Hero who / has been sent to hinder my plans
 speech 44 Julian: Julian gasped. The Necromancer had / been transformed into a normal man. / All of his evil was gone.
 speech 44 Phillip: Phillip gasped. The Necromancer had / been transformed into a normal man. / All of his evil was gone.
 speech 44 Kevin: Kevin gasped. The Necromancer had / been transformed into a normal man. / All of his evil was gone.
-speech 45 Julian: "Julian." said the Sorceress. / "Welcome. Here is one of the five / golden figurines you will need." / Thank you." said Julian.
-speech 45 Phillip: "Phillip." said the Sorceress. / "Welcome. Here is one of the five / golden figurines you will need." / Thank you." said Phillip.
-speech 45 Kevin: "Kevin." said the Sorceress. / "Welcome. Here is one of the five / golden figurines you will need." / Thank you." said Kevin.
-speech 46 Julian: "Look into my eyes and Die!!" hissed / the witch. / Not a chance!" replied Julian
-speech 46 Phillip: "Look into my eyes and Die!!" hissed / the witch. / Not a chance!" replied Phillip
-speech 46 Kevin: "Look into my eyes and Die!!" hissed / the witch. / Not a chance!" replied Kevin
+speech 45 Julian: "Julian." said the Sorceress. / "Welcome. Here is one of the five / golden figurines you will need." / "Thank you." said Julian.
+speech 45 Phillip: "Phillip." said the Sorceress. / "Welcome. Here is one of the five / golden figurines you will need." / "Thank you." said Phillip.
+speech 45 Kevin: "Kevin." said the Sorceress. / "Welcome. Here is one of the five / golden figurines you will need." / "Thank you." said Kevin.
+speech 46 Julian: "Look into my eyes and Die!!" hissed / the witch. / "Not a chance!" replied Julian
+speech 46 Phillip: "Look into my eyes and Die!!" hissed / the witch. / "Not a chance!" replied Phillip
+speech 46 Kevin: "Look into my eyes and Die!!" hissed / the witch. / "Not a chance!" replied Kevin
 speech 47: The Spectre spoke. "HE has usurped / my place as lord of undead. Bring me / bones of the ancient King and I'll / help you destroy him."
-speech 48 Julian: Julian gave him the ancient bones. / Good! That spirit now rests quietly / in my halls. Take this crystal / shard."
-speech 48 Phillip: Phillip gave him the ancient bones. / Good! That spirit now rests quietly / in my halls. Take this crystal / shard."
-speech 48 Kevin: Kevin gave him the ancient bones. / Good! That spirit now rests quietly / in my halls. Take this crystal / shard."
+speech 48 Julian: Julian gave him the ancient bones. / "Good! That spirit now rests quietly / in my halls. Take this crystal / shard."
+speech 48 Phillip: Phillip gave him the ancient bones. / "Good! That spirit now rests quietly / in my halls. Take this crystal / shard."
+speech 48 Kevin: Kevin gave him the ancient bones. / "Good! That spirit now rests quietly / in my halls. Take this crystal / shard."
 speech 49 Julian: "Julian..." said the apparition. "I / am the ghost of your dead brother. / Find my bones -- there you will find / some things you need.
 speech 49 Phillip: "Phillip..." said the apparition. / "I am the ghost of your dead / brother. Find my bones -- there you / will find some things you need.
 speech 49 Kevin: "Kevin..." said the apparition. "I / am the ghost of your dead brother. / Find my bones -- there you will find / some things you need.
-speech 50 Julian: Julian gave him some gold coins.  / Why, thank you, young sir!"
-speech 50 Phillip: Phillip gave him some gold coins.  / Why, thank you, young sir!"
-speech 50 Kevin: Kevin gave him some gold coins.  / Why, thank you, young sir!"
+speech 50 Julian: Julian gave him some gold coins.  / "Why, thank you, young sir!"
+speech 50 Phillip: Phillip gave him some gold coins.  / "Why, thank you, young sir!"
+speech 50 Kevin: Kevin gave him some gold coins.  / "Why, thank you, young sir!"
 speech 51: "Sorry, but I have nothing to sell."
 speech 52: 
 speech 53: "The dragon's cave is east of here." / said the ranger.
