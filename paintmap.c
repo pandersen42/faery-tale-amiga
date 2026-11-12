@@ -141,15 +141,11 @@ static int load_texture(int k)
     return 1;
 }
 
-static void load(void)
+/* reads a kinds list into rules[] and kind_name[], starting afresh; returns the rules kept */
+int paintmap_load_kinds(FILE * f)
 {
-    loaded   = 1;
-    FILE * f = fopen("assets/hires/map/kinds.txt", "r");
-    if (!f)
-    {
-        failed = 1;
-        return;
-    }
+    nkinds = nrules = 0;
+    memset(have_tex, 0, sizeof(have_tex));
     char line[256];
     while (fgets(line, sizeof(line), f))
     {
@@ -190,6 +186,19 @@ static void load(void)
         }
         nrules++;
     }
+    return nrules;
+}
+
+static void load(void)
+{
+    loaded   = 1;
+    FILE * f = fopen("assets/hires/map/kinds.txt", "r");
+    if (!f)
+    {
+        failed = 1;
+        return;
+    }
+    paintmap_load_kinds(f);
     fclose(f);
     for (int k = 0; k < nkinds; k++)
         if (!have_tex[k] && strcmp(kind_name[k], "keep") != 0 && !(have_tex[k] = load_texture(k)))
@@ -198,20 +207,50 @@ static void load(void)
         sets[i].set = -1;
 }
 
-static int kind_of(int set, int tile, uint32_t rgb)
+/* the kind the most particular rule gives this pixel, or NONE; with textured, only rules whose
+   kind has a texture, or is "keep", count */
+static int rule_kind(int set, int tile, uint32_t rgb, int textured)
 {
-    /* the most particular rule wins; a rule whose kind is "keep" keeps the pixel, so a set can
-       opt out of a rule for every set (the indoor greens, which aren't grass) */
     int best = NONE, how = -1;
     for (int r = 0; r < nrules; r++)
     {
         int k = rules[r].kind;
         if ((rules[r].set == 0 || rules[r].set == set) && (rules[r].tiles >> tile & 1) &&
             rules[r].rgb == rgb && rules[r].particular > how &&
-            (have_tex[k] || strcmp(kind_name[k], "keep") == 0))
+            (!textured || have_tex[k] || strcmp(kind_name[k], "keep") == 0))
             best = k, how = rules[r].particular;
     }
+    return best;
+}
+
+static int kind_of(int set, int tile, uint32_t rgb)
+{
+    /* the most particular rule wins; a rule whose kind is "keep" keeps the pixel, so a set can
+       opt out of a rule for every set (the indoor greens, which aren't grass) */
+    int best = rule_kind(set, tile, rgb, 1);
     return best != NONE && !have_tex[best] ? NONE : best;
+}
+
+/* for the tests (tests/kinds.c): what the kinds list read holds */
+int paintmap_kind_count(void)
+{
+    return nkinds;
+}
+
+const char * paintmap_kind_name(int k)
+{
+    return k >= 0 && k < nkinds ? kind_name[k] : NULL;
+}
+
+int paintmap_kind_base(int k)
+{
+    return k >= 0 && k < nkinds ? base[k] : -1;
+}
+
+int paintmap_rule_kind(int set, int tile, uint32_t rgb)
+{
+    int k = rule_kind(set, tile, rgb, 0);
+    return k == NONE ? -1 : k;
 }
 
 /* sorts a newly loaded tile set's pixels into kinds */

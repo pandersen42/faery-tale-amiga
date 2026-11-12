@@ -131,10 +131,12 @@ e2e: fta
 #   save      a saved game loads back as it was; damaged files are refused or clamped
 #   collision the map tiles, terrain and blocking in every region, pinned (tests/golden)
 #   text      every message wrapped for each brother, and prdec's numbers, pinned (tests/golden)
+#   kinds     the painted map's kinds list: which rule wins, a>b, keep, both limits, kinds.txt
+#   frames    every painted frame set against its strip; the lookup; oversized records refused
 # The game's own objects are linked in one piece with its main hidden, so each test can have
 # its own.
 TESTDIR = $(BUILD)/test
-TESTS   = movement input limits scaler endian keys cstring random structs save collision text
+TESTS   = movement input limits scaler endian keys cstring random structs save collision text kinds frames
 test: $(OBJS) $(addprefix tests/,$(addsuffix .c,$(TESTS))) tests/t.h tests/headless.h tests/golden.h
 	mkdir -p $(TESTDIR)
 ifeq ($(CONFIG),asan)

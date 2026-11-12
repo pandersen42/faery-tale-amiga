@@ -537,6 +537,17 @@ SDL_Surface * hires_frame(SDL_Surface * sheet, int frame, int * row)
     return NULL;
 }
 
+int hires_set_info(int i, const char ** sheet_file, int * first, int * count, const char ** file)
+{
+    if (i < 0 || i >= NUM_SETS)
+        return 0;
+    *sheet_file = sets[i].sheet_file;
+    *first      = sets[i].first;
+    *count      = sets[i].count;
+    *file       = sets[i].file;
+    return 1;
+}
+
 void hires_begin_page(struct fpage * page)
 {
     int i = page_index(page);

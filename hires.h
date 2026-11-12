@@ -18,6 +18,10 @@ extern int hires_enabled;
 /* a sprite sheet has been loaded from this file: attach any painted frames */
 void hires_attach(const char * png_name, SDL_Surface * sheet);
 
+/* for the tests (tests/frames.c): set i of the table of painted frames, its sheet's file, its
+   frames and its painted strip's file; 0 past the end */
+int hires_set_info(int i, const char ** sheet_file, int * first, int * count, const char ** file);
+
 /* a page is being drawn afresh */
 void hires_begin_page(struct fpage * page);
 

@@ -727,9 +727,26 @@ it changes no colour difference, so no output.
 12. **The kinds list**: `paintmap.c`'s parser of `assets/hires/map/kinds.txt`. The path is
     hard-coded inside `load()` (`paintmap.c:140`); split it into `load_kinds(FILE *)` so a test
     can feed it a fixture with `a>b` bases, tile masks and the 48-kind limit.
+    **Done** (12 November 2026), in `tests/kinds.c`. `load()` now opens the file and passes it to
+    `paintmap_load_kinds(FILE *)`, which starts afresh each time; `kind_of`'s rule search is
+    `rule_kind`, which `paintmap_rule_kind` gives the tests without the texture check. Lists
+    read from memory check that the most particular rule wins whatever the order of the lines
+    (set and tiles, then set, then every set), tile ranges, tiles past 63 left out, `a>b` and its
+    base, `keep`, comments and short lines; past 48 kinds and 256 lines the rest are left out
+    and said once. Then the real `kinds.txt` is read whole, under both limits. It fails when the
+    last matching rule wins instead of the most particular.
 13. **Painted-frame lookup**: `hires_frame` and `hires_record` (`hires.c:368`, `:389`): a frame
     inside and outside each set's range; a record wider than `MAX_W` or past `MAX_DRAWS` is
     refused. This needs a fake `SDL_Surface *` as the sheet key, which is easy.
+    **Done** (12 November 2026), in `tests/frames.c`, with one seam: `hires_set_info` reads
+    `sets[]` one entry at a time. Every entry is attached to a stand-in sheet and checked: its
+    frames lie within its sheet (the frame count is in the sheet's file name), no frame is
+    claimed by two entries, its strip loads and holds that many frames of the sheet's shape at
+    one zoom, and `hires_frame` finds each frame at its row and none just outside. Then nothing
+    is found with painted frames off, for no sheet or an unknown one; and a record larger than
+    `MAX_W` x `MAX_H`, or the 97th on a page, isn't kept (`hires_overlaps` doesn't see it).
+    `tests/limits.c` already checks that each is logged once. It fails when an entry's count is
+    one too many, which a painted sheet added by hand could easily do.
 14. **The save format**: set the saved globals to a pattern, save, zero them, load, compare; a
     truncated file, a file without the tag, and an `anix` of 200 are all rejected or clamped.
     (Done once by hand in a scratch build when item 1 was fixed; this makes it a test.)
@@ -1001,7 +1018,8 @@ Each step lands on its own, with Paul's go-ahead for each commit.
    `killall` in `debug`. No source changes; `fta`'s code is unchanged and `make test` passes.
 2. **The test runner and the pure tests** (unit tests 1–4, 6, 7, 9). No game changes.
    **Done** (11 November 2026), with 5 as well: nine tests in `make test`, passing with and
-   without ASan.
+   without ASan. The last two, 12 (`tests/kinds.c`) and 13 (`tests/frames.c`), followed on 12
+   November 2026, so every unit test in section 3 is in: fourteen programs in `make test`.
 3. **Macro fixes in `amigaos.h`. Done:** release and no-log builds compile; `ASSERT` logs and
    carries on outside a debugger, `CHECK` quits cleanly.
 4. **`c_string`. Fixed,** and its unit test (5) is in (`tests/cstring.c`).
