@@ -456,6 +456,24 @@ it is undone. Three are marked **to decide**: they were never chosen by Paul.
 | Saved 80 bytes from `&map_x`, trusting the compiler to keep the globals in source order (on the Amiga it did); the file `df1:A.faery` | Each variable saved by name in the 1987 order, with a format tag; `cheat1`, `cheat2` and `show_ending` left out; files `.faery_tale_A.save` and so on beside the game. Saves from before the fix are refused | `savegame`, `saved_misc`, `fmain.c` | port (fa01476) | unit test 14 (`tests/save.c`), E2E save |
 | A damaged file loaded what it could | A load is all or nothing: a damaged or short file leaves the game as it was | `savegame`, `saveload` | port (10a9ce4) | unit test 14 |
 
+**Apple TV only** (on the `appletv` branch, not this one; sent by the session working there on
+12 November 2026, each one asked for by Paul)
+
+| What 1987 did | What the Apple TV build does | Where | Test |
+| --- | --- | --- | --- |
+| No suspend save: leaving lost the game unless it was saved in a slot | Going to the background saves the game at the top of the next turn (`.faery_tale_suspend.save`); the next start skips the opening, resumes it ("Game resumed.") and removes the file | `suspend_save`, `resume_suspended`, `suspended_game_waiting`, `skipint` (`fmain2.c`); `suspend_wanted` in `main` (`fmain.c`); `app_event`, `background_frame` (`sdlsubs.c`) | `tests/e2e/suspend.txt` (and `.2`, `.3`), on the Mac and in the Simulator |
+| `revive(TRUE)` always showed the brother's placard ("Julian started the journey…") | Skipped when a suspend save is about to be resumed | `brother_placard` (moved out of `revive`), gated by `resuming_start` in `main` (`fmain.c`) | `tests/e2e/suspend.2.txt` (the resume at frame 108) |
+| Each run started with Music and Sound on, and the opening music always played | Both kept between runs (`.faery_tale_settings`, written when changed); the opening music plays only with Music on | `prefs_save`, `prefs_load` (`prefs_kept` only on tvOS), `do_option`, `main` (`fmain.c`) | `tests/save.c`, section 6 |
+| Saves were files on disk | The same format, kept in `NSUserDefaults` | `store.h`, `store_tvos.m`; `savegame` through `store_put` and `store_get` (`fmain2.c`) | `tests/e2e/save.txt` in the Simulator (`appletv/build.sh test`) |
+| No such control | The remote's Menu goes to the Home screen during the opening or while paused (in play it opens the inventory); uncommitted there on 12 November 2026 | `menu_goes_home` (`fmain.c`); `remote_press`, `menu_home_follow` (`sdlsubs.c`); `tvos_scene.m` | `appletv/menu.txt`, `appletv/golden/menu` |
+| Joystick and keyboard | Siri Remote: the touch surface or arrows walk, a held click fights, Play/Pause is Space (pause; skips the opening), Menu is the inventory (`I`) | `remote_button`, `remote_axis` (`pad.c`); `remote_press_for_key`, `remote_controller_button` (`sdlsubs.c`) | `tests/input.c`; `appletv/remote.txt` (must equal the walk script's golden) |
+
+Two of these reach the Mac once `appletv` is merged back: `resume_suspended` runs there too, so a
+`.faery_tale_suspend.save` in the game folder is resumed, skipping the opening and the placard
+(on the Mac only the test driver's `background` step makes that file); and the game pad mapping
+(`pad_button`, `pad_axis`, `pad.c`, already on this branch) adds an input without changing play
+(`tests/input.c`, `tests/e2e/pad.txt`).
+
 **Added, with no 1987 counterpart** (switchable; the keys are in `KEYS.md`)
 
 - The painted art: painted figures, the painted map (on by default; `-pixelmap` for the 1987
@@ -1236,7 +1254,7 @@ Each step lands on its own, with Paul's go-ahead for each commit.
     functions. The `ORIGINAL_*` branches didn't need to wait (they are about where the 1987
     data was loaded from, not the art): **deleted** on 12 November 2026. The list of deliberate
     deviations from 1987 is **written** (12 November 2026, "Deviations from the original
-    already in the port"); the Apple TV-only ones are still to add, from the appletv branch.
+    already in the port"), the Apple TV-only ones included.
 
 ## Open questions
 
