@@ -2450,13 +2450,79 @@ On a plain white background, with no shadow. Crisp clean outlines, soft cel shad
 the upper left, rich colours close to the seed's. Detailed, but clear when shown small.
 ```
 
+### Map scenery Draw Things couldn't paint
+
+Two pieces of the map that Draw Things painted wrongly twice (`DRAWTHINGS-GRAPHICS.md`, way B).
+Each seed is a stretch of the map with everything that isn't ground on white, in the top left of
+a square. The style reference is Draw Things' painting of the farm's log cabin, so the pieces
+match the rest of the painted map. These aren't sheets of figures: there are no cells, and the
+whole picture is one piece of scenery that is cut back into the map's tiles, so everything must
+stay exactly where the seed has it.
+
+After saving one, don't pack it with `packframes`. Tell the map session (the one painting with
+Draw Things) instead; it cuts the picture into tiles with `maptiles.swift thingpack` and checks
+it in the game.
+
+**Timber hall front.** The front of the wooden houses in Tambry, the village the game starts in:
+the eaves' row of shingles, the wall of stacked logs with its door, and the side wall at its
+right end. Draw Things drew it at an angle, in perspective; the middle of the wall is one tile
+repeated eight times, so the logs must run straight and level from end to end. Upload
+`art/painted/map/things/raw/cabin-99.png`, then `art/seeds/map/things/timberhall.png`. Save it in
+Downloads as `timberhall.png`.
+
+```text
+The first image is a finished painting of a log cabin for a game map: use it only for the
+painting style. The second image is pixel art of the front of a long wooden house on the same
+map, seen from above at a slight angle, on white.
+
+Repaint the second image as a painting in exactly the style of the first image. Keep the second
+image's framing exactly: the same square picture, the house front in the top left at the same
+size, every edge where it is, the white left white. Do not turn it, tilt it, add perspective,
+move it or crop it.
+
+From top to bottom it is: a strip of the flat roof's light wooden beams, left as they are; a
+narrow row of small overlapping brown wooden shingles along the eave; then the front wall, rows
+of round brown logs laid one above another, perfectly straight and level from the left end to
+the right end, each row the same all along, with thin dark gaps between them, and a dark wooden
+door in its middle where the second image has it, slanting as it does there. At the right end, a
+narrow strip of the side wall in pale orange wood, where the second image has it.
+
+No ground, no grass, no shadow, no sky, no other buildings. Plain white everywhere the second
+image is white. No text.
+```
+
+**Forest edge.** The banks of gnarled roots and grey rocks along the edges of the forests.
+Draw Things painted whole standing trees, then spiky starbursts. Upload
+`art/painted/map/things/raw/cabin-99.png`, then `art/seeds/map/things/forestedge.png`. Save it in
+Downloads as `forestedge.png`.
+
+```text
+The first image is a finished painting of a log cabin for a game map: use it only for the
+painting style. The second image is pixel art of the edge of a forest on the same map, seen from
+above at a slight angle, on white: small clumps of gnarled dark tree roots and grey rocks
+standing in the grass, in lines along the forest's edge.
+
+Repaint the second image as a painting in exactly the style of the first image. Keep the second
+image's framing exactly: the same square picture, every clump in the same place, the same size
+and the same shape as in the second image, the white left white. Do not move, enlarge, join or
+add clumps.
+
+Each clump is a low tangle of twisted brown and dark grey roots and a few small grey rocks,
+leaning the way the clump in the second image leans. No trees, no trunks, no leaves, no
+treetops, no starbursts, no grass. The tiny green specks in the second image stay tiny green
+specks of grass where they are.
+
+Plain white everywhere the second image is white, with no ground and no shadow. No text.
+```
+
 ### Not seeded
 
 - **`shape_12_Snake-Salamander`:** the game's table of sprite files (`cfiles` in `fmain2.c`)
   loads it from the same disk blocks as Julian's, so it holds an exact copy of Julian's frames,
   not a snake and a salamander. There is nothing new to seed.
 - **Backgrounds, map tiles, the title pictures and the fonts:** these aren't sprites. What of
-  them Draw Things can paint, and how, is in `DRAWTHINGS-GRAPHICS.md`.
+  them Draw Things can paint, and how, is in `DRAWTHINGS-GRAPHICS.md`; the two pieces it
+  couldn't are above, under "Map scenery Draw Things couldn't paint".
 
 ## Making a seed sheet
 
