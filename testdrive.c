@@ -38,6 +38,13 @@
 //   heap mark               note how much the heap holds now (all malloc zones' bytes in use)
 //   heap check KB           the run stops with exit code 5 if the heap has grown by more than KB
 //                           since the mark (tests/leaks-quick.txt: make leaks-quick)
+//   give ITEM N             the hero is given N more of ITEM (the menus follow, as when he picks
+//                           one up), so a script can reach play that needs a key, a magic item
+//                           or the lasso without the walk to find one. ITEM is its number in
+//                           inv_list (0 to 30: the weapons, magic, keys, quest items) or its name
+//                           there, any case, with _ for spaces (Gold_Key, glass_vial). Only once
+//                           play has started: in the opening the run stops with exit code 4
+//   gold N                  the hero is given N more gold
 //   quit                    the run ends after this frame, with exit code 0
 //
 // K is the game's key code: a number (24 or 0x18), a character in quotes ('c'), or one of the
@@ -60,20 +67,27 @@
 extern uint32_t frame_counter; /* sdlsubs.c */
 extern int      sdl_smooth;    /* sdlsubs.c */
 
+/* fmain.c: what the hero carries, his gold, the items' names, and the menus they enable */
+extern UBYTE *         stuff;
+extern int16_t         wealth;
+extern struct inv_item inv_list[];
+void                   set_options(void);
+#define GIVE_ITEMS     31 /* inv_list's items, before the gold pieces (GOLDBASE, fmain.c) */
+
 #define MAX_STEPS 1024
 
 enum action
 {
     KEY_DOWN, KEY_UP, CTRL_DOWN, CTRL_UP, TAP, SLOT, PAD_DOWN, PAD_UP, AXIS, DUMP, SHOT, PICTURE,
-    ART_ORIGINAL, ART_PAINTED, HEAP_MARK, HEAP_CHECK, QUIT
+    ART_ORIGINAL, ART_PAINTED, HEAP_MARK, HEAP_CHECK, GIVE_ITEM, GIVE_GOLD, QUIT
 };
 
 static struct step
 {
     uint32_t    frame;
     enum action action;
-    int         key;   /* a key, a pad's button or axis, a heap limit */
-    int         value; /* an axis's value */
+    int         key;   /* a key, a pad's button or axis, a heap limit, an item */
+    int         value; /* an axis's value, how many to give */
     char        file[128];
 } steps[MAX_STEPS];
 
@@ -117,6 +131,37 @@ static int parse_key(const char * s)
         if (!strcmp(s, key_names[i].name))
             return key_names[i].key;
     return -1;
+}
+
+/* an item's number in inv_list, from its number or its name (any case, _ for a space); -1 if
+   it isn't one */
+static int parse_item(const char * s)
+{
+    if (isdigit((unsigned char)s[0]))
+    {
+        char * end;
+        long   i = strtol(s, &end, 10);
+        return *end || i >= GIVE_ITEMS ? -1 : (int)i;
+    }
+    for (int i = 0; i < GIVE_ITEMS; i++)
+    {
+        const char * n = inv_list[i].name;
+        size_t       j = 0;
+        while (n[j] && s[j] && (n[j] == ' ' ? s[j] == '_' : tolower((unsigned char)n[j]) ==
+                                                                 tolower((unsigned char)s[j])))
+            j++;
+        if (!n[j] && !s[j])
+            return i;
+    }
+    return -1;
+}
+
+/* a count for give or gold: 1 to 999 */
+static int parse_count(const char * s)
+{
+    char * end;
+    long   n = strtol(s, &end, 10);
+    return isdigit((unsigned char)s[0]) && !*end && n >= 1 && n <= 999 ? (int)n : -1;
 }
 
 /* false, with the reason in the log, if the line isn't a step */
@@ -180,6 +225,11 @@ static int parse_step(char * line, int lineno, struct step * st)
         st->action = HEAP_CHECK;
         st->key    = atoi(word[2]);
     }
+    else if (!strcmp(a, "give") && n == 4 && (st->key = parse_item(word[1])) >= 0 &&
+             (st->value = parse_count(word[2])) > 0)
+        st->action = GIVE_ITEM;
+    else if (!strcmp(a, "gold") && n == 3 && (st->value = parse_count(word[1])) > 0)
+        st->action = GIVE_GOLD;
     else if (!strcmp(a, "quit") && n == 2)
         st->action = QUIT;
     else
@@ -431,6 +481,29 @@ void testdrive_frame(void)
                     RUNLOGF("!!! testdrive: the heap grew %ld KB, more than %d KB", grown, st->key);
                     sdl_exit(5);
                 }
+                break;
+            }
+            case GIVE_ITEM:
+            {
+                if (!stuff) /* the opening: no brother has set out yet */
+                {
+                    RUNLOGF("!!! testdrive: give at frame %u, before play has started",
+                            frame_counter);
+                    sdl_exit(4);
+                }
+                int now        = stuff[st->key] + st->value;
+                stuff[st->key] = (UBYTE)(now > 255 ? 255 : now);
+                set_options();
+                RUNLOGF("*TEST* gave %d %s: %d now", st->value, inv_list[st->key].name,
+                        stuff[st->key]);
+                break;
+            }
+            case GIVE_GOLD:
+            {
+                int now = wealth + st->value;
+                wealth  = (int16_t)(now > 30000 ? 30000 : now);
+                set_options();
+                RUNLOGF("*TEST* gave %d gold: %d now", st->value, wealth);
                 break;
             }
             case QUIT:

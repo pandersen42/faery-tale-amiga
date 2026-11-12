@@ -901,7 +901,10 @@ No change to the original code. Add `testdrive.c` and two hooks:
   through `sdl_pump` and `pad.c`; SDL's names, such as `start`, `leftshoulder`, `leftx`),
   `dump FILE`, `shot` (the ` key's screenshot, into the run's `logs/`), `picture FILE` (below,
   "What to compare"), `art original|painted`, `heap mark` and `heap check KB` (`make
-  leaks-quick`, section 5), `quit`. Keys are the game's codes, a quoted character, or names
+  leaks-quick`, section 5), `give ITEM N` and `gold N` (added 12 November 2026: the hero is
+  given an item, by its number in `inv_list` or its name with `_` for spaces, or gold, so a
+  script reaches play that needs a key or a magic item without the walk to find one; a `give`
+  in the opening, before a brother has set out, stops the run with 4), `quit`. Keys are the game's codes, a quoted character, or names
   such as `space` and `kp1`–`kp9`. A bad script stops the run with exit code 4; the watchdog
   (`FTA_MAX_FRAMES`) with 3; a failed `heap check` with 5.
 - The dump (`dump_state`, `fmain2.c`, with `dump_misc` in `fmain.c` reading the same named
@@ -1046,6 +1049,18 @@ No change to the original code. Add `testdrive.c` and two hooks:
     `BUY` branches for an item, for food (and `eat`) and for too little money now run, and so do
     `MAGIC`'s checks and its `HEAL` case and `TALK`'s tavern keeper; buying arrows (`event(23)`)
     still doesn't, since the 20 gold don't stretch to a vial and arrows.
+11. **Door** (added 12 November 2026): `tests/e2e/door.txt`, a locked door opened with a key,
+    the first script to use the driver's new `give` step. Julian jumps north from Tambry (2
+    east, 19 north), lands on the door of the small keep there and so goes inside (region 8).
+    He is given a gold key and a green key, walks to the cabinet in the keep's north-west
+    corner (one of six green-key cabinets inside; the region outside has six green-key stone
+    doors too, all further in than a walk from a jump reaches), bumps it ("It's locked."), tries
+    the gold key ("...but it didn't fit.": kept) and the green one ("It opened.": used up), and
+    takes the Bird Totem from inside. Four dumps and three pictures. It matches in both art
+    modes, under ASan, TSan, the release build and both `make uninit` builds. Measured with the
+    coverage build: `KEYS` and `doorfind`'s opening path now run (29 of its 43 lines), and so do
+    the cabinet's `change_object`. Using the totem inside does nothing (the 1987 code returns
+    early indoors without the cheats), so it is left for a magic script.
 
 ### What could make runs flaky, and how to pin it down
 
@@ -1305,7 +1320,9 @@ Each step lands on its own, with Paul's go-ahead for each commit.
 14. **E2E scripts for the play the tests never reach**: a shop, a locked door, a magic item,
     talking, a mount, the rescue; from `make coverage`'s first report (section 5, 12 November
     2026), where 61% of `fmain.c` runs. The shop is **done** (script 10, 12 November 2026), with a
-    vial drunk and the tavern keeper talked to on the way.
+    vial drunk and the tavern keeper talked to on the way, and so is the door (script 11, the
+    same day), with the test driver's `give` step for the keys. Left: a magic item used
+    outdoors, talking to the other kinds of person, a mount, the rescue.
 
 ## Open questions
 
