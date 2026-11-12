@@ -1,0 +1,14 @@
+region 0: tiles 413af85f (149 kinds) terrain e9d0ff95 ( 0:260284 1:38312 2:37360 3:5344 4:6576 5:1749112 10:148 15:16 ) prox 8c017d04 (87283 blocked) edges 678fd3b4
+region 1: tiles b16677ef (164 kinds) terrain c52289d4 ( 0:186965 1:83403 2:76900 3:7574 4:8730 5:1733344 10:228 15:8 ) prox 833c2275 (174694 blocked) edges 193dbb24
+region 2: tiles bbd4ed5d (200 kinds) terrain 9768f4e4 ( 0:932378 1:48074 2:363647 3:70975 4:95070 5:586408 10:552 15:48 ) prox 20df27d5 (115402 blocked) edges 0ea56a67
+region 3: tiles 223007d6 (171 kinds) terrain 0cb98a54 ( 0:677365 1:283535 2:200730 3:14408 4:16770 5:903576 10:568 15:200 ) prox 5caef6e4 (594221 blocked) edges c39d9bf6
+region 4: tiles 12d3febb (187 kinds) terrain dc22a8f7 ( 0:1626827 1:54454 2:78669 3:7700 4:9262 5:320104 10:120 15:16 ) prox ea94af74 (126661 blocked) edges ca290995
+region 5: tiles 761cf03a (242 kinds) terrain c193c97c ( 0:989793 1:63801 2:126487 3:12244 4:14532 5:889600 10:531 15:164 ) prox f16b4525 (150886 blocked) edges 9a550702
+region 6: tiles f31c1c5e (171 kinds) terrain b37b2f96 ( 0:999988 1:160395 2:53649 3:9032 4:11226 5:862772 10:90 ) prox 5a922474 (348713 blocked) edges c45ae661
+region 7: tiles d097c634 (186 kinds) terrain c37d1dd4 ( 0:813983 1:116389 2:249570 3:18144 4:21270 5:877392 10:372 15:32 ) prox e302dc15 (260484 blocked) edges c8d231f7
+region 8: tiles 57140c39 (248 kinds) terrain 43830084 ( 0:171391 1:1820539 6:1896 7:6824 8:6528 9:86720 10:508 12:820 13:350 14:320 15:1256 ) prox ff132925 (3864720 blocked) edges 420553a5
+region 9: tiles 57140c39 (248 kinds) terrain 9e858ca4 ( 0:166959 1:1825879 6:1896 7:6824 8:6528 9:86720 10:508 13:350 15:1488 ) prox 87f8f175 (3869634 blocked) edges 0f142824
+region 4 with the statues: tiles bca1c79c (197 kinds) terrain ad79c4d7 ( 0:1625169 1:56032 2:78669 3:7700 4:9262 5:320104 10:120 15:96 ) prox afb015d4 (130253 blocked) edges 6c3e3b95
+figures by Tambry: a9f30ed5 (blocked: hero 18049, enemy 18049, wraith 0; walls 16986, types 8 and 9 0)
+figures indoors: 0a252145 (blocked: hero 79328, enemy 106800, wraith 0; walls 79328, types 8 and 9 27472)
+distance: 9b2c66a5

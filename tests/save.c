@@ -11,14 +11,11 @@
 #define SDL_MAIN_HANDLED /* this test is its own program: SDL mustn't rename main */
 #include "ftale.h"
 
-#include <SDL.h>
-#include <ftw.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
-#include <unistd.h>
 
+#include "tests/headless.h"
 #include "tests/t.h"
 
 /* the game's globals a save holds that the headers don't declare */
@@ -32,8 +29,6 @@ extern int16_t        anix, anix2, mdex, brother;
 extern UWORD          region_num;
 extern int32_t        sverr;
 extern FILE *         svfilep;
-extern int            open_all(void);
-extern int            sdl_init(void);
 
 /* the missiles' table: its struct is fmain.c's own (two words and five chars, 10 bytes with
    padding); a save holds all six */
@@ -41,24 +36,6 @@ extern uint8_t missile_list[];
 #define MISSILE_BYTES (6 * 10)
 
 static int16_t start_mapobs[10];
-
-/* the scratch folder, removed at the end: its links are removed, not followed (FTW_PHYS) */
-static char dir[1100];
-
-static int remove_one(const char * path, const struct stat * st, int flag, struct FTW * ftw)
-{
-    (void)st;
-    (void)flag;
-    (void)ftw;
-    return remove(path);
-}
-
-static int finish(int result)
-{
-    if (dir[0] && chdir("/") == 0)
-        nftw(dir, remove_one, 16, FTW_DEPTH | FTW_PHYS);
-    return result;
-}
 
 /* the variables the code after a load depends on keep their values: the sheets to read
    (actor_file, set_file), the brother whose inventory is current, and encounter_type, which a
@@ -222,41 +199,8 @@ int main(int argc, char ** argv)
     (void)argc;
     (void)argv;
 
-    /* a scratch folder with the game's files linked in */
-    char repo[1024];
-    if (!getcwd(repo, sizeof repo))
-        return 1;
-    const char * tmp = getenv("TMPDIR");
-    snprintf(dir, sizeof dir, "%s/fta-save-XXXXXX", tmp && *tmp ? tmp : "/tmp");
-    if (!mkdtemp(dir))
-    {
-        dir[0] = 0;
-        return 1;
-    }
-    char src[1100], dst[1200];
-    const char * links[] = {"assets", "game"};
-    for (int i = 0; i < 2; i++)
-    {
-        snprintf(src, sizeof src, "%s/%s", repo, links[i]);
-        snprintf(dst, sizeof dst, "%s/%s", dir, links[i]);
-        if (symlink(src, dst) != 0)
-            return finish(1);
-    }
-    snprintf(dst, sizeof dst, "%s/logs", dir);
-    if (mkdir(dst, 0755) != 0 || chdir(dir) != 0)
-        return finish(1);
-
-    SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
-    SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
-    if (sdl_init() != 0 || open_all() != 0)
-    {
-        printf("save: the game didn't start\n");
-        return finish(1);
-    }
-    /* as main does before play: text goes to the scroll */
-    rp             = &rp_text;
-    rp_text.BitMap = bm_text;
-    SetFont(rp, afont);
+    if (headless_start("save") != 0)
+        return headless_finish(1);
     memcpy(start_mapobs, mapobs, sizeof start_mapobs);
     brother = 1; /* as revive sets it: a load reads the current brother's sheet */
 
@@ -300,7 +244,7 @@ int main(int argc, char ** argv)
     char * good = slurp(".faery_tale_A.save", &len);
     EXPECT(good && len > 100);
     if (!good || len <= 100)
-        return finish(t_done("save", "the game's save files"));
+        return headless_finish(t_done("save", "the game's save files"));
 
     /* 2. no format tag: refused, and nothing in the game changes */
     good[0] ^= 0x20;
@@ -332,7 +276,7 @@ int main(int argc, char ** argv)
     char *  copy   = calloc(1, (size_t)padded);
     EXPECT(copy != NULL);
     if (!copy)
-        return finish(t_done("save", "the game's save files"));
+        return headless_finish(t_done("save", "the game's save files"));
     memcpy(copy, good, (size_t)len);
     memcpy(copy + at, bad, sizeof bad);
     EXPECT(spit(".faery_tale_D.save", copy, padded));
@@ -355,5 +299,5 @@ int main(int argc, char ** argv)
     expect_refused(good, len, "region_num", 50, 4);
 
     free(good);
-    return finish(t_done("save", "a round trip; files without the tag, cut short, with bad numbers or counts"));
+    return headless_finish(t_done("save", "a round trip; files without the tag, cut short, with bad numbers or counts"));
 }

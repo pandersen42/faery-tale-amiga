@@ -685,6 +685,22 @@ it changes no colour difference, so no output.
     results of `prox` near known walls. Pin them as golden values. This is the most valuable
     characterisation test for the original code, because collision is where a change in
     arithmetic would show in play.
+    **Done** (11 November 2026), in `tests/collision.c`, with no seam needed. It starts the game
+    headless the same way as test 14 (the start and clean-up are now shared, in
+    `tests/headless.h`), loads every region (0–9, and 4 again with the statues, which opens
+    Azal) and places it as `gen_mini` does. Per region it records the tile at every map square
+    (`mapxy`), the terrain at every 8×8 block (`px_to_im`, whose answer is the same across one),
+    `prox` at two points in each block so its two feet fall both in one block and in two, and
+    rows past the region's edges (the row clamp, the column wrap). Each region becomes one line
+    of counts and hashes in `tests/golden/collision.txt`. `proxcheck` is checked by hand round
+    Tambry (another figure blocks within 10 across and 8 down; figure 1, the dead and carriers
+    never do; only the first `anix` count) and swept over the ground there and indoors round
+    types 8 and 9: an enemy is blocked where `prox` says, the hero passes 8 and 9, a wraith
+    passes all. `calc_dist` has eleven worked cases and a hashed sweep. 640,864 checks, under
+    3 s, clean under ASan. It fails on each of seven deliberate changes: a `tbit` shift,
+    `prox`'s left threshold, `px_to_im`'s row clamp, `proxcheck`'s width, the hero passing 9,
+    `calc_dist`'s 5/7, and the statue count. After a change that is meant (new map data, say),
+    `FTA_RECORD=1 build/debug/test/collision` rewrites the golden file; say why in the commit.
 12. **The kinds list**: `paintmap.c`'s parser of `assets/hires/map/kinds.txt`. The path is
     hard-coded inside `load()` (`paintmap.c:140`); split it into `load_kinds(FILE *)` so a test
     can feed it a fixture with `a>b` bases, tile masks and the 48-kind limit.
@@ -980,8 +996,8 @@ Each step lands on its own, with Paul's go-ahead for each commit.
    now loads nothing, rather than half loading or crashing (unit test 14 above).
 8. **The witch's `ASSERT(0)`. Fixed**, and her beam drawn. Left: script 7, if a saved state
    near her can be made, to see the beam in play.
-9. **Characterisation tests for the original code**: text wrapping (10), map and collision
-   lookups (11), number printing (8).
+9. **Characterisation tests for the original code**: map and collision lookups (11) done.
+   Left: text wrapping (10), number printing (8).
 10. **Safety fixes in the original code**: done (the aligned big-endian reads, `newx`/`newy`'s
     direction check and the unchecked `fread`s).
 11. **Logging levels**: done (item 8). E2E comparisons that rely on log text should run with
