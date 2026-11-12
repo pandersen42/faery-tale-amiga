@@ -1,0 +1,42 @@
+# Script 12, magic: each magic item used once, outdoors, with enemies about. Julian jumps a
+# little east of Tambry with the 1987 debug cheats, as in script 3, and the test driver gives
+# him a blue stone, a green jewel, a crystal orb, a bird totem, a gold ring and a jade skull.
+# By frame 800 four enemies are near. He uses, from the Magic keys: the jewel (light_timer
+# 760), the orb (secret_timer 360), the ring (freeze_timer 100: the enemies stop), the skull
+# (every enemy near dies: "They're all dead!"), the stone (away from a ring of standing stones
+# it does nothing and isn't used up) and the totem (used up; its map isn't drawn, since the
+# port's bigdraw is still a stub), and Space leaves its view. Each item but the stone leaves
+# his things as it's used.
+5    tap space
+240  ctrl down
+250  tap right
+253  tap right
+256  tap right
+259  tap right
+262  ctrl up
+300  give Blue_Stone 1
+300  give Green_Jewel 1
+300  give Crystal_Orb 1
+300  give Bird_Totem 1
+300  give Gold_Ring 1
+300  give Jade_Skull 1
+305  dump given.txt
+800  dump enemies.txt
+805  tap f2
+820  dump jewel.txt
+825  tap f4
+840  dump orb.txt
+845  tap f6
+860  dump ring.txt
+860  picture ring.png
+865  tap f7
+880  dump skull.txt
+880  picture skull.png
+885  tap f1
+900  dump stone.txt
+905  tap f5
+920  dump totem.txt
+930  tap space
+950  dump after.txt
+950  picture after.png
+955  quit

@@ -483,6 +483,15 @@ Two of these reach the Mac once `appletv` is merged back: `resume_suspended` run
 - The Settings window (⌘,), a screenshot key (`` ` ``), Ctrl+C or Ctrl+Esc to quit, game pads,
   and `-ending` to play the ending at once.
 
+**Not translated yet** (found 12 November 2026, while writing script 12; departures by
+omission, never chosen): `set_course` (`fmain2.c`), the routine that turns a creature toward
+or away from a target before it moves, logs "STUB" and does nothing, so pursuing, shooting,
+seeking and backing off creatures keep whatever direction they had (`do_tactic`), the witch
+never turns to face the hero, carriers don't steer and riding the swan doesn't steer
+(`set_course(0, ..., 6)`); and `bigdraw` (`fsubs.c`), the Bird Totem's map, draws nothing.
+Both are 68000 assembler still only in comments. (`make_mask`, the third stub, has no caller.)
+Items 16 and 17 in section 2.
+
 **Fixes that keep 1987's behaviour, not departures** (listed so they aren't mistaken for one):
 `cycle` kept between passes of the main loop (the Amiga compiler happened to keep it; `bfebdcb`);
 `newx`/`newy` ignoring negative directions and `map_adjust`'s shifts, as the assembler did;
@@ -546,6 +555,8 @@ change itself.
 | 13 | ~~Rotten `ORIGINAL_*` branches~~ **Deleted** (12 November 2026) | original (dead) | S | none | build |
 | 14 | `hires.c`'s `sets[]` as a data file or generated from file names | modern | M | medium (other sessions edit it daily) | painted-mode smoke run; wait until the painting settles |
 | 15 | Split `sdl_pump`, `paintmap_compose`, `hires_draw` into smaller functions (`sdl_pump` **done**, 12 November 2026) | modern | M | low | E2E screenshots in both art modes |
+| 16 | `set_course` is an empty stub (`fmain2.c:213`): creatures never turn toward or away from the hero, the witch never faces him, carriers don't steer, riding the swan doesn't steer | original (untranslated assembler) | M | high: every fight's play changes, so the e2e goldens with enemies are recorded anew | a unit test against a model of the assembler (`fmain2.c:47–211`, its comments), as for `newx` |
+| 17 | `bigdraw` is an empty stub (`fsubs.c:1328`): the Bird Totem's map isn't drawn | original (untranslated assembler) | M | low | a picture of the totem's view (script 12) |
 
 Notes on the top items:
 
@@ -1061,6 +1072,14 @@ No change to the original code. Add `testdrive.c` and two hooks:
     coverage build: `KEYS` and `doorfind`'s opening path now run (29 of its 43 lines), and so do
     the cabinet's `change_object`. Using the totem inside does nothing (the 1987 code returns
     early indoors without the cheats), so it is left for a magic script.
+12. **Magic** (added 12 November 2026): `tests/e2e/magic.txt`. Julian jumps east of Tambry
+    as in script 3 and is given every magic item but the vial (script 10 drinks one). With four
+    enemies near, he uses the jewel (`light_timer`), the orb (`secret_timer`), the ring
+    (`freeze_timer`: the enemies stop), the skull (all four die: "They're all dead!"), the stone
+    (away from a stone ring: nothing, and it isn't used up) and the totem (used up). Nine dumps
+    and three pictures. It matches in both art modes, under ASan, TSan, the release build and
+    both `make uninit` builds, and every `MAGIC` case now runs. Writing it found the totem's map
+    undrawn: `bigdraw` is a stub, and so is `set_course` ("Not translated yet", section 1).
 
 ### What could make runs flaky, and how to pin it down
 
@@ -1321,8 +1340,11 @@ Each step lands on its own, with Paul's go-ahead for each commit.
     talking, a mount, the rescue; from `make coverage`'s first report (section 5, 12 November
     2026), where 61% of `fmain.c` runs. The shop is **done** (script 10, 12 November 2026), with a
     vial drunk and the tavern keeper talked to on the way, and so is the door (script 11, the
-    same day), with the test driver's `give` step for the keys. Left: a magic item used
-    outdoors, talking to the other kinds of person, a mount, the rescue.
+    same day), with the test driver's `give` step for the keys, and magic (script 12, the same
+    day): every item used. Left: talking to the other kinds of person, a mount, the rescue.
+15. **The two untranslated routines** (section 2, items 16 and 17): `set_course`, then
+    `bigdraw`. `set_course` changes how every fight plays, so it is Paul's to decide first;
+    test first against a model of the assembler, then record the fight scripts' goldens anew.
 
 ## Open questions
 
