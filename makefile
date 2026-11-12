@@ -39,10 +39,12 @@ SANITIZE =
 CFLAGS   = -g -O0 -Werror $(WARN) $(shell sdl2-config --cflags)
 PROG     = fta
 endif
-LDFLAGS = $(SANITIZE) $(shell sdl2-config --libs) -lSDL2_image
+LDFLAGS = $(SANITIZE) $(shell sdl2-config --libs) -lSDL2_image -framework Cocoa
 
-SRCS = $(wildcard *.c)
-OBJS = $(addprefix $(BUILD)/,$(SRCS:.c=.o))
+# the C files, and the Objective-C ones for the Mac's own windows (settings.m)
+SRCS  = $(wildcard *.c)
+MSRCS = $(wildcard *.m)
+OBJS  = $(addprefix $(BUILD)/,$(SRCS:.c=.o) $(MSRCS:.m=.o))
 
 all: $(PROG)
 
@@ -60,6 +62,10 @@ $(BUILD)/%.o: %.c
 	@mkdir -p $(BUILD)
 	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
 
+$(BUILD)/%.o: %.m
+	@mkdir -p $(BUILD)
+	$(CC) $(CFLAGS) -fobjc-arc -MMD -MP -c $< -o $@
+
 -include $(OBJS:.o=.d)
 
 # the display filter runs every frame, so optimise it even in debug builds
@@ -68,7 +74,7 @@ $(BUILD)/xbr.o $(BUILD)/paintmap.o: CFLAGS += -O2
 # the files written for the port, not the 1987 game, also need full prototypes (the 1987 files
 # declare functions without them, and -Wshadow and -Wcast-align only flag the 1987 globals and
 # SDL's pixel casts, so neither is on)
-MODERN = hires xbr sdlsubs amigaos testdrive
+MODERN = hires xbr sdlsubs amigaos testdrive settings
 $(addprefix $(BUILD)/,$(addsuffix .o,$(MODERN))): CFLAGS += -Wstrict-prototypes
 
 asan:
@@ -82,8 +88,8 @@ release:
 # The full report is in build/analyze/report.txt.
 analyze:
 	mkdir -p build/analyze
-	for f in $(SRCS); do \
-		clang --analyze $(WARN) $(shell sdl2-config --cflags) -o /dev/null $$f || exit 1; \
+	for f in $(SRCS) $(MSRCS); do \
+		clang --analyze $(WARN) -fobjc-arc $(shell sdl2-config --cflags) -o /dev/null $$f || exit 1; \
 	done 2> build/analyze/report.txt
 	{ grep "warning:" build/analyze/report.txt || true; } \
 		| sed -E 's/:[0-9]+:[0-9]+: warning:/:/' | LC_ALL=C sort > build/analyze/found.txt

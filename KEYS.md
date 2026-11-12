@@ -3,6 +3,9 @@
 The keys below are for this Mac port. They come from the game's own key tables (`letter_list` in
 `fmain.c`, `sdl_to_ft_key` in `sdlsubs.c`) and were checked against the source code.
 
+The game shows the same list in its Settings window (**⌘,**, Keys tab), from the table in
+`settings.m`. Change both together.
+
 ## Moving and fighting
 
 | Key | What it does |
@@ -51,7 +54,7 @@ Stand next to someone first.
 | 5 | Wand |
 | 6 | Lasso |
 | 7 | Shell |
-| K | Key, for locked doors (then choose which colour) |
+| K | Key, for locked doors: then 1 to 6 for gold, green, blue, red, grey or white |
 
 ### Buy
 
@@ -95,6 +98,8 @@ To save, open the Save menu with the mouse, then press **V** to save. **X** leav
 
 | Key | What it does |
 | --- | --- |
+| ⌘, (Cmd+comma) | The Settings window: game settings and this list of keys |
+| F10 (fn+F10 on a Mac keyboard) | Painted art on or off |
 | F12 (fn+F12 on a Mac keyboard) | Smoothing filter on or off (on by default) |
 | \` (backquote) | Save a screenshot into `logs/` |
 | Ctrl+C or Ctrl+Esc | Quit at once |
@@ -109,6 +114,9 @@ These work while **Ctrl** is held. They were the author's testing aids, not part
 | Ctrl+F9 | Move time on (day to night) |
 | Ctrl+F10 | Show map coordinates in the log |
 | Ctrl+= | Show coordinates |
+| Ctrl+B | Bring the swan, and the golden lasso to ride it |
+| Ctrl+. | Add a few random items |
+| Ctrl+R | Play the princess's rescue |
 
 Holding **Alt (Option)** makes time pass quickly.
 

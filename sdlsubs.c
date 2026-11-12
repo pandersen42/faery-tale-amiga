@@ -9,6 +9,7 @@
 #include "paintmap.h"
 #include "hires.h"
 #include "testdrive.h"
+#include "settings.h"
 #include <time.h>
 
 #include "ftale.h"
@@ -217,6 +218,8 @@ int sdl_init(void)
         SDL_SetWindowIcon(sdl_window, icon);
         SDL_FreeSurface(icon);
     }
+
+    settings_init();        // Settings... in the application menu
 
     sdl_renderer =
         SDL_CreateRenderer(sdl_window, -1, /* SDL_RENDERER_SOFTWARE | */ SDL_RENDERER_PRESENTVSYNC);
@@ -739,6 +742,12 @@ void sdl_pump(void)
                     cheat1 = (e.key.keysym.mod & (KMOD_LCTRL | KMOD_RCTRL)) ? TRUE : FALSE;
                     cheat2 = (e.key.keysym.mod & (KMOD_LALT | KMOD_RALT)) ? TRUE : FALSE;
 
+                    // Cmd+comma: the menu item normally takes it first, but not always
+                    if (e.key.keysym.sym == SDLK_COMMA && (e.key.keysym.mod & KMOD_GUI))
+                    {
+                        settings_show();
+                        break;
+                    }
                     if (e.key.keysym.sym == SDLK_BACKQUOTE)
                     {
                         sdl_screenshot = TRUE;

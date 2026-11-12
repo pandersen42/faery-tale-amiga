@@ -465,6 +465,13 @@ are chosen rather than accidental:
   and the ASan build is back to `-Werror`, with no warnings.
 - The utility tools in `utility/sprites/*.c` are built ad hoc by their shell scripts; all seven
   are warning-free at `-Wall -Wextra -Wshadow`.
+- **Objective-C, for the Mac's own windows** (added 11 November 2026). The Settings window
+  (`settings.m`, ⌘,) is native Cocoa, so the build compiles `*.m` as well as `*.c` (with
+  `-fobjc-arc`, the same warnings and `-Werror`, and `-Wstrict-prototypes` as a modern file),
+  links `-framework Cocoa`, and `make analyze` covers it. This ties the build to the Mac; a
+  port elsewhere would need a stub `settings.c` with empty `settings_init` and
+  `settings_show`. Both return at once when there is no `NSApp`; `make check` passes with it,
+  e2e scripts included.
 
 ## 2. Improvements, riskiest first
 
