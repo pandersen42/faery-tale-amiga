@@ -1,0 +1,44 @@
+# Script 13, inventory: the test driver gives Julian, in Tambry, every item as many times as the
+# inventory screen shows it (inv_list's maxshown: 45 arrows, 25 of each key, 1 of each weapon),
+# and I (Items, then List) shows them: each a column of its picture from the objects sheet, on a
+# cleared page (a picture and a dump). The painted art records each as a painted frame, 342 in
+# all. A key goes back to play (viewstatus 99), and the town is drawn again (a second picture).
+5    tap space
+300  give 0 1
+300  give 1 1
+300  give 2 1
+300  give 3 1
+300  give 4 1
+300  give 5 1
+300  give 6 1
+300  give 7 1
+300  give 8 45
+300  give 9 15
+300  give 10 23
+300  give 11 17
+300  give 12 20
+300  give 13 14
+300  give 14 23
+300  give 15 14
+300  give 16 25
+300  give 17 25
+300  give 18 25
+300  give 19 25
+300  give 20 25
+300  give 21 25
+300  give 22 1
+300  give 23 1
+300  give 24 1
+300  give 25 5
+300  give 26 1
+300  give 27 1
+300  give 28 1
+300  give 29 1
+300  give 30 1
+310  tap 'I'
+320  picture items.png
+321  dump items.txt
+330  tap 'S'
+360  picture town.png
+361  dump town.txt
+365  quit

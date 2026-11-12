@@ -276,12 +276,12 @@ layout and byte order. That is fine on the Mac and on Apple TV (both little-endi
   fills, and a string cut short ends with " ...". Tested under ASan beside the old version: 300
   escape characters overflowed the old buffer and fit in the new (254 characters), and everyday
   strings come out exactly as before.
-- **Silent limits.** `hires_record` drops painted frames beyond `MAX_DRAWS` (96 per page,
+- **Silent limits.** `hires_record` drops painted frames beyond `MAX_DRAWS` (96 per page, now 352,
   `hires.c:399`) and `kind_index` drops kinds beyond `MAX_KINDS` (48, `paintmap.c:71`) without a
   word in the log. **`hires_record` fixed** (11 November 2026): past `MAX_DRAWS`, or for a
   record larger than `MAX_W` x `MAX_H` (64 x 64), it now logs a "!!!" line once a run and says
   what isn't drawn (a painted figure has no pixels in the page, so a dropped one is missing from
-  the screen). `tests/limits.c` (`make test`) records 100 sprites on a page twice over and two
+  the screen). `tests/limits.c` (`make test`) records 100 (now 360) sprites on a page twice over and two
   oversized ones, and checks each limit is logged exactly once. `paintmap.c`'s `MAX_KINDS`, and
   its `MAX_RULES` (256 lines of `kinds.txt`, `:147`), belong to the other session's map code,
   which logs them the same way (its own change, committed with its map work): each once a run,
@@ -491,6 +491,10 @@ creatures kept whatever direction they had (`do_tactic`), the witch never turned
 hero, carriers didn't steer and riding the swan didn't steer (`set_course(0, ..., 6)`); and
 `bigdraw` (`fsubs.c`), the Bird Totem's map, drew nothing. Both had been 68000 assembler only
 in comments. (`make_mask`, the third stub, has no caller.) Items 16 and 17 in section 2.
+The inventory screen (Items, List: `do_option`) also drew nothing, until 12 November 2026: the
+1987 lines that pointed `pagea`'s planes at the objects sheet were commented out with a TODO and
+nothing took their place, so it copied from an empty bitmap onto the cleared page. **Drawn** the
+same day, at Paul's request (item 18 in section 2).
 
 **Fixes that keep 1987's behaviour, not departures** (listed so they aren't mistaken for one):
 `cycle` kept between passes of the main loop (the Amiga compiler happened to keep it; `bfebdcb`);
@@ -557,6 +561,7 @@ change itself.
 | 15 | Split `sdl_pump`, `paintmap_compose`, `hires_draw` into smaller functions (`sdl_pump` **done**, 12 November 2026) | modern | M | low | E2E screenshots in both art modes |
 | 16 | ~~`set_course` is an empty stub (`fmain2.c:213`)~~ **Translated** (12 November 2026); as a stub, creatures never turned toward or away from the hero, the witch never faced him, carriers didn't steer, riding the swan didn't steer | original (untranslated assembler) | M | high: every fight's play changes, so the e2e goldens with enemies are recorded anew | a unit test against a model of the assembler (`fmain2.c:47–211`, its comments), as for `newx` |
 | 17 | ~~`bigdraw` is an empty stub (`fsubs.c:1328`): the Bird Totem's map isn't drawn~~ **Translated** (12 November 2026) | original (untranslated assembler) | M | low | a picture of the totem's view (script 12) |
+| 18 | ~~The inventory screen (`do_option`, ITEMS 5) draws no items: the 1987 plane pointers were commented out ("TODO: object images")~~ **Drawn** (12 November 2026), from the objects sheet already loaded, and as painted frames with the painted art | original (unported) | S | low | a picture of every item (script 13) |
 
 Notes on the top items:
 
@@ -1087,6 +1092,11 @@ No change to the original code. Add `testdrive.c` and two hooks:
     (the same day) it was re-timed: the enemies now reach Julian by frame 525, so the items are
     used as they come (frames 475 to 585); the ring's freeze is dumped twice (nobody moves), the
     skull kills all four before they reach him, and the totem's map is a fourth picture.
+13. **Inventory** (added 12 November 2026): `tests/e2e/inventory.txt`. In Tambry the test driver
+    gives Julian every item as many times as the inventory shows it (342 in all: 45 arrows, 25
+    of each key), and `I` opens it: a picture of every column and a dump; a key goes back to
+    play and the town is drawn again (a second picture). Written with the fix that draws the
+    items (section 2, item 18); before it the screen was black. It matches in both art modes.
 
 ### What could make runs flaky, and how to pin it down
 
@@ -1362,6 +1372,21 @@ Each step lands on its own, with Paul's go-ahead for each commit.
     drawn over the map. Four e2e scripts changed and were recorded anew: fight and magic
     rewritten (above), regions and witch only in the creatures' positions and the scattered
     objects (`set_course` draws from the same generator they are placed with).
+16. **The inventory screen** (section 2, item 18): **done** (12 November 2026, at Paul's
+    request, from an audit of the code for anything else stubbed or unfinished). It found the
+    rest deliberate, harmless or already listed: `make_mask` has no caller; the blitter and
+    disk waits have nothing to wait for; the `#if 0` blocks are chosen; the joystick TODO in
+    `decode_mouse` is stale (`pad.c` sets `keydir`); `an->state = STILL` is listed among the
+    departures. `do_option` now copies each item from `seq_list[OBJECTS].surface`, row
+    `image_number * 16 + img_off` (1987's `* 80` counted five planes of 16 rows), the sheet's
+    see-through 255 written as 0, and no longer turns `pagea` (the opening's page) into a 16 x
+    8000 bitmap. With the painted art each item is a painted frame recorded on the page
+    (`hires_record`, all of it shown), after `hires_begin_page` forgets the figures; up to 342
+    items, so `MAX_DRAWS` went from 96 to 352. The painted ground (`paintmap_compose`) is left
+    off while the page shows the inventory or the totem's map (`viewstatus` 4 or 1): pixels of
+    either that happened to match their tile's colour were painted as ground. Script 13; the
+    menus and pad scripts' inventory pictures now show Julian's dirk, and unit tests 3 and 13
+    (`limits`, `frames`) test the new limit.
 
 ## Open questions
 

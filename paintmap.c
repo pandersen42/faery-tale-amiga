@@ -456,6 +456,10 @@ void paintmap_compose(SDL_Surface * s, const SDL_Rect * sr, uint32_t * out, int 
         load();
     if (failed || region_num > 9 || new_region < NO_REGION)
         return;
+    /* the page shows the map (bigdraw) or the inventory, not the scenery: a pixel left in its
+       tile's colour there is chance */
+    if (viewstatus == 1 || viewstatus == 4)
+        return;
 
     struct fpage * page = NULL;
     if (fp_viewing && fp_viewing->ri_page->BitMap->Surface == s)

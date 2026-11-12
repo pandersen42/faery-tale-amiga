@@ -1,6 +1,6 @@
 # Script 4, every menu: each shortcut key and every menu slot, 15 frames apart, checking the
 # game neither crashes nor stalls. Q (quit) and L (load) are left out. M and F turn music and
-# sound off and on again; Space pauses and resumes. Pictures of the (empty) inventory, after
+# sound off and on again; Space pauses and resumes. Pictures of the inventory (the dirk), after
 # the keys and after the slots.
 5    tap space
 250  tap 'I'

@@ -1,6 +1,6 @@
 // tests/limits.c: hires_record (hires.c) says in the log when it drops a record, once.
 //
-// Records more than MAX_DRAWS (96) frames on a page over two "frames" of play, and two records
+// Records more than MAX_DRAWS (352) frames on a page over two "frames" of play, and two records
 // larger than MAX_W x MAX_H, and checks that each limit is logged exactly once. Run with
 // `make test`.
 
@@ -38,7 +38,7 @@ int main(int argc, char ** argv)
     for (int frame = 0; frame < 2; frame++)
     {
         hires_begin_page(&page);
-        for (int k = 0; k < 100; k++)
+        for (int k = 0; k < 360; k++)
             hires_record_sprite(&page, k, 0, k + 15, 31, visible);
         hires_record_sprite(&page, 0, 0, 64, 10, visible); /* 65 wide */
     }

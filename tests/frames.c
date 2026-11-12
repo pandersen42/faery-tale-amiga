@@ -161,10 +161,10 @@ int main(int argc, char ** argv)
     EXPECT(!hires_overlaps(&page, 5, 5, 6, 6));
     EXPECT(!hires_overlaps(&page, 5, 50, 6, 51));
     hires_begin_page(&page);
-    for (int k = 0; k < 97; k++)
+    for (int k = 0; k < 353; k++)
         hires_record(&page, img, 0, 0, 0, 0, k * 10, 1, k * 10 + 1, visible);
-    EXPECT(hires_overlaps(&page, 0, 950, 1, 951));  /* the 96th */
-    EXPECT(!hires_overlaps(&page, 0, 960, 1, 961)); /* the 97th, past MAX_DRAWS */
+    EXPECT(hires_overlaps(&page, 0, 3510, 1, 3511));  /* the 352nd */
+    EXPECT(!hires_overlaps(&page, 0, 3520, 1, 3521)); /* the 353rd, past MAX_DRAWS */
 
     return t_done("frames", "every painted set against its sheet and strip; the lookup in and out "
                             "of range; oversized and excess records refused");

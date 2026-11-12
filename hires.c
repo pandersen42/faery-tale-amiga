@@ -469,7 +469,9 @@ static struct
 };
 #define NUM_SETS ((int)(sizeof(sets) / sizeof(sets[0])))
 
-#define MAX_DRAWS 96 /* painted frames and the sprites drawn over them, per page */
+/* painted frames and the sprites drawn over them, per page: the inventory (do_option) can show
+   342 items, each a record */
+#define MAX_DRAWS 352
 #define MAX_W     64
 #define MAX_H     64
 
