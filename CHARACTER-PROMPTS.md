@@ -1701,6 +1701,8 @@ seed's. Detailed, but clear when shown small.
 
 #### Spider, dark knight and snake (`shape_8_DKnight-Spiders`)
 
+All six spider sheets were packed again on 12 November 2026, at the scales given below. ChatGPT painted a tall soft shadow under the spider, reddish grey under the fangs. Its top rows lay above the band where packframes looks for shadow, so they were kept as opaque pale paint and showed as a white slab under every spider on a dark cave floor. packframes now grows the shadow up into the pale grey joined to it, in the lower half of the figure.
+
 **Spider crawling south (first).** Upload `art/painted/brothers/julian-south.png`, then `art/seeds/enemies/spider-walk-south.png`. Save it in Downloads as `spider-walk-south.png`.
 
 **Done:** 11 November 2026, 14:35. In `art/painted/enemies/`; frames 0, 2, 4 and 6. Packed with `--scale=0.472`, the low end of its measured range: at the measured 0.512 the legs ran off the sides of the frame.

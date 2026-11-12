@@ -247,6 +247,25 @@ int main(int argc, char ** argv)
                 if (mx - mn < (pale ? 0.05f : 0.10f) && lum > 0.25f)
                     shadow[i] = 1;
             }
+        /* a tall soft shadow (the spiders') reaches above that band: grow the shadow up
+           into the pale grey joined to it, in the lower half of the figure, or its top
+           rows stay as opaque pale paint and show as a white slab on a dark floor */
+        for (int grew = 1, half = (all.top + all.bottom) / 2; grew && !glow;)
+        {
+            grew = 0;
+            for (int y = all.bottom - 1; y >= half && y >= 0; y--)
+                for (int x = 0; x < cw; x++)
+                {
+                    int i = y * cw + x;
+                    if (shadow[i] || ground[i] || !shadow[i + cw])
+                        continue;
+                    px4   q   = c[i];
+                    float mx  = fmaxf(q.r, fmaxf(q.g, q.b)), mn = fminf(q.r, fminf(q.g, q.b));
+                    float lum = 0.3f * q.r + 0.59f * q.g + 0.11f * q.b;
+                    if (mx - mn < (pale ? 0.05f : 0.16f) && lum > 0.35f)
+                        shadow[i] = grew = 1;
+                }
+        }
 
         for (int i = 0; i < cw * ch; i++)
         {
