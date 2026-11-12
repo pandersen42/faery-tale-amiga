@@ -16,13 +16,17 @@
 //   gcc -O2 $(sdl2-config --cflags) utility/sprites/packframes.c $(sdl2-config --libs) -lSDL2_image -lm -o /tmp/packframes
 //   /tmp/packframes <painted.png> <original sheet.png> <frame w> <frame h> <first> <count> \
 //                   <columns> <seed zoom> <seed gutter> <out zoom> <strip.png> <preview.png> [--glow]
-//                   [--scale=S] [--pale]
+//                   [--scale=S] [--pale] [--float]
 // --scale=S uses that scale instead of measuring one: for a sheet of crouching or
 // lunging poses, give the scale printed for the same figure's walk, so it keeps
 // its size.
 // --pale is for a pale figure (bare bone, white cloth): its larger highlights are
 // near-white too, so an enclosed patch counts as paper only when it is as white
 // as the ground, and only a grey with no warmth at all under the feet is shadow.
+// --float is for things that hover over a shadow of their own (the spell's cubes
+// and pyramids): the original's black shadow sits a few rows above the frame's
+// foot, so leave out its black pixels wherever they are, and the painted shape
+// is placed and measured against the original's shape, not its shadow.
 // For Julian walking south, painted from a seed made with zoom 8 and gutter 96:
 //   /tmp/packframes julian-south-painted.png assets/shape_0_Julian_16x32_x67.png 16 32 0 8 4 8 96 8 \
 //                   assets/hires/julian_south.png preview.png
@@ -84,13 +88,15 @@ int main(int argc, char ** argv)
 {
     /* --glow: the items are white inside (a magic bolt's core), so keep enclosed
        near-white and pale grey as paint, not paper or shadow */
-    int   glow = 0, pale = 0, bad = argc < 13;
+    int   glow = 0, pale = 0, floating = 0, bad = argc < 13;
     float fixed = 0;
     for (int i = 13; i < argc; i++)
         if (!strcmp(argv[i], "--glow"))
             glow = 1;
         else if (!strcmp(argv[i], "--pale"))
             pale = 1;
+        else if (!strcmp(argv[i], "--float"))
+            floating = 1;
         else if (!strncmp(argv[i], "--scale=", 8) && (fixed = strtof(argv[i] + 8, NULL)) > 0)
             ;
         else
@@ -99,7 +105,7 @@ int main(int argc, char ** argv)
     {
         fprintf(stderr,
                 "usage: %s painted.png original.png frame_w frame_h first count columns seed_zoom "
-                "seed_gutter out_zoom strip.png preview.png [--glow] [--scale=S] [--pale]\n",
+                "seed_gutter out_zoom strip.png preview.png [--glow] [--scale=S] [--pale] [--float]\n",
                 argv[0]);
         return 1;
     }
@@ -289,7 +295,7 @@ int main(int argc, char ** argv)
             for (int x = 0; x < fw; x++)
             {
                 uint32_t p = get32(orig, x, (first + k) * fh + y);
-                if ((p >> 24) && !(y >= fh - 4 && (p & 0xffffff) == 0))
+                if ((p >> 24) && !((floating || y >= fh - 4) && (p & 0xffffff) == 0))
                     os[y * fw + x] = 1;
             }
         oe[k] = measure(os, fw, fh);

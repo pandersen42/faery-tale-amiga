@@ -2199,6 +2199,8 @@ background.
 
 **Necromancer casting.** Upload `art/painted/enemies/necromancer-walk-south.png`, then `art/seeds/enemies/necromancer-fight.png`. Save it in Downloads as `necromancer-fight.png`.
 
+**Done:** 11 November 2026, 21:05. In `art/painted/enemies/`; frames 33, 35, 41, 43, 49, 51, 57 and 59. Packed with `--scale=0.55`: ChatGPT raised the arms higher than the seed's, so at the measured 0.582 the hands ran off the top of six frames; at 0.55 every hand fits and the hoods sit a little below the walk's. Passed the checklist first time.
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
@@ -2222,6 +2224,8 @@ background.
 
 **Farmer endings.** Upload `art/painted/enemies/farmer-walk-south.png`, then `art/seeds/enemies/farmer-endings.png`. Save it in Downloads as `farmer-endings.png`.
 
+**Done:** 11 November 2026, 21:19. In `art/painted/enemies/`; frames 38, 46, 54 and 62. Packed with `--scale=0.47`, between the west and north walks' scales: at the measured 0.498 the flung arm and the collapsing head touched the top of the frame. Cell 1 stands leaning back with an arm out rather than hunched, close to the seed's pose. Passed the checklist first time.
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
@@ -2243,6 +2247,8 @@ background.
 ```
 
 **Spell shapes.** Upload `art/painted/brothers/julian-south.png`, then `art/seeds/enemies/spell-shapes.png`. Save it in Downloads as `spell-shapes.png`.
+
+**Done:** 11 November 2026, 21:34. In `art/painted/enemies/`; frames 40, 42, 44, 45, 48, 50, 52 and 53. Packed with `--float --scale=0.60`. `--float`, added to packframes for this, leaves the original's black shadow out of the measuring: the shapes hover over it a few rows up, so without it each painted shape was placed on the original's shadow and its own shadow ran off the frame. At the measured 0.497 the shapes came out about a quarter smaller than the originals. Pack the spell sparks with `--float` too if they hover. Passed the checklist first time.
 
 ```text
 The first image is a finished sheet of a different character: use it only for the painting
@@ -2266,6 +2272,8 @@ Detailed, but clear when shown small.
 
 **Spell sparks.** Upload `art/painted/brothers/julian-south.png`, then `art/seeds/enemies/spell-sparks.png`. Save it in Downloads as `spell-sparks.png`.
 
+**Done:** 11 November 2026, 21:49. In `art/painted/enemies/`; frames 37, 47 and 63, at the measured scale (0.542). Packed twice, with `--float` and with `--float --glow`, and put together: the sparks from either, the star from the `--glow` run (it keeps the white core), and the ball from the plain run with its highlight filled in from the `--glow` run above the gap to its shadow, lowered 50 pixels so its shadow lies on the original's. `--glow` alone turned the ball's soft shadow into a pale grey ellipse, the white "shadow" seen under the spiders. Passed the checklist first time.
+
 ```text
 The first image is a finished sheet of a different character: use it only for the painting
 style. The last image is a seed sheet of magical effects. Paint a new sheet from it in exactly
@@ -2288,6 +2296,8 @@ but clear when shown small.
 The next two show the three brothers flung through the air by the necromancer's magic. Paint them after all three brothers' walking south sheets.
 
 **Brothers flung by magic.** Upload `art/painted/brothers/julian-south.png`, then `art/painted/brothers/phillip-south.png`, then `art/painted/brothers/kevin-south.png`, then `art/seeds/enemies/spell-brothers.png`. Save it in Downloads as `spell-brothers.png`.
+
+**Done:** 11 November 2026, 22:05. In `art/painted/enemies/`; frames 32, 36, 39, 55 and 56, at the measured scale (0.536). Passed the checklist first time.
 
 ```text
 The first three images show finished sheets of the characters, for what they look like. The last
@@ -2313,6 +2323,8 @@ upper left, rich colours close to the seed's. Detailed, but clear when shown sma
 
 **Brothers flung, small.** Upload `art/painted/brothers/julian-south.png`, then `art/painted/brothers/phillip-south.png`, then `art/painted/brothers/kevin-south.png`, then `art/seeds/enemies/spell-brothers-small.png`. Save it in Downloads as `spell-brothers-small.png`.
 
+**Done:** 11 November 2026, 22:20. In `art/painted/enemies/`; frames 34, 58, 60 and 61, at the measured scale (0.533). Passed the checklist first time.
+
 ```text
 The first three images show finished sheets of the characters, for what they look like. The last
 image is a seed sheet of new poses: the brothers shrunk small and tumbling. Paint a new sheet of
@@ -2333,6 +2345,8 @@ upper left, rich colours close to the seed's. Detailed, but clear when shown sma
 #### Dragon (`shape_10_Dragon`, 48×40)
 
 **Dragon.** Upload `art/painted/brothers/julian-south.png`, then `art/seeds/enemies/dragon.png`. Save it in Downloads as `dragon.png`.
+
+**Done:** 11 November 2026, 22:36.
 
 ```text
 The first image is a finished sheet of a different character: use it only for the painting
@@ -2370,6 +2384,8 @@ Seeds in `art/seeds/mounts/`.
 
 **Turtle (first).** Upload `art/painted/brothers/julian-south.png`, then `art/seeds/mounts/turtle-0-7.png`. Save it in Downloads as `turtle-0-7.png`.
 
+**Done:** 11 November 2026, 22:50.
+
 ```text
 The first image is a finished sheet of a different character: use it only for the painting
 style. The second image is a seed sheet of the character to paint, a giant sea turtle with a
@@ -2393,6 +2409,8 @@ the upper left, rich colours close to the seed's. Detailed, but clear when shown
 
 **Turtle, second stroke.** Upload `art/painted/mounts/turtle-0-7.png`, then `art/seeds/mounts/turtle-8-15.png`. Save it in Downloads as `turtle-8-15.png`.
 
+**Done:** 11 November 2026, 23:07, after the poses follow-up (the first try turned the turtles the first sheet's way).
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
@@ -2415,6 +2433,8 @@ On a plain white background, with no shadow.
 
 **Raft and swan.** Upload `art/painted/brothers/julian-south.png`, then `art/seeds/mounts/raft-swan.png`. Save it in Downloads as `raft-swan.png`.
 
+**Done:** 11 November 2026, 23:20. The raft and the swan want different scales, so the swan's half was packed on its own.
+
 ```text
 The first image is a finished sheet of a different character: use it only for the painting
 style. The last image is a seed sheet of two things to ride. Paint a new sheet from it in
@@ -2435,6 +2455,8 @@ shown small.
 ```
 
 **Giant bird.** Upload `art/painted/brothers/julian-south.png`, then `art/seeds/mounts/bird.png`. Save it in Downloads as `bird.png`.
+
+**Done:** 11 November 2026, 23:35.
 
 ```text
 The first image is a finished sheet of a different character: use it only for the painting
@@ -2476,6 +2498,8 @@ repeated eight times, so the logs must run straight and level from end to end. U
 `art/painted/map/things/raw/cabin-99.png`, then `art/seeds/map/things/timberhall.png`. Save it in
 Downloads as `timberhall.png`.
 
+**Done:** 11 November 2026, 23:50, saved in Downloads for the map session to cut into tiles.
+
 ```text
 The first image is a finished painting of a log cabin for a game map: use it only for the
 painting style. The second image is pixel art of the front of a long wooden house on the same
@@ -2501,6 +2525,8 @@ image is white. No text.
 Draw Things painted whole standing trees, then spiky starbursts. Upload
 `art/painted/map/things/raw/cabin-99.png`, then `art/seeds/map/things/forestedge.png`. Save it in
 Downloads as `forestedge.png`.
+
+**Done:** 12 November 2026, 00:05, saved in Downloads for the map session to cut into tiles.
 
 ```text
 The first image is a finished painting of a log cabin for a game map: use it only for the

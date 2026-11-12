@@ -133,9 +133,14 @@ static struct
      NULL, NULL},
     {"assets/shape_3_Objects_16x16_x116.png", 114, 1, "assets/hires/shape_3_Objects_frames_114.png",
      NULL, NULL},
-    /* the raft and the swan: see utility/sprites/paintmounts.sh */
+    /* the raft and the swan: painted from their seed in CHARACTER-PROMPTS.md (art/painted/mounts/raft-swan.png) */
     {"assets/shape_4_Raft_32x32_x2.png", 0, 2, "assets/hires/shape_4_Raft_frames_0-1.png", NULL, NULL},
-    /* the dragon: see utility/sprites/paintdragon.sh */
+    /* the turtle, both strokes: painted from their seeds in CHARACTER-PROMPTS.md */
+    {"assets/shape_5_Turtle_32x32_x16.png", 0, 8, "assets/hires/shape_5_Turtle_frames_0-7.png", NULL, NULL},
+    {"assets/shape_5_Turtle_32x32_x16.png", 8, 8, "assets/hires/shape_5_Turtle_frames_8-15.png", NULL, NULL},
+    /* the giant bird: painted from its seed in CHARACTER-PROMPTS.md */
+    {"assets/shape_11_Bird_64x64_x8.png", 0, 8, "assets/hires/shape_11_Bird_frames_0-7.png", NULL, NULL},
+    /* the dragon: painted from its seed in CHARACTER-PROMPTS.md (art/painted/enemies/dragon.png) */
     {"assets/shape_10_Dragon_48x40_x5.png", 0, 5, "assets/hires/shape_10_Dragon_frames_0-4.png", NULL, NULL},
     /* the grey brute walking south: painted from its seed in CHARACTER-PROMPTS.md */
     {"assets/shape_6_Ogre_16x32_x64.png", 0, 1, "assets/hires/shape_6_Ogre_frames_0.png", NULL, NULL},
@@ -409,6 +414,44 @@ static struct
     {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 27, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_27.png", NULL, NULL},
     {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 29, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_29.png", NULL, NULL},
     {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 31, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_31.png", NULL, NULL},
+    /* the necromancer casting */
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 33, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_33.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 35, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_35.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 41, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_41.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 43, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_43.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 49, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_49.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 51, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_51.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 57, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_57.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 59, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_59.png", NULL, NULL},
+    /* the farmer's endings */
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 38, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_38.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 46, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_46.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 54, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_54.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 62, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_62.png", NULL, NULL},
+    /* the spell's cubes and pyramids */
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 40, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_40.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 42, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_42.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 44, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_44.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 45, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_45.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 48, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_48.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 50, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_50.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 52, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_52.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 53, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_53.png", NULL, NULL},
+    /* the spell's ball, sparks and star */
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 37, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_37.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 47, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_47.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 63, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_63.png", NULL, NULL},
+    /* the brothers flung by the spell */
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 32, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_32.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 36, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_36.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 39, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_39.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 55, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_55.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 56, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_56.png", NULL, NULL},
+    /* the brothers shrunk small and tumbling */
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 34, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_34.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 58, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_58.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 60, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_60.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 61, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_61.png", NULL, NULL},
     /* the standing characters: see utility/sprites/paintfigures.sh */
     {"assets/shape_13_Wizard-Priest_16x32_x8.png", 0, 8, "assets/hires/shape_13_Wizard-Priest_frames_0-7.png", NULL,
      NULL},
