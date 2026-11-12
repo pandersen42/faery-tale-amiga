@@ -90,14 +90,25 @@ debug: all
 leaks: fta
 	tests/leaks.sh
 
-# unit tests, each tests/<name>.c with its own main: movement (newx and newy against a model of
-# the 1987 assembler), input (sdl_pump takes every event waiting) and limits (hires_record logs,
-# once, when it drops a record). The game's own objects are linked in one piece with its main
-# hidden, so each test can have its own.
+# unit tests, each tests/<name>.c with its own main, most with the checks in tests/t.h:
+#   movement  newx, newy and wrap against a model of the 1987 assembler
+#   input     sdl_pump takes every event waiting
+#   limits    hires_record logs, once, when it drops a record
+#   scaler    xbr2x: flat stays flat, output size, blended diagonals, a pinned picture
+#   endian    the byte swaps both ways, big-endian reads at any alignment
+#   keys      the key ring buffer and the menu's 12 click slots
+#   cstring   c_string keeps long strings inside its buffer
+#   random    the first values of ft_rand, bitrand and rnd, pinned as they are now
+#   structs   the sizes and offsets of the structs the save file writes
+# The game's own objects are linked in one piece with its main hidden, so each test can have
+# its own.
 TESTDIR = $(BUILD)/test
-TESTS   = movement input limits
-test: $(OBJS) $(addprefix tests/,$(addsuffix .c,$(TESTS)))
+TESTS   = movement input limits scaler endian keys cstring random structs
+test: $(OBJS) $(addprefix tests/,$(addsuffix .c,$(TESTS))) tests/t.h
 	mkdir -p $(TESTDIR)
+ifeq ($(CONFIG),asan)
+	ln -sf $(shell sdl2-config --prefix)/lib/libSDL3.0.dylib $(TESTDIR)/libSDL3.dylib
+endif
 	ld -r -unexported_symbol _main $(OBJS) -o $(TESTDIR)/game.o
 	for t in $(TESTS); do \
 		$(CC) $(CFLAGS) -I. tests/$$t.c $(TESTDIR)/game.o $(filter-out -lSDL2main,$(LDFLAGS)) \

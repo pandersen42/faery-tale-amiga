@@ -1,4 +1,4 @@
-// tests/movement.c: newx and newy (fsubs.c) against a model of the 1987 assembler.
+// tests/movement.c: newx, newy and wrap (fsubs.c) against a model of the 1987 assembler.
 //
 // The model works on 32-bit registers the way the 68000 does (cmp.b, add.b, muls.w, lsr.w,
 // add.w, and.l, or.w), so the test checks the C translation, not itself. Run with `make test`.
@@ -8,6 +8,7 @@
 
 int16_t newx(int16_t x, int16_t dir, int16_t speed);
 int16_t newy(int16_t y, int16_t dir, int16_t speed);
+int16_t wrap(int16_t v);
 extern FILE * logfilep;   // the game's run log, which newx and newy write to
 
 static const int16_t xdir[] = {-2, 0, 2, 3, 2, 0, -2, -3, 0, 0};
@@ -74,6 +75,22 @@ int main(void)
                         printf("FAIL newy(%d, %d, %d) = %d, the assembler gives %d\n", c, dir, speed, got_y, want_y);
                 }
             }
+
+    // _wrap: btst #14,d0; beq.s wrap1; or.w #$8000,d0; rts; wrap1: and.w #$7fff,d0; rts.
+    // The caller keeps the low word, so every 16-bit value is checked.
+    for (int32_t v = -32768; v <= 32767; v++)
+    {
+        uint32_t d0 = (uint32_t)v;
+        if (d0 & (1u << 14))
+            d0 = set_w(d0, (uint16_t)d0 | 0x8000);
+        else
+            d0 = set_w(d0, (uint16_t)d0 & 0x7fff);
+        int16_t want = (int16_t)d0;
+        int16_t got  = wrap((int16_t)v);
+        checks++;
+        if (got != want && failures++ < 20)
+            printf("FAIL wrap(%d) = %d, the assembler gives %d\n", v, got, want);
+    }
 
     if (failures)
     {

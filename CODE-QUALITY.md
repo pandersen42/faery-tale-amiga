@@ -617,9 +617,26 @@ Layout and build:
   default log level the per-call traces aren't written at all. Call `SDL_Init` with the dummy video and audio drivers where
   SDL is needed. That's simpler than stubbing SDL.
 
+**As built** (11 November 2026): each test is its own program, `tests/<name>.c`, linked against
+the game's objects in one piece with the game's `main` hidden (`ld -r -unexported_symbol _main`),
+so no `-Dmain` is needed and every test starts with fresh globals. `tests/t.h` (`EXPECT`,
+`EXPECT_EQ`, `t_done`) is the shared header; there is no list of test functions, as each
+program is short. `make test` builds into `build/debug/test/` without sanitisers, and
+`make CONFIG=asan test` builds into `build/asan/test/` with them (and the `libSDL3.dylib`
+symlink, without which the first test hangs on sdl2-compat's dialog). Both pass.
+
 ### Testable now, with no code changes
 
-These are pure, or nearly so:
+These are pure, or nearly so. **Done** (11 November 2026), all but 8: 1 in `tests/scaler.c`,
+2 in `tests/endian.c` (with `read_be32` at every alignment), 3 and 4 in `tests/keys.c`, 5 in
+`tests/cstring.c`, 6 in `tests/random.c`, 7's `wrap` over all 65,536 values in
+`tests/movement.c`, and 9 in `tests/structs.c` (with field offsets and `-fsigned-char`; the
+asserts are in the test, not `ftale.h`, and `struct missile` is left out, as it lives in
+`fmain.c` and isn't saved). Each was checked to fail: in a scratch copy, a one-line bug in the
+code under test (a byte mask in `swap_endian16`, the full-buffer check, `c_string`'s limit,
+`rnd`'s modulus, `vel_x` widened, `wrap`'s bit, and the scaler's blend, distance and neighbour
+table) made its test fail. A constant added to the scaler's brightness wasn't caught, rightly:
+it changes no colour difference, so no output.
 
 1. **`xbr2x`** (`xbr.c`): a flat image stays flat; the output is 2w × 2h; a one-pixel diagonal
    line gives blended corners; a checksum of a fixed 16 × 16 test image, pinned.
@@ -638,7 +655,7 @@ These are pure, or nearly so:
    expected values come from a few lines in the test that model the assembler's word arithmetic
    (`muls.w`, `lsr.w #1`, `add.w`, `and.l #$7fff`), so the test checks the translation, not
    itself. Done for `newx` and `newy`, with the negative directions, in `tests/movement.c`
-   (item 7); `wrap` is still to add.
+   (item 7), and for `wrap`.
 8. **Number printing**: `prdec` (`fsubs.c:503`), by capturing what reaches `Text()`.
 9. **Struct sizes**: `_Static_assert(sizeof(struct shape) == 22)` and the same for `object`,
    `extent`, `missile`. These could go in `ftale.h` itself; they change nothing.
@@ -848,9 +865,11 @@ Each step lands on its own, with Paul's go-ahead for each commit.
    `build/asan/`, `-MMD -MP`, the `asan` and `analyze` targets (`test` was already in), and no
    `killall` in `debug`. No source changes; `fta`'s code is unchanged and `make test` passes.
 2. **The test runner and the pure tests** (unit tests 1–4, 6, 7, 9). No game changes.
+   **Done** (11 November 2026), with 5 as well: nine tests in `make test`, passing with and
+   without ASan.
 3. **Macro fixes in `amigaos.h`. Done:** release and no-log builds compile; `ASSERT` logs and
    carries on outside a debugger, `CHECK` quits cleanly.
-4. **`c_string`. Fixed;** its unit test (5) is left for when the test framework exists.
+4. **`c_string`. Fixed,** and its unit test (5) is in (`tests/cstring.c`).
 5. **The test driver** (`testdrive.c`, `FTA_SCRIPT`, `FTA_FAST`, state dump, watchdog) and
    scripts 1, 2 and 4, with goldens recorded from the current game.
 6. **Leaks. Done:** the two leaks are fixed (`5a19049`, `fa25b12`), and `make leaks` with its
