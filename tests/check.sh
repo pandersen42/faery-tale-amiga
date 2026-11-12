@@ -5,15 +5,16 @@
 #   2. the unit tests and the quick leak check (make test)
 #   3. the static analyser, against tests/analyze-baseline.txt (make analyze)
 #   4. the end-to-end scripts (make e2e)
-#   5. the sanitised build, its unit tests and the end-to-end scripts under it (make asan)
-#   6. the release build, and the end-to-end scripts on it (the build the Apple TV runs)
+#   5. the leaks tool over saving, reviving, loading and art switches (make leaks-paths)
+#   6. the sanitised build, its unit tests and the end-to-end scripts under it (make asan)
+#   7. the release build, and the end-to-end scripts on it (the build the Apple TV runs)
 #   with --full, also:
-#   7. the end-to-end scripts under ThreadSanitizer (make tsan): races with the sound thread
-#   8. the end-to-end scripts with locals started as a pattern and as zero (make uninit)
+#   8. the end-to-end scripts under ThreadSanitizer (make tsan): races with the sound thread
+#   9. the end-to-end scripts with locals started as a pattern and as zero (make uninit)
 #
-#   tests/check.sh           steps 1 to 6, about twelve minutes
+#   tests/check.sh           steps 1 to 7, about thirteen minutes
 #   tests/check.sh --quick   steps 1 to 3, about three and a half minutes
-#   tests/check.sh --full    every step, about 26 minutes: before merging into another
+#   tests/check.sh --full    every step, about 27 minutes: before merging into another
 #                            branch (appletv) or a release
 #
 # The windowed leak checks (make leaks, make leaks-regions) open a window for minutes, so they
@@ -42,6 +43,7 @@ if [ $mode = quick ]; then
     exit 0
 fi
 step "end to end";                 make -s e2e
+step "leaks tool on the paths";    make -s leaks-paths
 step "asan build and tests";       make -s CONFIG=asan all test
 step "end to end under asan";      E2E_BIN=build/asan/fta tests/e2e.sh
 step "release build";              make -s release

@@ -152,6 +152,10 @@ leaks-regions: fta
 # ends with it, except under ASan
 leaks-quick: fta
 	tests/leaks-quick.sh
+# the same round under the leaks tool, which names every block lost by the time the game quits,
+# however rarely (tests/leaks-paths.sh: about a minute and a quarter); make check runs it
+leaks-paths: fta
+	tests/leaks-paths.sh
 
 # play the game from the scripts in tests/e2e/ and compare its state with the recorded state
 # (tests/e2e.sh: headless, about two minutes). E2E_BIN=build/asan/fta runs the sanitised game;
@@ -198,4 +202,4 @@ clean:
 	rm -rf build
 	rm -f fta
 
-.PHONY: all asan tsan uninit release analyze check check-full debug leaks leaks-regions leaks-quick e2e test clean
+.PHONY: all asan tsan uninit release analyze check check-full debug leaks leaks-regions leaks-quick leaks-paths e2e test clean

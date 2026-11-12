@@ -10,7 +10,8 @@
 #      borders every 12 frames, so the growth is over hundreds of region loads.
 #   2. Leaks. Run `leaks` on the live game. Pass: no leaked block whose stack passes through the
 #      game's own code, and every root leak is of a type listed in tests/leaks-baseline.txt
-#      (macOS's own, which come and go with system updates).
+#      (macOS's own, which come and go with system updates). The judging is
+#      tests/leaks-report.sh's, shared with make leaks-paths.
 #
 # The game window opens for about two and a half minutes; leave it alone while it runs.
 # Settings, all optional:
@@ -24,6 +25,7 @@
 
 set -u
 cd "$(dirname "$0")/.." || exit 2
+. tests/leaks-report.sh
 
 first=${LEAKS_FIRST:-90}
 second=${LEAKS_SECOND:-150}
@@ -31,7 +33,6 @@ limit_kb=${LEAKS_LIMIT_KB:-256}
 bin=${LEAKS_BIN:-./fta}
 name=$(basename "$bin")
 out=logs/leaks
-baseline=tests/leaks-baseline.txt
 mkdir -p "$out" logs
 
 video=${SDL_VIDEODRIVER:-}
@@ -107,30 +108,12 @@ if [ -z "${LEAKS_HEADLESS:-}" ]; then
 fi
 
 leaks "$pid" > "$out/leaks.txt" 2>&1
-summary=$(grep -m1 -E 'leaks for [0-9]+ total leaked bytes' "$out/leaks.txt")
-if [ -z "$summary" ]; then
-    echo "leaks: FAIL, couldn't read the leaks report (see $out/leaks.txt)"
-    exit 1
-fi
-echo "leaks: ${summary#Process *: }"
-
-# a stack frame in the game itself: "  7   fta   0x1020b4f2c read_shapes + 120  fmain2.c:1088"
-own=$(grep -cE "^[[:space:]]*[0-9]+[[:space:]]+${name}[[:space:]]+0x" "$out/leaks.txt")
-if [ "$own" -gt 0 ]; then
-    echo "leaks: FAIL, $own stack frames of leaked blocks are in the game's own code"
-    fail=1
-fi
-
-# root leak types, from "STACK OF 3 INSTANCES OF 'ROOT CYCLE: <NSXPCConnection>':"
-known=$(grep -vE '^[[:space:]]*(#|$)' "$baseline")
-while read -r type; do
-    [ -z "$type" ] && continue
-    if ! grep -qxF "$type" <<< "$known"; then
-        echo "leaks: FAIL, a root leak of a type not in $baseline: $type"
-        fail=1
-    fi
-done < <(grep -E "^STACK OF .*'ROOT [A-Z]+: <" "$out/leaks.txt" |
-    sed -E "s/.*'ROOT [A-Z]+: <([^ >]+).*/\1/" | sort -u)
+leaks_report "$out/leaks.txt" "$name"
+case $? in
+    0) ;;
+    1) fail=1 ;;
+    *) exit 1 ;;
+esac
 
 if [ "$fail" -ne 0 ]; then
     echo "leaks: FAILED; reports in $out/"

@@ -1129,10 +1129,19 @@ No change to the original code. Add `testdrive.c` and two hooks:
   grown) and on one that keeps 256 KB at each `revive` (256 KB grown: one death in the measured
   round, so a smaller leak per death passes; the windowed checks are for those).
 
-  **Still to do:** the windowed runs don't revive, save and load, or switch art modes (the quick
-  check does, but without a window, so not the cursor). A hidden window (`SDL_WINDOW_HIDDEN`
-  behind an `FTA_HIDDEN` setting) would keep them off the screen; *untried whether Cocoa still
-  makes cursors for a hidden window.*
+- **`make leaks-paths`** (added 12 November 2026), a step of `make check`: the same script
+  under `leaks --atExit`, which names every block nothing points to when the game quits, and the
+  stack that allocated it, however rarely it happened. `tests/leaks-paths.sh` runs it headless
+  and without waiting in a fresh folder, about 75 seconds, and judges the report as `make leaks`
+  does (`tests/leaks-report.sh`, shared by both): no leaked block allocated through the game's
+  own code, and only root leak types in `tests/leaks-baseline.txt`. **Checked both ways.** The
+  current code: 0 leaks. A scratch build losing 48 bytes at each `revive`: 3 leaks found,
+  traced to `revive` (`fmain.c`), and it fails, while `make leaks-quick` on the same build
+  passes (0 KB grown). One losing 48 bytes at each `savegame` (saves and loads): 6 leaks, fails.
+
+  **Still to do:** the cursor check (a window only) doesn't see saving, reviving or art
+  switches. A hidden window (`SDL_WINDOW_HIDDEN` behind an `FTA_HIDDEN` setting) would keep it
+  off the screen; *untried whether Cocoa still makes cursors for a hidden window.*
 
   Run `make leaks` before a commit that touches the SDL layer, `hires.c`, `paintmap.c` or
   loading, and in `tests/check.sh`. It takes a couple of minutes in a window, so it isn't part
@@ -1153,7 +1162,8 @@ No change to the original code. Add `testdrive.c` and two hooks:
   `make check-full` (`tests/check.sh --full`) adds the e2e scripts under `make tsan` and
   `make uninit`; each step prints how long the run has taken. Measured in one full run, all
   passing: `--quick` (build, `make test` with its leak check, analyser) about three and a half
-  minutes, `make check` about twelve, `make check-full` about 26. Use `--quick` while working,
+  minutes, `make check` about twelve, `make check-full` about 26 (`make leaks-paths`, added to
+  `make check` later the same day, adds about a minute and a quarter to both). Use `--quick` while working,
   `make check` before a commit, and `make check-full` before merging into `appletv` or a
   release.
 - **Stricter warnings, modern files only**: add `-Wshadow -Wcast-align -Wstrict-prototypes`
@@ -1204,8 +1214,10 @@ Each step lands on its own, with Paul's go-ahead for each commit.
    painted map and passes, and fails with a deliberate leak at each load. `make leaks-quick`
    (the same day) ends `make test`: a headless round of saving, dying and reviving, loading,
    region crossings and art switches, measured by the game itself; it fails with a deliberate
-   leak at each region load or each revive. Left: the windowed runs don't revive, save or
-   switch art modes.
+   leak at each region load or each revive. `make leaks-paths` (the same day, in `make check`)
+   plays that round under the `leaks` tool, so a leak that happens once is caught too; it fails
+   with a deliberate 48 bytes lost at each revive or each save. Left: the cursor check, which
+   needs a window, doesn't see saving, reviving or art switches.
 7. **Saves. Fixed** (named variables, a format tag, clamped counts), and kept fixed by unit
    test 14 (`tests/save.c`) and script 5 (`tests/e2e/save.txt`), both done. A damaged save
    now loads nothing, rather than half loading or crashing (unit test 14 above).
