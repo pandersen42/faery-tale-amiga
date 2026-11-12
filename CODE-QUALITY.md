@@ -995,10 +995,14 @@ No change to the original code. Add `testdrive.c` and two hooks:
   driver has none.
 - **Wall-clock delays**: only change how many times `sdl_pump` runs in `Delay`, which has no
   effect when events come from the script. `FTA_FAST` removes them.
-- **The audio thread**: the music runs on SDL's audio callback (`gdriver.c:804`), under the
-  audio lock. *I believe no game logic reads its state, but haven't proved it.* With the dummy
-  audio driver it still runs in real time, so if a test ever shows timing-dependent results, that
-  is the place to look.
+- **The audio thread**: the music runs on SDL's audio callback (`gdriver.c`'s `music_mix`),
+  under the audio lock, and every call the game makes into the driver takes the lock. `make tsan`
+  (section 5) checked it: one race, now fixed. The callback read the game's instrument table
+  (`new_wave`) directly, and `setmood` (1987 code) changes instrument 10 below ground, which the
+  Amiga's interrupt could read safely between two instructions but a thread can't. The driver
+  now plays from its own copy, taken under the lock in `init_music`, `setscore` and
+  `playscore`, which `setmood` calls straight after the change, so the music is the same. With
+  the dummy audio driver it still runs in real time.
 - **Uninitialised locals**: the port has already found one (`cycle`). macOS has no
   MemorySanitizer, but clang's `-ftrivial-auto-var-init=pattern` against `=zero` gives a cheap
   check: run the same script both ways, and any difference in the dumps is an uninitialised read.
@@ -1014,6 +1018,19 @@ No change to the original code. Add `testdrive.c` and two hooks:
   on arm64. **Added** (11 November 2026) as described, with `-Wno-deprecated-declarations`; it
   links `build/asan/fta` and puts the symlink beside it. Run headless for 25 seconds, it played
   the opening, quit on SIGTERM and saved its quit screenshot, with no ASan or UBSan report.
+- **`make tsan`** (added 12 November 2026): `-g -O1 -fno-omit-frame-pointer
+  -fsanitize=thread` into `build/tsan/`, linked to `build/tsan/fta` with the `libSDL3.dylib`
+  symlink, for data races between the game and the sound thread (the only other thread the
+  port starts: SDL's audio callback). Run the scripts with it: `make tsan`, then
+  `E2E_BIN=build/tsan/fta make e2e` or `LEAKS_BIN=build/tsan/fta make leaks-quick`. A race
+  is reported on stderr and the game then exits with 134, so the script fails. **Checked:**
+  before the fix it reported the `new_wave` race (section 4, "The audio thread") in the two
+  scripts that go below ground (dungeon, witch). After it, all ten scripts and the leak round pass
+  with no report, with the dummy audio driver and with the real one (Core Audio, the device
+  opened, so the callback ran as in play), and two scripts with the painted art had no report
+  either (but see "Play that changes when frames are very slow" under Open questions). Not in
+  `make test`: the 1987-art scripts take about a quarter longer under it, and the painted art
+  crawls (17 minutes for the regions script).
 - **`make leaks`** (added 11 November 2026): builds `fta` as usual and runs `tests/leaks.sh`,
   which starts the game **in a real window** (the dummy driver hides the cursor leak) under
   `MallocStackLogging=1`, with `FTA_LEAK_TEST` set. That setting, read by `leak_test_tick`
@@ -1165,7 +1182,15 @@ Each step lands on its own, with Paul's go-ahead for each commit.
   that six speeches showed. Paul chose to fix it; fixed.
 - **The random-number generator** (the C library's `rand` against the 1987 generator) is a
   question of faithfulness, not quality, and is Paul's to decide.
-- **The audio thread's independence** from game logic is assumed, not shown.
+- **The audio thread's independence** from game logic: shown by `make tsan` (section 5), after
+  one fix (`new_wave`, section 4).
+- **Play that changes when frames are very slow.** Under `make tsan` with the painted art (about
+  a frame a second), the regions and witch scripts came out with different enemy encounters and
+  different objects scattered in region 2, so the random numbers were drawn a different number
+  of times; ThreadSanitizer reported nothing, and the same scripts match their golden state on
+  the normal build with either art. Nothing in the game's logic reads the clock (`SDL_GetTicks`
+  only times the witch's beam flicker), so the cause is unknown. Worth finding before a slow
+  device does the same.
 - **Formatting drift**: unmeasured, as `clang-format` isn't installed here.
 - **Why `leaks` can't see the old shape sheets.** My explanation (SDL3's table of valid
   objects) is from memory of SDL3, not from its source.

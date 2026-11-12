@@ -19,6 +19,7 @@ LD=gcc
 # each configuration builds in its own folder, so two builds never write the same object:
 #   make           build/debug, linked to ./fta
 #   make asan      build/asan, linked to build/asan/fta (address and undefined-behaviour checks)
+#   make tsan      build/tsan, linked to build/tsan/fta (data races between threads: the sound)
 CONFIG ?= debug
 BUILD   = build/$(CONFIG)
 
@@ -28,6 +29,10 @@ WARN    = -Wall -Wextra -fsigned-char
 #   make release   build/release, linked to build/release/fta (optimised, asserts off)
 ifeq ($(CONFIG),asan)
 SANITIZE = -fsanitize=address,undefined
+CFLAGS   = -g -O1 -fno-omit-frame-pointer -Werror $(SANITIZE) $(WARN) $(shell sdl2-config --cflags)
+PROG     = $(BUILD)/fta
+else ifeq ($(CONFIG),tsan)
+SANITIZE = -fsanitize=thread
 CFLAGS   = -g -O1 -fno-omit-frame-pointer -Werror $(SANITIZE) $(WARN) $(shell sdl2-config --cflags)
 PROG     = $(BUILD)/fta
 else ifeq ($(CONFIG),release)
@@ -51,8 +56,9 @@ all: $(PROG)
 $(PROG): $(OBJS)
 	-mkdir -p logs
 	$(LD) $(OBJS) $(LDFLAGS) -o $@
-ifeq ($(CONFIG),asan)
-	# with ASan, sdl2-compat can't find SDL3 and puts up a dialog; it looks beside the program
+ifneq ($(filter asan tsan,$(CONFIG)),)
+	# with a sanitizer, sdl2-compat can't find SDL3 and puts up a dialog; it looks beside the
+	# program
 	ln -sf $(shell sdl2-config --prefix)/lib/libSDL3.0.dylib $(BUILD)/libSDL3.dylib
 endif
 
@@ -79,6 +85,9 @@ $(addprefix $(BUILD)/,$(addsuffix .o,$(MODERN))): CFLAGS += -Wstrict-prototypes
 
 asan:
 	$(MAKE) CONFIG=asan
+
+tsan:
+	$(MAKE) CONFIG=tsan
 
 release:
 	$(MAKE) CONFIG=release
@@ -166,4 +175,4 @@ clean:
 	rm -rf build
 	rm -f fta
 
-.PHONY: all asan release analyze check debug leaks leaks-regions leaks-quick e2e test clean
+.PHONY: all asan tsan release analyze check debug leaks leaks-regions leaks-quick e2e test clean

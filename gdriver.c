@@ -3,6 +3,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include <SDL.h>
 
@@ -619,6 +620,10 @@ static int               nosound = -1;
 static uint16_t          tempo   = 150;
 static uint32_t          timeclock;
 static SHORT *           ins_handle;
+/* the instruments the sound thread plays: a copy of the game's new_wave, taken under the lock
+   when the game sets the music. The game changes new_wave itself (setmood's instrument 10 below
+   ground), which the Amiga's interrupt could read safely; a thread can't. */
+static int16_t           instruments[NUM_INSTRUMENTS];
 static UBYTE *           wav_handle;
 static UBYTE *           vol_handle;
 static int               tick_count; /* output frames until the next vblank */
@@ -634,6 +639,13 @@ static void unlock_audio(void)
 {
     if (audio_dev)
         SDL_UnlockAudioDevice(audio_dev);
+}
+
+/* with the audio locked, or before the device is open */
+static void copy_instruments(void)
+{
+    if (ins_handle)
+        memcpy(instruments, ins_handle, sizeof instruments);
 }
 
 static void set_volume(int v, int volume)
@@ -708,7 +720,7 @@ static void newnote(int v)
         else if (cmd == 129) /* set_voice */
         {
             int     i  = val & 15;
-            int16_t iv = i < NUM_INSTRUMENTS ? ins_handle[i] : 0;
+            int16_t iv = i < NUM_INSTRUMENTS ? instruments[i] : 0;
             vp->wave_num = (uint16_t)iv >> 8;
             vp->vol_num  = iv & 0xff;
         }
@@ -857,6 +869,7 @@ void setscore(UBYTE * t1, UBYTE * t2, UBYTE * t3, UBYTE * t4)
     RUNLOGF("<= setscore(%p, %p, %p, %p)", t1, t2, t3, t4);
 
     lock_audio();
+    copy_instruments();
     vce[0].trak_beg = t1;
     vce[1].trak_beg = t2;
     vce[2].trak_beg = t3;
@@ -871,6 +884,7 @@ void playscore(UBYTE * t1, UBYTE * t2, UBYTE * t3, UBYTE * t4)
     RUNLOGF("<= playscore(%p, %p, %p, %p)", t1, t2, t3, t4);
 
     lock_audio();
+    copy_instruments();
     timeclock = 0;
     for (int v = 0; v < NUM_VOICES; v++)
     {
@@ -878,8 +892,8 @@ void playscore(UBYTE * t1, UBYTE * t2, UBYTE * t3, UBYTE * t4)
         vp->trak_beg      = t[v];
         vp->trak_ptr      = t[v];
         set_volume(v, 0);
-        vp->wave_num    = (uint16_t)ins_handle[v] >> 8;
-        vp->vol_num     = ins_handle[v] & 0xff;
+        vp->wave_num    = (uint16_t)instruments[v] >> 8;
+        vp->vol_num     = instruments[v] & 0xff;
         vp->vol_delay   = -1;
         vp->vol_list    = -1;
         vp->event_start = 0;
@@ -915,6 +929,7 @@ void init_music(SHORT * new_wave, UBYTE * wav_mem, UBYTE * vol_mem)
     RUNLOGF("<= init_music(%p, %p, %p)", new_wave, wav_mem, vol_mem);
 
     ins_handle = new_wave;
+    copy_instruments();
     wav_handle = wav_mem;
     vol_handle = vol_mem;
     tempo      = 150;
