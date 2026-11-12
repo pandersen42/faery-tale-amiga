@@ -1,0 +1,51 @@
+# Script 10, shop: Julian goes into the friendly inn west of Tambry and buys from the tavern
+# keeper. He jumps there with the 1987 debug cheats (Ctrl held: 7 jumps west, 2 north), walks
+# west to line up with the door and jumps north onto it, so goes inside (region 8). He walks
+# east between the tables and north to the counter, then with his 20 gold: buys a vial (15),
+# buys food (3), which he eats at once ("feeling quite full"), and can't afford arrows (10):
+# "Not enough money!". He talks to the tavern keeper, drinks the vial (Magic, the healing
+# branch), and walks back out through the door to region 3. Every buying branch is run: an
+# item, food, arrows' refusal. The state is dumped at the counter and after each step.
+5    tap space
+240  ctrl down
+250  tap left
+253  tap left
+256  tap left
+259  tap left
+262  tap left
+265  tap left
+268  tap left
+271  tap up
+274  tap up
+277  ctrl up
+290  key kp4 down
+310  key kp4 up
+315  ctrl down
+320  tap up
+325  ctrl up
+340  key kp6 down
+362  key kp6 up
+365  key kp8 down
+465  key kp8 up
+470  dump counter.txt
+475  tap '8'
+490  dump vial.txt
+495  tap 'O'
+510  dump food.txt
+515  tap 'R'
+530  dump arrows.txt
+530  picture shop.png
+535  tap 'S'
+550  dump talk.txt
+555  tap f3
+570  dump healed.txt
+570  picture healed.png
+575  key kp2 down
+665  key kp2 up
+670  key kp4 down
+692  key kp4 up
+695  key kp2 down
+760  key kp2 up
+765  dump outside.txt
+765  picture outside.png
+770  quit

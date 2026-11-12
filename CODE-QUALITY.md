@@ -1034,6 +1034,18 @@ No change to the original code. Add `testdrive.c` and two hooks:
    the d-pad's panel highlight, the L2 magic wheel and the pause list, which need drawing. Not
    tried with a real pad; SDL drops a pushed "pad removed" event for a pad it never opened, so
    that one is tested through `pad_reset` directly.
+10. **Shop** (added 12 November 2026): `tests/e2e/shop.txt`, the first script from
+    `make coverage`'s list of play no test reached. Julian jumps to the friendly inn west of
+    Tambry (7 jumps west, 2 north), walks west to line up with its door and jumps onto it, so
+    goes inside (region 8), and walks to the counter. With his 20 gold he buys a vial (5 left),
+    buys food (2 left), which he eats ("feeling quite full", hunger 0), and can't afford arrows
+    ("Not enough money!"); he talks to the tavern keeper ("Good Morning... Hope you slept
+    well."), drinks the vial (Magic's healing branch: it's gone from his things) and walks back
+    out to region 3. Seven dumps and three pictures. It matches in both art modes, under ASan,
+    TSan, the release build and both `make uninit` builds. Measured with the coverage build: the
+    `BUY` branches for an item, for food (and `eat`) and for too little money now run, and so do
+    `MAGIC`'s checks and its `HEAL` case and `TALK`'s tavern keeper; buying arrows (`event(23)`)
+    still doesn't, since the 20 gold don't stretch to a vial and arrows.
 
 ### What could make runs flaky, and how to pin it down
 
@@ -1292,7 +1304,8 @@ Each step lands on its own, with Paul's go-ahead for each commit.
     already in the port"), the Apple TV-only ones included.
 14. **E2E scripts for the play the tests never reach**: a shop, a locked door, a magic item,
     talking, a mount, the rescue; from `make coverage`'s first report (section 5, 12 November
-    2026), where 61% of `fmain.c` runs.
+    2026), where 61% of `fmain.c` runs. The shop is **done** (script 10, 12 November 2026), with a
+    vial drunk and the tavern keeper talked to on the way.
 
 ## Open questions
 
