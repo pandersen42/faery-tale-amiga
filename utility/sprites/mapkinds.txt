@@ -284,3 +284,5 @@
 280:0,1 663311 door
 360:0,1 552211 door
 360:0,1 663311 door
+# the snowy mountains' grey rock faces (set 560), the grey mountains' rock
+560:0-54 444455 greyrock

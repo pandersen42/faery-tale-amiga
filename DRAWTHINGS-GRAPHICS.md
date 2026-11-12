@@ -144,7 +144,7 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
   | water | `plain`, calmed (`maptiles.swift calm`) so its swirls and glints stay faint. Copied water came out as big circular ripples |
   | road | copied cobbles, shrunk to half and tiled (`maptiles.swift shrink`) so they suit the houses |
   | sand, field, path | copied |
-  | snow | copied drifts (set 560's snowfield tiles 55–59 and set 520's snow patches). The snowy mountains' faces (560:0-54) are snow too, their light blue shading (77bbff) as `snowshade>snow`, a grey-blue; their deep blue shadows and rock stay as they are (`preview-snowmountains.png`) |
+  | snow | copied drifts (set 560's snowfield tiles 55–59 and set 520's snow patches). The snowy mountains' faces (560:0-54) are snow too, their light blue shading (77bbff) as `snowshade>snow`, a grey-blue; their dark grey rock (444455) is `greyrock`, as on the grey mountains; their deep blue shadows stay as they are (`preview-snowmountains.png`) |
   | desert | copied, calmed into the tiles' sand colour so its big dunes stay soft |
   | stones | copied, a narrow seamless band, moved to the tiles' dark blue-grey. The boulders at the boulder fields' edges (520:45-54, 56-63; 600:60-63), on sand and grass, are stones too, so a field is one painted field to its edge (`preview-boulders.png`) |
   | swamp | `felt`, in the mud's near-black. The copied swamp came out glossy, with squiggly highlights |
