@@ -668,6 +668,9 @@ it changes no colour difference, so no output.
    itself. Done for `newx` and `newy`, with the negative directions, in `tests/movement.c`
    (item 7), and for `wrap`.
 8. **Number printing**: `prdec` (`fsubs.c:503`), by capturing what reaches `Text()`.
+   **Done** (12 November 2026), in `tests/text.c` with item 10: ten values at every width from
+   1 to 9. It pins two quirks: a number wider than its space shows its leftmost digits
+   (2147483647 in 9 is `214748364`), and a negative one in too narrow a space loses its sign.
 9. **Struct sizes**: `_Static_assert(sizeof(struct shape) == 22)` and the same for `object`,
    `extent`, `missile`. These could go in `ftale.h` itself; they change nothing.
 
@@ -679,6 +682,23 @@ it changes no colour difference, so no output.
     checks `mesbuf[200]` never overflows. The seam is `print`/`Text`: the test provides its own
     `Text()` that records the string. That means linking without `amigaos.o`'s `Text`, or giving
     the shim a hook pointer.
+    **Done** (12 November 2026), in `tests/text.c`, with a hook pointer: `Text` (`amigaos.c`)
+    hands each string it draws to `text_seen` when a test sets it, and `narr.c` exports its
+    four tables' sizes so the test can walk them. Every message in `event_msg`, `speeches`,
+    `place_msg` and `inside_msg` (39, 61, 27 and 23) goes through `msg` as in play, and the
+    three `extract` calls with `fmain.c`'s own strings; one with a `%` once for each brother.
+    Their lines go in `tests/golden/text.txt` (shared golden handling now in `tests/golden.h`,
+    the collision test's too), and each message checks no character was lost. Under ASan the
+    longest message uses about 145 of `mesbuf`'s 200 characters (`mbuf` isn't reset between
+    lines, so it is the whole message that must fit). It fails on each of six deliberate
+    changes: the line width, the wrap count, the brother's name, `prdec`'s width, the line's
+    position and one message reworded.
+    It found a bug from 1987: after a forced line break (character 13), the next line's first
+    character is lost, in six speeches (15, 38, 45, 46, 48 and 50): "nstantly Julian felt much
+    better.", and five lose an opening quotation mark. `extract` ends the line at the break,
+    which it never stored, then starts the next line a character further on. The test pins it
+    as it is; fixing it (`lbreak = mbuf++;` in the break's case) is a change to what the game
+    shows and Paul's to decide (Open questions).
 11. **Map and collision lookups**: `px_to_im`, `mapxy` (`fsubs.c:867`, `:1531`), `prox`
     (`:2206`), `proxcheck` and `calc_dist` (`fmain2.c:298`, `:351`). Load region 3's data
     (`load_new_region`, from `assets/*.bin`), then record the terrain at a grid of points and the
@@ -996,8 +1016,8 @@ Each step lands on its own, with Paul's go-ahead for each commit.
    now loads nothing, rather than half loading or crashing (unit test 14 above).
 8. **The witch's `ASSERT(0)`. Fixed**, and her beam drawn. Left: script 7, if a saved state
    near her can be made, to see the beam in play.
-9. **Characterisation tests for the original code**: map and collision lookups (11) done.
-   Left: text wrapping (10), number printing (8).
+9. **Characterisation tests for the original code**: done: map and collision lookups (11),
+   text wrapping (10) and number printing (8).
 10. **Safety fixes in the original code**: done (the aligned big-endian reads, `newx`/`newy`'s
     direction check and the unchecked `fread`s).
 11. **Logging levels**: done (item 8). E2E comparisons that rely on log text should run with
@@ -1017,6 +1037,9 @@ Each step lands on its own, with Paul's go-ahead for each commit.
   game with SIGTRAP. Fixed now; not yet seen with the witch herself on screen.
 - **The 1987 integer size.** I've inferred 32-bit `int` from the assembler's argument offsets.
   The original build files aren't in the repo to confirm it.
+- **The lost first character after a forced line break** (item 10): a 1987 bug in `extract`
+  that six speeches show. Fixing it is one line, and the text test's golden file would be
+  recorded again; it changes what the game shows, so it is Paul's to decide.
 - **The random-number generator** (the C library's `rand` against the 1987 generator) is a
   question of faithfulness, not quality, and is Paul's to decide.
 - **The audio thread's independence** from game logic is assumed, not shown.

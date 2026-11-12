@@ -523,6 +523,9 @@ void SetRGB4(struct ViewPort * vp, int32_t index, uint32_t red, uint32_t green, 
     vp->ColorMap->colors[index] = amiga_color(ac);
 }
 
+// a test's look at the text drawn (tests/text.c): where, and the characters; NULL in the game
+void (*text_seen)(int32_t x, int32_t y, const char * string, uint32_t len);
+
 // Text -- Write text characters (no formatting).
 LONG Text(struct RastPort * rp, STRPTR string, uint32_t count)
 {
@@ -533,6 +536,8 @@ LONG Text(struct RastPort * rp, STRPTR string, uint32_t count)
     {
         len = count;
     }
+    if (text_seen)
+        text_seen(rp->cp_x, rp->cp_y, string, len);
     RUNLOGF("... Text(%d,%d, len=%d, pen=%d/%d %s]",
             rp->cp_x,
             rp->cp_y,

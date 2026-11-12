@@ -1104,3 +1104,7 @@ char speeches[] =
     "\"Your magic won't work here, fool!\"\0"
     // 60 - witch powerless
     "The Sunstone has made the witch vulnerable!\0";
+
+/* the tables' sizes, for tests/text.c, which prints every message in them */
+const size_t event_msg_size = sizeof event_msg, place_msg_size = sizeof place_msg,
+             inside_msg_size = sizeof inside_msg, speeches_size = sizeof speeches;

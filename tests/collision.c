@@ -12,13 +12,13 @@
 #define SDL_MAIN_HANDLED /* this test is its own program: SDL mustn't rename main */
 #include "ftale.h"
 
-#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "tests/headless.h"
 #include "tests/t.h"
+#include "tests/golden.h"
 
 extern UBYTE   julstuff[], *stuff;
 extern int16_t brother;
@@ -43,19 +43,6 @@ static uint32_t hash_add(uint32_t h, int32_t v)
     return h;
 }
 #define HASH_START 2166136261u
-
-/* the lines this run gives, compared with (or written to) the golden file */
-static char   out[64][400];
-static int    lines;
-static void   say(const char * fmt, ...) __attribute__((format(printf, 1, 2)));
-static void   say(const char * fmt, ...)
-{
-    va_list ap;
-    va_start(ap, fmt);
-    if (lines < 64)
-        vsnprintf(out[lines++], sizeof out[0], fmt, ap);
-    va_end(ap);
-}
 
 /* loads region r as the game does when the hero crosses into it, and places it as gen_mini does */
 static void enter_region(int r)
@@ -259,40 +246,8 @@ int main(int argc, char ** argv)
     stuff[STATBASE] = 0;
     record_figures();
 
-    char golden[1200];
-    snprintf(golden, sizeof golden, "%s/tests/golden/collision.txt", headless_repo);
-    const char * record = getenv("FTA_RECORD");
-    if (record && *record)
-    {
-        FILE * f = fopen(golden, "w");
-        if (!f)
-            return headless_finish(1);
-        for (int i = 0; i < lines; i++)
-            fprintf(f, "%s\n", out[i]);
-        fclose(f);
-        printf("collision: wrote %s\n", golden);
-    }
-    else
-    {
-        FILE * f = fopen(golden, "r");
-        EXPECT(f != NULL);
-        char want[400];
-        int  i = 0;
-        while (f && fgets(want, sizeof want, f))
-        {
-            want[strcspn(want, "\n")] = 0;
-            t_checks++;
-            if (i >= lines)
-                T_FAIL("missing: %s", want);
-            else if (strcmp(want, out[i]))
-                T_FAIL("was  %s\n     now  %s", want, out[i]);
-            i++;
-        }
-        if (f)
-            fclose(f);
-        for (; i < lines; i++)
-            T_FAIL("new: %s", out[i]);
-    }
+    if (golden_check("collision") != 0)
+        return headless_finish(1);
     return headless_finish(
         t_done("collision", "tiles, terrain and blocking in every region; figures; distance"));
 }

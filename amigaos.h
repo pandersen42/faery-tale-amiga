@@ -313,6 +313,7 @@ void SetFont(struct RastPort * rp, struct TextFont * textFont);
 void SetRast(struct RastPort * rp, uint32_t pen);
 void SetRGB4(struct ViewPort * vp, int32_t index, uint32_t red, uint32_t green, uint32_t blue);
 LONG Text(struct RastPort * rp, STRPTR string, uint32_t count);
+extern void (*text_seen)(int32_t x, int32_t y, const char * string, uint32_t len); /* tests */
 void WaitBlit(void);
 
 // dos

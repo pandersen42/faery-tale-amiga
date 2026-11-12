@@ -130,11 +130,12 @@ e2e: fta
 #   structs   the sizes and offsets of the structs the save file writes
 #   save      a saved game loads back as it was; damaged files are refused or clamped
 #   collision the map tiles, terrain and blocking in every region, pinned (tests/golden)
+#   text      every message wrapped for each brother, and prdec's numbers, pinned (tests/golden)
 # The game's own objects are linked in one piece with its main hidden, so each test can have
 # its own.
 TESTDIR = $(BUILD)/test
-TESTS   = movement input limits scaler endian keys cstring random structs save collision
-test: $(OBJS) $(addprefix tests/,$(addsuffix .c,$(TESTS))) tests/t.h tests/headless.h
+TESTS   = movement input limits scaler endian keys cstring random structs save collision text
+test: $(OBJS) $(addprefix tests/,$(addsuffix .c,$(TESTS))) tests/t.h tests/headless.h tests/golden.h
 	mkdir -p $(TESTDIR)
 ifeq ($(CONFIG),asan)
 	ln -sf $(shell sdl2-config --prefix)/lib/libSDL3.0.dylib $(TESTDIR)/libSDL3.dylib

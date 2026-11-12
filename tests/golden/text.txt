@@ -1,0 +1,314 @@
+event 0 Julian: Julian was getting rather hungry.
+event 0 Phillip: Phillip was getting rather hungry.
+event 0 Kevin: Kevin was getting rather hungry.
+event 1 Julian: Julian was getting very hungry.
+event 1 Phillip: Phillip was getting very hungry.
+event 1 Kevin: Kevin was getting very hungry.
+event 2 Julian: Julian was starving!
+event 2 Phillip: Phillip was starving!
+event 2 Kevin: Kevin was starving!
+event 3 Julian: Julian was getting tired.
+event 3 Phillip: Phillip was getting tired.
+event 3 Kevin: Kevin was getting tired.
+event 4 Julian: Julian was getting sleepy.
+event 4 Phillip: Phillip was getting sleepy.
+event 4 Kevin: Kevin was getting sleepy.
+event 5 Julian: Julian was hit and killed!
+event 5 Phillip: Phillip was hit and killed!
+event 5 Kevin: Kevin was hit and killed!
+event 6 Julian: Julian was drowned in the water!
+event 6 Phillip: Phillip was drowned in the water!
+event 6 Kevin: Kevin was drowned in the water!
+event 7 Julian: Julian was burned in the lava.
+event 7 Phillip: Phillip was burned in the lava.
+event 7 Kevin: Kevin was burned in the lava.
+event 8 Julian: Julian was turned to stone by the / witch.
+event 8 Phillip: Phillip was turned to stone by the / witch.
+event 8 Kevin: Kevin was turned to stone by the / witch.
+event 9 Julian: Julian started the journey in his / home village of Tambry
+event 9 Phillip: Phillip started the journey in his / home village of Tambry
+event 9 Kevin: Kevin started the journey in his / home village of Tambry
+event 10: as had his brother before him.
+event 11: as had his brothers before him.
+event 12 Julian: Julian just couldn't stay awake any / longer!
+event 12 Phillip: Phillip just couldn't stay awake / any longer!
+event 12 Kevin: Kevin just couldn't stay awake any / longer!
+event 13 Julian: Julian was feeling quite full.
+event 13 Phillip: Phillip was feeling quite full.
+event 13 Kevin: Kevin was feeling quite full.
+event 14 Julian: Julian was feeling quite rested.
+event 14 Phillip: Phillip was feeling quite rested.
+event 14 Kevin: Kevin was feeling quite rested.
+event 15 Julian: Even Julian would not be stupid / enough to draw weapon in here.
+event 15 Phillip: Even Phillip would not be stupid / enough to draw weapon in here.
+event 15 Kevin: Even Kevin would not be stupid / enough to draw weapon in here.
+event 16 Julian: A great calming influence comes over / Julian, preventing him from drawing / his weapon.
+event 16 Phillip: A great calming influence comes over / Phillip, preventing him from / drawing his weapon.
+event 16 Kevin: A great calming influence comes over / Kevin, preventing him from drawing / his weapon.
+event 17 Julian: Julian picked up a scrap of paper.
+event 17 Phillip: Phillip picked up a scrap of paper.
+event 17 Kevin: Kevin picked up a scrap of paper.
+event 18: It read: "Find the turtle!"
+event 19: It read: "Meet me at midnight at the / Crypt. Signed, the Wraith Lord."
+event 20 Julian: Julian looked around but discovered / nothing.
+event 20 Phillip: Phillip looked around but / discovered nothing.
+event 20 Kevin: Kevin looked around but discovered / nothing.
+event 21 Julian: Julian does not have that item.
+event 21 Phillip: Phillip does not have that item.
+event 21 Kevin: Kevin does not have that item.
+event 22 Julian: Julian bought some food and ate it.
+event 22 Phillip: Phillip bought some food and ate / it.
+event 22 Kevin: Kevin bought some food and ate it.
+event 23 Julian: Julian bought some arrows.
+event 23 Phillip: Phillip bought some arrows.
+event 23 Kevin: Kevin bought some arrows.
+event 24 Julian: Julian passed out from hunger!
+event 24 Phillip: Phillip passed out from hunger!
+event 24 Kevin: Kevin passed out from hunger!
+event 25 Julian: Julian is not sleepy.
+event 25 Phillip: Phillip is not sleepy.
+event 25 Kevin: Kevin is not sleepy.
+event 26 Julian: Julian was tired, so he decided to / lie down and sleep.
+event 26 Phillip: Phillip was tired, so he decided to / lie down and sleep.
+event 26 Kevin: Kevin was tired, so he decided to / lie down and sleep.
+event 27 Julian: Julian perished in the hot lava!
+event 27 Phillip: Phillip perished in the hot lava!
+event 27 Kevin: Kevin perished in the hot lava!
+event 28: It was midnight.
+event 29: It was morning.
+event 30: It was midday.
+event 31: Evening was drawing near.
+event 32: Ground is too hot for swan to land.
+event 33: Flying too fast to dismount.
+event 34: "They're all dead!" he cried.
+event 35: No time for that now!
+event 36 Julian: Julian put an apple away for later.
+event 36 Phillip: Phillip put an apple away for / later.
+event 36 Kevin: Kevin put an apple away for later.
+event 37 Julian: Julian ate one of his apples.
+event 37 Phillip: Phillip ate one of his apples.
+event 37 Kevin: Kevin ate one of his apples.
+event 38 Julian: Julian discovered a hidden object.
+event 38 Phillip: Phillip discovered a hidden object.
+event 38 Kevin: Kevin discovered a hidden object.
+speech 0 Julian: Julian attempted to communicate / with the Ogre but a guttural snarl / was the only response.
+speech 0 Phillip: Phillip attempted to communicate / with the Ogre but a guttural snarl / was the only response.
+speech 0 Kevin: Kevin attempted to communicate with / the Ogre but a guttural snarl was / the only response.
+speech 1: "Human must die!" said the / goblin-man.
+speech 2: "Doom!" wailed the wraith.
+speech 3: A clattering of bones was the only / reply.
+speech 4 Julian: Julian knew that it is a waste of / time to talk to a snake.
+speech 4 Phillip: Phillip knew that it is a waste of / time to talk to a snake.
+speech 4 Kevin: Kevin knew that it is a waste of / time to talk to a snake.
+speech 5: ...
+speech 6: There was no reply.
+speech 7: "Die, foolish mortal!" he said.
+speech 8: "No need to shout, son!" he said.
+speech 9: "Nice weather we're having, isn't / it?" queried the ranger.
+speech 10: "Good luck, sonny!" said the ranger. / "Hope you win!"
+speech 11: "If you need to cross the lake" said / the ranger, "There's a raft just / north of here."
+speech 12: "Would you like to buy something?" / said the tavern keeper. "Or do you / just need lodging for the night?"
+speech 13: "Good Morning." said the tavern / keeper. "Hope you slept well."
+speech 14: "Have a drink!" said the tavern / keeper.
+speech 15 Julian: "State your business!" said the / guard. / My business is with the king." / stated Julian, respectfully.
+speech 15 Phillip: "State your business!" said the / guard. / My business is with the king." / stated Phillip, respectfully.
+speech 15 Kevin: "State your business!" said the / guard. / My business is with the king." / stated Kevin, respectfully.
+speech 16: "Please, sir, rescue me from this / horrible prison!" pleaded the / princess.
+speech 17: "I cannot help you, young man." said / the king. "My armies are decimated, / and I fear that with the loss of my / children, I have lost all hope."
+speech 18: "Here is a writ designating you as / my official agent. Be sure and show / this to the Priest before you leave / Marheim."
+speech 19: "I'm afraid I cannot help you, young / man. I already gave the golden / statue to the other young man."
+speech 20: "If you could rescue the king's / daughter," said Lord Trane, "The / King's courage would be restored."
+speech 21: "Sorry, I have no use for it."
+speech 22: "The dragon's cave is directly north / of here." said the ranger.
+speech 23: "Alms! Alms for the poor!"
+speech 24: "I have a prophecy for you, m'lord." / said the beggar. "You must seek two / women, one Good, one Evil."
+speech 25: "Lovely Jewels, glint in the night - / give to us the gift of Sight!" he / said.
+speech 26: "Where is the hidden city? How can / you find it when you cannot even see / it?" said the beggar.
+speech 27: "Kind deeds could gain thee a friend / from the sea."
+speech 28: "Seek the place that is darker than / night - There you shall find your / goal in sight!" said the wizard, / cryptically.
+speech 29: "Like the eye itself, a crystal Orb / can help to find things concealed."
+speech 30: "The Witch lives in the dim forest / of Grimwood, where the very trees / are warped to her will. Her gaze is / Death!"
+speech 31: "Only the light of the Sun can / destroy the Witch's Evil."
+speech 32: "The maiden you seek lies imprisoned / in an unreachable castle surrounded / by unclimbable mountains."
+speech 33: Tame the golden beast and no / mountain may deny you! But what rope / could hold such a creature?"
+speech 34: "Just what I needed!" he said.
+speech 35: "Away with you, young ruffian!" said / the Wizard. "Perhaps you can find / some small animal to torment if that / pleases you!"
+speech 36: You must seek your enemy on the / spirit plane. It is hazardous in the / extreme. Space may twist, and time / itself may run backwards!"
+speech 37: "When you wish to travel quickly, / seek the power of the Stones." he / said.
+speech 38 Julian: "Since you are brave of heart, I / shall Heal all your wounds." / nstantly Julian felt much better.
+speech 38 Phillip: "Since you are brave of heart, I / shall Heal all your wounds." / nstantly Phillip felt much better.
+speech 38 Kevin: "Since you are brave of heart, I / shall Heal all your wounds." / nstantly Kevin felt much better.
+speech 39: "Ah! You have a writ from the king. / Here is one of the golden statues of / Azal-Car-Ithil. Find all five and / you'll find the vanishing city."
+speech 40: "Repent, Sinner! Thou art an uncouth / brute and I have no interest in your / conversation!"
+speech 41: "Ho there, young traveler!" said the / black figure. "None may enter the / sacred shrine of the People who came / Before!"
+speech 42: "Your prowess in battle is great." / said the Knight of Dreams. "You have / earned the right to enter and claim / the prize."
+speech 43: "So this is the so-called Hero who / has been sent to hinder my plans. / Simply Pathetic. Well, try this, / young Fool!"
+speech 44 Julian: Julian gasped. The Necromancer had / been transformed into a normal man. / All of his evil was gone.
+speech 44 Phillip: Phillip gasped. The Necromancer had / been transformed into a normal man. / All of his evil was gone.
+speech 44 Kevin: Kevin gasped. The Necromancer had / been transformed into a normal man. / All of his evil was gone.
+speech 45 Julian: "Julian." said the Sorceress. / "Welcome. Here is one of the five / golden figurines you will need." / Thank you." said Julian.
+speech 45 Phillip: "Phillip." said the Sorceress. / "Welcome. Here is one of the five / golden figurines you will need." / Thank you." said Phillip.
+speech 45 Kevin: "Kevin." said the Sorceress. / "Welcome. Here is one of the five / golden figurines you will need." / Thank you." said Kevin.
+speech 46 Julian: "Look into my eyes and Die!!" hissed / the witch. / Not a chance!" replied Julian
+speech 46 Phillip: "Look into my eyes and Die!!" hissed / the witch. / Not a chance!" replied Phillip
+speech 46 Kevin: "Look into my eyes and Die!!" hissed / the witch. / Not a chance!" replied Kevin
+speech 47: The Spectre spoke. "HE has usurped / my place as lord of undead. Bring me / bones of the ancient King and I'll / help you destroy him."
+speech 48 Julian: Julian gave him the ancient bones. / Good! That spirit now rests quietly / in my halls. Take this crystal / shard."
+speech 48 Phillip: Phillip gave him the ancient bones. / Good! That spirit now rests quietly / in my halls. Take this crystal / shard."
+speech 48 Kevin: Kevin gave him the ancient bones. / Good! That spirit now rests quietly / in my halls. Take this crystal / shard."
+speech 49 Julian: "Julian..." said the apparition. "I / am the ghost of your dead brother. / Find my bones -- there you will find / some things you need.
+speech 49 Phillip: "Phillip..." said the apparition. / "I am the ghost of your dead / brother. Find my bones -- there you / will find some things you need.
+speech 49 Kevin: "Kevin..." said the apparition. "I / am the ghost of your dead brother. / Find my bones -- there you will find / some things you need.
+speech 50 Julian: Julian gave him some gold coins.  / Why, thank you, young sir!"
+speech 50 Phillip: Phillip gave him some gold coins.  / Why, thank you, young sir!"
+speech 50 Kevin: Kevin gave him some gold coins.  / Why, thank you, young sir!"
+speech 51: "Sorry, but I have nothing to sell."
+speech 52: 
+speech 53: "The dragon's cave is east of here." / said the ranger.
+speech 54: "The dragon's cave is west of here." / said the ranger.
+speech 55: "The dragon's cave is south of / here." said the ranger.
+speech 56: "Oh, thank you for saving my eggs, / kind man!" said the turtle. "Take / this seashell as a token of my / gratitude."
+speech 57: "Just hop on my back if you need a / ride somewhere." said the turtle.
+speech 58: "Stupid fool, you can't hurt me with / that!"
+speech 59: "Your magic won't work here, fool!"
+speech 60: The Sunstone has made the witch / vulnerable!
+place 0: 
+place 1: 
+place 2 Julian: Julian returned to the village of / Tambry.
+place 2 Phillip: Phillip returned to the village of / Tambry.
+place 2 Kevin: Kevin returned to the village of / Tambry.
+place 3 Julian: Julian came to Vermillion Manor.
+place 3 Phillip: Phillip came to Vermillion Manor.
+place 3 Kevin: Kevin came to Vermillion Manor.
+place 4 Julian: Julian reached the Mountains of / Frost
+place 4 Phillip: Phillip reached the Mountains of / Frost
+place 4 Kevin: Kevin reached the Mountains of / Frost
+place 5 Julian: Julian reached the Plain of Grief.
+place 5 Phillip: Phillip reached the Plain of Grief.
+place 5 Kevin: Kevin reached the Plain of Grief.
+place 6 Julian: Julian came to the city of Marheim.
+place 6 Phillip: Phillip came to the city of / Marheim.
+place 6 Kevin: Kevin came to the city of Marheim.
+place 7 Julian: Julian came to the Witch's castle.
+place 7 Phillip: Phillip came to the Witch's castle.
+place 7 Kevin: Kevin came to the Witch's castle.
+place 8 Julian: Julian came to the Graveyard.
+place 8 Phillip: Phillip came to the Graveyard.
+place 8 Kevin: Kevin came to the Graveyard.
+place 9 Julian: Julian came to a great stone ring.
+place 9 Phillip: Phillip came to a great stone ring.
+place 9 Kevin: Kevin came to a great stone ring.
+place 10 Julian: Julian came to a watchtower.
+place 10 Phillip: Phillip came to a watchtower.
+place 10 Kevin: Kevin came to a watchtower.
+place 11 Julian: Julian traveled to the great Bog.
+place 11 Phillip: Phillip traveled to the great Bog.
+place 11 Kevin: Kevin traveled to the great Bog.
+place 12 Julian: Julian came to the Crystal Palace.
+place 12 Phillip: Phillip came to the Crystal Palace.
+place 12 Kevin: Kevin came to the Crystal Palace.
+place 13 Julian: Julian came to mysterious Pixle / Grove.
+place 13 Phillip: Phillip came to mysterious Pixle / Grove.
+place 13 Kevin: Kevin came to mysterious Pixle / Grove.
+place 14 Julian: Julian entered the Citadel of Doom.
+place 14 Phillip: Phillip entered the Citadel of / Doom.
+place 14 Kevin: Kevin entered the Citadel of Doom.
+place 15 Julian: Julian entered the Burning Waste.
+place 15 Phillip: Phillip entered the Burning Waste.
+place 15 Kevin: Kevin entered the Burning Waste.
+place 16 Julian: Julian found an oasis.
+place 16 Phillip: Phillip found an oasis.
+place 16 Kevin: Kevin found an oasis.
+place 17 Julian: Julian came to the hidden city of / Azal.
+place 17 Phillip: Phillip came to the hidden city of / Azal.
+place 17 Kevin: Kevin came to the hidden city of / Azal.
+place 18 Julian: Julian discovered an outlying fort.
+place 18 Phillip: Phillip discovered an outlying / fort.
+place 18 Kevin: Kevin discovered an outlying fort.
+place 19 Julian: Julian came to a small keep.
+place 19 Phillip: Phillip came to a small keep.
+place 19 Kevin: Kevin came to a small keep.
+place 20 Julian: Julian came to an old castle.
+place 20 Phillip: Phillip came to an old castle.
+place 20 Kevin: Kevin came to an old castle.
+place 21 Julian: Julian came to a log cabin.
+place 21 Phillip: Phillip came to a log cabin.
+place 21 Kevin: Kevin came to a log cabin.
+place 22 Julian: Julian came to a dark stone tower.
+place 22 Phillip: Phillip came to a dark stone tower.
+place 22 Kevin: Kevin came to a dark stone tower.
+place 23 Julian: Julian came to an isolated cabin.
+place 23 Phillip: Phillip came to an isolated cabin.
+place 23 Kevin: Kevin came to an isolated cabin.
+place 24 Julian: Julian came to the Tombs of / Hemsath.
+place 24 Phillip: Phillip came to the Tombs of / Hemsath.
+place 24 Kevin: Kevin came to the Tombs of Hemsath.
+place 25 Julian: Julian reached the Forbidden Keep.
+place 25 Phillip: Phillip reached the Forbidden Keep.
+place 25 Kevin: Kevin reached the Forbidden Keep.
+place 26 Julian: Julian found a cave in the / hillside.
+place 26 Phillip: Phillip found a cave in the / hillside.
+place 26 Kevin: Kevin found a cave in the hillside.
+inside 0: 
+inside 1: 
+inside 2 Julian: Julian came to a small chamber.
+inside 2 Phillip: Phillip came to a small chamber.
+inside 2 Kevin: Kevin came to a small chamber.
+inside 3 Julian: Julian came to a large chamber.
+inside 3 Phillip: Phillip came to a large chamber.
+inside 3 Kevin: Kevin came to a large chamber.
+inside 4 Julian: Julian came to a long passageway.
+inside 4 Phillip: Phillip came to a long passageway.
+inside 4 Kevin: Kevin came to a long passageway.
+inside 5 Julian: Julian came to a twisting tunnel.
+inside 5 Phillip: Phillip came to a twisting tunnel.
+inside 5 Kevin: Kevin came to a twisting tunnel.
+inside 6 Julian: Julian came to a forked / intersection.
+inside 6 Phillip: Phillip came to a forked / intersection.
+inside 6 Kevin: Kevin came to a forked / intersection.
+inside 7: He entered the keep.
+inside 8: He entered the castle.
+inside 9: He entered the castle of King Mar.
+inside 10: He entered the sanctuary of the / temple.
+inside 11 Julian: Julian entered the Spirit Plane.
+inside 11 Phillip: Phillip entered the Spirit Plane.
+inside 11 Kevin: Kevin entered the Spirit Plane.
+inside 12 Julian: Julian came to a large room.
+inside 12 Phillip: Phillip came to a large room.
+inside 12 Kevin: Kevin came to a large room.
+inside 13 Julian: Julian came to an octagonal room.
+inside 13 Phillip: Phillip came to an octagonal room.
+inside 13 Kevin: Kevin came to an octagonal room.
+inside 14 Julian: Julian traveled along a stone / corridor.
+inside 14 Phillip: Phillip traveled along a stone / corridor.
+inside 14 Kevin: Kevin traveled along a stone / corridor.
+inside 15 Julian: Julian came to a stone maze.
+inside 15 Phillip: Phillip came to a stone maze.
+inside 15 Kevin: Kevin came to a stone maze.
+inside 16: He entered a small building.
+inside 17: He entered the building.
+inside 18: He entered the tavern.
+inside 19: He went inside the inn.
+inside 20: He entered the crypt.
+inside 21: He walked into the cabin.
+inside 22: He unlocked the door and entered.
+messages: 39 events, 61 speeches, 27 places, 23 inside
+own 0 Julian: Julian searched the body and found
+own 0 Phillip: Phillip searched the body and found
+own 0 Kevin: Kevin searched the body and found
+own 1 Julian: Julian bought a 
+own 1 Phillip: Phillip bought a 
+own 1 Kevin: Kevin bought a 
+own 2 Julian: Julian has no keys!
+own 2 Phillip: Phillip has no keys!
+own 2 Kevin: Kevin has no keys!
+prdec 0: [0] [ 0] [  0] [   0] [    0] [     0] [      0] [       0] [        0]
+prdec 7: [7] [ 7] [  7] [   7] [    7] [     7] [      7] [       7] [        7]
+prdec -5: [5] [-5] [ -5] [  -5] [   -5] [    -5] [     -5] [      -5] [       -5]
+prdec 42: [2] [42] [ 42] [  42] [   42] [    42] [     42] [      42] [       42]
+prdec 999: [9] [99] [999] [ 999] [  999] [   999] [    999] [     999] [      999]
+prdec 12345: [5] [45] [345] [2345] [12345] [ 12345] [  12345] [   12345] [    12345]
+prdec -12345: [5] [45] [345] [2345] [12345] [-12345] [ -12345] [  -12345] [   -12345]
+prdec 123456789: [9] [89] [789] [6789] [56789] [456789] [3456789] [23456789] [123456789]
+prdec -123456789: [8] [78] [678] [5678] [45678] [345678] [2345678] [12345678] [-12345678]
+prdec 2147483647: [4] [64] [364] [8364] [48364] [748364] [4748364] [14748364] [214748364]
