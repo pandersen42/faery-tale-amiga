@@ -32,8 +32,10 @@ under way and its other parts still to plan.
 - Not for Draw Things: the brothers, the weapons, the other enemies, the turtle, the swan (flying) and
   the giant bird all animate.
 
-The raft and the dragon are checked only in their paintings (`art/painted/mounts/preview-4.png`,
-`art/painted/enemies/preview-10.png`), not yet in the game: they load only near them. The map's
+The raft and the dragon are checked in the game (`art/painted/mounts/preview-raft-game.png`, with
+Julian on it at the lake's shore; `art/painted/enemies/preview-dragon-game.png`, on its rock in its
+lair, breathing its blue fire). The tip of the dragon's right wing is cut off in steps where the
+cave's black void is drawn over it, as the map's tiles hide any figure behind them. The map's
 ground is checked in the game in every outdoor region it covers: Tambry by day and at night, the
 river and fields south of it, the desert, the Plain of Grief and its lava, the great Bog and the
 Mountains of Frost; indoors in the friendly inn by Tambry, the troll cave and a sandstone-floored house in Tambry. Green and blue marble are checked only in their previews (`preview-greenmarble.png`, `preview-bluemarble.png`): the main castle's hall and the void past the stargate are slow to reach.
