@@ -15,6 +15,13 @@
 //   ctrl down | ctrl up     Ctrl held or let go, for the original's cheat keys (cheat1): with it
 //                           held, up, down, right and left jump the hero 150 or 280 pixels
 //   tap K                   pressed now, released on the next frame
+//   pad B down | pad B up   a game pad's button B pressed or let go, as an SDL event, so it goes
+//                           through sdl_pump and pad.c as a real pad's would. B is SDL's name:
+//                           a, b, x, y, back, guide, start, leftstick, rightstick,
+//                           leftshoulder, rightshoulder, dpup, dpdown, dpleft, dpright
+//   axis A V                a pad's axis A moved to V, the same way: leftx, lefty, rightx,
+//                           righty (-32768 to 32767; y grows downwards), lefttrigger,
+//                           righttrigger (0 to 32767)
 //   slot N                  a click on menu slot N (0-11): 'a' + N, released on the next frame
 //   dump FILE               the saved state as text (dump_state, fmain2.c)
 //   shot                    a screenshot, as the ` key takes: logs/fta-screenshot-fNNNNNN.png
@@ -57,15 +64,16 @@ extern int      sdl_smooth;    /* sdlsubs.c */
 
 enum action
 {
-    KEY_DOWN, KEY_UP, CTRL_DOWN, CTRL_UP, TAP, SLOT, DUMP, SHOT, PICTURE, ART_ORIGINAL, ART_PAINTED,
-    HEAP_MARK, HEAP_CHECK, QUIT
+    KEY_DOWN, KEY_UP, CTRL_DOWN, CTRL_UP, TAP, SLOT, PAD_DOWN, PAD_UP, AXIS, DUMP, SHOT, PICTURE,
+    ART_ORIGINAL, ART_PAINTED, HEAP_MARK, HEAP_CHECK, QUIT
 };
 
 static struct step
 {
     uint32_t    frame;
     enum action action;
-    int         key;
+    int         key;   /* a key, a pad's button or axis, a heap limit */
+    int         value; /* an axis's value */
     char        file[128];
 } steps[MAX_STEPS];
 
@@ -134,6 +142,19 @@ static int parse_step(char * line, int lineno, struct step * st)
     {
         st->action = SLOT;
         st->key    = 'a' + atoi(word[1]);
+    }
+    else if (!strcmp(a, "pad") && n == 4 &&
+             (st->key = SDL_GameControllerGetButtonFromString(word[1])) !=
+                 SDL_CONTROLLER_BUTTON_INVALID &&
+             (!strcmp(word[2], "down") || !strcmp(word[2], "up")))
+        st->action = !strcmp(word[2], "down") ? PAD_DOWN : PAD_UP;
+    else if (!strcmp(a, "axis") && n == 4 &&
+             (st->key = SDL_GameControllerGetAxisFromString(word[1])) !=
+                 SDL_CONTROLLER_AXIS_INVALID &&
+             (isdigit((unsigned char)word[2][0]) || word[2][0] == '-'))
+    {
+        st->action = AXIS;
+        st->value  = atoi(word[2]);
     }
     else if (!strcmp(a, "picture") && n == 3)
     {
@@ -352,6 +373,30 @@ void testdrive_frame(void)
                 add_to_keybuf(st->key);
                 release_key = st->key;
                 break;
+            case PAD_DOWN:
+            case PAD_UP:
+            {
+                SDL_Event e;
+                SDL_zero(e);
+                e.type           = st->action == PAD_DOWN ? SDL_CONTROLLERBUTTONDOWN
+                                                          : SDL_CONTROLLERBUTTONUP;
+                e.cbutton.button = (Uint8)st->key;
+                e.cbutton.state  = st->action == PAD_DOWN ? SDL_PRESSED : SDL_RELEASED;
+                SDL_PushEvent(&e);
+                break;
+            }
+            case AXIS:
+            {
+                SDL_Event e;
+                SDL_zero(e);
+                e.type        = SDL_CONTROLLERAXISMOTION;
+                e.caxis.axis  = (Uint8)st->key;
+                e.caxis.value = (Sint16)(st->value < -32768 ? -32768
+                                         : st->value > 32767 ? 32767
+                                                             : st->value);
+                SDL_PushEvent(&e);
+                break;
+            }
             case DUMP:
                 if (!dump_state(st->file))
                 {

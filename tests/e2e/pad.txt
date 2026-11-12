@@ -1,0 +1,43 @@
+# Script 9, pad: the game played with a game pad, its events pushed as a real pad's are, so they
+# go through sdl_pump and pad.c. Menu (start) skips the opening; the left stick walks Julian north
+# for 60 frames, then east, on the walk script's frames, so north.txt and east.txt must equal
+# walk's (checked when this script was written); A fights, held; R2 fights as well, past its
+# threshold; X takes; View lists what he carries, with a picture; B looks; Menu pauses and
+# resumes. The state is dumped after each part.
+5    pad start down
+6    pad start up
+240  dump start.txt
+250  axis lefty -32767
+310  axis lefty 0
+320  dump north.txt
+330  axis leftx 23170
+330  axis lefty -23170
+390  axis leftx 0
+390  axis lefty 0
+400  dump northeast.txt
+410  axis leftx 32767
+470  axis leftx 0
+480  dump east.txt
+500  pad a down
+530  dump fighting.txt
+531  picture fighting.png
+540  pad a up
+550  axis righttrigger 32767
+580  dump trigger.txt
+590  axis righttrigger 0
+600  dump stopped.txt
+610  pad x down
+611  pad x up
+640  pad back down
+641  pad back up
+660  picture items.png
+670  dump items.txt
+700  pad b down
+701  pad b up
+730  pad start down
+731  pad start up
+760  dump paused.txt
+770  pad start down
+771  pad start up
+800  dump resumed.txt
+810  quit

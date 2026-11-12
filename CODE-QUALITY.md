@@ -496,7 +496,7 @@ change itself.
 | 12 | ~~`sdl_pump` takes one event per call~~ **Fixed** (11 November 2026) | modern | S | low | E2E smoke (already in APPLE-TV.md) |
 | 13 | Rotten `ORIGINAL_*` branches | original (dead) | S | none | build |
 | 14 | `hires.c`'s `sets[]` as a data file or generated from file names | modern | M | medium (other sessions edit it daily) | painted-mode smoke run; wait until the painting settles |
-| 15 | Split `sdl_pump`, `paintmap_compose`, `hires_draw` into smaller functions | modern | M | low | E2E screenshots in both art modes |
+| 15 | Split `sdl_pump`, `paintmap_compose`, `hires_draw` into smaller functions (`sdl_pump` **done**, 12 November 2026) | modern | M | low | E2E screenshots in both art modes |
 
 Notes on the top items:
 
@@ -847,6 +847,8 @@ No change to the original code. Add `testdrive.c` and two hooks:
 - `testdrive.c` and `testdrive.h`; the hooks are one call at the top of `sdl_endframe` and one
   test in `Delay`. With none of the settings in the environment, nothing changes.
 - Steps: `key K down|up`, `ctrl down|up`, `tap K` (released on the next frame), `slot N`,
+  `pad B down|up` and `axis A V` (a game pad's button or axis, pushed as an SDL event so it goes
+  through `sdl_pump` and `pad.c`; SDL's names, such as `start`, `leftshoulder`, `leftx`),
   `dump FILE`, `shot` (the ` key's screenshot, into the run's `logs/`), `picture FILE` (below,
   "What to compare"), `art original|painted`, `heap mark` and `heap check KB` (`make
   leaks-quick`, section 5), `quit`. Keys are the game's codes, a quoted character, or names
@@ -860,10 +862,10 @@ No change to the original code. Add `testdrive.c` and two hooks:
   keeps a run's dumps as the new golden state. `E2E_BIN=build/asan/fta` runs it sanitised,
   `E2E_ART=painted` with the painted art. On a failure the folder is kept, with a `.diff` for
   each dump that differs.
-- All seven first scripts are in, script 1 also run with `-ending` (`ending`), and the dungeon
-  added as 8: `start`, `ending`, `walk`, `fight`, `menus`, `save`, `regions`,
-  `witch` and `dungeon`. With `FTA_FAST` and the 1987 art a thousand frames take about 18
-  seconds, and all nine scripts about two minutes; with the painted art each takes several times
+- All seven first scripts are in, script 1 also run with `-ending` (`ending`), the dungeon
+  added as 8 and the game pad as 9: `start`, `ending`, `walk`, `fight`, `menus`, `save`,
+  `regions`, `witch`, `dungeon` and `pad`. With `FTA_FAST` and the 1987 art a thousand frames take about 18
+  seconds, and all ten scripts about two and a half minutes; with the painted art each takes several times
   as long. Two runs side by side gave identical dumps; the painted art gives the same dumps as
   the 1987 art; ASan and UBSan report nothing.
 - **Game arguments**: a comment line `# args A...` in a script gives the game those arguments
@@ -962,6 +964,26 @@ No change to the original code. Add `testdrive.c` and two hooks:
    dungeons, region 9. Julian jumps to the troll cave north-east of Tambry (13 east, 26 north),
    walks south-east into its mouth, walks east inside, then west out through the same door to
    region 3, with dumps inside, further in and outside again.
+9. **Game pad** (added 12 November 2026): `tests/e2e/pad.txt`, the game played with a pad's
+   events, which unlike the other scripts' keys go through `sdl_pump` and `pad.c`. Menu skips
+   the opening; the left stick walks north, north-east and east on the walk script's frames,
+   and those four dumps equal script 2's exactly (checked once, by hand); A, then R2, hold
+   fight (the fight states show); X takes ("Take What?"); View shows the inventory (a
+   picture); B looks; Menu pauses (the day clock stops) and resumes.
+
+   **The split and the pad** (12 November 2026). `sdl_pump` is now a loop over small
+   functions: key down and up, the port's own keys, mouse buttons, pads added and removed, one
+   key lookup in place of two copies of the search. `tests/input.c` was widened first (arrows,
+   keypad, repeat, keys with no code, Ctrl and Alt, the right button, quitting) and gave the
+   same results before and after. `pad.c` turns a pad into the keyboard's codes, as APPLE-TV.md
+   section 4 proposes: the left stick walks (eight 45° sectors and a dead zone, settled once per
+   `sdl_pump`: a move's two axes are two events, and settling after each gave a wrong direction
+   for a moment, which the test caught); A or R2 fight; B, X, Y, L3, R3 Look, Take, Say, Ask,
+   Yell; L1/R1 the weapons carried; Menu is Space, View the inventory; a pad taken away lets go
+   of what it held. `tests/input.c` checks all of it through `sdl_pump` (34 checks). Not built:
+   the d-pad's panel highlight, the L2 magic wheel and the pause list, which need drawing. Not
+   tried with a real pad; SDL drops a pushed "pad removed" event for a pad it never opened, so
+   that one is tested through `pad_reset` directly.
 
 ### What could make runs flaky, and how to pin it down
 
