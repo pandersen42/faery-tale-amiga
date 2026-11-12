@@ -2059,6 +2059,8 @@ background.
 
 **Farmer walking north.** Upload `art/painted/enemies/farmer-walk-south.png`, then `art/seeds/enemies/farmer-walk-north.png`. Save it in Downloads as `farmer-walk-north.png`.
 
+**Done:** 11 November 2026, 19:36. In `art/painted/enemies/`; frames 16, 18, 20 and 22, at the measured scale (0.475). Passed the checklist first time.
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
