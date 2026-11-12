@@ -497,7 +497,7 @@ void      sdl_save_screenshot(char * name);
 void      sdl_drawframe(void);
 void      sdl_endframe(void);
 void      add_to_keybuf(int key);
-int16_t   get_from_keybuf();
+int16_t   get_from_keybuf(void);
 void      ft_mouse_button(int16_t qual);
 void      ft_mouse_pos(int16_t x, int16_t y);
 void      sdl_blitsurface8(SDL_Surface * src, SDL_Rect * sr, SDL_Surface * dest, SDL_Rect * dr);

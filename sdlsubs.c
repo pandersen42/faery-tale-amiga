@@ -515,7 +515,7 @@ void add_to_keybuf(int key)
     }
 }
 
-int16_t get_from_keybuf()
+int16_t get_from_keybuf(void)
 {
     int16_t key = 0;
     if (handler_data.pickup != handler_data.laydown)

@@ -1180,7 +1180,7 @@ void read_sample(void)
         {
             char   rawname[32];
             FILE * fp;
-            sprintf(rawname, "fta_audio_sample_%d.raw", i);
+            snprintf(rawname, sizeof(rawname), "fta_audio_sample_%d.raw", i);
             printf("Writing RAW audio data to \'%s\", %d bytes\n", rawname, ifflen);
             if ((fp = fopen(rawname, "w")))
             {
@@ -5178,7 +5178,7 @@ void load_new_region(void)
     {
         load_track_range(nd->sector, 64, sector_mem, 0);
 #if SAVE_RAW_MAP_DATA
-        sprintf(raw_asset_fname, "raw_assets/sector_%03d.raw", nd->sector);
+        snprintf(raw_asset_fname, sizeof(raw_asset_fname), "raw_assets/sector_%03d.raw", nd->sector);
         save_raw_asset(raw_asset_fname, sector_mem, 64 * 512, 0);
 #endif
         current_loads.sector = nd->sector;
@@ -5191,7 +5191,7 @@ void load_new_region(void)
     {
         load_track_range(nd->region, 8, map_mem, 0);
 #if SAVE_RAW_MAP_DATA
-        sprintf(raw_asset_fname, "raw_assets/map_%03d.raw", nd->region);
+        snprintf(raw_asset_fname, sizeof(raw_asset_fname), "raw_assets/map_%03d.raw", nd->region);
         save_raw_asset(raw_asset_fname, map_mem, 8 * 512, 0);
 #endif
         current_loads.region = nd->region;
@@ -5204,7 +5204,7 @@ void load_new_region(void)
     {
         load_track_range(TERRA_BLOCK + nd->terra1, 1, terra_mem, 1);
 #if SAVE_RAW_MAP_DATA
-        sprintf(raw_asset_fname, "raw_assets/terrain_%02d.raw", nd->terra1);
+        snprintf(raw_asset_fname, sizeof(raw_asset_fname), "raw_assets/terrain_%02d.raw", nd->terra1);
         save_raw_asset(raw_asset_fname, terra_mem, 1 * 512, 0);
 #endif
         current_loads.terra1 = nd->terra1;
@@ -5217,7 +5217,7 @@ void load_new_region(void)
     {
         load_track_range(TERRA_BLOCK + nd->terra2, 1, terra_mem + 512, 2);
 #if SAVE_RAW_MAP_DATA
-        sprintf(raw_asset_fname, "raw_assets/terrain_%02d.raw", nd->terra2);
+        snprintf(raw_asset_fname, sizeof(raw_asset_fname), "raw_assets/terrain_%02d.raw", nd->terra2);
         save_raw_asset(raw_asset_fname, terra_mem + 512, 1 * 512, 0);
 #endif
         current_loads.terra2 = nd->terra2;
@@ -5234,7 +5234,7 @@ void load_new_region(void)
             imem = imem0;
             load_track_range(nd->image[i] + 0, 8, imem, 3);
 #if SAVE_RAW_MAP_DATA
-            sprintf(raw_asset_fname, "raw_assets/image_%03d.raw", nd->image[i]);
+            snprintf(raw_asset_fname, sizeof(raw_asset_fname), "raw_assets/image_%03d.raw", nd->image[i]);
             save_raw_asset(raw_asset_fname, imem, 8 * 512, 0);
 #endif
             imem += IPLAN_SZ;
@@ -5259,7 +5259,7 @@ void load_new_region(void)
 #endif
 
 #if SAVE_PNG_MAP_DATA
-            sprintf(raw_asset_fname, "raw_assets/image_%03d.png", nd->image[i]);
+            snprintf(raw_asset_fname, sizeof(raw_asset_fname), "raw_assets/image_%03d.png", nd->image[i]);
             save_png_5bpp_asset(raw_asset_fname, imem0, 16, 32 * 256);
 #endif
             current_loads.image[i] = nd->image[i];
@@ -5318,7 +5318,7 @@ void load_new_region(void)
     if (nd->sector != current_loads.sector)
     {
         //        load_track_range(nd->sector, 64, sector_mem, 0);
-        sprintf(asset_fname, "assets/sector_%03d.bin", nd->sector);
+        snprintf(asset_fname, sizeof(asset_fname), "assets/sector_%03d.bin", nd->sector);
         load_bin_asset(asset_fname, sector_mem, 64 * 512);
         current_loads.sector = nd->sector;
     }
@@ -5329,7 +5329,7 @@ void load_new_region(void)
     if (nd->region != current_loads.region)
     {
         //        load_track_range(nd->region, 8, map_mem, 0);
-        sprintf(asset_fname, "assets/map_%03d.bin", nd->region);
+        snprintf(asset_fname, sizeof(asset_fname), "assets/map_%03d.bin", nd->region);
         load_bin_asset(asset_fname, map_mem, 8 * 512);
         current_loads.region = nd->region;
     }
@@ -5340,7 +5340,7 @@ void load_new_region(void)
     if (nd->terra1 != current_loads.terra1)
     {
         //        load_track_range(TERRA_BLOCK + nd->terra1, 1, terra_mem, 1);
-        sprintf(asset_fname, "assets/terrain_%02d.bin", nd->terra1);
+        snprintf(asset_fname, sizeof(asset_fname), "assets/terrain_%02d.bin", nd->terra1);
         load_bin_asset(asset_fname, terra_mem, 1 * 512);
         current_loads.terra1 = nd->terra1;
     }
@@ -5351,7 +5351,7 @@ void load_new_region(void)
     if (nd->terra2 != current_loads.terra2)
     {
         //        load_track_range(TERRA_BLOCK + nd->terra2, 1, terra_mem + 512, 2);
-        sprintf(asset_fname, "assets/terrain_%02d.bin", nd->terra2);
+        snprintf(asset_fname, sizeof(asset_fname), "assets/terrain_%02d.bin", nd->terra2);
         load_bin_asset(asset_fname, terra_mem + 512, 1 * 512);
         current_loads.terra2 = nd->terra2;
     }
@@ -5369,7 +5369,7 @@ void load_new_region(void)
                 SDL_FreeSurface(image_surface[i]);
                 image_surface[i] = NULL;
             }
-            sprintf(asset_fname, "assets/image_%03d.png", nd->image[i]);
+            snprintf(asset_fname, sizeof(asset_fname), "assets/image_%03d.png", nd->image[i]);
             RUNLOGF("... Loading PNG \"%s\"", asset_fname);
             CHECK(NULL != (image_surface[i] = IMG_Load(asset_fname)));
 

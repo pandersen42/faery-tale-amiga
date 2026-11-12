@@ -25,12 +25,14 @@ BUILD   = build/$(CONFIG)
 # the 1987 code stores negative numbers in plain char (an actor's environ, goal, state):
 # make char signed everywhere, as on the Amiga and the Mac, not only where the platform does
 WARN    = -Wall -Wextra -fsigned-char
+#   make release   build/release, linked to build/release/fta (optimised, asserts off)
 ifeq ($(CONFIG),asan)
-# under ASan Apple's headers mark sprintf deprecated: those warnings are left out until the
-# sprintf calls become snprintf
 SANITIZE = -fsanitize=address,undefined
-CFLAGS   = -g -O1 -fno-omit-frame-pointer $(SANITIZE) $(WARN) -Wno-deprecated-declarations \
-           $(shell sdl2-config --cflags)
+CFLAGS   = -g -O1 -fno-omit-frame-pointer -Werror $(SANITIZE) $(WARN) $(shell sdl2-config --cflags)
+PROG     = $(BUILD)/fta
+else ifeq ($(CONFIG),release)
+SANITIZE =
+CFLAGS   = -O2 -DNDEBUG -Werror $(WARN) $(shell sdl2-config --cflags)
 PROG     = $(BUILD)/fta
 else
 SANITIZE =
@@ -63,8 +65,17 @@ $(BUILD)/%.o: %.c
 # the display filter runs every frame, so optimise it even in debug builds
 $(BUILD)/xbr.o $(BUILD)/paintmap.o: CFLAGS += -O2
 
+# the files written for the port, not the 1987 game, also need full prototypes (the 1987 files
+# declare functions without them, and -Wshadow and -Wcast-align only flag the 1987 globals and
+# SDL's pixel casts, so neither is on)
+MODERN = hires xbr sdlsubs amigaos testdrive
+$(addprefix $(BUILD)/,$(addsuffix .o,$(MODERN))): CFLAGS += -Wstrict-prototypes
+
 asan:
 	$(MAKE) CONFIG=asan
+
+release:
+	$(MAKE) CONFIG=release
 
 # the static analyser over every file; it fails only on findings that aren't in
 # tests/analyze-baseline.txt (compared without line numbers, so moving code doesn't trip it).
@@ -82,6 +93,11 @@ analyze:
 		cat build/analyze/new.txt; exit 1; \
 	fi
 	echo "analyze: `wc -l < build/analyze/found.txt | tr -d ' '` findings, none new"
+
+# everything to run before a commit: builds, unit tests, analyser, e2e, the same under ASan,
+# and the release build (tests/check.sh; tests/check.sh --quick skips the slow half)
+check:
+	tests/check.sh
 
 debug: all
 	lldb -b -o run ./fta
@@ -127,4 +143,4 @@ clean:
 	rm -rf build
 	rm -f fta
 
-.PHONY: all asan analyze debug leaks e2e test clean
+.PHONY: all asan release analyze check debug leaks e2e test clean

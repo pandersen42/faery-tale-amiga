@@ -444,6 +444,8 @@ are chosen rather than accidental:
 
 - One debug configuration: `-g -O0` with `-Werror`, `-O2` only for `xbr.o` and `paintmap.o`.
   There is no release target (a build with `-DNDEBUG` compiles now, but nothing makes one).
+  **Done** (11 November 2026): `make release` builds `build/release/fta` at `-O2 -DNDEBUG
+  -Werror`; the three e2e scripts match their golden state run against it.
 - **No dependency tracking.** `$(OBJS): $(INCS)` rebuilds everything when any header changes.
   It's correct but slow; `-MMD -MP` would be precise. **Done** (11 November 2026): each object
   has its `.d`, so touching `hires.h` rebuilds the 7 files that include it, not all 13.
@@ -458,7 +460,9 @@ are chosen rather than accidental:
   **Removed.**
 - `-Werror` with whatever compiler is installed means a compiler update can break the build.
   Under ASan, Apple's headers mark `sprintf` deprecated, so an ASan build with `-Werror` fails
-  on the 16 `sprintf` calls (`fmain.c:5304` and others).
+  on the 16 `sprintf` calls (`fmain.c:5304` and others). **Fixed** (11 November 2026): the 15
+  calls that write into arrays (`fmain.c` 12, `fmain2.c` 3) are `snprintf(buf, sizeof(buf), ...)`,
+  and the ASan build is back to `-Werror`, with no warnings.
 - The utility tools in `utility/sprites/*.c` are built ad hoc by their shell scripts; all seven
   are warning-free at `-Wall -Wextra -Wshadow`.
 
@@ -869,9 +873,20 @@ No change to the original code. Add `testdrive.c` and two hooks:
   fix removes one, take its line out of the baseline. Homebrew's `llvm` would add
   `scan-build` (HTML reports) and `clang-tidy`. If `clang-tidy` is added, run it on the modern
   files only, with `bugprone-*`, `cert-*` and `clang-analyzer-*`.
+- **`make check`** (`tests/check.sh`, added 11 November 2026): the debug build, `make test`,
+  `make analyze`, `make e2e`, the ASan build with its unit tests and the e2e scripts under it,
+  then `make release`, stopping at the first failure. About two and a half minutes;
+  `tests/check.sh --quick` stops after the analyser. `make leaks` stays out: it needs a window
+  and two and a half minutes of its own.
 - **Stricter warnings, modern files only**: add `-Wshadow -Wcast-align -Wstrict-prototypes`
   for `hires.c`, `paintmap.c`, `xbr.c`, `sdlsubs.c`, `amigaos.c` through per-object `CFLAGS` (the
   Makefile already does this for `-O2`), and leave the original files at `-Wall -Wextra`.
+  **Done in part** (11 November 2026): `-Wstrict-prototypes` is on for `hires.c`, `xbr.c`,
+  `sdlsubs.c`, `amigaos.c` and `testdrive.c` (one fix: `get_from_keybuf(void)`). Measured
+  first, the other two aren't worth it: `-Wshadow` gives 23 hits on those files, every one a
+  local named like a 1987 global (`v`, `i`), and `-Wcast-align` gives 5, all SDL pixel-buffer
+  casts that are aligned in practice. `paintmap.c` is left out while the map work is going on
+  in it (it has 2 warnings of its own at the stricter level).
 - **`-fsigned-char`** in `CFLAGS` for every build. Done.
 - **Formatting.** A `.clang-format` exists (Xark's: Allman braces, aligned declarations,
   100 columns), and the original files were already put through it in November 2024 ("clang-format

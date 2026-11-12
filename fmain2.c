@@ -966,7 +966,7 @@ void save_object_png(int num)
             }
         }
 
-        sprintf(raw_asset_fname,
+        snprintf(raw_asset_fname, sizeof(raw_asset_fname),
                 "raw_assets/shape_%d_%s_%dx%d_x%d.png",
                 num,
                 cfiles[num].debug_name,
@@ -1022,7 +1022,7 @@ void read_shapes(int32_t num)
     {
         load_track_range(cfiles[num].file_id, cfiles[num].numblocks, nextshape, 8);
 #if SAVE_RAW_SHAPE_DATA
-        sprintf(raw_asset_fname,
+        snprintf(raw_asset_fname, sizeof(raw_asset_fname),
                 "raw_assets/shape_%d_%s_%dx%d_x%d.raw",
                 num,
                 cfiles[num].debug_name,
@@ -1080,7 +1080,7 @@ void read_shapes(int32_t num)
     seq_list[slot].height = cfiles[num].height;
     seq_list[slot].count  = cfiles[num].count;
 
-    sprintf(png_name,
+    snprintf(png_name, sizeof(png_name),
             "assets/shape_%d_%s_%dx%d_x%d.png",
             num,
             cfiles[num].debug_name,
