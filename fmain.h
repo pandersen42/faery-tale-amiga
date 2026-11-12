@@ -30,3 +30,4 @@ void mod1save(void);
 void save_misc(void);
 void save_anix(void);
 void dump_misc(FILE * f); /* the test driver's state dump */
+int  saved_misc_var(int i, uint8_t ** var, int32_t * size, const char ** name); /* tests/save.c */

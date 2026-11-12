@@ -128,10 +128,11 @@ e2e: fta
 #   cstring   c_string keeps long strings inside its buffer
 #   random    the first values of ft_rand, bitrand and rnd, pinned as they are now
 #   structs   the sizes and offsets of the structs the save file writes
+#   save      a saved game loads back as it was; damaged files are refused or clamped
 # The game's own objects are linked in one piece with its main hidden, so each test can have
 # its own.
 TESTDIR = $(BUILD)/test
-TESTS   = movement input limits scaler endian keys cstring random structs
+TESTS   = movement input limits scaler endian keys cstring random structs save
 test: $(OBJS) $(addprefix tests/,$(addsuffix .c,$(TESTS))) tests/t.h
 	mkdir -p $(TESTDIR)
 ifeq ($(CONFIG),asan)

@@ -12,6 +12,12 @@
 # dumps are the saved state as text (dump_state, fmain2.c), so they don't change with the art.
 # On a failure the run's folder is kept and named, with the log and the differences.
 #
+# A script can go on in a second run of the game in the same folder: tests/e2e/<name>.2.txt (then
+# .3.txt...), started once the one before has quit, so it finds the files that one left, such as
+# a saved game. A comment line "# same A B except V..." in the first part checks that dumps A and
+# B, which may come from different parts, agree line by line, apart from the lines for the
+# variables named (the few that move on in the frame between a save or load and the dump).
+#
 # Settings, all optional:
 #   E2E_BIN=./fta        the game to run, for example build/asan/fta
 #   E2E_ART=painted      run with the painted art instead (slower; the same golden state must
@@ -41,6 +47,7 @@ else
     names=()
     for s in tests/e2e/*.txt; do
         n=$(basename "$s" .txt)
+        case "$n" in *.[0-9]) continue ;; esac # a later part of another script
         names+=("$n")
     done
 fi
@@ -55,23 +62,32 @@ for name in "${names[@]}"; do
     mkdir -p "$run/logs"
     ln -s "$repo/assets" "$run/assets"
     ln -s "$repo/game" "$run/game"
-    { echo "0 art $art"; cat "$script"; } > "$run/script.txt"
-    last=$(grep -v '^[[:space:]]*#' "$script" | awk 'NF { f = $1 } END { print f + 0 }')
-    max=${E2E_MAX_FRAMES:-$((last + 600))}
-
     start=$(date +%s)
-    (cd "$run" && env FTA_SCRIPT=script.txt FTA_FAST=1 FTA_MAX_FRAMES="$max" \
-        SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy "$bin" > stdout.txt 2> stderr.txt < /dev/null)
-    code=$?
+    code=0
+    part=1
+    part_script=$script
+    while [ -f "$part_script" ]; do
+        suffix=""; [ $part -gt 1 ] && suffix=".$part"
+        { echo "0 art $art"; cat "$part_script"; } > "$run/script$suffix.txt"
+        last=$(grep -v '^[[:space:]]*#' "$part_script" | awk 'NF { f = $1 } END { print f + 0 }')
+        max=${E2E_MAX_FRAMES:-$((last + 600))}
+        (cd "$run" && env FTA_SCRIPT="script$suffix.txt" FTA_FAST=1 FTA_MAX_FRAMES="$max" \
+            SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy "$bin" > "stdout$suffix.txt" \
+            2> "stderr$suffix.txt" < /dev/null)
+        code=$?
+        [ $code -ne 0 ] && break
+        part=$((part + 1))
+        part_script=tests/e2e/$name.$part.txt
+    done
     secs=$(($(date +%s) - start))
 
     problem=""
     if [ $code -ne 0 ]; then
-        problem="exit code $code"
+        problem="exit code $code in part $part"
     elif [ $record -eq 1 ]; then
         mkdir -p "$golden"
         for d in "$run"/*.txt; do
-            case "$(basename "$d")" in script.txt | stdout.txt | stderr.txt) continue ;; esac
+            case "$(basename "$d")" in script*.txt | stdout*.txt | stderr*.txt) continue ;; esac
             cp "$d" "$golden/"
         done
     else
@@ -86,6 +102,22 @@ for name in "${names[@]}"; do
                 diff "$g" "$d" > "$d.diff"
             fi
         done
+    fi
+
+    # the "# same A B except V..." checks
+    if [ $code -eq 0 ]; then
+        while read -r _ a b _ except; do
+            if [ ! -f "$run/$a" ] || [ ! -f "$run/$b" ]; then
+                problem="$problem${problem:+; }same $a $b: not both written"
+                continue
+            fi
+            pattern='^$'
+            for v in $except; do pattern="$pattern|^$v "; done
+            if ! diff <(grep -Ev "$pattern" "$run/$a") <(grep -Ev "$pattern" "$run/$b") \
+                > "$run/$a-$b.diff"; then
+                problem="$problem${problem:+; }$a and $b differ"
+            fi
+        done < <(grep -E '^#[[:space:]]+same[[:space:]]+[^[:space:]]+\.txt[[:space:]]+[^[:space:]]+\.txt' "$script" | sed 's/^#[[:space:]]*//')
     fi
 
     if [ -n "$problem" ]; then

@@ -5469,6 +5469,18 @@ void save_misc(void)
         saveload(saved_misc[i].var, saved_misc[i].size);
 }
 
+/* the test of saved games (tests/save.c): the place, size and name of the i'th variable
+   save_misc saves; false past the last */
+int saved_misc_var(int i, uint8_t ** var, int32_t * size, const char ** name)
+{
+    if (i < 0 || (size_t)i >= sizeof(saved_misc) / sizeof(saved_misc[0]))
+        return 0;
+    *var  = saved_misc[i].var;
+    *size = saved_misc[i].size;
+    *name = saved_misc[i].name;
+    return 1;
+}
+
 /* the test driver's state dump (testdrive.c): the part of the saved state this file holds, one
    "name value" line each, values as unsigned numbers of the variable's own size */
 static unsigned long dump_value(const void * p, int size)

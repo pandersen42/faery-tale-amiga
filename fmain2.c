@@ -2243,6 +2243,13 @@ void saveload(uint8_t * buffer, int32_t length)
     if (sverr)
         return;
 
+    // Xark-era port: nothing to move is not an error. fwrite and fread count whole items, so
+    // they return 0 for a 0-byte item, which read as a failure; AmigaDOS's Write and Read
+    // returned the 0 bytes moved, which the original took as success (a region with no
+    // objects, say)
+    if (length <= 0)
+        return;
+
     RUNLOGF("<= saveload(%p, %d) [%s]", buffer, length, svflag ? "SAVE" : "LOAD");
 
     if (svflag)

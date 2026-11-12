@@ -694,6 +694,34 @@ it changes no colour difference, so no output.
 14. **The save format**: set the saved globals to a pattern, save, zero them, load, compare; a
     truncated file, a file without the tag, and an `anix` of 200 are all rejected or clamped.
     (Done once by hand in a scratch build when item 1 was fixed; this makes it a test.)
+    **Done** (11 November 2026), in `tests/save.c`: it starts the game headless (`sdl_init`,
+    `open_all`) in a scratch folder with `assets/` and `game/` linked in, which it removes at the
+    end, so no save lands in the repo. Every variable `save_misc` saves is filled through its own
+    table (`saved_misc_var`, `fmain.c`, the one seam added), and the table is checked against
+    the 1987 block's 43 names in order, since a variable left out of it would otherwise go
+    unseen. The pattern covers the actors, the three inventories, the missiles, the extents and
+    every object list; `actor_file`, `set_file` and `brother` keep valid values, as the code
+    after a load reads their sheets, and `encounter_type` stays 0, as a load clears it. The
+    round trip compares two state dumps (`dump_state`) line by line. The damaged files: one
+    without the tag must load nothing (the dump is unchanged), one cut in half must report an
+    error, and one with `anix` 200, `anix2` -3 and `mdex` 9 must come back as 20, 20 and 0.
+    422 checks, passing with and without ASan. Checked to fail: a variable dropped from the
+    table, the tag check removed, the `anix` clamp removed, a variable skipped on load (the last
+    two crash), and the zero-length fix below reverted.
+
+    It found two things. **Fixed:** `saveload` took a 0-byte item as a failed write or read
+    (`fwrite` and `fread` count whole items, so they return 0), which made a save with an empty
+    object list report "Couldn't save game"; AmigaDOS's `Write` and `Read` returned the 0 bytes
+    moved, which the 1987 code (`if (err < 0)`) took as success, so a 0-byte item is now
+    skipped. No region's list is empty at the start of a game, so it's unlikely to have shown in
+    play. **Open:** a load trusts `brother`, `actor_file` and `set_file`, which choose the sheets
+    `shape_read` reads straight after it: `brother` 0 reads sheet -1 and crashes (found when
+    the test first ran, before it set `brother`). Only a damaged or edited save can hold such
+    values. Clamping them as `save_anix` clamps its counts would close it; `region_num` and the
+    place numbers are worth a look at the same time. Also open: a file cut short loads up to the
+    cut and then reports the error, so the game carries on with the first part of the save and
+    the rest of the game as it was; reading the whole file before setting anything would stop
+    that.
 
 ## 4. End-to-end tests
 
@@ -807,6 +835,15 @@ No change to the original code. Add `testdrive.c` and two hooks:
    run directory: Load A, dump. The two dumps must agree on every saved field. (Item 1 is now
    fixed: a scratch build showed the stats lost before and kept after; this script makes that
    a test.)
+   **Done** (11 November 2026): `tests/e2e/save.txt` walks Julian east, saves to slot A (`Q`,
+   `V`, slot 0) and dumps the state on the next frame; its second part, `save.2.txt`, is a new
+   run of the game in the same folder that loads slot A (`L`, slot 0) and dumps. `tests/e2e.sh`
+   now runs a script's later parts (`<name>.2.txt` and on) in the first part's folder, and a
+   comment `# same A B except V...` checks two dumps agree line by line apart from the variables
+   named. Here that is `daynight` alone, one tick on after the load: the game can't be paused
+   for the save, as the menu keys are ignored while paused. Both dumps are also kept as golden
+   state. A load that left out `daynight` failed it; one that left out `hero_x` didn't, rightly,
+   as the game sets `hero_x` from the hero's figure every frame.
 6. **Other regions**: the original's Ctrl+arrow jumps (`fmain.c:1699–1717`) move across region
    borders, which exercises `load_new_region` and the painted-map loader under the sanitisers.
 7. **The witch**: once there's a way to reach her (a saved state next to her), a run that shows
@@ -930,8 +967,10 @@ Each step lands on its own, with Paul's go-ahead for each commit.
    baseline is in; it fails on a build with the fixes reverted and passes on the current code.
    Left for when the test driver (5) exists: drive the run through revives, region changes,
    saves and art modes, and put a shortened headless growth check into `make test`.
-7. **Saves. Fixed** (named variables, a format tag, clamped counts). Left: the save
-   round-trip script (5) and unit test 14, to keep it fixed.
+7. **Saves. Fixed** (named variables, a format tag, clamped counts), and kept fixed by unit
+   test 14 (`tests/save.c`) and script 5 (`tests/e2e/save.txt`), both done. Left: clamping
+   `brother`, `actor_file` and `set_file` on load, and loading a cut-short file all or nothing
+   (unit test 14 above).
 8. **The witch's `ASSERT(0)`. Fixed**, and her beam drawn. Left: script 7, if a saved state
    near her can be made, to see the beam in play.
 9. **Characterisation tests for the original code**: text wrapping (10), map and collision

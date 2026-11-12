@@ -1,0 +1,7 @@
+# Script 5, part 2: a new run in the same folder loads slot A (L, then the file menu's first
+# slot) and dumps the state on the frame after, to compare with part 1's (save.txt).
+5    tap space
+250  tap 'L'
+265  slot 0
+266  dump loaded.txt
+280  quit
