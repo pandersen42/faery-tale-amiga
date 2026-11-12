@@ -1012,6 +1012,7 @@ No change to the original code. Add `testdrive.c` and two hooks:
 - **Uninitialised locals**: the port has already found one (`cycle`). macOS has no
   MemorySanitizer, but clang's `-ftrivial-auto-var-init=pattern` against `=zero` gives a cheap
   check: run the same script both ways, and any difference in the dumps is an uninitialised read.
+  **Built** as `make uninit` (section 5), 12 November 2026: none found.
 - **Vsync**: game speed follows the display, but the dummy renderer doesn't wait, and steps
   are counted in frames, so that doesn't matter here.
 
@@ -1037,6 +1038,19 @@ No change to the original code. Add `testdrive.c` and two hooks:
   either (but see "Play that changed when frames were very slow" under Open questions). Not in
   `make test`: the 1987-art scripts take about a quarter longer under it, and the painted art
   crawls (17 minutes for the regions script).
+- **`make uninit`** (added 12 November 2026): builds the game twice with
+  `-ftrivial-auto-var-init`, into `build/pattern/` (every local variable starts as a junk
+  pattern) and `build/zero/` (as zero), and runs every E2E script on both. A script that reads a
+  local before setting it plays differently on one of them, and fails against its golden state.
+  About six minutes, so not in `make test`; run it after changing the 1987 code or before a
+  release build. **Checked both ways.** All ten scripts pass on both builds, so nothing on their
+  routes reads an uninitialised local. With the 1987 `cycle` put back in a scratch build (declared
+  in the loop, with its address taken so the compiler can't warn), the fight script fails on
+  both, with different dumps on each. The plain 1987 form doesn't even compile now: clang's
+  `-Wuninitialized` is on with `-Wall` and an error with `-Werror`, so this check is for what the
+  compiler can't see (a local set through a pointer, or on only some paths through a call). It
+  covers locals only, not `malloc`ed memory, and with the 1987 art: the painted art's locals only
+  change the picture, which painted runs don't compare.
 - **`make leaks`** (added 11 November 2026): builds `fta` as usual and runs `tests/leaks.sh`,
   which starts the game **in a real window** (the dummy driver hides the cursor leak) under
   `MallocStackLogging=1`, with `FTA_LEAK_TEST` set. That setting, read by `leak_test_tick`

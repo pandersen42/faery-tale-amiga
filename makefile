@@ -20,6 +20,8 @@ LD=gcc
 #   make           build/debug, linked to ./fta
 #   make asan      build/asan, linked to build/asan/fta (address and undefined-behaviour checks)
 #   make tsan      build/tsan, linked to build/tsan/fta (data races between threads: the sound)
+#   make uninit    build/pattern and build/zero, each with its fta: every local variable starts
+#                  as a junk pattern, or as zero, and the E2E scripts must play the same on both
 CONFIG ?= debug
 BUILD   = build/$(CONFIG)
 
@@ -34,6 +36,10 @@ PROG     = $(BUILD)/fta
 else ifeq ($(CONFIG),tsan)
 SANITIZE = -fsanitize=thread
 CFLAGS   = -g -O1 -fno-omit-frame-pointer -Werror $(SANITIZE) $(WARN) $(shell sdl2-config --cflags)
+PROG     = $(BUILD)/fta
+else ifneq ($(filter pattern zero,$(CONFIG)),)
+SANITIZE =
+CFLAGS   = -g -O0 -ftrivial-auto-var-init=$(CONFIG) -Werror $(WARN) $(shell sdl2-config --cflags)
 PROG     = $(BUILD)/fta
 else ifeq ($(CONFIG),release)
 SANITIZE =
@@ -88,6 +94,18 @@ asan:
 
 tsan:
 	$(MAKE) CONFIG=tsan
+
+# uninitialised local variables: the E2E scripts on a build where each starts as a junk pattern
+# and on one where each starts as zero; a script that only matches on one of them (or neither)
+# read a variable before setting it. About six minutes. The compiler's -Wuninitialized
+# (an error here) finds the plain cases; this finds the ones it can't see.
+uninit:
+	$(MAKE) CONFIG=pattern
+	$(MAKE) CONFIG=zero
+	fail=0
+	E2E_BIN=build/pattern/fta tests/e2e.sh || fail=1
+	E2E_BIN=build/zero/fta tests/e2e.sh || fail=1
+	exit $$fail
 
 release:
 	$(MAKE) CONFIG=release
@@ -175,4 +193,4 @@ clean:
 	rm -rf build
 	rm -f fta
 
-.PHONY: all asan tsan release analyze check debug leaks leaks-regions leaks-quick e2e test clean
+.PHONY: all asan tsan uninit release analyze check debug leaks leaks-regions leaks-quick e2e test clean
