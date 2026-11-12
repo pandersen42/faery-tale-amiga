@@ -3,8 +3,9 @@
 // Starts the game headless in a scratch folder (assets/ and game/ linked in), so its save files
 // never land in the repo. Sets everything a save holds to a pattern, saves to slot A, sets it
 // all to another pattern, loads slot A, and compares the two state dumps (dump_state, the test
-// driver's) line by line. Then damaged files: one without the format tag must load nothing; one
-// cut short must report an error; one whose counts are out of range must have them clamped.
+// driver's) line by line. Then damaged files: one without the format tag, one cut short, and ones
+// whose brother, sheet or region number is out of range must load nothing and leave the game as
+// it was; one whose counts are out of range must have them clamped.
 // Run with `make test`; `make CONFIG=asan test` also checks no read goes out of bounds.
 
 #define SDL_MAIN_HANDLED /* this test is its own program: SDL mustn't rename main */
@@ -177,17 +178,42 @@ static void load_slot(int slot)
     savegame((int16_t)slot);
 }
 
-/* where save_anix's three counts are in the file: after the tag, save_misc's variables and
-   region_num */
-static long anix_offset(void)
+/* where a variable is in the file: save_misc's, by name, after the tag; "region_num" just after
+   them, and "anix" (save_anix's three counts) after that */
+static long offset_of(const char * want)
 {
     uint8_t *    var;
     int32_t      size;
     const char * name;
     long         off = 8;
     for (int i = 0; saved_misc_var(i, &var, &size, &name); i++)
+    {
+        if (!strcmp(name, want))
+            return off;
         off += size;
-    return off + 2;
+    }
+    return !strcmp(want, "region_num") ? off : off + 2;
+}
+
+/* a copy of the good file with one 16-bit value changed loads nothing: the game is as it was */
+static void expect_refused(char * good, long len, const char * name, int16_t value, int slot)
+{
+    char   file[32];
+    long   at = offset_of(name);
+    int16_t was;
+    memcpy(&was, good + at, sizeof was);
+    memcpy(good + at, &value, sizeof value);
+    snprintf(file, sizeof file, ".faery_tale_%c.save", 'A' + slot);
+    EXPECT(spit(file, good, len));
+    memcpy(good + at, &was, sizeof was);
+    fill(10 + (unsigned)slot);
+    EXPECT(dump_state("before.txt"));
+    load_slot(slot);
+    EXPECT(sverr != 0);
+    EXPECT(dump_state("after.txt"));
+    char what[64];
+    snprintf(what, sizeof what, "a file with %s %d", name, value);
+    expect_same_dump("before.txt", "after.txt", what);
 }
 
 /* the game's headers declare main with arguments (fmain.h) */
@@ -287,25 +313,47 @@ int main(int argc, char ** argv)
     EXPECT(dump_state("after.txt"));
     expect_same_dump("before.txt", "after.txt", "a file without the tag");
 
-    /* 3. cut short: the load reports an error */
+    /* 3. cut short: refused, and nothing in the game changes (it used to load up to the cut) */
     EXPECT(spit(".faery_tale_C.save", good, len / 2));
     fill(4);
+    EXPECT(dump_state("before.txt"));
     load_slot(2);
     EXPECT(sverr != 0);
+    EXPECT(dump_state("after.txt"));
+    expect_same_dump("before.txt", "after.txt", "a file cut short");
 
-    /* 4. counts out of range: anix 200, anix2 -3, mdex 9 are clamped to 20, 20 and 0 */
-    long    at  = anix_offset();
+    /* 4. counts out of range: anix 200, anix2 -3, mdex 9 are clamped to 20, 20 and 0, and the
+       load goes ahead */
+    long    at  = offset_of("anix");
     int16_t bad[3] = {200, -3, 9};
-    memcpy(good + at, bad, sizeof bad);
-    EXPECT(spit(".faery_tale_D.save", good, len));
+    /* a copy, padded with zeros so that the 20 actors the clamp allows can all be read: a file
+       too short for them is refused as cut short (3) */
+    long    padded = len + 8192;
+    char *  copy   = calloc(1, (size_t)padded);
+    EXPECT(copy != NULL);
+    if (!copy)
+        return finish(t_done("save", "the game's save files"));
+    memcpy(copy, good, (size_t)len);
+    memcpy(copy + at, bad, sizeof bad);
+    EXPECT(spit(".faery_tale_D.save", copy, padded));
+    free(copy);
     fill(5);
     load_slot(3);
+    EXPECT_EQ(sverr, 0);
     EXPECT_EQ(anix, 20);
     EXPECT_EQ(anix2, 20);
     EXPECT_EQ(mdex, 0);
     for (int r = 0; r < 10; r++)
         EXPECT(mapobs[r] >= 0 && mapobs[r] <= start_mapobs[r] + 40);
 
+    /* 5. numbers that pick files: refused, and nothing changes (brother 0 used to crash) */
+    brother = 1;
+    expect_refused(good, len, "brother", 0, 4);
+    expect_refused(good, len, "brother", 4, 5);
+    expect_refused(good, len, "actor_file", 99, 6);
+    expect_refused(good, len, "set_file", -1, 7);
+    expect_refused(good, len, "region_num", 50, 4);
+
     free(good);
-    return finish(t_done("save", "a round trip, and files without the tag, cut short or out of range"));
+    return finish(t_done("save", "a round trip; files without the tag, cut short, with bad numbers or counts"));
 }

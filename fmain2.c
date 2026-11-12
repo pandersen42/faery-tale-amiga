@@ -2125,9 +2125,100 @@ char savename[64];
 // Xark-era port: the first bytes of a save in the named format (save_misc)
 static const char save_tag[8] = {'F', 'T', 'A', 'S', 'A', 'V', 'E', '2'};
 
-void savegame(int16_t hit)
+/* Xark-era port: the numbers a loaded game uses straight away to pick files and tables are in
+   range: the brother (his sheet), the sheets of actors and figures, and the region */
+static int loaded_values_ok(void)
+{
+    const int sheets = (int)(sizeof(cfiles) / sizeof(cfiles[0]));
+    return brother >= 1 && brother <= 3 && actor_file >= 0 && actor_file < sheets &&
+           set_file >= 0 && set_file < sheets && region_num < NO_REGION;
+}
+
+/* what a save holds after its tag, saved or loaded through saveload as svflag says */
+static void save_body(void)
 {
     int32_t i;
+
+    /* save misc variables */
+    save_misc();
+
+    /* save region num */
+    saveload((void *)&region_num, 2);
+
+    // Xark-era port: a load stops here if the numbers that pick files and tables are out of
+    // range, before mod1save indexes blist with the brother (savegame puts the game back)
+    if (!svflag && !sverr && !loaded_values_ok())
+        sverr = -1;
+
+    /* save anim_list & length */
+    save_anix();
+    saveload((void *)anim_list, anix * (sizeof(struct shape)));
+
+    // Xark-era port: a load that has failed skips mod1save, which would point stuff at blist's
+    // entry for the brother whatever he is (its reads are skipped anyway)
+    if (svflag || !sverr)
+        mod1save();
+
+    /* save extents */
+    saveload((void *)extent_list, 2 * sizeof(struct extent));
+
+    /* save object lists */
+    saveload((void *)ob_listg, glbobs * (sizeof(struct object)));
+    saveload((void *)mapobs, 20);
+    saveload((void *)dstobs, 20);
+    for (i = 0; i < 10; i++)
+    {
+        if (!svflag && (mapobs[i] < 0 || mapobs[i] > ob_room[i]))
+            mapobs[i] = ob_room[i];
+        saveload((void *)ob_table[i], mapobs[i] * (sizeof(struct object)));
+    }
+}
+
+/* the game as it is, kept in memory in the save format (save_body), to put back if a load
+   fails part way; false if it couldn't be kept */
+static int keep_game(char ** kept, size_t * kept_len)
+{
+    FILE * file = svfilep;
+    BYTE   flag = svflag;
+    *kept       = NULL;
+    svfilep     = open_memstream(kept, kept_len);
+    if (!svfilep)
+    {
+        svfilep = file;
+        return 0;
+    }
+    svflag = TRUE;
+    save_body();
+    fclose(svfilep);
+    svfilep = file;
+    svflag  = flag;
+    if (sverr)
+    {
+        free(*kept);
+        *kept = NULL;
+        sverr = 0;
+        return 0;
+    }
+    return 1;
+}
+
+static void put_back_game(char * kept, size_t kept_len)
+{
+    FILE *  file = svfilep;
+    int32_t err  = sverr;
+    svfilep      = fmemopen(kept, kept_len, "r");
+    if (svfilep)
+    {
+        sverr = 0;
+        save_body();
+        fclose(svfilep);
+    }
+    svfilep = file;
+    sverr   = err ? err : -1;
+}
+
+void savegame(int16_t hit)
+{
     // char *  name;
     // BOOL    hdrive = FALSE;
 
@@ -2160,33 +2251,28 @@ void savegame(int16_t hit)
             wrong_file = 1;
         }
 
-        /* save misc variables */
-        save_misc();
-
-        /* save region num */
-        saveload((void *)&region_num, 2);
-
-        /* save anim_list & length */
-        save_anix();
-        saveload((void *)anim_list, anix * (sizeof(struct shape)));
-
-        mod1save();
-
-        /* save extents */
-        saveload((void *)extent_list, 2 * sizeof(struct extent));
-
-        /* save object lists */
-        saveload((void *)ob_listg, glbobs * (sizeof(struct object)));
-        saveload((void *)mapobs, 20);
-        saveload((void *)dstobs, 20);
-        for (i = 0; i < 10; i++)
+        // Xark-era port: a load is all or nothing. The game as it is is kept first, and put back
+        // if the file is cut short or holds numbers that would pick files out of range, so a
+        // damaged save changes nothing (it used to load up to the damage, or crash in
+        // shape_read on a bad brother or sheet)
+        char * kept     = NULL;
+        size_t kept_len = 0;
+        int    loading  = !svflag && !sverr;
+        if (loading && !keep_game(&kept, &kept_len))
         {
-            if (!svflag && (mapobs[i] < 0 || mapobs[i] > ob_room[i]))
-                mapobs[i] = ob_room[i];
-            saveload((void *)ob_table[i], mapobs[i] * (sizeof(struct object)));
+            sverr = -1;        // nothing can be loaded safely without a copy to fall back on
+            RUNLOG("!!! savegame: couldn't keep the game in memory before loading");
         }
 
+        save_body();
         fclose(svfilep);
+
+        if (loading && kept && (sverr || !loaded_values_ok()))
+        {
+            RUNLOGF("!!! savegame: %s, the game is as it was", sverr ? "the file is short" : "numbers out of range");
+            put_back_game(kept, kept_len);
+        }
+        free(kept);
     }
     else
     {
@@ -2215,7 +2301,7 @@ void savegame(int16_t hit)
     }
 #endif
 
-    if (svflag == 0 && !wrong_file)
+    if (svflag == 0 && !wrong_file && !sverr)
     {
         wt               = 0;
         encounter_number = 0;

@@ -714,14 +714,22 @@ it changes no colour difference, so no output.
     object list report "Couldn't save game"; AmigaDOS's `Write` and `Read` returned the 0 bytes
     moved, which the 1987 code (`if (err < 0)`) took as success, so a 0-byte item is now
     skipped. No region's list is empty at the start of a game, so it's unlikely to have shown in
-    play. **Open:** a load trusts `brother`, `actor_file` and `set_file`, which choose the sheets
-    `shape_read` reads straight after it: `brother` 0 reads sheet -1 and crashes (found when
-    the test first ran, before it set `brother`). Only a damaged or edited save can hold such
-    values. Clamping them as `save_anix` clamps its counts would close it; `region_num` and the
-    place numbers are worth a look at the same time. Also open: a file cut short loads up to the
-    cut and then reports the error, so the game carries on with the first part of the save and
-    the rest of the game as it was; reading the whole file before setting anything would stop
-    that.
+    play. **Also fixed** (11 November 2026): a load trusted `brother`, `actor_file` and
+    `set_file`, which choose the sheets `shape_read` reads straight after it, so `brother` 0
+    read sheet -1 and crashed (found when the test first ran, before it set `brother`); and a
+    file cut short loaded up to the cut, then reported the error, leaving the game half loaded.
+    A load is now all or nothing: `savegame` first saves the game as it is into memory
+    (`open_memstream`) through the same code a save uses (`save_body`, the old inline body,
+    moved out unchanged), loads the file, and if the file was short or its brother (1-3), sheet
+    numbers (within `cfiles`) or region (below `NO_REGION`) are out of range, reads the copy
+    back (`fmemopen`), so the game is exactly as it was, says "Couldn't load game" and skips
+    the work after a load. Only a damaged or edited save can do this. The test now checks a
+    file cut short and files with `brother` 0 and 4, `actor_file` 99, `set_file` -1 and
+    `region_num` 50 all leave the state dump unchanged (1637 checks); against the old code it
+    crashes. The numbers are checked as soon as they're read, and a failed load skips
+    `mod1save`, so nothing indexes with them first (ASan caught `blist[-1]` there before that).
+    All passes with and without ASan, with the E2E scripts and the analyser (nothing new). The
+    count clamps stay, for a file long enough to read what they allow.
 
 ## 4. End-to-end tests
 
@@ -968,9 +976,8 @@ Each step lands on its own, with Paul's go-ahead for each commit.
    Left for when the test driver (5) exists: drive the run through revives, region changes,
    saves and art modes, and put a shortened headless growth check into `make test`.
 7. **Saves. Fixed** (named variables, a format tag, clamped counts), and kept fixed by unit
-   test 14 (`tests/save.c`) and script 5 (`tests/e2e/save.txt`), both done. Left: clamping
-   `brother`, `actor_file` and `set_file` on load, and loading a cut-short file all or nothing
-   (unit test 14 above).
+   test 14 (`tests/save.c`) and script 5 (`tests/e2e/save.txt`), both done. A damaged save
+   now loads nothing, rather than half loading or crashing (unit test 14 above).
 8. **The witch's `ASSERT(0)`. Fixed**, and her beam drawn. Left: script 7, if a saved state
    near her can be made, to see the beam in play.
 9. **Characterisation tests for the original code**: text wrapping (10), map and collision
