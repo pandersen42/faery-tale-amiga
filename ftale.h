@@ -7,18 +7,6 @@
 
 #define FTA_NEXGEN 1        // always defined
 
-#define ORIGINAL_OBJECT_DATA 0        // read old game object data (else PNGs)
-#if ORIGINAL_OBJECT_DATA
-#define SAVE_RAW_SHAPE_DATA  0
-#define SAVE_PNG_OBJECT_DATA 0        // export object data as PNGs
-#endif
-
-#define ORIGINAL_MAP_DATA 0        // read old game map data (else PNGs + bin files)
-#if ORIGINAL_MAP_DATA
-#define SAVE_RAW_MAP_DATA 0        // export map binaries
-#define SAVE_PNG_MAP_DATA 0        // export shape PNGs
-#endif
-
 #include "amigaos.h"        // Xark: most AmigaOS includes (like "amiga39.pre")
 
 // FTA defines and sizes
@@ -135,17 +123,6 @@ struct fpage
     int16_t          wdrawn; /* the beam is complemented into the page (not painted over it) */
 };
 
-#if ORIGINAL_OBJECT_DATA
-// original
-struct seq_info
-{
-    int16_t   width, height, count; /* this part loaded in */
-    uint8_t * location;
-    uint8_t * maskloc;
-    int16_t   bytes; /* this part calculated */
-    int16_t   current_file;
-};
-#else
 struct seq_info
 {
     int16_t width, height, count; /* this part loaded in */
@@ -155,7 +132,6 @@ struct seq_info
     int16_t bytes; /* this part calculated */
     int16_t current_file;
 };
-#endif
 
 enum sequences
 {
@@ -477,10 +453,6 @@ extern BOOL  sdl_screenshot;
 extern struct BitMap * bm_text;
 
 
-#if ORIGINAL_OBJECT_DATA
-void save_objects(void);
-void save_object_png(int num);
-#endif
 
 uint32_t  swap_endian(uint32_t v);
 uint16_t  swap_endian16(uint16_t v);

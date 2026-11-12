@@ -698,11 +698,7 @@ struct need file_index[NO_REGION] = {
 struct TextFont * tfont;        // topaz font
 struct TextFont * afont;        // amber font
 
-#if ORIGINAL_MAP_DATA
-uint8_t * image_mem;
-#else
 SDL_Surface * image_surface[4];
-#endif
 uint8_t * sector_mem;
 uint8_t * map_mem;
 uint8_t * shadow_mem;
@@ -735,14 +731,9 @@ int16_t new_wave[] = {0x0000,
 UWORD    openflags;
 UBYTE ** planes;
 
-#if ORIGINAL_OBJECT_DATA
-uint8_t * mask_buffer;
-uint8_t * shapedata;
-#else
 SDL_Surface * shape_surface;        // shape PNG
 int16_t       shape_offset;         // Y offset to frame
 int16_t       shape_height;         // height of shape
-#endif
 
 // SDL blit parameters for the current shape (all in page bitmap pixels)
 struct shape_blit_info shape_info;
@@ -1006,10 +997,6 @@ int open_all(void)
     init_music(new_wave, wavmem, volmem);
     SETFN(AL_MUSIC);
 
-#if ORIGINAL_MAP_DATA
-    if ((image_mem = AllocMem(IMAGE_SZ, MEMF_CHIP)) == NULL)
-        return 6;
-#endif
     SETFN(AL_IMAGE);
     if ((sector_mem = AllocMem(SECTOR_SZ, MEMF_CHIP)) == NULL)
         return 7;
@@ -1065,10 +1052,6 @@ int close_all(void)
         FreeMem(shape_mem, SHAPE_SZ);
     if (TSTFN(AL_SECTOR))
         FreeMem(sector_mem, SECTOR_SZ);
-#if ORIGINAL_MAP_DATA
-    if (TSTFN(AL_IMAGE))
-        FreeMem(image_mem, IMAGE_SZ);
-#endif
     if (TSTFN(AL_MUSIC))
     {
         wrap_music();
@@ -1480,13 +1463,6 @@ no_intro:
     LoadRGB4(&vp_text, blackcolors, 32);
     screen_size(156);
     load_track_range(896, 24, shadow_mem, 0);
-#if SAVE_RAW_MAP_DATA
-    save_raw_asset("raw_assets/shadow_mem.raw", shadow_mem, 24 * 512, 0);
-#endif
-#if SAVE_PNG_MAP_DATA
-    save_png_1bpp_asset(
-        "raw_assets/shadow_mem.png", shadow_mem, 16, 32 * 192);        // 2x32 words * 192 tiles
-#endif
 
     // unpackbrush("game/hiscreen", bm_text, 0, 0);
     hires_words(bm_text);
@@ -1546,19 +1522,7 @@ no_intro:
     cmode = 0;
     print_options();
 
-#if SAVE_PNG_OBJECT_DATA
-    save_objects();
-    sdl_exit(0);
-#endif
 
-#if SAVE_PNG_MAP_DATA
-    for (int r = 0; r < NO_REGION; r++)
-    {
-        new_region = r;
-        load_all();
-    }
-    sdl_exit(0);
-#endif
 
     /* main program loop */
     RUNLOG("*** FTA main loop ***");
@@ -3588,14 +3552,9 @@ no_intro:
             shp->savesize = blitwide * blithigh * 2;
             shp->blitsize = (blithigh << 6) + blitwide;
 
-#if ORIGINAL_OBJECT_DATA
-            shapedata   = seq_list[atype].location + (planesize * 5 * inum);
-            mask_buffer = seq_list[atype].maskloc + (planesize * inum);
-#else
             shape_surface = seq_list[atype].surface;
             shape_offset  = inum * seq_list[atype].height;
             shape_height  = seq_list[atype].height;
-#endif
             shape_info.src    = shape_surface;
             shape_info.src_x  = xoff;
             shape_info.src_y  = shape_offset + yoff;
@@ -3883,9 +3842,6 @@ void load_actors(void)
     {
         actor_file = encounter_chart[encounter_type].file_id;
         anix       = 3;
-#if ORIGINAL_OBJECT_DATA
-        nextshape = seq_list[ENEMY].location;
-#endif
         read_shapes(actor_file);
         actors_loading = TRUE;
         active_carrier = 0;
@@ -3999,9 +3955,6 @@ void load_carrier(int16_t n)
         i = 0;
     if (actor_file != n)
     {
-#if ORIGINAL_OBJECT_DATA
-        nextshape = seq_list[ENEMY].location;
-#endif
         read_shapes(n);
         prep(an->type);
         motor_off();
@@ -4458,9 +4411,6 @@ void do_option(int16_t hit)
                 // TODO: object images
                 InitBitMap(&pagea, 5, 16, 8000, "pagea_objects");
                 // TODO: Sort out objet memory storage
-#if ORIGINAL_OBJECT_DATA
-                data = seq_list[OBJECTS].location;
-#endif
                 (void)data;        // TODO: object data Surface?
                 /* all objects are 32 (16 * 1 word) bytes per plane */
                 // pagea.Planes[0] = data;
@@ -5161,147 +5111,6 @@ void load_all(void)
         load_new_region();
 }
 
-#if ORIGINAL_MAP_DATA
-void load_new_region(void)
-{
-    register struct need * nd;
-    register int32_t       i;
-    register uint8_t *     imem;
-    uint8_t *              imem0;
-
-    RUNLOGF("<= load_new_region() [region %03d %s]", new_region, file_index[new_region].debug_name);
-
-    if (MAP_STABLE)
-        return;
-    nd = &(file_index[new_region]);
-    if (nd->sector != current_loads.sector)
-    {
-        load_track_range(nd->sector, 64, sector_mem, 0);
-#if SAVE_RAW_MAP_DATA
-        snprintf(raw_asset_fname, sizeof(raw_asset_fname), "raw_assets/sector_%03d.raw", nd->sector);
-        save_raw_asset(raw_asset_fname, sector_mem, 64 * 512, 0);
-#endif
-        current_loads.sector = nd->sector;
-    }
-    else
-    {
-        RUNLOGF("... nd->sector == current_loads.sector == %d [%s]", nd->sector, nd->debug_name);
-    }
-    if (nd->region != current_loads.region)
-    {
-        load_track_range(nd->region, 8, map_mem, 0);
-#if SAVE_RAW_MAP_DATA
-        snprintf(raw_asset_fname, sizeof(raw_asset_fname), "raw_assets/map_%03d.raw", nd->region);
-        save_raw_asset(raw_asset_fname, map_mem, 8 * 512, 0);
-#endif
-        current_loads.region = nd->region;
-    }
-    else
-    {
-        RUNLOGF("... nd->region == current_loads.region == %d [%s]", nd->region, nd->debug_name);
-    }
-    if (nd->terra1 != current_loads.terra1)
-    {
-        load_track_range(TERRA_BLOCK + nd->terra1, 1, terra_mem, 1);
-#if SAVE_RAW_MAP_DATA
-        snprintf(raw_asset_fname, sizeof(raw_asset_fname), "raw_assets/terrain_%02d.raw", nd->terra1);
-        save_raw_asset(raw_asset_fname, terra_mem, 1 * 512, 0);
-#endif
-        current_loads.terra1 = nd->terra1;
-    }
-    else
-    {
-        RUNLOGF("... nd->terra1 == current_loads.terra1 == %d", nd->terra1);
-    }
-    if (nd->terra2 != current_loads.terra2)
-    {
-        load_track_range(TERRA_BLOCK + nd->terra2, 1, terra_mem + 512, 2);
-#if SAVE_RAW_MAP_DATA
-        snprintf(raw_asset_fname, sizeof(raw_asset_fname), "raw_assets/terrain_%02d.raw", nd->terra2);
-        save_raw_asset(raw_asset_fname, terra_mem + 512, 1 * 512, 0);
-#endif
-        current_loads.terra2 = nd->terra2;
-    }
-    else
-    {
-        RUNLOGF("... nd->terra2 == current_loads.terra2 == %d", nd->terra2);
-    }
-    imem0 = image_mem;
-    for (i = 0; i < 4; i++)
-    {
-        if (nd->image[i] != current_loads.image[i])
-        {
-            imem = imem0;
-            load_track_range(nd->image[i] + 0, 8, imem, 3);
-#if SAVE_RAW_MAP_DATA
-            snprintf(raw_asset_fname, sizeof(raw_asset_fname), "raw_assets/image_%03d.raw", nd->image[i]);
-            save_raw_asset(raw_asset_fname, imem, 8 * 512, 0);
-#endif
-            imem += IPLAN_SZ;
-            load_track_range(nd->image[i] + 8, 8, imem, 4);
-#if SAVE_RAW_MAP_DATA
-            save_raw_asset(raw_asset_fname, imem, 8 * 512, 1);
-#endif
-            imem += IPLAN_SZ;
-            load_track_range(nd->image[i] + 16, 8, imem, 5);
-#if SAVE_RAW_MAP_DATA
-            save_raw_asset(raw_asset_fname, imem, 8 * 512, 1);
-#endif
-            imem += IPLAN_SZ;
-            load_track_range(nd->image[i] + 24, 8, imem, 6);
-#if SAVE_RAW_MAP_DATA
-            save_raw_asset(raw_asset_fname, imem, 8 * 512, 1);
-#endif
-            imem += IPLAN_SZ;
-            load_track_range(nd->image[i] + 32, 8, imem, 7);
-#if SAVE_RAW_MAP_DATA
-            save_raw_asset(raw_asset_fname, imem, 8 * 512, 1);
-#endif
-
-#if SAVE_PNG_MAP_DATA
-            snprintf(raw_asset_fname, sizeof(raw_asset_fname), "raw_assets/image_%03d.png", nd->image[i]);
-            save_png_5bpp_asset(raw_asset_fname, imem0, 16, 32 * 256);
-#endif
-            current_loads.image[i] = nd->image[i];
-            return;
-        }
-        else
-        {
-            RUNLOGF("... nd->image[i] == current_loads.image[i] == [%d]%d [%s]",
-                    i,
-                    nd->image[i],
-                    nd->debug_name);
-        }
-
-        imem0 += QPLAN_SZ;
-    }
-
-    if (new_region == 4 && stuff[STATBASE] < 5) /* are we in desert sector */
-    {
-        i          = ((11 * 128) + 26);
-        map_mem[i] = map_mem[i + 1] = map_mem[i + 128] = map_mem[i + 129] = 254;
-    }
-
-    //     for (i = 0; i < 7; i++)
-    //     {
-    // #if 1
-    //         if (IsReadDiskIO(i))
-    //             WaitDiskIO(i);
-    //         InvalidDiskIO(i);
-    // #else
-    //         lastreq = &(diskreqs[i]);
-    //         if (lastreq->iotd_Req.io_Command == CMD_READ)
-    //             WaitIO((struct IORequest *)lastreq);
-    //         lastreq->iotd_Req.io_Command = CMD_INVALID;
-    // #endif
-    //     }
-    //
-    //     motor_off();
-
-    region_num = new_region;
-    new_region = NO_REGION;
-}
-#else
 // load map tile images from PNG
 // TODO: map sections from bin files
 void load_new_region(void)
@@ -5411,7 +5220,6 @@ void load_new_region(void)
     region_num = new_region;
     new_region = NO_REGION;
 }
-#endif
 
 void effect(int16_t num, int32_t speed)
 {

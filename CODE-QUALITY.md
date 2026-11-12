@@ -413,7 +413,12 @@ on a five-line program. I haven't tried Homebrew's LLVM, which isn't installed.
   (`load_new_region` at `fmain.c:5149` and `:5291`; `shape_read`/`read_shapes` at
   `fmain2.c:982` and `:1043`). Both switches are 0, and with them set to 1 `fmain.c` no longer
   compiles (3 errors). Those branches have rotted. Either delete them or note that they are
-  frozen history.
+  frozen history. **Deleted** (12 November 2026, item 13): with the object switch on, `fmain.c`
+  didn't compile; with the map switch on, the game didn't link. The four `SAVE_*` switches that
+  exported the 1987 data as today's PNG and `.bin` assets went too, as they only ran with the
+  original data loaded; git keeps them if the assets ever need making again. 382 lines, removed
+  with `unifdef`, so nothing else changed: each file, preprocessed before and after, is the same
+  apart from line numbers.
 - **Six `#if 0` blocks** (`fmain.c:1104`, `:1165`, `:1491` copy protection; one each in
   `fmain2.c`, `fsubs.c`, `sdlsubs.c`), plus the `SAVE_*` asset-export switches in `ftale.h`.
   These are harmless and documented by their comments.
@@ -497,7 +502,7 @@ change itself.
 | 10 | ~~Unchecked `fread`/`malloc` in `OpenFont`, `read_score`, `xbr`~~ **Fixed** (11 November 2026) | shim, modern | S | none | start-up with a truncated font file in a test directory |
 | 11 | Build: `build/` dirs, `-MMD`, release, `asan`, `analyze`, `test` targets; no `killall` | build | M | none | `make`, `make test` |
 | 12 | ~~`sdl_pump` takes one event per call~~ **Fixed** (11 November 2026) | modern | S | low | E2E smoke (already in APPLE-TV.md) |
-| 13 | Rotten `ORIGINAL_*` branches | original (dead) | S | none | build |
+| 13 | ~~Rotten `ORIGINAL_*` branches~~ **Deleted** (12 November 2026) | original (dead) | S | none | build |
 | 14 | `hires.c`'s `sets[]` as a data file or generated from file names | modern | M | medium (other sessions edit it daily) | painted-mode smoke run; wait until the painting settles |
 | 15 | Split `sdl_pump`, `paintmap_compose`, `hires_draw` into smaller functions (`sdl_pump` **done**, 12 November 2026) | modern | M | low | E2E screenshots in both art modes |
 
@@ -1193,8 +1198,9 @@ Each step lands on its own, with Paul's go-ahead for each commit.
     `MAX_KINDS` and `MAX_RULES` come with the map work. (`OpenFont`'s leak and unchecked
     `calloc`s and `make_yuv`'s unchecked `malloc` are fixed, item 10.)
 13. **Later, when the art settles**: `hires.c`'s table as data, splitting the large modern
-    functions, deleting the `ORIGINAL_*` branches, a written list of deliberate deviations from
-    1987.
+    functions, a written list of deliberate deviations from 1987. The `ORIGINAL_*` branches
+    didn't need to wait (they are about where the 1987 data was loaded from, not the art):
+    **deleted** on 12 November 2026.
 
 ## Open questions
 
