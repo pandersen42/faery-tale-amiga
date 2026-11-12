@@ -286,3 +286,9 @@
 360:0,1 663311 door
 # the snowy mountains' grey rock faces (set 560), the grey mountains' rock
 560:0-54 444455 greyrock
+# the frozen fall's cleft in the snowy mountains (520:55-56, its ice painted as a thing): its rock
+# and snow as the mountains' round it, its vivid blue shadows kept as theirs are
+520:55-56 444455 greyrock
+520:55-56 ffffff snow
+520:55-56 bbddff snow
+520:55-56 77bbff snowshade>snow

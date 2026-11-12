@@ -40,3 +40,13 @@ timberhall|3|1139|381|13|2|the front of a long wooden house: a row of small over
 # THINGGROW=2 THINGTRIM=3 sh utility/sprites/paintthings.sh - forestedge; the tiles with only the
 # grass's specks are left out
 forestedge|3|1594|248|22|12|banks of gnarled roots and grey rocks along the edge of a forest, in clumps exactly where the pixel art has them|gpt|-320-39 -320-41 -400-35 -400-42 -400-44 -400-46
+# the caves' rock walls, painted by ChatGPT after Draw Things painted noisy stripes and a starburst;
+# the black void (680:0) and the boulders, painted on their own (760:34, 35), are left out
+cavewall|9|90|1048|24|8|rough dark blue-grey rock walls of a cave passage, jagged upright stone faces with deep black cracks, the unlit rock round them solid black|gpt|-680-0 -760-34 -760-35
+# the frozen waterfall in the snowy mountains, painted by ChatGPT; only its two tiles are cut, as the
+# mountains round it are textures (way A)
+waterfall|0|310|217|6|4|a narrow frozen waterfall of deep blue and black ice in a cleft of a dark slate-grey rock face on a snowy mountainside|gpt|520-55 520-56
+# the stone houses' sunlit sides in Bay/City/Farms, painted by ChatGPT as a whole house; its warm beige
+# recoloured to the pixel side's cool grey (bbbbcc) by recolour.swift, brightness kept (raw/houseside-gpt-warm.png is
+# as painted), and only the side's tiles cut: the roofs and fronts are textures (way A)
+houseside|5|1386|651|8|4|the pale grey stone sunlit side wall of a town house, fine vertical weathering streaks, a row of blocks along its edge|gpt|280-4 280-18 280-17

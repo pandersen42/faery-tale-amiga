@@ -347,6 +347,28 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
   (`preview-forestedge.png`, `preview-forestedge-game.png`, `preview-forestedge-game-2.png`). Left:
   a root here and there ends square at a tile's edge, where a tile cut from one place is used
   where the painting differs.
+- **The cave walls** (set 760, `things.txt` cavewall, `raw/cavewall-gpt.png`): ChatGPT painted
+  them as chunky lit faces of blue-grey rock with black cracks between them, every wall in the
+  seed's place, the black and the floor left flat. It added a thin lip of rock along the
+  passage's lower edges, where the pixels have jagged specks; it reads as rock in the game. Cut
+  without the black void (680:0) and the boulders (760:34, 35, painted on their own): 24 tiles,
+  checked in the game in a straight passage and a twisting tunnel (`preview-cavewall-game.png`,
+  `preview-cavewall-game-2.png`). A few wall tiles of the twisting tunnels (760:7, 14, 16, 25,
+  27-29) aren't in this stretch and stay as pixels; they don't stand out.
+- **The frozen fall** in the snowy mountains (520:55-56, `things.txt` waterfall,
+  `raw/waterfall-gpt.png`, `preview-waterfall-game.png`; the game calls it a cave in the
+  hillside): ChatGPT painted the cleft as a fall of glossy blue ice with icicles in a square of
+  grey rock. Cut whole, that square's rock was lighter than the painted mountain faces round it
+  and showed as a block, so its rock and snow are now the mountains' textures (`520:55-56` in
+  `mapkinds.txt`, as `560:0-54`) and only the ice is cut. Its edge steps with the pixels';
+  growing the outline (`THINGGROW` 1 or 2) smoothed it but brought the square back.
+- **The houses' sunlit sides** (280:4, 17, 18, `things.txt` houseside, `preview-houseside-game.png`):
+  ChatGPT painted a whole house in place, in warm sandy stone; `utility/sprites/recolour.swift`
+  turned it to the pixel side's cool grey (bbbbcc), keeping its shading
+  (`raw/houseside-gpt-warm.png` as painted, `raw/houseside-gpt.png` recoloured). Only the side
+  wall's three tiles are cut, as the roofs and fronts are textures: a smooth grey wall with soft
+  streaks where the pixels had hard ones. Checked in the game in Marheim.
+- **The timber halls' side strip** (360:46) came with their front, above.
 - **The grey mountains** of the desert and volcanic lands (600, `preview-greymountains.png`): their
   sunlit faces (444455) are grey rock (`greyrock`, from `raw/greyrock-plain-1987.png`, calmed to
   4a4a5c), their navy shadows and light streaks kept, as on the brown mountains. The pebbles round

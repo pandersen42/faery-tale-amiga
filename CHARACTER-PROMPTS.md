@@ -2482,7 +2482,7 @@ the upper left, rich colours close to the seed's. Detailed, but clear when shown
 
 ### Map scenery Draw Things couldn't paint
 
-Two pieces of the map that Draw Things painted wrongly twice (`DRAWTHINGS-GRAPHICS.md`, way B).
+Pieces of the map that Draw Things painted wrongly or that are still pixels (`DRAWTHINGS-GRAPHICS.md`, way B).
 Each seed is a stretch of the map with everything that isn't ground on white, in the top left of
 a square. The style reference is Draw Things' painting of the farm's log cabin, so the pieces
 match the rest of the painted map. These aren't sheets of figures: there are no cells, and the
@@ -2549,13 +2549,91 @@ specks of grass where they are.
 Plain white everywhere the second image is white, with no ground and no shadow. No text.
 ```
 
+**Cave walls.** The rough grey rock walls of the caves, over their floor, with the black of the
+unlit rock round them. Draw Things painted noisy stripes, then a starburst, and the walls' black
+cracks broke into lines like a barcode. Upload `art/painted/map/things/raw/cabin-99.png`, then
+`art/seeds/map/things/cavewall.png`. Save it in Downloads as `cavewall.png`.
+
+**Done:** 12 November 2026, 06:24, saved in Downloads for the map session to cut into tiles. It added a thin rock rim along the passage's lower edges, where the seed has only jagged specks.
+
+```text
+The first image is a finished painting of a log cabin for a game map: use it only for the
+painting style. The second image is pixel art of a cave on the same map, seen from above at a
+slight angle: a band of rough rock wall along the top of a passage, and the walls down both
+sides of a passage leading off it. The passage's floor is white; the solid black round it is
+unlit rock.
+
+Repaint the second image as a painting in exactly the style of the first image. Keep the second
+image's framing exactly: the same square picture, every wall in the same place, the same size and
+the same shape, its jagged edge where it is. Do not move, crop or add anything.
+
+The walls are rough dark blue-grey rock, a jumble of jagged upright stone faces and ridges, lit a
+little from the front, with deep black cracks between the stones that are part of the rock, not
+lines drawn over it. The cluster of dark round boulders in the passage stays where it is. Keep
+the black solid flat black and the white plain white, with no floor painted, no shadow and no
+light falling on them. The white strip across the bottom stays white. No text.
+```
+
+**Waterfall.** The one waterfall on the map, a narrow frozen fall of blue ice in a dark cleft of
+a snowy mountain's grey rock face. Draw Things wasn't tried on it as a picture; the mountain round
+it is painted as textures, so only the cleft's two tiles are cut from this. Upload
+`art/painted/map/things/raw/cabin-99.png`, then `art/seeds/map/things/waterfall.png`. Save it in
+Downloads as `waterfall.png`.
+
+**Done:** 12 November 2026, 06:25, saved in Downloads for the map session to cut into tiles. The snow round the square is softly shaded rather than plain white.
+
+```text
+The first image is a finished painting of a log cabin for a game map: use it only for the
+painting style. The second image is pixel art of a snowy mountainside on the same map, seen from
+above at a slight angle, on white: strokes of blue shadow on snow, a few brown rock ridges, and in
+the middle a square of dark grey rock face with a narrow cleft in it, where a waterfall has frozen
+into dark blue and black ice.
+
+Repaint the second image as a painting in exactly the style of the first image. Keep the second
+image's framing exactly: the same square picture, everything in the same place, the same size and
+the same shape. Do not move, crop or add anything.
+
+The square of rock is dark slate-grey stone filling the whole square edge to edge, its sides
+straight. The cleft runs from its upper right to its lower left as it does in the second image,
+filled with a frozen waterfall: streaks of glossy deep blue and black ice with pale blue glints,
+pale blue frost round its foot. The blue strokes round it stay soft blue shadows on snow, the
+brown strokes rock ridges. Plain white everywhere the second image is white. No text.
+```
+
+**House side.** The sunlit side walls of the stone houses in the towns of the Bay/City/Farms
+region: a pale wall of light grey stone with fine streaks, at the right of each house, beside its
+slab roof. Only the side's tiles are cut from this; the roof and front are painted already.
+Draw Things painted dark stone as cracked asphalt. Upload
+`art/painted/map/things/raw/cabin-99.png`, then `art/seeds/map/things/houseside.png`. Save it in
+Downloads as `houseside.png`.
+
+**Done:** 12 November 2026, 06:27, saved in Downloads for the map session to cut into tiles. The stone came out warm sandy beige rather than pale grey.
+
+```text
+The first image is a finished painting of a log cabin for a game map: use it only for the
+painting style. The second image is pixel art of a stone house in a town on the same map, seen
+from above at a slight angle, on white: its flat roof of large square stone slabs with a
+raised rim, a dark band below the roof's right side, a small wooden trapdoor grating in the
+street, and down the right, the house's sunlit side wall.
+
+Repaint the second image as a painting in exactly the style of the first image. Keep the second
+image's framing exactly: the same square picture, every edge in the same place, every line of
+the slabs' grid where it is, the white left white. Do not turn it, tilt it, add perspective, move
+it or crop it.
+
+The roof is pale grey stone slabs with thin dark joints. The sunlit side wall down the right is
+pale grey stone in the sun, with fine vertical streaks of weathering, and its row of blocks
+along its right edge where the second image has them. The grating is dark wooden slats. Plain
+white everywhere the second image is white, with no street, no ground and no shadow. No text.
+```
+
 ### Not seeded
 
 - **`shape_12_Snake-Salamander`:** the game's table of sprite files (`cfiles` in `fmain2.c`)
   loads it from the same disk blocks as Julian's, so it holds an exact copy of Julian's frames,
   not a snake and a salamander. There is nothing new to seed.
 - **Backgrounds, map tiles, the title pictures and the fonts:** these aren't sprites. What of
-  them Draw Things can paint, and how, is in `DRAWTHINGS-GRAPHICS.md`; the two pieces it
+  them Draw Things can paint, and how, is in `DRAWTHINGS-GRAPHICS.md`; the pieces it
   couldn't are above, under "Map scenery Draw Things couldn't paint".
 
 ## Making a seed sheet
