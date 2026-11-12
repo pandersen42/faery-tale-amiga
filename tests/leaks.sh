@@ -5,6 +5,9 @@
 #      hide a cursor leak) with FTA_LEAK_TEST set, which reloads sprite sheets every 25 frames.
 #      Take `heap -s` twice in steady play. Pass: the heap grows by no more than LIMIT_KB, and
 #      the count of live NSCursor objects doesn't grow at all.
+#      With LEAKS_SCRIPT, the game plays that test script instead (testdrive.c), with no sheet
+#      reloading: `make leaks-regions` gives tests/leaks-regions.txt, which crosses region
+#      borders every 12 frames, so the growth is over hundreds of region loads.
 #   2. Leaks. Run `leaks` on the live game. Pass: no leaked block whose stack passes through the
 #      game's own code, and every root leak is of a type listed in tests/leaks-baseline.txt
 #      (macOS's own, which come and go with system updates).
@@ -16,6 +19,7 @@
 #   LEAKS_SECOND=150   seconds before the second
 #   LEAKS_LIMIT_KB=256 heap growth allowed between the samples
 #   LEAKS_BIN=./fta    the game to run
+#   LEAKS_SCRIPT=file  play this test script (FTA_SCRIPT) instead of reloading sheets
 # Output, with the full heap and leaks reports, goes to logs/leaks/.
 
 set -u
@@ -35,8 +39,18 @@ if [ -n "${LEAKS_HEADLESS:-}" ]; then
     video=dummy
 fi
 
+# what the game does meanwhile: reload sprite sheets, or play a script (with no watchdog: it is
+# stopped below)
+if [ -n "${LEAKS_SCRIPT:-}" ]; then
+    [ -f "$LEAKS_SCRIPT" ] || { echo "leaks: no script $LEAKS_SCRIPT" >&2; exit 2; }
+    activity=(FTA_SCRIPT="$(cd "$(dirname "$LEAKS_SCRIPT")" && pwd)/$(basename "$LEAKS_SCRIPT")"
+        FTA_MAX_FRAMES=0)
+else
+    activity=(FTA_LEAK_TEST=1)
+fi
+
 # the settings go to the game alone: MallocStackLogging would make every sleep and grep log too
-env ${video:+SDL_VIDEODRIVER=$video} SDL_AUDIODRIVER=dummy MallocStackLogging=1 FTA_LEAK_TEST=1 \
+env ${video:+SDL_VIDEODRIVER=$video} SDL_AUDIODRIVER=dummy MallocStackLogging=1 "${activity[@]}" \
     "$bin" > "$out/stdout.txt" 2> "$out/stderr.txt" < /dev/null &
 pid=$!
 stop() {

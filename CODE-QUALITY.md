@@ -994,13 +994,22 @@ No change to the original code. Add `testdrive.c` and two hooks:
   fixes reverted (and the test switch kept) it fails on both counts: the heap grew 8.2 MB and
   live cursors went from 3,608 to 7,100.
 
-  **Still to do:** without the test driver of section 4 the game sits on its opening and first
-  steps of play, so the run doesn't revive, change region, save and load, or switch art modes.
-  When the driver exists, have it walk a route that does, repeat the route between the two
-  samples, and take the first sample only after the route has been walked once (caches fill as
-  tiles and frames are first seen). A hidden window (`SDL_WINDOW_HIDDEN` behind an
-  `FTA_HIDDEN` setting) would keep it off the screen; *untried whether Cocoa still makes
-  cursors for a hidden window.*
+- **`make leaks-regions`** (added 12 November 2026): the same check, with `LEAKS_SCRIPT` set,
+  plays `tests/leaks-regions.txt` through the test driver instead of reloading sheets. In
+  painted art, Julian jumps (the 1987 Ctrl+arrow moves) to the corner where regions 2, 3, 4 and 5
+  meet and laps it, loading a region at every jump. The samples are at 180 and 300 s
+  (`LEAKS_FIRST`, `LEAKS_SECOND`), not 90 and 150: about 60 painted creature sheets (147 KB each,
+  some 9 MB, `hires_attach`) load together at the first encounter, which came anywhere between
+  70 and 150 s in four runs. They are loaded once and kept, so the heap then stays flat (measured
+  every 30 s from 120 to 360 s). **Checked both ways.** On the current code it passes: the heap
+  grew 2 KB between the samples over about 65 laps (260 region loads). On a scratch build that
+  keeps 16 KB at each call of `load_new_region`, still reachable (as the sheet leak was), it fails
+  on growth alone: 11.4 MB between the samples, with `leaks` finding nothing new. (Frame rates
+  under `MallocStackLogging` vary from run to run, so the number of laps does too.)
+
+  **Still to do:** the runs don't yet revive, save and load, or switch art modes. A hidden
+  window (`SDL_WINDOW_HIDDEN` behind an `FTA_HIDDEN` setting) would keep them off the screen;
+  *untried whether Cocoa still makes cursors for a hidden window.*
 
   Run it before a commit that touches the SDL layer, `hires.c`, `paintmap.c` or loading, and in
   `tests/check.sh`. It takes a couple of minutes, so it isn't part of `make test`; the headless
@@ -1061,8 +1070,9 @@ Each step lands on its own, with Paul's go-ahead for each commit.
    numbers.
 6. **Leaks. Done:** the two leaks are fixed (`5a19049`, `fa25b12`), and `make leaks` with its
    baseline is in; it fails on a build with the fixes reverted and passes on the current code.
-   Left for when the test driver (5) exists: drive the run through revives, region changes,
-   saves and art modes, and put a shortened headless growth check into `make test`.
+   `make leaks-regions` (12 November 2026) drives it through some 260 region loads with the
+   painted map and passes, and fails with a deliberate leak at each load. Left: revives, saves
+   and art modes in the run, and a shortened headless growth check in `make test`.
 7. **Saves. Fixed** (named variables, a format tag, clamped counts), and kept fixed by unit
    test 14 (`tests/save.c`) and script 5 (`tests/e2e/save.txt`), both done. A damaged save
    now loads nothing, rather than half loading or crashing (unit test 14 above).

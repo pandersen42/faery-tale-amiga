@@ -111,9 +111,13 @@ debug: all
 # check the game gives memory back: about two and a half minutes in a window (tests/leaks.sh)
 leaks: fta
 	tests/leaks.sh
+# the same over hundreds of region crossings, with the painted map (tests/leaks-regions.txt):
+# five minutes, sampled late, since some 60 painted sheets load together at the first encounter
+leaks-regions: fta
+	LEAKS_SCRIPT=tests/leaks-regions.txt LEAKS_FIRST=180 LEAKS_SECOND=300 tests/leaks.sh
 
 # play the game from the scripts in tests/e2e/ and compare its state with the recorded state
-# (tests/e2e.sh: headless, about 50 seconds). E2E_BIN=build/asan/fta runs the sanitised game;
+# (tests/e2e.sh: headless, about two minutes). E2E_BIN=build/asan/fta runs the sanitised game;
 # E2E_ART=painted runs with the painted art; tests/e2e.sh --record NAME records a script anew.
 e2e: fta
 	tests/e2e.sh
@@ -154,4 +158,4 @@ clean:
 	rm -rf build
 	rm -f fta
 
-.PHONY: all asan release analyze check debug leaks e2e test clean
+.PHONY: all asan release analyze check debug leaks leaks-regions e2e test clean
