@@ -53,7 +53,7 @@ seed $obj weapons/bow-walking.png 16 16 30 1 8
 # --- objects: everything else on the objects sheet -------------------------
 # (the objects lying about are painted with Draw Things: see paintitems.sh)
 seed $obj objects/items-100-101.png 16 16 100,101 2 8
-seed $obj objects/items-111-115.png 16 16 111,112,113,115 4 8
+seed $obj objects/items-111-113.png 16 16 111,112,113 3 8
 
 # --- enemies ----------------------------------------------------------------
 # The enemy sheets share the brothers' layout, but each holds two creatures on

@@ -981,28 +981,35 @@ clean outlines, soft cel shading, lit from the upper left, rich colours close to
 Detailed, but clear when shown small.
 ```
 
-**Objects 111–113 and 115.** Frame 114, the blue and red keys, is painted with the objects
-above. Upload `art/painted/brothers/julian-south.png`, then `art/seeds/objects/items-111-115.png`.
-Save it in Downloads as `items-111-115.png`.
+**Objects 111–113: a brother falling into a pit.** When a brother falls into a pit, the game
+shows three frames of his own sheet, then these three (`fallstates`, `fmain2.c`): his dark
+silhouette seen from above, dropping away, smaller in each until it is a speck. All three
+brothers use them. Frame 114, the blue and red keys, is painted with the objects above. Frame 115,
+a small figure in blue and orange, is never drawn by the game (no code sets it), so it is left
+as it is. Upload `art/painted/brothers/julian-south.png`, then `art/seeds/objects/items-111-113.png`.
+Save it in Downloads as `items-111-113.png`.
 
-**Tried:** 11 November 2026, 07:03. ChatGPT can't tell what these small dark items are, and neither can the seed at this size: the first sheet made frames 111 and 112 twigs (112 doubled, one above the other, where the seed has one item) and 115 a boy climbing out of a hole; after the follow-up for items at the wrong angle or length, it offered two versions, one with a cat, a kitten and a rat, the other with a dagger and a coin. None can be checked, so nothing was used. The prompt needs each item named (what are 111, 112, 113 and 115 in the game?). The first sheet is in Downloads as `items-111-115.png`, the first follow-up version as `items-111-115-v1.png`. The loop moves past it until the items are named.
+**Done:** 12 November 2026, 07:29. In `art/painted/objects/`. Passed the checklist first time. Frame 111 was packed on its own at its measured scale (0.681), frames 112 and 113 at the sheet's (0.426): at one scale the nearest figure was half as large again as the original and clipped at both sides.
+
+The first try (11 November 2026, 07:03) had the four frames 111–113 and 115 unnamed, and ChatGPT
+painted twigs, a boy climbing out of a hole, then a cat, a kitten and a rat; it was not used.
 
 ```text
 The first image is a finished sheet of a character: use it only for the painting style. The
-second image is a seed sheet of small items from a medieval fantasy adventure game.
+second image is a seed sheet of three small pictures from a medieval fantasy adventure game: a
+man falling down a deep pit, seen from straight above, as he drops away from us.
 
-Paint a new sheet of the same items in exactly the same painted style and lighting as the first
-image. Arrange it exactly as the second image: four in one row, each cell whole and separate in
-its own cell, with wide white gaps between them and round the edge, nothing touching or
-overlapping, no text, no labels, no numbers, no grid lines, no frames. Every item is painted as
-a detailed version of exactly what is shown in the same place in the second image: the same
-shape, colours, size and position in its cell. Where a cell holds two small items, one above
-the other, keep them as two separate items, each in its own half of the cell, not touching. No
-hands, no table, no scenery.
+Paint a new sheet of the same three pictures in exactly the same painted style and lighting as
+the first image. Arrange it exactly as the second image: three in one row, each whole and
+separate in its own cell, with wide white gaps between them and round the edge, nothing touching
+or overlapping, no text, no labels, no numbers, no grid lines, no frames. Each one is the same
+shape, size and position in its cell as in the second image.
 
-A small soft shadow only where the second image has one, on a plain white background. Crisp
-clean outlines, soft cel shading, lit from the upper left, rich colours close to the seed's.
-Detailed, but clear when shown small.
+The first is the falling man's dark silhouette, arms and legs flung out as in the second image,
+a dark slate-grey shape with no face or clothes showing, seen from above. The second is the same
+silhouette much smaller and further down, arms out. The third is a tiny dark speck, the same
+size as in the second image. No pit, no walls, no ground, no shadow: plain white round them.
+Crisp clean outlines, soft cel shading, lit from the upper left. Clear when shown small.
 ```
 
 ### Enemies

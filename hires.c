@@ -131,6 +131,9 @@ static struct
     /* the wand in the brothers' hands: painted from its seed in CHARACTER-PROMPTS.md */
     {"assets/shape_3_Objects_16x16_x116.png", 103, 8, "assets/hires/shape_3_Objects_frames_103-110.png",
      NULL, NULL},
+    /* a brother falling into a pit, frames 111 to 113: painted from its seed in CHARACTER-PROMPTS.md */
+    {"assets/shape_3_Objects_16x16_x116.png", 111, 3, "assets/hires/shape_3_Objects_frames_111-113.png",
+     NULL, NULL},
     {"assets/shape_3_Objects_16x16_x116.png", 114, 1, "assets/hires/shape_3_Objects_frames_114.png",
      NULL, NULL},
     /* the raft and the swan: painted from their seed in CHARACTER-PROMPTS.md (art/painted/mounts/raft-swan.png) */
