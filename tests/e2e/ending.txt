@@ -1,0 +1,8 @@
+# Script 1b, ending: script 1 with -ending, which plays the ending at once (the placard, the
+# picture of Julian's homecoming under the rising sun, then the closing words) and then ends the
+# game by itself, with no quit step. It passes if the run exits with 0 before the watchdog.
+# args -ending
+50   dump placard.txt
+100  shot
+300  shot
+500  shot

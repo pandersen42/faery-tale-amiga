@@ -858,11 +858,16 @@ No change to the original code. Add `testdrive.c` and two hooks:
   keeps a run's dumps as the new golden state. `E2E_BIN=build/asan/fta` runs it sanitised,
   `E2E_ART=painted` with the painted art. On a failure the folder is kept, with a `.diff` for
   each dump that differs.
-- Scripts 1 (`start`), 2 (`walk`) and 4 (`menus`) are in. With `FTA_FAST` and the 1987 art a
-  thousand frames take about 18 seconds, and all three about 50; with the painted art about
-  2½ minutes. Two runs side by side gave identical dumps; the painted art gives the same dumps
-  as the 1987 art; ASan and UBSan report nothing. Script 1 isn't run with `-ending` yet (the
-  runner passes no arguments).
+- All seven first scripts are in, script 1 also run with `-ending` (`ending`), and the dungeon
+  added as 8: `start`, `ending`, `walk`, `fight`, `menus`, `save`, `regions`,
+  `witch` and `dungeon`. With `FTA_FAST` and the 1987 art a thousand frames take about 18
+  seconds, and all nine scripts about two minutes; with the painted art each takes several times
+  as long. Two runs side by side gave identical dumps; the painted art gives the same dumps as
+  the 1987 art; ASan and UBSan report nothing.
+- **Game arguments**: a comment line `# args A...` in a script gives the game those arguments
+  (`tests/e2e/ending.txt` has `# args -ending`). A run that ends by itself, before any quit
+  step, passes if it exits with 0; without the line, the same script stops at the watchdog
+  (exit code 3) and fails, which was checked.
 - **Found at once under ASan**, and fixed: the menu-key loop (`fmain.c`) searched `LMENUS`
   (38) entries of a 37-entry `letter_list`, as in 1987, reading past its end whenever a key
   matched none; and `map_adjust` (`fsubs.c`) shifted a negative number left. The second was
@@ -888,6 +893,10 @@ No change to the original code. Add `testdrive.c` and two hooks:
 
 1. **Start and quit**: the opening with no input, then quit at a fixed frame. Run in both art
    modes and with `-ending`.
+   **Done**: `tests/e2e/start.txt` (11 November 2026), and with `-ending`
+   `tests/e2e/ending.txt` (12 November 2026), which dumps the state as the placard shows, takes
+   screenshots of the placard, the homecoming picture and the closing words, and passes when the
+   game ends by itself with exit code 0.
 2. **Skip the opening and walk**: Space, then each of the eight directions for 60 frames;
    dump the position after each.
 3. **Fight**: walk to the first enemy that appears near Tambry with the fixed seed (find the
@@ -1077,7 +1086,8 @@ Each step lands on its own, with Paul's go-ahead for each commit.
 - **Was the save problem ever visible?** Yes: in a scratch build, a saved and loaded game came
   back with every stat at 0. It's fixed now.
 - **Does the witch really crash a normal run?** Yes: calling `witch_fx` in play stopped the
-  game with SIGTRAP. Fixed now; not yet seen with the witch herself on screen.
+  game with SIGTRAP. Fixed now, and seen with the witch herself on screen: script 7
+  (`tests/e2e/witch.txt`) takes Julian to her and her beam drains him.
 - **The 1987 integer size.** I've inferred 32-bit `int` from the assembler's argument offsets.
   The original build files aren't in the repo to confirm it.
 - **The lost first character after a forced line break** (item 10): a 1987 bug in `extract`

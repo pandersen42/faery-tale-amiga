@@ -18,6 +18,9 @@
 # B, which may come from different parts, agree line by line, apart from the lines for the
 # variables named (the few that move on in the frame between a save or load and the dump).
 #
+# A comment line "# args A..." gives the game those arguments, in every part (for example
+# "# args -ending"). A run that ends by itself, before any quit step, passes if it exits with 0.
+#
 # Settings, all optional:
 #   E2E_BIN=./fta        the game to run, for example build/asan/fta
 #   E2E_ART=painted      run with the painted art instead (slower; the same golden state must
@@ -66,14 +69,16 @@ for name in "${names[@]}"; do
     code=0
     part=1
     part_script=$script
+    read -r -a game_args < <(grep -E '^#[[:space:]]+args[[:space:]]' "$script" | head -1 |
+        sed -E 's/^#[[:space:]]+args[[:space:]]+//')
     while [ -f "$part_script" ]; do
         suffix=""; [ $part -gt 1 ] && suffix=".$part"
         { echo "0 art $art"; cat "$part_script"; } > "$run/script$suffix.txt"
         last=$(grep -v '^[[:space:]]*#' "$part_script" | awk 'NF { f = $1 } END { print f + 0 }')
         max=${E2E_MAX_FRAMES:-$((last + 600))}
         (cd "$run" && env FTA_SCRIPT="script$suffix.txt" FTA_FAST=1 FTA_MAX_FRAMES="$max" \
-            SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy "$bin" > "stdout$suffix.txt" \
-            2> "stderr$suffix.txt" < /dev/null)
+            SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy "$bin" ${game_args[@]+"${game_args[@]}"} \
+            > "stdout$suffix.txt" 2> "stderr$suffix.txt" < /dev/null)
         code=$?
         [ $code -ne 0 ] && break
         part=$((part + 1))
