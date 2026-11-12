@@ -1,0 +1,18 @@
+# Script 3, fight: Julian jumps a little east of Tambry with the 1987 debug cheats (Ctrl+right four
+# times) and waits. An enemy comes for him; as it reaches him he holds fight ('0') and strikes it
+# twice (its vitality 12, then 9, then 6), and it runs. The state is dumped as the enemy comes,
+# after the blows and once it has gone, with a screenshot mid-fight.
+5    tap space
+240  ctrl down
+250  tap right
+253  tap right
+256  tap right
+259  tap right
+262  ctrl up
+850  dump enemy.txt
+850  key '0' down
+880  dump struck.txt
+885  shot
+1030 dump fled.txt
+1040 key '0' up
+1050 quit

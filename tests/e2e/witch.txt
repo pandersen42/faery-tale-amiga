@@ -1,0 +1,106 @@
+# Script 7, witch: Julian is taken to the witch with the 1987 debug cheats (Ctrl+arrows), through
+# the door of her castle, and stands by her while her beam (witch_fx) drains him. With Ctrl held,
+# 27 jumps east and 57 north bring him near the castle door; he walks east, then north through it
+# ("He entered the castle."); one more jump north puts him beside her. The state is dumped just
+# inside the door, beside her, as his vitality falls and as he falls (vitality 0), with a
+# screenshot of the beam.
+5    tap space
+240  ctrl down
+250  tap right
+253  tap right
+256  tap right
+259  tap right
+262  tap right
+265  tap right
+268  tap right
+271  tap right
+274  tap right
+277  tap right
+280  tap right
+283  tap right
+286  tap right
+289  tap right
+292  tap right
+295  tap right
+298  tap right
+301  tap right
+304  tap right
+307  tap right
+310  tap right
+313  tap right
+316  tap right
+319  tap right
+322  tap right
+325  tap right
+328  tap right
+331  tap up
+334  tap up
+337  tap up
+340  tap up
+343  tap up
+346  tap up
+349  tap up
+352  tap up
+355  tap up
+358  tap up
+361  tap up
+364  tap up
+367  tap up
+370  tap up
+373  tap up
+376  tap up
+379  tap up
+382  tap up
+385  tap up
+388  tap up
+391  tap up
+394  tap up
+397  tap up
+400  tap up
+403  tap up
+406  tap up
+409  tap up
+412  tap up
+415  tap up
+418  tap up
+421  tap up
+424  tap up
+427  tap up
+430  tap up
+433  tap up
+436  tap up
+439  tap up
+442  tap up
+445  tap up
+448  tap up
+451  tap up
+454  tap up
+457  tap up
+460  tap up
+463  tap up
+466  tap up
+469  tap up
+472  tap up
+475  tap up
+478  tap up
+481  tap up
+484  tap up
+487  tap up
+490  tap up
+493  tap up
+496  tap up
+499  tap up
+502  ctrl up
+509  key kp6 down
+540  key kp6 up
+547  key kp8 down
+677  key kp8 up
+682  dump inside.txt
+687  ctrl down
+688  tap up
+690  ctrl up
+702  dump witch.txt
+712  shot
+772  dump drained.txt
+842  dump dying.txt
+852  quit

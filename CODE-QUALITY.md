@@ -531,8 +531,9 @@ under it. Both calls still work out `s1` and `s2` as before, so the hurting is u
 Checked in a scratch harness linked with the game's objects: in original art, all 140
 directions from -70 to 69, and wedges clipped at each edge and corner, come off again exactly
 (the page byte for byte as before). In painted art the page is untouched and the painting, drawn
-by Metal, lines up with the original wedge's corners at four directions. Not yet seen with the
-witch herself in the game: there's no way to reach her quickly (script 7).
+by Metal, lines up with the original wedge's corners at four directions. Seen with the witch
+herself in the game since 12 November 2026: script 7 (`tests/e2e/witch.txt`) takes Julian to
+her and shows the beam drawn as it drains him.
 
 **6 and 7.** Both are in the original code but don't change defined behaviour: a
 `read_be32(const uint8_t *)` helper gives the same values (item 6, now fixed: the sample lengths
@@ -891,6 +892,10 @@ No change to the original code. Add `testdrive.c` and two hooks:
    dump the position after each.
 3. **Fight**: walk to the first enemy that appears near Tambry with the fixed seed (find the
    frame once, by hand) and hold fight; dump vitality and the enemy's state.
+   **Done** (12 November 2026): `tests/e2e/fight.txt`. Julian jumps four times east of Tambry
+   with the debug cheats (below, script 6) and waits; the first enemy, a type 2, race 1 figure
+   with vitality 12, reaches him by frame 850. He holds fight (the `'0'` key) from then, strikes
+   it twice (12, 9, 6) and it runs. Dumps as it comes, after the blows and once it has gone.
 4. **Every menu**: each category and sub-menu through slot clicks and letter keys (`I`, `T`,
    `?`, `U`, `G`, `Y`, `S`, `A`, `O`, `R`, `W`, `B`, `E`, F1–F7, `K`), checking it doesn't crash.
    Use `M` and `F` to toggle music and sound, and Space to pause and resume.
@@ -910,8 +915,25 @@ No change to the original code. Add `testdrive.c` and two hooks:
    as the game sets `hero_x` from the hero's figure every frame.
 6. **Other regions**: the original's Ctrl+arrow jumps (`fmain.c:1699–1717`) move across region
    borders, which exercises `load_new_region` and the painted-map loader under the sanitisers.
+   **Done** (12 November 2026): `tests/e2e/regions.txt`. The driver has a `ctrl down` / `ctrl
+   up` step (`testdrive.c`), which sets `cheat1` as `sdl_pump` does from a key's modifiers; with
+   it held, the arrow keys jump the hero 280 map pixels east or west and 150 north or south.
+   From Tambry (region 3) Julian jumps through regions 2, 4, 5, 7, 6 and 0 to 1, with a dump and
+   a screenshot in each. Jumps that go past y = 32768 wrap and can drop him in the sea; this
+   route doesn't.
 7. **The witch**: once there's a way to reach her (a saved state next to her), a run that shows
    the witch, to keep item 2 fixed.
+   **Done** (12 November 2026), without a saved state: `tests/e2e/witch.txt`. She is indoors
+   (region 8), so the jumps can't reach her: 27 east and 57 north bring Julian near her castle's
+   door (outside at 26624, 7008); he walks east and then north through it ("He entered the
+   castle."), and one more jump north puts him beside her. Her beam drains him from vitality 19
+   to 0 in about 150 frames; dumps inside the door, beside her, as he weakens and as he falls,
+   and a screenshot shows the beam drawn.
+8. **Dungeons** (added 12 November 2026): `tests/e2e/dungeon.txt`. Script 6 keeps to the
+   eight outdoor regions and script 7 reaches region 8 (inside buildings); this one reaches the
+   dungeons, region 9. Julian jumps to the troll cave north-east of Tambry (13 east, 26 north),
+   walks south-east into its mouth, walks east inside, then west out through the same door to
+   region 3, with dumps inside, further in and outside again.
 
 ### What could make runs flaky, and how to pin it down
 
@@ -1035,8 +1057,8 @@ Each step lands on its own, with Paul's go-ahead for each commit.
 7. **Saves. Fixed** (named variables, a format tag, clamped counts), and kept fixed by unit
    test 14 (`tests/save.c`) and script 5 (`tests/e2e/save.txt`), both done. A damaged save
    now loads nothing, rather than half loading or crashing (unit test 14 above).
-8. **The witch's `ASSERT(0)`. Fixed**, and her beam drawn. Left: script 7, if a saved state
-   near her can be made, to see the beam in play.
+8. **The witch's `ASSERT(0)`. Fixed**, and her beam drawn, and seen in play by script 7
+   (`tests/e2e/witch.txt`).
 9. **Characterisation tests for the original code**: done: map and collision lookups (11),
    text wrapping (10) and number printing (8).
 10. **Safety fixes in the original code**: done (the aligned big-endian reads, `newx`/`newy`'s

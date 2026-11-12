@@ -12,6 +12,8 @@
 // Actions:
 //
 //   key K down | key K up   a key pressed or released, as sdl_pump queues it
+//   ctrl down | ctrl up     Ctrl held or let go, for the original's cheat keys (cheat1): with it
+//                           held, up, down, right and left jump the hero 150 or 280 pixels
 //   tap K                   pressed now, released on the next frame
 //   slot N                  a click on menu slot N (0-11): 'a' + N, released on the next frame
 //   dump FILE               the saved state as text (dump_state, fmain2.c)
@@ -40,7 +42,7 @@ extern int      sdl_smooth;    /* sdlsubs.c */
 
 #define MAX_STEPS 1024
 
-enum action { KEY_DOWN, KEY_UP, TAP, SLOT, DUMP, SHOT, ART_ORIGINAL, ART_PAINTED, QUIT };
+enum action { KEY_DOWN, KEY_UP, CTRL_DOWN, CTRL_UP, TAP, SLOT, DUMP, SHOT, ART_ORIGINAL, ART_PAINTED, QUIT };
 
 static struct step
 {
@@ -97,6 +99,8 @@ static int parse_step(char * line, int lineno, struct step * st)
     if (!strcmp(a, "key") && n == 4 && (st->key = parse_key(word[1])) >= 0 &&
         (!strcmp(word[2], "down") || !strcmp(word[2], "up")))
         st->action = !strcmp(word[2], "down") ? KEY_DOWN : KEY_UP;
+    else if (!strcmp(a, "ctrl") && n == 3 && (!strcmp(word[1], "down") || !strcmp(word[1], "up")))
+        st->action = !strcmp(word[1], "down") ? CTRL_DOWN : CTRL_UP;
     else if (!strcmp(a, "tap") && n == 3 && (st->key = parse_key(word[1])) >= 0)
         st->action = TAP;
     else if (!strcmp(a, "slot") && n == 3 && isdigit((unsigned char)word[1][0]) &&
@@ -218,6 +222,10 @@ void testdrive_frame(void)
                 break;
             case KEY_UP:
                 add_to_keybuf(st->key | IECODE_UP_PREFIX);
+                break;
+            case CTRL_DOWN:
+            case CTRL_UP:
+                cheat1 = st->action == CTRL_DOWN;
                 break;
             case TAP:
             case SLOT:
