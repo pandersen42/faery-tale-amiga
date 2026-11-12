@@ -2176,6 +2176,8 @@ background.
 
 **Necromancer walking east.** Upload `art/painted/enemies/necromancer-walk-south.png`, then `art/seeds/enemies/necromancer-walk-east.png`. Save it in Downloads as `necromancer-walk-east.png`.
 
+**Done:** 11 November 2026, 20:50. In `art/painted/enemies/`; frames 25, 27, 29 and 31. Packed with `--scale=0.42`: at the measured 0.452 the hoods ran off the top of the frame, and 0.42 leaves the same headroom as the west sheet. Passed the checklist first time.
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
