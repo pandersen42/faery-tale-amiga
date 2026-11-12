@@ -491,6 +491,8 @@ func thingpack(_ region: Int, _ tx: Int, _ ty: Int, _ tw: Int, _ th: Int, _ pain
             print("fitted the painting's \(x1 - x0 + 1) x \(y1 - y0 + 1) onto the outline's \(mx1 - mx0 + 1) x \(my1 - my0 + 1) game pixels")
         }
     }
+    let trimSet = Int(ProcessInfo.processInfo.environment["THINGTRIM"] ?? "")
+    let trim = max(1, trimSet ?? 1), trimAll = trimSet != nil
     var done = Set<String>()
     for j in 0 ..< th {
         for i in 0 ..< tw {
@@ -523,13 +525,15 @@ func thingpack(_ region: Int, _ tx: Int, _ ty: Int, _ tw: Int, _ th: Int, _ pain
                     al[y * 64 + x] = inside * max(0, min(1, (246 - lo) / 40))
                 }
             }
-            // a pixel tighter where it meets the white, so none of it shows
+            // a pixel tighter where it meets the white, so none of it shows; THINGTRIM=n trims n
+            // (a quarter of a game pixel each) all round, opaque pixels too, for a painting whose
+            // edges blend into the white as a pale rim (ChatGPT's forest roots)
             var out = [UInt8](repeating: 0, count: 64 * 128 * 4)
             for y in 0 ..< 128 {
                 for x in 0 ..< 64 {
                     var a = al[y * 64 + x]
-                    if a < 1 {
-                        for yy in max(y - 1, 0) ... min(y + 1, 127) { for xx in max(x - 1, 0) ... min(x + 1, 63) { a = min(a, al[yy * 64 + xx]) } }
+                    if a < 1 || trimAll {
+                        for yy in max(y - trim, 0) ... min(y + trim, 127) { for xx in max(x - trim, 0) ... min(x + trim, 63) { a = min(a, al[yy * 64 + xx]) } }
                     }
                     let o = ((j * 128 + y) * PW + i * 64 + x) * 4, q = (y * 64 + x) * 4
                     let g = (j * TH + y / 4) * W + i * TW + x / 4

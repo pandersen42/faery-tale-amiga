@@ -32,3 +32,11 @@ fire|8|751|1146|1|1|a fire burning in a hearth seen from the front, tall red and
 window|8|241|1046|1|1|a small wooden window in a plank wall seen slanted as a parallelogram exactly as in the pixel art: a thick light brown wooden frame round a pane showing blue sky and green treetops outside|99|
 golddoor|8|362|1052|2|1|a single flat golden door panel on its own, no door frame, no doorway, no opening: a tall narrow slab of bright gold with raised carved ornament, leaning diagonally exactly as in the pixel art, its left edge a thin warm brown wooden edge|7|
 deserttown|4|420|599|22|9|the walls of a desert town of adobe houses seen from above at a slight angle: thick smooth rounded sandstone walls, warm pale tan in the sun with soft golden highlights along their rounded tops, their shaded faces deep warm brown, small dark wooden doors with iron grilles; the flat roofs and the paving between them left out|1987|-480-10 -480-11 -480-12 -480-13 -480-26 -480-28 -480-29 -480-30 -480-31
+# the timber halls' log fronts in Tambry, painted by ChatGPT (CHARACTER-PROMPTS.md) after Draw Things drew
+# them in perspective twice; the roof's boards (way A, with their beams) are left out
+timberhall|3|1139|381|13|2|the front of a long wooden house: a row of small overlapping brown shingles along the eave, a wall of round brown logs laid straight and level with a slanting dark wooden door, a pale orange side wall at its right end|gpt|-360-48 -360-51 -360-54
+# the forests' banks of roots and rocks, painted by ChatGPT after Draw Things drew trees, then starbursts;
+# the roots don't land exactly on the pixels and their soft edges leave a pale rim, so cut them with
+# THINGGROW=2 THINGTRIM=3 sh utility/sprites/paintthings.sh - forestedge; the tiles with only the
+# grass's specks are left out
+forestedge|3|1594|248|22|12|banks of gnarled roots and grey rocks along the edge of a forest, in clumps exactly where the pixel art has them|gpt|-320-39 -320-41 -400-35 -400-42 -400-44 -400-46

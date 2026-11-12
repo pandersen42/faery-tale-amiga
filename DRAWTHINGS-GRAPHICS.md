@@ -264,7 +264,12 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
 - **The timber halls' log fronts** (set 360) were tried as a thing too
   (`raw/tried/timberhall-1987.png`): Draw Things painted a fine log wall, but at an angle, in
   perspective, and its middle tile (360:44, eight times along each front) cut from one place of
-  it made a sawtooth of log ends. They stay as pixels.
+  it made a sawtooth of log ends. ChatGPT painted them instead (prompt in `CHARACTER-PROMPTS.md`,
+  `raw/timberhall-gpt.png`, `things.txt` timberhall): straight level logs, the slanting door, the
+  eave's shingles and the side strip, all where the seed has them. Cut without the roof's boards
+  (360:48, 51, 54, which are way A with their beams kept), its seven tiles join along the front
+  with no seam. Checked in the game at a hall in Tambry (`preview-timberhall-front.png`,
+  `preview-timberhall-game.png`).
 - **The crystal palace** in the Snowy Region (set 480, `things.txt` crystal,
   `art/painted/map/things/preview-crystal.png`): the first painting (`raw/crystal-house-1987.png`)
   ignored the layout and drew a little crystal house with stone steps, which the prompt had
@@ -330,7 +335,18 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
   1594, 248 in region 3), Draw Things twice ignored the clumps' layout: first whole standing trees
   (`raw/tried/forestedge-trees-1987.png`), then spiky starbursts (`raw/tried/forestedge-bursts-99.png`).
   Cut back into the root tiles, either turned the banks into faint brown smudges with stray strokes
-  (`preview-forestedge-tried.png`). The rest stay as pixels. The forest edge and the timber hall's front (eaves, logs, door and side) are to be tried with ChatGPT instead: their prompts are in `CHARACTER-PROMPTS.md`, under "Map scenery Draw Things couldn't paint".
+  (`preview-forestedge-tried.png`). The rest stay as pixels. The forest edge and the timber hall's front (eaves, logs, door and side) were then painted with ChatGPT: their prompts are in `CHARACTER-PROMPTS.md`, under "Map scenery Draw Things couldn't paint".
+- **The forest's banks of roots** (set 400, `things.txt` forestedge, `raw/forestedge-gpt.png`):
+  ChatGPT kept every clump in the seed's place, size and lean, as gnarled roots round pale
+  stones, a warmer brown than the pixels' dark grey. Cut to the pixel outline, the roots came out
+  in blocky pieces, since they don't land exactly on the pixels; grown by two game pixels
+  (`THINGGROW=2`) they keep their shapes, but that took in six tiles holding only the grass's
+  specks (320:39, 41 and 400:35, 42, 44, 46), which are left out. The painting's edges blend into
+  its white, which left a pale rim; `THINGTRIM=3` (new in `maptiles.swift thingpack`) trims that
+  rim off. Fourteen tiles, checked in the game at two forest edges near Tambry
+  (`preview-forestedge.png`, `preview-forestedge-game.png`, `preview-forestedge-game-2.png`). Left:
+  a root here and there ends square at a tile's edge, where a tile cut from one place is used
+  where the painting differs.
 - **The grey mountains** of the desert and volcanic lands (600, `preview-greymountains.png`): their
   sunlit faces (444455) are grey rock (`greyrock`, from `raw/greyrock-plain-1987.png`, calmed to
   4a4a5c), their navy shadows and light streaks kept, as on the brown mountains. The pebbles round
