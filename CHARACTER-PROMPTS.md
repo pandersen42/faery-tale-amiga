@@ -2105,6 +2105,8 @@ background.
 
 **Necromancer walking south (first).** Upload `art/painted/brothers/julian-south.png`, then `art/seeds/enemies/necromancer-walk-south.png`. Save it in Downloads as `necromancer-walk-south.png`.
 
+**Done:** 11 November 2026, 20:05. In `art/painted/enemies/`; frames 1, 3, 5 and 7. Packed with `--scale=0.444`, the low end of its measured range: at the measured 0.463 the hoods touched the top of the frame. Passed the checklist first time.
+
 ```text
 The first image is a finished sheet of a different character: use it only for the painting
 style. The second image is a seed sheet of the character to paint, a gaunt sorcerer in a long
