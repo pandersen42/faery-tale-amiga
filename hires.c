@@ -374,6 +374,11 @@ static struct
     {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 2, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_2.png", NULL, NULL},
     {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 4, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_4.png", NULL, NULL},
     {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 6, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_6.png", NULL, NULL},
+    /* the farmer walking west */
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 8, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_8.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 10, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_10.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 12, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_12.png", NULL, NULL},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 14, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_14.png", NULL, NULL},
     /* the standing characters: see utility/sprites/paintfigures.sh */
     {"assets/shape_13_Wizard-Priest_16x32_x8.png", 0, 8, "assets/hires/shape_13_Wizard-Priest_frames_0-7.png", NULL,
      NULL},

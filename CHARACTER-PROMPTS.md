@@ -2036,6 +2036,8 @@ to the seed's. Detailed, but clear when shown small.
 
 **Farmer walking west.** Upload `art/painted/enemies/farmer-walk-south.png`, then `art/seeds/enemies/farmer-walk-west.png`. Save it in Downloads as `farmer-walk-west.png`.
 
+**Done:** 11 November 2026, 19:32. In `art/painted/enemies/`; frames 8, 10, 12 and 14, at the measured scale (0.462). Passed the checklist first time.
+
 ```text
 The first image is a finished sheet of a character; the second image is a seed sheet of new
 poses.
