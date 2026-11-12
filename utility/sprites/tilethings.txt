@@ -20,3 +20,5 @@
 520|43|a scattering of many small, tall and thin dark green desert cacti with pale highlights and a few dry brown twigs, standing straight on the white with nothing round them|11
 520|44|two tiny, thin dark green desert cacti, just little upright stalks with pale highlights, small and low down where the pixel art has them, with nothing round them, no sand|1987
 240|46|a small weathered grey gravestone, an old headstone with a rounded top, tilted back a little, seen from the front and above, nothing round it|7
+760|34|a few rounded cave boulders of rough matte dark charcoal-grey stone, dull and dry, not shiny, not blue, with soft grey highlights on their upper left|7
+760|35|a few rounded cave boulders of rough matte dark charcoal-grey stone, dull and dry, not shiny, not blue, with soft grey highlights on their upper left|7

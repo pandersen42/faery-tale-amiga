@@ -22,7 +22,7 @@ under way and its other parts still to plan.
 | The raft, and the swan's resting frame | `shape_4_Raft` | `paintmounts.sh` |
 | The dragon: frames 0–2 (it only moves its head a pixel or two) share one painting; falling and dead are their own | `shape_10_Dragon` | `paintdragon.sh` |
 | The map's ground, way A below: outdoors grass, long grass, water, river sand, crop fields, dirt paths, the cobbled road, the towns' building shadows, snow, the swamp, desert sand, the grey stony wastes and lava; indoors the wooden plank floors, the cave floors, green and blue marble and sandstone. Painted under the map (off with `./fta -pixelmap`) | tile sets 320, 200, 240, 280, 360, 480, 520, 560, 600, 640, 680, 720, 760, 800 | `paintmap.c`, `paintmap.sh`, `maptiles.swift`, `mapkinds.txt` |
-| Small things on plain ground, way C below: the standing stone, a boulder, a shrub, the desert's cacti and its patches of cacti on sand and grass, the graveyard's headstones, a rock and a fir in the snow, drawn over the painted ground | tile sets 320, 520, 560, 240 | `painttiles.sh`, `tilethings.txt`, `maptiles.swift tileseed` and `tilepack`, `paintmap.c` |
+| Small things on plain ground, way C below: the standing stone, a boulder, a shrub, the desert's cacti and its patches of cacti on sand and grass, the graveyard's headstones, a rock and a fir in the snow, the caves' boulders, drawn over the painted ground | tile sets 320, 520, 560, 240, 760 | `painttiles.sh`, `tilethings.txt`, `maptiles.swift tileseed` and `tilepack`, `paintmap.c` |
 | A whole thing made of tiles, way B below: the stone keep (three in Bay/City/Farms), its towers on the town walls too; the walls of Azal, the hidden desert city; with way A, the keeps' and the towns' slab roofs, their streets' setts and their houses' slate fronts, and the log cabin's shingle roof | tile sets 280, 360, 480, 240 | `paintthings.sh`, `things.txt`, `maptiles.swift thingseed` and `thingpack` |
 
 (The letters of the book and the status bar are set in Mac fonts, not painted.)
@@ -213,6 +213,12 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
   `preview-stone.png`, `preview-graveyard.png`). `maptiles.swift preview` draws painted tiles too.
 - **Left as they are:** the painted patches of cacti are sparser than the pixel thickets, and
   520:44's two little cacti stand on small rings of sand, on grass.
+- **The caves' boulders** (760:34, 35, seed 7, in the game `preview-caveboulders-game.png`):
+  matte charcoal-grey rocks. Asked only for grey boulders (seed 1987), Draw Things painted
+  glossy blue bubbles (`raw/tried/760-34-1987.png`, `-35-`); asked for dull dry stone, not shiny
+  and not blue, they came out right. The larger pile meets its tile's edge in a straight line, as
+  the pixel one does. The caves' blue crystals (760:43, `raw/tried/760-43-1987.png`) painted as a
+  lone blob while the crystals in the tiles beside it stayed pixels, so they're left as they are.
 - **Next:** the other sets have no more lone things on plain ground. The farm's fences, the well
   and the barn, the forest, and the boulder fields (520:45-63, 600:60-63, whose boulders cross
   the tiles' edges) are all several tiles each, for way B.
