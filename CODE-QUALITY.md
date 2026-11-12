@@ -1184,6 +1184,41 @@ No change to the original code. Add `testdrive.c` and two hooks:
   `make check` later the same day, adds about a minute and a quarter to both). Use `--quick` while working,
   `make check` before a commit, and `make check-full` before merging into `appletv` or a
   release.
+- **`make coverage`** (`tests/coverage.sh`, added 12 November 2026): which lines the tests
+  run. It builds the game and the unit tests with Clang's coverage counters (`CONFIG=coverage`,
+  `-fprofile-instr-generate -fcoverage-mapping`, into `build/coverage/`), runs the unit tests,
+  the quick leak round and the e2e scripts with both art modes, and merges the counts:
+  `build/coverage/report.txt` (per file), `functions.txt` (per function) and `html/index.html`
+  (each file, the lines never run marked). About 13 minutes; `COVERAGE_ART=original` skips the
+  painted runs, about 4. A report, not a check: it is in neither `make check` nor
+  `make check-full`, and nothing fails on a low number. Xcode's `llvm-cov` and `llvm-profdata`,
+  nothing to install.
+
+  **First run** (12 November 2026, every test passing): 73% of the lines run (6,891 of 9,485),
+  86% of the functions. By file: `paintmap.c` 94%, `pad.c` 94%, `fsubs.c` 90%, `gdriver.c` 91%,
+  `xbr.c` 91%, `hires.c` 88% (61% with the 1987 art alone), `amigaos.c` 81%, `testdrive.c` 81%,
+  `sdlsubs.c` 75%, `fmain2.c` 74%, `fmain.c` 61%, `settings.m` 2% (it needs a window).
+
+  **What play the tests never reach.** Most of what's missed is the game itself, in `fmain.c`'s
+  `main` (763 lines) and `do_option` (523 of its 637), not the port's code:
+  - *Menus*: every magic item (no script carries one: `MAGIC` stops at "if only I had some
+    Magic!"), talking to anyone in particular (each `TALK` case), giving (`GIVE`), keys and
+    doors (`KEYS`), and buying (the scripts' `BUY` finds no shopkeeper near).
+  - *Whole functions never called*: `eat`, `rescue` (the princess), `load_carrier` and
+    `get_turtle` (the turtle, the swan and the other mounts), `announce_container` and
+    `announce_treasure` (chests and treasure), `change_object`, `leave_item`, `move_extent`,
+    `colorplay`.
+  - Also never run, and not needing a test: the security questions (`copy_protect_junk`,
+    `question`; switched off), the Amiga disk calls in `hdrive.c`, the asset dumpers in
+    `sdlsubs.c` (`save_png_*`, `print_*_info`: developer tools), pads being plugged in or out
+    (`controller_added`, `controller_removed`: the scripts use a pad that is there from the
+    start), and the painted `draw_sprite` path.
+
+  So the next e2e scripts, in order of what they'd cover: a shop (buy food, eat it, buy a
+  weapon), a door with its key, a magic item used (the scripts can't hand one over yet: a save
+  made by a script that has picked one up, or a `give` step in the test driver), talking to
+  each kind of person, a mount, and the rescue. Each would also guard the painted art for what
+  it shows.
 - **Stricter warnings, modern files only**: add `-Wshadow -Wcast-align -Wstrict-prototypes`
   for `hires.c`, `paintmap.c`, `xbr.c`, `sdlsubs.c`, `amigaos.c` through per-object `CFLAGS` (the
   Makefile already does this for `-O2`), and leave the original files at `-Wall -Wextra`.
@@ -1255,6 +1290,9 @@ Each step lands on its own, with Paul's go-ahead for each commit.
     data was loaded from, not the art): **deleted** on 12 November 2026. The list of deliberate
     deviations from 1987 is **written** (12 November 2026, "Deviations from the original
     already in the port"), the Apple TV-only ones included.
+14. **E2E scripts for the play the tests never reach**: a shop, a locked door, a magic item,
+    talking, a mount, the rescue; from `make coverage`'s first report (section 5, 12 November
+    2026), where 61% of `fmain.c` runs.
 
 ## Open questions
 

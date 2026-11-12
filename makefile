@@ -22,6 +22,7 @@ LD=gcc
 #   make tsan      build/tsan, linked to build/tsan/fta (data races between threads: the sound)
 #   make uninit    build/pattern and build/zero, each with its fta: every local variable starts
 #                  as a junk pattern, or as zero, and the E2E scripts must play the same on both
+#   make coverage  build/coverage, linked to build/coverage/fta: counts which lines run
 CONFIG ?= debug
 BUILD   = build/$(CONFIG)
 
@@ -40,6 +41,10 @@ PROG     = $(BUILD)/fta
 else ifneq ($(filter pattern zero,$(CONFIG)),)
 SANITIZE =
 CFLAGS   = -g -O0 -ftrivial-auto-var-init=$(CONFIG) -Werror $(WARN) $(shell sdl2-config --cflags)
+PROG     = $(BUILD)/fta
+else ifeq ($(CONFIG),coverage)
+SANITIZE = -fprofile-instr-generate -fcoverage-mapping
+CFLAGS   = -g -O0 -Werror $(SANITIZE) $(WARN) $(shell sdl2-config --cflags)
 PROG     = $(BUILD)/fta
 else ifeq ($(CONFIG),release)
 SANITIZE =
@@ -109,6 +114,14 @@ uninit:
 
 release:
 	$(MAKE) CONFIG=release
+
+# which lines the tests run: the unit tests, the quick leak round and the E2E scripts in both
+# art modes on an instrumented build, then a table per file and an HTML page per file with the
+# lines never run (tests/coverage.sh; build/coverage/report.txt and build/coverage/html/).
+# A report, not a check: nothing fails on a low number. COVERAGE_ART=original skips the
+# painted runs, the slow half.
+coverage:
+	tests/coverage.sh
 
 # the static analyser over every file; it fails only on findings that aren't in
 # tests/analyze-baseline.txt (compared without line numbers, so moving code doesn't trip it).
@@ -194,7 +207,7 @@ endif
 		$(TESTDIR)/$$t > $(TESTDIR)/$$t.txt || { grep -E "^(FAIL|$$t:)" $(TESTDIR)/$$t.txt; exit 1; }; \
 		grep "^$$t:" $(TESTDIR)/$$t.txt; \
 	done
-ifneq ($(CONFIG),asan)
+ifeq ($(filter asan coverage,$(CONFIG)),)
 	$(MAKE) leaks-quick
 endif
 
@@ -202,4 +215,4 @@ clean:
 	rm -rf build
 	rm -f fta
 
-.PHONY: all asan tsan uninit release analyze check check-full debug leaks leaks-regions leaks-quick leaks-paths e2e test clean
+.PHONY: all asan tsan uninit release coverage analyze check check-full debug leaks leaks-regions leaks-quick leaks-paths e2e test clean
