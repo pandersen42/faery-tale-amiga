@@ -432,23 +432,46 @@ on a five-line program. I haven't tried Homebrew's LLVM, which isn't installed.
 
 ### Deviations from the original already in the port
 
-Some original behaviour has been changed, and these changes should be listed somewhere so they
-are chosen rather than accidental:
+Where the port plays differently from 1987 on purpose, so each one is chosen rather than
+accidental. Collected on 12 November 2026 from the code's comments, the git history and this
+file, and each checked against the code. "Who" is who made the change; "test" is what fails if
+it is undone. Three are marked **to decide**: they were never chosen by Paul.
 
-- `an->state == STILL;` (a no-op in 1987) became an assignment (`fmain.c:2442–2444`, marked
-  "Fixme original; bug?").
-- A forced line break in a message no longer loses the next line's first character
-  (`extract`, `fmain2.c`; chosen by Paul, 12 November 2026): six speeches read whole.
-- `cycle` is now initialised and kept between passes (`fmain.c:1564`); the original relied on
-  an uninitialised local.
-- `ft_rand` uses the C library's generator (`fsubs.c:358`), not the original's
-  (`seed1 * 45821 + 1`, rotated right 6, `asm_68k/fsubs.asm:296`). It starts from the default
-  seed, so the sequence is fixed per C library, but it isn't the Amiga's. Since 12 November 2026
-  it keeps its own state (`rand_r`), the same numbers as `rand()` gave: `rand()`'s state is the
-  whole process's, and macOS's libdispatch draws from it on its own threads (see "Play that
-  changed when frames were very slow" under Open questions). (The original's own notes say "Need
-  to initialize random number generator", `amiga_archive/notes`.)
-- The joystick port reads as "not pressed" (`fmain.c:1571`).
+**In play**
+
+| What 1987 did | What the port does | Where | Who | Test |
+| --- | --- | --- | --- | --- |
+| The cheat keys (`cheat1`: Ctrl+arrows jump the hero, `R` rescue, `B`, `.`, `=`, F8, F9) worked only if `cheat1` was set, which nothing in the game did: it was off at the start and came back only from a hand-edited saved game | **Holding Ctrl turns them on**, for any player | `set_cheat_keys`, `sdlsubs.c` | Xark-era port; **to decide** before a release (a player can jump anywhere) | the E2E scripts that jump (fight, regions, witch, dungeon, leaks) |
+| no `cheat2` | Holding Alt (Option), or starting with `-f`, skips the game's pauses (`Delay`); it would also skip the security questions, which are off anyway | `set_cheat_keys`; `Delay`, `amigaos.c`; `main` | Xark-era port | none |
+| The security questions (copy protection) after the title | Switched off (`#if 0`; the code is kept) | `main`, `fmain.c`, before play starts (`copy_protect_junk`, `fmain2.c`) | port (c8b03cf) | every E2E script starts play without them |
+| The fire button on the joystick (CIA-A port A, bit 7) | Read as never pressed; fight with `0`, the right mouse button or a pad | `pia` in `main`, `fmain.c` | Xark-era port; the pad (`pad.c`) gives keys instead | none (no Amiga port to read) |
+| A forced line break (13) in a message lost the next line's first character | Kept: six speeches read whole | `extract`, `fmain2.c` | Paul, 12 November 2026 | unit test 10 (`tests/text.c`) |
+| `ft_rand` was the 1987 generator (`seed1 * 45821 + 1`, rotated right 6, `asm_68k/fsubs.asm:296`; the original's notes say "Need to initialize random number generator") | The C library's generator from its default seed, with its own state (`rand_r`, so no other code draws from it): fixed per C library, but not the Amiga's sequence | `ft_rand`, `fsubs.c` | Xark-era port; switching to the 1987 one is **Paul's to decide** | unit test 6 (`tests/random.c`), every E2E golden |
+| `an->state == STILL;` for a dead figure's frame 7: a comparison, so a no-op | An assignment: the figure is set to `STILL` | `main`, `fmain.c` ("Fixme original; bug?") | Xark-era port; **to decide** whether 1987's no-op was the intended behaviour | none directly |
+
+**Saved games**
+
+| What 1987 did | What the port does | Where | Who | Test |
+| --- | --- | --- | --- | --- |
+| Saved 80 bytes from `&map_x`, trusting the compiler to keep the globals in source order (on the Amiga it did); the file `df1:A.faery` | Each variable saved by name in the 1987 order, with a format tag; `cheat1`, `cheat2` and `show_ending` left out; files `.faery_tale_A.save` and so on beside the game. Saves from before the fix are refused | `savegame`, `saved_misc`, `fmain.c` | port (fa01476) | unit test 14 (`tests/save.c`), E2E save |
+| A damaged file loaded what it could | A load is all or nothing: a damaged or short file leaves the game as it was | `savegame`, `saveload` | port (10a9ce4) | unit test 14 |
+
+**Added, with no 1987 counterpart** (switchable; the keys are in `KEYS.md`)
+
+- The painted art: painted figures, the painted map (on by default; `-pixelmap` for the 1987
+  map), the painted letters on the title and placards, the witch's painted beam. F10 turns the
+  painted art off.
+- The smoothing filter on the play area (2xBR, on by default; F12).
+- The Settings window (⌘,), a screenshot key (`` ` ``), Ctrl+C or Ctrl+Esc to quit, game pads,
+  and `-ending` to play the ending at once.
+
+**Fixes that keep 1987's behaviour, not departures** (listed so they aren't mistaken for one):
+`cycle` kept between passes of the main loop (the Amiga compiler happened to keep it; `bfebdcb`);
+`newx`/`newy` ignoring negative directions and `map_adjust`'s shifts, as the assembler did;
+big-endian reads at any alignment; `saveload` treating 0 bytes moved as success, as AmigaDOS
+did; the menu keys no longer reading past `letter_list`; `-fsigned-char`, as on the Amiga; the
+witch no longer stopping the game on an `ASSERT` the port had added, and her beam drawn as 1987
+drew it; the sound thread's own copy of the instruments (`gdriver.c`, the same music).
 
 ### The build
 
@@ -1198,9 +1221,10 @@ Each step lands on its own, with Paul's go-ahead for each commit.
     `MAX_KINDS` and `MAX_RULES` come with the map work. (`OpenFont`'s leak and unchecked
     `calloc`s and `make_yuv`'s unchecked `malloc` are fixed, item 10.)
 13. **Later, when the art settles**: `hires.c`'s table as data, splitting the large modern
-    functions, a written list of deliberate deviations from 1987. The `ORIGINAL_*` branches
-    didn't need to wait (they are about where the 1987 data was loaded from, not the art):
-    **deleted** on 12 November 2026.
+    functions. The `ORIGINAL_*` branches didn't need to wait (they are about where the 1987
+    data was loaded from, not the art): **deleted** on 12 November 2026. The list of deliberate
+    deviations from 1987 is **written** (12 November 2026, "Deviations from the original
+    already in the port"); the Apple TV-only ones are still to add, from the appletv branch.
 
 ## Open questions
 
