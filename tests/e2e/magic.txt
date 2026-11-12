@@ -1,12 +1,12 @@
 # Script 12, magic: each magic item used once, outdoors, with enemies about. Julian jumps a
 # little east of Tambry with the 1987 debug cheats, as in script 3, and the test driver gives
 # him a blue stone, a green jewel, a crystal orb, a bird totem, a gold ring and a jade skull.
-# By frame 800 four enemies are near. He uses, from the Magic keys: the jewel (light_timer
-# 760), the orb (secret_timer 360), the ring (freeze_timer 100: the enemies stop), the skull
-# (every enemy near dies: "They're all dead!"), the stone (away from a ring of standing stones
-# it does nothing and isn't used up) and the totem (used up; its map isn't drawn, since the
-# port's bigdraw is still a stub), and Space leaves its view. Each item but the stone leaves
-# his things as it's used.
+# Four enemies come for him (script 3: they'd kill him by frame 575). As they come he uses, from
+# the Magic keys: the jewel (light_timer 760), the orb (secret_timer 360), the ring
+# (freeze_timer 100: the four stop where they are, dumped twice), the skull (all four die:
+# "They're all dead!"), the stone (away from a ring of standing stones it does nothing and isn't
+# used up) and the totem (its map, 18 x 9 sectors around him, drawn by bigdraw, with his cross;
+# a picture), and Space leaves the map. Each item but the stone leaves his things as it's used.
 5    tap space
 240  ctrl down
 250  tap right
@@ -21,22 +21,24 @@
 300  give Gold_Ring 1
 300  give Jade_Skull 1
 305  dump given.txt
-800  dump enemies.txt
-805  tap f2
-820  dump jewel.txt
-825  tap f4
-840  dump orb.txt
-845  tap f6
-860  dump ring.txt
-860  picture ring.png
-865  tap f7
-880  dump skull.txt
-880  picture skull.png
-885  tap f1
-900  dump stone.txt
-905  tap f5
-920  dump totem.txt
-930  tap space
-950  dump after.txt
-950  picture after.png
-955  quit
+470  dump enemies.txt
+475  tap f2
+485  dump jewel.txt
+490  tap f4
+500  dump orb.txt
+505  tap f6
+515  dump ring.txt
+515  picture ring.png
+540  dump frozen.txt
+545  tap f7
+560  dump skull.txt
+560  picture skull.png
+565  tap f1
+580  dump stone.txt
+585  tap f5
+600  dump totem.txt
+600  picture totem.png
+610  tap space
+630  dump after.txt
+630  picture after.png
+635  quit

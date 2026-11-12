@@ -483,14 +483,14 @@ Two of these reach the Mac once `appletv` is merged back: `resume_suspended` run
 - The Settings window (⌘,), a screenshot key (`` ` ``), Ctrl+C or Ctrl+Esc to quit, game pads,
   and `-ending` to play the ending at once.
 
-**Not translated yet** (found 12 November 2026, while writing script 12; departures by
-omission, never chosen): `set_course` (`fmain2.c`), the routine that turns a creature toward
-or away from a target before it moves, logs "STUB" and does nothing, so pursuing, shooting,
-seeking and backing off creatures keep whatever direction they had (`do_tactic`), the witch
-never turns to face the hero, carriers don't steer and riding the swan doesn't steer
-(`set_course(0, ..., 6)`); and `bigdraw` (`fsubs.c`), the Bird Totem's map, draws nothing.
-Both are 68000 assembler still only in comments. (`make_mask`, the third stub, has no caller.)
-Items 16 and 17 in section 2.
+**Not translated, until 12 November 2026** (found that day while writing script 12; departures
+by omission, never chosen, and both **translated** the same day at Paul's request):
+`set_course` (`fmain2.c`), the routine that turns a creature toward or away from a target
+before it moves, logged "STUB" and did nothing, so pursuing, shooting, seeking and backing off
+creatures kept whatever direction they had (`do_tactic`), the witch never turned to face the
+hero, carriers didn't steer and riding the swan didn't steer (`set_course(0, ..., 6)`); and
+`bigdraw` (`fsubs.c`), the Bird Totem's map, drew nothing. Both had been 68000 assembler only
+in comments. (`make_mask`, the third stub, has no caller.) Items 16 and 17 in section 2.
 
 **Fixes that keep 1987's behaviour, not departures** (listed so they aren't mistaken for one):
 `cycle` kept between passes of the main loop (the Amiga compiler happened to keep it; `bfebdcb`);
@@ -555,8 +555,8 @@ change itself.
 | 13 | ~~Rotten `ORIGINAL_*` branches~~ **Deleted** (12 November 2026) | original (dead) | S | none | build |
 | 14 | `hires.c`'s `sets[]` as a data file or generated from file names | modern | M | medium (other sessions edit it daily) | painted-mode smoke run; wait until the painting settles |
 | 15 | Split `sdl_pump`, `paintmap_compose`, `hires_draw` into smaller functions (`sdl_pump` **done**, 12 November 2026) | modern | M | low | E2E screenshots in both art modes |
-| 16 | `set_course` is an empty stub (`fmain2.c:213`): creatures never turn toward or away from the hero, the witch never faces him, carriers don't steer, riding the swan doesn't steer | original (untranslated assembler) | M | high: every fight's play changes, so the e2e goldens with enemies are recorded anew | a unit test against a model of the assembler (`fmain2.c:47–211`, its comments), as for `newx` |
-| 17 | `bigdraw` is an empty stub (`fsubs.c:1328`): the Bird Totem's map isn't drawn | original (untranslated assembler) | M | low | a picture of the totem's view (script 12) |
+| 16 | ~~`set_course` is an empty stub (`fmain2.c:213`)~~ **Translated** (12 November 2026); as a stub, creatures never turned toward or away from the hero, the witch never faced him, carriers didn't steer, riding the swan didn't steer | original (untranslated assembler) | M | high: every fight's play changes, so the e2e goldens with enemies are recorded anew | a unit test against a model of the assembler (`fmain2.c:47–211`, its comments), as for `newx` |
+| 17 | ~~`bigdraw` is an empty stub (`fsubs.c:1328`): the Bird Totem's map isn't drawn~~ **Translated** (12 November 2026) | original (untranslated assembler) | M | low | a picture of the totem's view (script 12) |
 
 Notes on the top items:
 
@@ -990,6 +990,10 @@ No change to the original code. Add `testdrive.c` and two hooks:
    with the debug cheats (below, script 6) and waits; the first enemy, a type 2, race 1 figure
    with vitality 12, reaches him by frame 850. He holds fight (the `'0'` key) from then, strikes
    it twice (12, 9, 6) and it runs. Dumps as it comes, after the blows and once it has gone.
+   **Rewritten** (12 November 2026) when `set_course` was translated: four enemies now steer
+   towards him and arrive around frame 525, so he holds fight from frame 470; they hit him down
+   to vitality 6 by frame 550 and kill him by 575, as he kills one of them (dead by 600). Dumps
+   as they come, as he's hit (with a picture) and once both have fallen.
 4. **Every menu**: each category and sub-menu through slot clicks and letter keys (`I`, `T`,
    `?`, `U`, `G`, `Y`, `S`, `A`, `O`, `R`, `W`, `B`, `E`, F1–F7, `K`), checking it doesn't crash.
    Use `M` and `F` to toggle music and sound, and Space to pause and resume.
@@ -1079,7 +1083,10 @@ No change to the original code. Add `testdrive.c` and two hooks:
     (away from a stone ring: nothing, and it isn't used up) and the totem (used up). Nine dumps
     and three pictures. It matches in both art modes, under ASan, TSan, the release build and
     both `make uninit` builds, and every `MAGIC` case now runs. Writing it found the totem's map
-    undrawn: `bigdraw` is a stub, and so is `set_course` ("Not translated yet", section 1).
+    undrawn: `bigdraw` was a stub, and so was `set_course` (section 1). With both translated
+    (the same day) it was re-timed: the enemies now reach Julian by frame 525, so the items are
+    used as they come (frames 475 to 585); the ring's freeze is dumped twice (nobody moves), the
+    skull kills all four before they reach him, and the totem's map is a fourth picture.
 
 ### What could make runs flaky, and how to pin it down
 
@@ -1298,7 +1305,8 @@ Each step lands on its own, with Paul's go-ahead for each commit.
 2. **The test runner and the pure tests** (unit tests 1–4, 6, 7, 9). No game changes.
    **Done** (11 November 2026), with 5 as well: nine tests in `make test`, passing with and
    without ASan. The last two, 12 (`tests/kinds.c`) and 13 (`tests/frames.c`), followed on 12
-   November 2026, so every unit test in section 3 is in: fourteen programs in `make test`.
+   November 2026, so every unit test in section 3 is in: fourteen programs in `make test`
+   (fifteen with `tests/course.c`, the same day: `set_course` against the assembler).
 3. **Macro fixes in `amigaos.h`. Done:** release and no-log builds compile; `ASSERT` logs and
    carries on outside a debugger, `CHECK` quits cleanly.
 4. **`c_string`. Fixed,** and its unit test (5) is in (`tests/cstring.c`).
@@ -1342,9 +1350,18 @@ Each step lands on its own, with Paul's go-ahead for each commit.
     vial drunk and the tavern keeper talked to on the way, and so is the door (script 11, the
     same day), with the test driver's `give` step for the keys, and magic (script 12, the same
     day): every item used. Left: talking to the other kinds of person, a mount, the rescue.
-15. **The two untranslated routines** (section 2, items 16 and 17): `set_course`, then
-    `bigdraw`. `set_course` changes how every fight plays, so it is Paul's to decide first;
-    test first against a model of the assembler, then record the fight scripts' goldens anew.
+15. **The two untranslated routines** (section 2, items 16 and 17): **done** (12 November
+    2026, at Paul's request). `set_course` is translated word for word from the assembler and
+    checked by unit test 15 (`tests/course.c`: every mode from 6 starts to 1225 targets against
+    a register-level model of the listing, the random draw followed with a copy of the
+    generator; 58,811 checks, of which the stub failed 57,986). Where the listing's C comment
+    and its code differ, the code is followed: mode 2 swerves by 1, not 2, and bit 1 of the
+    draw picks the side. `bigdraw` draws the totem's map into the page being drawn (288 x 144,
+    each tile one pixel in its terrain colour, each line twice) and, with the painted art,
+    forgets the painted figures recorded on that page (`hires_begin_page`), which were otherwise
+    drawn over the map. Four e2e scripts changed and were recorded anew: fight and magic
+    rewritten (above), regions and witch only in the creatures' positions and the scattered
+    objects (`set_course` draws from the same generator they are placed with).
 
 ## Open questions
 

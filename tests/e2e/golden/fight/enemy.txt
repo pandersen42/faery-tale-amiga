@@ -17,14 +17,14 @@ brave 35
 luck 20
 kind 15
 wealth 20
-hunger 3
-fatigue 3
+hunger 1
+fatigue 1
 brother 1
 princess 0
 hero_sector 1
 hero_place 2
-daynight 8334
-lightlevel 208
+daynight 8159
+lightlevel 203
 actor_file 6
 set_file 13
 active_carrier 0
@@ -45,13 +45,13 @@ pad7 0
 anix 7
 anix2 7
 mdex 0
-actor 0 at 20156,15755 rel 136,54 type 0 race 255 index 17 visible 1 weapon 1 environ 0 goal 0 tactic 0 state 13 facing 0 vitality 23 vel 0,0
+actor 0 at 20156,15755 rel 136,54 type 0 race 255 index 57 visible 1 weapon 1 environ 0 goal 0 tactic 0 state 1 facing 0 vitality 23 vel 0,0
 actor 1 at 13668,14470 rel 59176,64315 type 3 race 0 index 0 visible 0 weapon 0 environ 0 goal 0 tactic 0 state 0 facing 0 vitality 0 vel 0,0
 actor 2 at 13668,15000 rel 59184,64835 type 4 race 0 index 0 visible 0 weapon 0 environ 0 goal 0 tactic 0 state 0 facing 0 vitality 0 vel 0,0
-actor 3 at 19946,15736 rel 65462,35 type 2 race 1 index 17 visible 0 weapon 4 environ 0 goal 4 tactic 1 state 13 facing 0 vitality 12 vel 0,0
-actor 4 at 19923,15744 rel 65439,43 type 2 race 1 index 17 visible 0 weapon 4 environ 0 goal 4 tactic 1 state 13 facing 0 vitality 12 vel 0,0
-actor 5 at 19909,16415 rel 65425,714 type 2 race 1 index 4 visible 0 weapon 2 environ 0 goal 2 tactic 1 state 12 facing 5 vitality 12 vel 0,12
-actor 6 at 20129,15753 rel 109,52 type 2 race 1 index 29 visible 1 weapon 3 environ 0 goal 2 tactic 1 state 12 facing 3 vitality 12 vel 12,0
+actor 3 at 20134,15786 rel 114,85 type 2 race 1 index 11 visible 1 weapon 4 environ 0 goal 4 tactic 5 state 12 facing 6 vitality 12 vel -8,8
+actor 4 at 20097,15744 rel 77,43 type 2 race 1 index 28 visible 1 weapon 4 environ 0 goal 4 tactic 8 state 12 facing 3 vitality 12 vel 12,0
+actor 5 at 20055,15778 rel 35,77 type 2 race 1 index 29 visible 1 weapon 2 environ 0 goal 2 tactic 1 state 12 facing 3 vitality 12 vel 12,0
+actor 6 at 20039,15714 rel 19,13 type 2 race 1 index 30 visible 1 weapon 3 environ 0 goal 2 tactic 1 state 12 facing 3 vitality 12 vel 12,0
 stuff 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 stuff 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 stuff 3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0

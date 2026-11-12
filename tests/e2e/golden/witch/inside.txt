@@ -48,10 +48,10 @@ mdex 0
 actor 0 at 11008,36960 rel 156,33 type 0 race 255 index 17 visible 1 weapon 1 environ 0 goal 0 tactic 0 state 13 facing 1 vitality 19 vel 0,-12
 actor 1 at 13668,14470 rel 2808,10321 type 3 race 0 index 0 visible 0 weapon 0 environ 0 goal 0 tactic 0 state 0 facing 0 vitality 0 vel 0,0
 actor 2 at 13668,15000 rel 2816,10841 type 4 race 0 index 0 visible 0 weapon 0 environ 0 goal 0 tactic 0 state 0 facing 0 vitality 0 vel 0,0
-actor 3 at 26571,8131 rel 15719,3972 type 2 race 2 index 8 visible 0 weapon 8 environ 0 goal 5 tactic 5 state 12 facing 7 vitality 16 vel -12,0
-actor 4 at 26804,8085 rel 15952,3926 type 2 race 3 index 17 visible 0 weapon 3 environ 0 goal 5 tactic 5 state 13 facing 0 vitality 8 vel 0,0
-actor 5 at 26700,8011 rel 15848,3852 type 2 race 3 index 25 visible 0 weapon 2 environ 2 goal 5 tactic 0 state 12 facing 3 vitality 8 vel -4,-4
-actor 6 at 27066,8259 rel 16214,4100 type 2 race 2 index 0 visible 0 weapon 8 environ 0 goal 5 tactic 5 state 12 facing 4 vitality 16 vel 8,8
+actor 3 at 26879,7862 rel 16027,3703 type 2 race 2 index 24 visible 0 weapon 8 environ 0 goal 5 tactic 5 state 12 facing 2 vitality 16 vel 8,-8
+actor 4 at 26804,7929 rel 15952,3770 type 2 race 3 index 25 visible 0 weapon 3 environ 0 goal 5 tactic 0 state 12 facing 2 vitality 8 vel 0,-12
+actor 5 at 26779,7930 rel 15927,3771 type 2 race 3 index 9 visible 0 weapon 2 environ 0 goal 5 tactic 0 state 12 facing 6 vitality 8 vel 0,-12
+actor 6 at 26875,7906 rel 16023,3747 type 2 race 2 index 24 visible 0 weapon 8 environ 0 goal 5 tactic 5 state 12 facing 2 vitality 16 vel 8,-8
 stuff 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 stuff 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 stuff 3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0

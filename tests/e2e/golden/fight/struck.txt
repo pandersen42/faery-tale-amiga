@@ -1,7 +1,7 @@
 region_num 3
 map_x 20012
 map_y 15675
-hero_x 20152
+hero_x 20160
 hero_y 15751
 safe_x 20156
 safe_y 15755
@@ -17,14 +17,14 @@ brave 35
 luck 20
 kind 15
 wealth 20
-hunger 3
-fatigue 3
+hunger 1
+fatigue 1
 brother 1
 princess 0
 hero_sector 1
 hero_place 2
-daynight 8349
-lightlevel 208
+daynight 8185
+lightlevel 204
 actor_file 6
 set_file 13
 active_carrier 0
@@ -43,21 +43,21 @@ pad5 0
 pad6 0
 pad7 0
 anix 7
-anix2 7
-mdex 0
-actor 0 at 20152,15751 rel 132,50 type 0 race 255 index 61 visible 1 weapon 1 environ 0 goal 0 tactic 0 state 5 facing 0 vitality 23 vel 0,0
+anix2 8
+mdex 3
+actor 0 at 20160,15751 rel 140,50 type 0 race 255 index 61 visible 1 weapon 1 environ 0 goal 0 tactic 0 state 5 facing 0 vitality 6 vel 0,0
 actor 1 at 13668,14470 rel 59176,64315 type 3 race 0 index 0 visible 0 weapon 0 environ 0 goal 0 tactic 0 state 0 facing 0 vitality 0 vel 0,0
 actor 2 at 13668,15000 rel 59184,64835 type 4 race 0 index 0 visible 0 weapon 0 environ 0 goal 0 tactic 0 state 0 facing 0 vitality 0 vel 0,0
-actor 3 at 19946,15736 rel 65462,35 type 2 race 1 index 17 visible 0 weapon 4 environ 0 goal 4 tactic 1 state 13 facing 0 vitality 12 vel 0,0
-actor 4 at 19923,15744 rel 65439,43 type 2 race 1 index 17 visible 0 weapon 4 environ 0 goal 4 tactic 1 state 13 facing 0 vitality 12 vel 0,0
-actor 5 at 19909,16460 rel 65425,759 type 2 race 1 index 3 visible 0 weapon 2 environ 0 goal 2 tactic 1 state 12 facing 5 vitality 12 vel 0,12
-actor 6 at 20132,15741 rel 112,40 type 2 race 1 index 20 visible 1 weapon 3 environ 0 goal 2 tactic 4 state 12 facing 0 vitality 6 vel -8,-8
+actor 3 at 20152,15765 rel 132,64 type 2 race 1 index 25 visible 1 weapon 4 environ 0 goal 4 tactic 5 state 13 facing 2 vitality 12 vel 8,-8
+actor 4 at 20108,15746 rel 88,45 type 2 race 1 index 14 visible 1 weapon 4 environ 0 goal 4 tactic 5 state 12 facing 7 vitality 12 vel -12,0
+actor 5 at 20127,15766 rel 107,65 type 2 race 1 index 31 visible 1 weapon 2 environ 0 goal 2 tactic 1 state 12 facing 2 vitality 12 vel 8,-8
+actor 6 at 20110,15728 rel 90,27 type 2 race 1 index 24 visible 1 weapon 3 environ 0 goal 2 tactic 1 state 12 facing 3 vitality 12 vel 12,0
 stuff 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 stuff 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 stuff 3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-missile 0 at 0,0 type 0 flight 0 speed 0 direction 0 archer 0
-missile 1 at 0,0 type 0 flight 0 speed 0 direction 0 archer 0
-missile 2 at 0,0 type 0 flight 0 speed 0 direction 0 archer 0
+missile 0 at 20165,15754 type 0 flight 2 speed 0 direction 2 archer 3
+missile 1 at 20219,15700 type 1 flight 11 speed 3 direction 2 archer 3
+missile 2 at 20167,15752 type 0 flight 2 speed 0 direction 2 archer 3
 missile 3 at 0,0 type 0 flight 0 speed 0 direction 0 archer 0
 missile 4 at 0,0 type 0 flight 0 speed 0 direction 0 archer 0
 missile 5 at 0,0 type 0 flight 0 speed 0 direction 0 archer 0

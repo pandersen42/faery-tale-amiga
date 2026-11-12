@@ -1,7 +1,10 @@
 # Script 3, fight: Julian jumps a little east of Tambry with the 1987 debug cheats (Ctrl+right four
-# times) and waits. An enemy comes for him; as it reaches him he holds fight ('0') and strikes it
-# twice (its vitality 12, then 9, then 6), and it runs. The state is dumped as the enemy comes,
-# after the blows and once it has gone, with a picture and a screenshot mid-fight.
+# times) and waits. Four enemies come for him, steering towards him (set_course); from frame 470
+# he holds fight ('0') with his dirk. They reach him around frame 525 and he is hit hard
+# (vitality 6 by frame 550); he is killed (frame 575) as he kills one of them (frame 600). The
+# state is dumped as they come, as he is hit and once both have fallen, with a picture and a
+# screenshot mid-fight. (Until 12 November 2026 set_course was a stub: one enemy wandered up,
+# was struck twice and ran.)
 5    tap space
 240  ctrl down
 250  tap right
@@ -9,11 +12,11 @@
 256  tap right
 259  tap right
 262  ctrl up
-850  dump enemy.txt
-850  key '0' down
-880  dump struck.txt
-885  picture struck.png
-885  shot
-1030 dump fled.txt
-1040 key '0' up
-1050 quit
+470  key '0' down
+500  dump enemy.txt
+550  dump struck.txt
+550  picture struck.png
+550  shot
+625  dump dead.txt
+630  key '0' up
+640  quit

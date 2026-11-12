@@ -1325,9 +1325,68 @@ void row_draw(int32_t row)
 //             rts
 //
 
+// bigdraw: the Bird Totem's map, as the assembler above draws it. A window of 18 x 9 sectors
+// around map_x, map_y (its corner kept inside the region: secx 0 to 46, secy 0 to 23, after
+// the wrap at 32 and 96) is drawn into the page being drawn, each sector 16 x 8 tiles, each
+// tile one pixel in the colour its terrain entry gives (terra_mem[tile * 4 + 3], low 5 bits:
+// one bit per plane in plotsect), each line twice (move.w to (a0) and 40(a0)): 288 x 144
+// pixels from the top-left. The corner goes to secx and secy, which the caller (do_option,
+// MAGIC) uses to place the hero's cross. With the painted art, the figures recorded on the page
+// are forgotten, as when a page is drawn afresh.
+extern int32_t secx, secy; /* fmain.c */
 void bigdraw(int32_t map_x, int32_t map_y)
 {
-    RUNLOGF("<= bigdraw(%x, %x) STUB", map_x, map_y);
+    RUNLOGF("<= bigdraw(%x, %x)", map_x, map_y);
+
+    /* the corner sector: words, compared signed, as the assembler's cmp.w does */
+    int16_t sx = (int16_t)((uint16_t)map_x >> 8);
+    int16_t sy = (int16_t)((uint16_t)map_y >> 8);
+    sx         = (int16_t)(sx - 9 - (int16_t)xreg);
+    sy         = (int16_t)(sy - 4 - (int16_t)yreg);
+    if (sx < 32)
+        sx = (int16_t)(sx + 128);
+    if (sx > 96)
+        sx = (int16_t)(sx - 128);
+    if (sy < 32)
+        sy = (int16_t)(sy + 128);
+    if (sy > 96)
+        sy = (int16_t)(sy - 128);
+    if (sx < 0)
+        sx = 0;
+    if (sx > 64 - 18)
+        sx = 64 - 18;
+    if (sy < 0)
+        sy = 0;
+    if (sy > 32 - 9)
+        sy = 32 - 9;
+    secx = sx;
+    secy = sy;
+
+    SDL_Surface * dst = fp_drawing->ri_page->BitMap->Surface;
+    if (!dst || dst->w < 18 * 16 || dst->h < 9 * 16)
+    {
+        RUNLOGF("!!! bigdraw: no page to draw the map on");
+        return;
+    }
+    if (SDL_LockSurface(dst))
+        return;
+    for (int j = 0; j < 9; j++)
+        for (int i = 0; i < 18; i++)
+        {
+            /* map_mem[(secy + j) * 128 + secx + i + xreg], the index a word, as move.b (a0,d5.w) */
+            int16_t        idx    = (int16_t)(((sy + j) << 7) + sx + i + (int16_t)xreg);
+            const UBYTE *  sector = sector_mem + ((uint32_t)map_mem[idx] << 7);
+            for (int line = 0; line < 8; line++)
+            {
+                UBYTE * row = (UBYTE *)dst->pixels + (j * 16 + line * 2) * dst->pitch + i * 16;
+                for (int t = 0; t < 16; t++)
+                    row[t] = terra_mem[sector[line * 16 + t] * 4 + 3] & 31;
+                memcpy(row + dst->pitch, row, 16); /* each line twice */
+            }
+        }
+    SDL_UnlockSurface(dst);
+    /* the page is the map now: the painted figures recorded on it would be drawn over it */
+    hires_begin_page(fp_drawing);
 }
 
 // plotsect    movem.l  d0-d7/a0-a6,-(sp) ; save regs

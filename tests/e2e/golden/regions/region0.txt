@@ -48,10 +48,10 @@ mdex 0
 actor 0 at 16236,7505 rel 136,54 type 0 race 255 index 17 visible 1 weapon 1 environ 0 goal 0 tactic 0 state 13 facing 0 vitality 23 vel 0,0
 actor 1 at 13668,14470 rel 63096,7029 type 3 race 0 index 0 visible 0 weapon 0 environ 0 goal 0 tactic 0 state 0 facing 0 vitality 0 vel 0,0
 actor 2 at 13668,15000 rel 63104,7549 type 4 race 0 index 0 visible 0 weapon 0 environ 0 goal 0 tactic 0 state 0 facing 0 vitality 0 vel 0,0
-actor 3 at 15411,28318 rel 64847,53635 type 2 race 3 index 83 visible 0 weapon 3 environ 27 goal 1 tactic 1 state 16 facing 7 vitality 8 vel -8,0
-actor 4 at 16387,28363 rel 287,53680 type 2 race 3 index 83 visible 0 weapon 2 environ 27 goal 1 tactic 1 state 16 facing 0 vitality 8 vel 0,0
-actor 5 at 15392,28309 rel 64828,53626 type 2 race 3 index 83 visible 0 weapon 2 environ 27 goal 1 tactic 1 state 16 facing 7 vitality 8 vel -8,0
-actor 6 at 15894,27710 rel 65330,53027 type 2 race 3 index 83 visible 0 weapon 2 environ 27 goal 1 tactic 1 state 16 facing 3 vitality 8 vel 4,0
+actor 3 at 16338,27478 rel 238,52795 type 2 race 3 index 83 visible 0 weapon 3 environ 27 goal 1 tactic 1 state 16 facing 1 vitality 8 vel 0,-8
+actor 4 at 16207,27619 rel 107,52936 type 2 race 3 index 23 visible 0 weapon 2 environ 27 goal 1 tactic 1 state 16 facing 1 vitality 8 vel 0,-8
+actor 5 at 15874,28588 rel 65310,53905 type 2 race 3 index 83 visible 0 weapon 2 environ 27 goal 1 tactic 1 state 16 facing 1 vitality 8 vel 0,-8
+actor 6 at 16217,27384 rel 117,52701 type 2 race 3 index 83 visible 0 weapon 2 environ 27 goal 1 tactic 1 state 16 facing 1 vitality 8 vel 0,-8
 stuff 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 stuff 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 stuff 3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
@@ -78,16 +78,16 @@ region 0 objects 13 distributed 1
 region 0 object 0 at 3340,6735 id 12 stat 3
 region 0 object 1 at 9678,7035 id 12 stat 3
 region 0 object 2 at 4981,6306 id 12 stat 3
-region 0 object 3 at 6704,7797 id 11 stat 1
-region 0 object 4 at 9765,7440 id 13 stat 1
-region 0 object 5 at 8268,7263 id 26 stat 1
-region 0 object 6 at 7079,5460 id 26 stat 1
-region 0 object 7 at 7073,5384 id 13 stat 1
-region 0 object 8 at 15984,6453 id -102 stat 1
-region 0 object 9 at 6055,7139 id 26 stat 1
-region 0 object 10 at 5853,6284 id -102 stat 1
-region 0 object 11 at 5570,7324 id 25 stat 1
-region 0 object 12 at 7629,7030 id -102 stat 1
+region 0 object 3 at 7079,5460 id 26 stat 1
+region 0 object 4 at 7073,5384 id 13 stat 1
+region 0 object 5 at 15984,6453 id -102 stat 1
+region 0 object 6 at 6055,7139 id 26 stat 1
+region 0 object 7 at 5853,6284 id -102 stat 1
+region 0 object 8 at 5570,7324 id 25 stat 1
+region 0 object 9 at 7629,7030 id -102 stat 1
+region 0 object 10 at 16352,7357 id 16 stat 1
+region 0 object 11 at 3596,7207 id 25 stat 1
+region 0 object 12 at 6728,7060 id 23 stat 1
 region 1 objects 1 distributed 0
 region 1 object 0 at 23087,5667 id 102 stat 1
 region 2 objects 15 distributed 1

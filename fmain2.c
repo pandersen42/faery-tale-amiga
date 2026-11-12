@@ -210,13 +210,85 @@ char com2[9] = {0, 1, 2, 7, 9, 3, 6, 5, 4};
 //                  rts
 //  #endasm
 
+// set_course: turn anim_list[object] towards (or, mode 3, away from) a target, as the assembler
+// above does, word for word: the differences and their sizes are 16-bit words, compared signed;
+// the size halved for the comparison is an unsigned shift (lsr.w). Modes: 0 straight at it;
+// 1 and 2 swerve one step left or right when close (within 40 and 30: the comment above says
+// mode 2 swerves 2, the code 1); 3 away; 4 without the straightening of near-diagonal courses;
+// 5 facing it but not set walking; 6 the target is itself the difference. On the target the
+// figure stands still; otherwise it gets a new facing and, but for mode 5, walks. The random
+// draw (_rand, ft_rand here) is made only when it doesn't stand still, and bit 1 picks the side.
 void set_course(int32_t object, int32_t target_x, int32_t target_y, int32_t mode)
 {
-    (void)object;
-    (void)target_x;
-    (void)target_x;
-    (void)mode;
-    RUNLOGF("<= set_course(%d, %d, %d, %d) STUB", object, target_x, target_y, mode);
+    RUNLOGF("<= set_course(%d, %d, %d, %d)", object, target_x, target_y, mode);
+
+    struct shape * an = &anim_list[object];
+    int16_t        xdif, ydif;
+    int8_t         xdir = 0, ydir = 0;
+    uint8_t        m    = (uint8_t)mode; /* cmp.b */
+
+    if (m == 6)
+    {
+        xdif = (int16_t)target_x;
+        ydif = (int16_t)target_y;
+    }
+    else
+    {
+        xdif = (int16_t)(an->abs_x - (uint16_t)target_x);
+        ydif = (int16_t)(an->abs_y - (uint16_t)target_y);
+    }
+
+    /* the sizes: neg.w, so -32768 stays negative, as on the 68000 */
+    int16_t xabs = xdif, yabs = ydif;
+    if (xdif > 0)
+        xdir = 1;
+    else if (xdif < 0)
+    {
+        xabs = (int16_t)(uint16_t)(-(uint16_t)xdif);
+        xdir = -1;
+    }
+    if (ydif > 0)
+        ydir = 1;
+    else if (ydif < 0)
+    {
+        yabs = (int16_t)(uint16_t)(-(uint16_t)ydif);
+        ydir = -1;
+    }
+
+    if (m != 4)
+    {
+        /* a course much nearer one axis than the other goes straight along it */
+        if (yabs < (int16_t)((uint16_t)xabs >> 1))
+            ydir = 0;
+        if (xabs < (int16_t)((uint16_t)yabs >> 1))
+            xdir = 0;
+    }
+
+    int8_t  deviation = 0;
+    int16_t dist      = (int16_t)(uint16_t)((uint16_t)xabs + (uint16_t)yabs);
+    if (m == 1 && dist < 40)
+        deviation = 1;
+    if (m == 2 && dist < 30)
+        deviation = 1;
+    if (m == 3)
+    {
+        xdir = (int8_t)-xdir;
+        ydir = (int8_t)-ydir;
+    }
+
+    uint8_t j = (uint8_t)com2[(uint8_t)(4 - ydir - ydir - ydir - xdir)];
+    if (j == 9)
+    {
+        an->state = STILL;
+        return;
+    }
+    if (ft_rand() & 2) /* btst #1,d0 */
+        j = (uint8_t)(j + deviation);
+    else
+        j = (uint8_t)(j - deviation);
+    an->facing = (char)(j & 7);
+    if (m != 5)
+        an->state = WALKING;
 }
 
 /* a hit, a palpable hit! */

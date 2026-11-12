@@ -191,10 +191,11 @@ e2e: fta
 #   text      every message wrapped for each brother, and prdec's numbers, pinned (tests/golden)
 #   kinds     the painted map's kinds list: which rule wins, a>b, keep, both limits, kinds.txt
 #   frames    every painted frame set against its strip; the lookup; oversized records refused
+#   course    set_course in every mode against a model of the 1987 assembler
 # The game's own objects are linked in one piece with its main hidden, so each test can have
 # its own.
 TESTDIR = $(BUILD)/test
-TESTS   = movement input limits scaler endian keys cstring random structs save collision text kinds frames
+TESTS   = movement input limits scaler endian keys cstring random structs save collision text kinds frames course
 test: $(OBJS) $(addprefix tests/,$(addsuffix .c,$(TESTS))) tests/t.h tests/headless.h tests/golden.h
 	mkdir -p $(TESTDIR)
 ifeq ($(CONFIG),asan)
