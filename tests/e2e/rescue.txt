@@ -1,0 +1,48 @@
+# Script 16, rescue: Julian frees the princess (rescue, fmain2.c). As in script 11, the 1987
+# Ctrl+arrow cheat's jumps north onto the keep's door take him indoors (region 8); the test
+# driver's jump step stands him below her cell and he talks to her ("Please, sir, rescue me").
+# One step north puts him in her extent (type 83) while she is held (ob_list8[9] stat 3): the
+# two placards (her name, Katra, then the king's gift), then the hall: Julian moved before the
+# king, the princess beside the throne, 100 gold, three of each key, the writ, the king's speech.
+# Fast play doesn't wait out the placards' delays, so each shows for a set number of frames.
+# He talks to her there (her speech once freed), and steps back into the cell: no second rescue.
+# Dumps before, during and after; pictures of both placards and the hall.
+5    tap space
+320  ctrl down
+330  tap right
+333  tap right
+336  tap up
+339  tap up
+342  tap up
+345  tap up
+348  tap up
+351  tap up
+354  tap up
+357  tap up
+360  tap up
+363  tap up
+366  tap up
+369  tap up
+372  tap up
+375  tap up
+378  tap up
+381  tap up
+384  tap up
+387  tap up
+390  tap up
+393  ctrl up
+400  jump 1237 -4352
+410  tap 'S'
+425  dump prison.txt
+430  jump 0 -20
+460  dump placard.txt
+526  picture placard.png
+528  picture placard2.png
+560  dump rescued.txt
+560  picture hall.png
+570  jump 81 8
+580  tap 'S'
+595  dump freed.txt
+600  jump 5261 1872
+620  dump again.txt
+625  quit

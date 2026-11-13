@@ -1122,6 +1122,17 @@ No change to the original code. Add `testdrive.c` and two hooks:
     the witch. Eighteen dumps and three pictures (the throne room, the sorceress, the spectre).
     Every `TALK` case runs but the ranger's (regions 0 and 2), the ghost's (a dead brother's,
     there only after one has died) and the bartender's, which script 10 has.
+16. **Rescue** (added 13 November 2026): `tests/e2e/rescue.txt`. Indoors as in script 11, a
+    `jump` stands Julian below the princess's cell, and she pleads to be rescued. One step
+    north puts him in her extent (type 83) while she is held (`ob_list8[9]` stat 3), and
+    `rescue` (`fmain2.c`) runs. It shows both placards: Katra's name, then the king's gift.
+    Fast play doesn't wait out their delays, so each placard shows for a set number of frames.
+    Then the hall: Julian before the king, the princess beside the throne (her object turned
+    to id 4), 100 gold, three of each key (items 16–21), the writ (item 28), and the king's
+    speech. Freed, she has nothing to say, as in 1987 (the princess and king speak only while
+    she is held). The status line keeps showing the old gold, since `rescue` never redraws it.
+    He steps back into the cell, and nothing happens: there is no second rescue. Five dumps
+    and three pictures (both placards and the hall).
 
 ### What could make runs flaky, and how to pin it down
 
@@ -1385,8 +1396,9 @@ Each step lands on its own, with Paul's go-ahead for each commit.
     vial drunk and the tavern keeper talked to on the way, and so is the door (script 11, the
     same day), with the test driver's `give` step for the keys, and magic (script 12, the same
     day): every item used, and a mount (script 14, the same day): the turtle called, the swan
-    ridden, and talking (script 15, the same day): every kind of person near Tambry. Left:
-    riding the turtle, the rescue, and the ranger and a brother's ghost.
+    ridden, and talking (script 15, the same day): every kind of person near Tambry, and the
+    rescue (script 16, 13 November 2026): both placards, the king's gift, no second rescue.
+    Left: riding the turtle, and the ranger and a brother's ghost.
 15. **The two untranslated routines** (section 2, items 16 and 17): **done** (12 November
     2026, at Paul's request). `set_course` is translated word for word from the assembler and
     checked by unit test 15 (`tests/course.c`: every mode from 6 starts to 1225 targets against
