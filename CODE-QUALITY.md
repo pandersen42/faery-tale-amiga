@@ -1381,6 +1381,25 @@ No change to the original code. Add `testdrive.c` and two hooks:
   for the magic item at sector 144, and script 22 (encounters) for the extents of types 60
   and 61, and script 23 (a long day) for hunger, weariness and Give.
 
+  **Third run** (13 November 2026, after e2e scripts 20–23): 84% of the lines run (8,224 of
+  9,818), 90% of the functions. `fmain.c` 84% (from 78%), `fmain2.c` 86% (from 82%), the rest
+  about as before. Every function in `fmain.c` now runs. The longest stretches still never run
+  are all play no script reaches yet. In `fmain.c`:
+  - *Containers*: opening a chest, an urn or sacks (`announce_container`) and their random
+    contents, some 60 lines in `do_option`'s Take; also picking up an apple.
+  - *Look* (Items, Look): searching for hidden things nearby.
+  - *The dragon*: its frames and its fire.
+  - *The astral plane* (extent type 52): its creatures (race 8) and falling into the void
+    (the FALL state's frames).
+  - *Fiery ground*: the lava's damage (`fiery_death`, without the protecting item) and the
+    burning foes' frames.
+  - *A bed*: lying down on a sleeping spot (events 25 and 26).
+  - *Smaller ones*: talking to the swan, giving the bone to the spectre, the `-pixelmap`
+    argument, the EVADE tactic, a speech with no place to break a line.
+
+  In `fmain2.c`, what isn't run is mostly on purpose: `copy_protect_junk`, `cursor` (a stub)
+  and the developer's position display. `settings.m` (2%) needs a window, as before.
+
   **What play the tests never reach.** Most of what's missed is the game itself, in `fmain.c`'s
   `main` (763 lines) and `do_option` (523 of its 637), not the port's code:
   - *Menus*: every magic item (no script carries one: `MAGIC` stops at "if only I had some
