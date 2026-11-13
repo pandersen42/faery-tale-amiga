@@ -1,0 +1,53 @@
+# Script 22, encounters: the extents that bring their creatures into being (types 60 and 61,
+# find_place). The test driver's jump step puts Julian in the middle of each. The hidden valley
+# (type 60): the black figure guarding the shrine (race 7) appears and speaks. He steps out of
+# the valley and back in: it is already there (anim_list[3] of its race), so none is loaded
+# again. The turtle eggs, in the north (type 61): three snakes (race 4). He jumps home to
+# Tambry and, as in script 11, the 1987 Ctrl+arrow cheat takes him in by the keep's door
+# (region 8; a jump can't, as only a door moves him indoors), and a jump puts him in the
+# necromancer's extent (type 60): the necromancer (race 9) appears, speaks and attacks. Dumps in
+# each and on stepping out and back; pictures of each.
+5    tap space
+240  jump 2580 5000
+241  jump 0 5050
+280  dump valley.txt
+280  picture valley.png
+285  jump 400 0
+300  dump outside.txt
+305  jump -400 0
+320  dump again.txt
+330  jump 1469 -9999
+331  jump 0 -9999
+332  jump 0 -135
+340  dump eggs.txt
+340  picture eggs.png
+342  jump -4049 9999
+343  jump 0 84
+380 dump home.txt
+420 ctrl down 
+430 tap right 
+433 tap right 
+436 tap up 
+439 tap up 
+442 tap up 
+445 tap up 
+448 tap up 
+451 tap up 
+454 tap up 
+457 tap up 
+460 tap up 
+463 tap up 
+466 tap up 
+469 tap up 
+472 tap up 
+475 tap up 
+478 tap up 
+481 tap up 
+484 tap up 
+487 tap up 
+490 tap up 
+493 ctrl up 
+500  jump 237 -5860
+540  dump necro.txt
+540  picture necro.png
+550  quit

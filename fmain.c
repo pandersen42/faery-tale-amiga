@@ -3941,6 +3941,10 @@ BOOL set_encounter(USHORT i, USHORT spread)
     an->weapon  = weapon_probs[w];
     an->state   = STILL;
     an->environ = an->facing = 0;
+    /* The actor is drawn this frame, before the move code picks its frame,
+       so give it the standing frame for facing 0 rather than whatever the
+       slot held: an object's id (the turtle eggs' 102) is past statelist. */
+    an->index = diroffs[0] + 1;
     if (an->weapon & 4)
         an->goal = ARCHER1 + encounter_chart[race].cleverness;
     else

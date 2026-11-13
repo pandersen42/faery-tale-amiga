@@ -1170,6 +1170,23 @@ No change to the original code. Add `testdrive.c` and two hooks:
     (facing + 1). Facing 0, he lands in the next ring, in region 5, and one stone is used.
     Turned to facing 3, he goes four rings on, to the one in region 3. Outside a ring the
     stone does nothing, and none is used. Five dumps and two pictures.
+22. **Encounters** (added 13 November 2026, from the second coverage run):
+    `tests/e2e/encounters.txt`. These are the extents that bring their creatures into being
+    (types 60 and 61, `find_place`), and Julian is jumped into each one:
+    - **The hidden valley** (type 60): the black figure guarding the shrine (race 7) appears
+      and speaks. Julian steps out and back in, and none is loaded again, since one of its
+      race is already there.
+    - **The turtle eggs**, in the north (type 61): three snakes (race 4).
+    - **The necromancer's extent** (type 60): the necromancer (race 9) appears, speaks and
+      attacks. To get there, Julian jumps home and goes in by the keep's door as in script
+      11; a jump can't take him indoors, only a door does.
+
+    Six dumps and three pictures.
+
+    It found a bug, fixed in `set_encounter`: a new enemy kept the frame index of whatever
+    held its slot before, and is drawn once before the move code picks a frame. At the eggs a
+    snake took the eggs' slot, and their object id (102) read past `statelist`, which
+    AddressSanitizer caught. A new enemy now starts on the standing frame.
 
 ### What could make runs flaky, and how to pin it down
 
@@ -1344,7 +1361,8 @@ No change to the original code. Add `testdrive.c` and two hooks:
   weariness over a long day; and Give (gold to the beggar). `copy_protect_junk` and the
   developer-only picture dumps in `sdlsubs.c` are never run on purpose.
   Script 20 (victory) followed the same day, for the first of these, and script 21 (stones)
-  for the magic item at sector 144.
+  for the magic item at sector 144, and script 22 (encounters) for the extents of types 60
+  and 61.
 
   **What play the tests never reach.** Most of what's missed is the game itself, in `fmain.c`'s
   `main` (763 lines) and `do_option` (523 of its 637), not the port's code:
