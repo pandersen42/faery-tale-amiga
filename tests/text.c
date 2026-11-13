@@ -138,6 +138,14 @@ int main(int argc, char ** argv)
     for (int i = 0; i < 3; i++)
         show("own", NULL, i, own[i]);
 
+    /* no game message has 37 characters without a space, so extract's other branch, which cuts
+       a line where it is full, is reached only here: a word longer than a line, first alone and
+       then after the brother's name */
+    char * cut[] = {"Abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz and the rest.",
+                    "% Abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz end."};
+    for (int i = 0; i < 2; i++)
+        show("cut", NULL, i, cut[i]);
+
     /* prdec: the stats' and the gold's numbers, right-aligned in len characters */
     brother        = 1;
     int32_t vals[] = {0, 7, -5, 42, 999, 12345, -12345, 123456789, -123456789, 2147483647};

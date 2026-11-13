@@ -1445,6 +1445,27 @@ No change to the original code. Add `testdrive.c` and two hooks:
   Scripts 25 (the dragon and the lava), 26 (the astral plane) and 27 (a bed, the turtle and
   the spectre) followed the same day for the rest but the last three.
 
+  **Fourth run** (13 November 2026, after e2e scripts 24–27): 87% of the lines run (8,540 of
+  9,818), 91% of the functions. `fmain.c` 91% (from 84%), `fmain2.c` 87%, `hires.c` 92%; the
+  rest as before. No stretch of `fmain.c` longer than 12 lines is left unrun. What is:
+  - *The end of the quest*: the necromancer killed (he becomes race 10, unarmed, and leaves
+    the Talisman) and the Talisman taken, which wins the game (`quitflag`, `win_colors`). Script 9 shows the ending by
+    the `-ending` argument, not by play.
+  - *Small pieces of play*: sinking in the swamp at sector 181 (which drops the hero into the
+    dungeons), the scrap of paper, the wand's bolts, the raft following him, a door's other
+    opened tiles, the witch's and necromancer's areas (`xtype` over 80) while shooting.
+  - *Developer paths*: the `-pixelmap` argument (the test driver's `art` step sets the map's
+    mode itself, so only its two lines of parsing are missed), the '.' cheat, `MAP_FLUX`.
+  - *The EVADE tactic*: reachable (an armed foe below 6 vitality picks it half the time when it
+    rethinks), but no script's foe lives long enough at that vitality. As written in 1987 it
+    follows `anim_list[i + i]`, not `i + 1`: for the foe in slot 4, slot 8.
+  - *A line with no space to break at* (`extract`): no message the game has can reach it, so
+    `tests/text.c` now wraps two made-up ones, a word longer than a line alone and after a
+    name, and pins where it is cut (at 37 characters, nothing lost).
+
+  In `fmain2.c` the rest is on purpose, as before: `copy_protect_junk`, `cursor`, the
+  developer's position display.
+
   In `fmain2.c`, what isn't run is mostly on purpose: `copy_protect_junk`, `cursor` (a stub)
   and the developer's position display. `settings.m` (2%) needs a window, as before.
 

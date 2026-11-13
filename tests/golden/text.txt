@@ -302,6 +302,10 @@ own 1 Kevin: Kevin bought a
 own 2 Julian: Julian has no keys!
 own 2 Phillip: Phillip has no keys!
 own 2 Kevin: Kevin has no keys!
+cut 0: Abcdefghijklmnopqrstuvwxyzabcdefghijk / lmnopqrstuvwxyz and the rest.
+cut 1 Julian: Julian / Abcdefghijklmnopqrstuvwxyzabcdefghijk / lmnopqrstuvwxyz end.
+cut 1 Phillip: Phillip / Abcdefghijklmnopqrstuvwxyzabcdefghijk / lmnopqrstuvwxyz end.
+cut 1 Kevin: Kevin / Abcdefghijklmnopqrstuvwxyzabcdefghijk / lmnopqrstuvwxyz end.
 prdec 0: [0] [ 0] [  0] [   0] [    0] [     0] [      0] [       0] [        0]
 prdec 7: [7] [ 7] [  7] [   7] [    7] [     7] [      7] [       7] [        7]
 prdec -5: [5] [-5] [ -5] [  -5] [   -5] [    -5] [     -5] [      -5] [       -5]
