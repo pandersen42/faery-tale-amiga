@@ -1155,6 +1155,14 @@ No change to the original code. Add `testdrive.c` and two hooks:
     dirk is added to his (two), and the ghost is gone (stat 0). Four dumps (Julian dead,
     Phillip's start, the ghost, the bones) and two pictures. The pictures first showed the
     status line's leftovers, which are now fixed (section 2, item 20).
+20. **Victory** (added 13 November 2026, from the second coverage run): `tests/e2e/victory.txt`.
+    Julian has a sword and four glass vials. As in script 3, four enemies come at him east of
+    Tambry. He turns west to meet them and fights, drinking vials (F3) as they wound him, then
+    turns south-east to the last. He wins: `aftermath` (`fmain2.c`), called for the first time,
+    reports "3 foes were defeated in battle." He searches each body (Take, with a `jump` to
+    each, since a searched body stays the nearest and yields nothing more). He finds a bow and
+    arrows twice, a mace and gold, and a sword and a bird totem. The dead lie in the 1987 death
+    frame (`statelist[82]`, figure 39). Seven dumps and three pictures.
 
 ### What could make runs flaky, and how to pin it down
 
@@ -1319,6 +1327,16 @@ No change to the original code. Add `testdrive.c` and two hooks:
   86% of the functions. By file: `paintmap.c` 94%, `pad.c` 94%, `fsubs.c` 90%, `gdriver.c` 91%,
   `xbr.c` 91%, `hires.c` 88% (61% with the 1987 art alone), `amigaos.c` 81%, `testdrive.c` 81%,
   `sdlsubs.c` 75%, `fmain2.c` 74%, `fmain.c` 61%, `settings.m` 2% (it needs a window).
+
+  **Second run** (13 November 2026, after e2e scripts 10–19): 81% of the lines run (7,929 of
+  9,797), 89% of the functions. `fmain.c` 78% (from 61%), `fmain2.c` 82% (from 74%), the rest
+  about as before. The longest stretches never run, in `fmain.c`: searching a dead foe's
+  body and what it yields (some 120 lines in `do_option`, Take), with `aftermath` (`fmain2.c`,
+  never called: no script wins a fight); the bird and turtle extents' forced encounters (types
+  60 and 61); the dying and dead foes' frames; a magic item's use at sector 144; hunger and
+  weariness over a long day; and Give (gold to the beggar). `copy_protect_junk` and the
+  developer-only picture dumps in `sdlsubs.c` are never run on purpose.
+  Script 20 (victory) followed the same day, for the first of these.
 
   **What play the tests never reach.** Most of what's missed is the game itself, in `fmain.c`'s
   `main` (763 lines) and `do_option` (523 of its 637), not the port's code:

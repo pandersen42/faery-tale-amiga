@@ -1,0 +1,213 @@
+region_num 3
+map_x 19939
+map_y 15674
+hero_x 20075
+hero_y 15750
+safe_x 20156
+safe_y 15755
+safe_r 3
+img_x 1246
+img_y 489
+riding 0
+flying 0
+wcarry 1
+turtleprox 0
+raftprox 0
+brave 39
+luck 20
+kind 15
+wealth 22
+hunger 2
+fatigue 2
+brother 1
+princess 0
+hero_sector 1
+hero_place 2
+daynight 8278
+lightlevel 206
+actor_file 6
+set_file 13
+active_carrier 0
+xtype 3
+leader 0
+secret_timer 0
+light_timer 0
+freeze_timer 0
+cmode 0
+encounter_type 1
+pad1 0
+pad2 0
+pad3 0
+pad4 0
+pad5 0
+pad6 0
+pad7 0
+anix 7
+anix2 7
+mdex 0
+actor 0 at 20075,15750 rel 128,50 type 0 race 255 index 1 visible 1 weapon 4 environ 0 goal 0 tactic 0 state 13 facing 4 vitality 18 vel -12,0
+actor 1 at 13668,14470 rel 59249,64316 type 3 race 0 index 0 visible 0 weapon 0 environ 0 goal 0 tactic 0 state 0 facing 0 vitality 0 vel 0,0
+actor 2 at 13668,15000 rel 59257,64836 type 4 race 0 index 0 visible 0 weapon 0 environ 0 goal 0 tactic 0 state 0 facing 0 vitality 0 vel 0,0
+actor 3 at 20115,15754 rel 168,54 type 2 race 1 index 82 visible 1 weapon -1 environ 0 goal 7 tactic 0 state 15 facing 2 vitality 0 vel 8,-8
+actor 4 at 20091,15753 rel 144,53 type 2 race 1 index 82 visible 1 weapon -1 environ 0 goal 7 tactic 0 state 15 facing 3 vitality 0 vel 0,12
+actor 5 at 20103,15760 rel 156,60 type 2 race 1 index 82 visible 1 weapon -1 environ 0 goal 7 tactic 0 state 15 facing 0 vitality 0 vel 8,-8
+actor 6 at 20075,15750 rel 128,50 type 2 race 1 index 82 visible 1 weapon -1 environ 0 goal 7 tactic 0 state 15 facing 4 vitality 0 vel 8,8
+stuff 1 1 1 2 2 0 0 0 0 16 0 0 1 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+stuff 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+stuff 3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+missile 0 at 0,0 type 0 flight 0 speed 0 direction 0 archer 0
+missile 1 at 0,0 type 0 flight 0 speed 0 direction 0 archer 0
+missile 2 at 0,0 type 0 flight 0 speed 0 direction 0 archer 0
+missile 3 at 0,0 type 0 flight 0 speed 0 direction 0 archer 0
+missile 4 at 0,0 type 0 flight 0 speed 0 direction 0 archer 0
+missile 5 at 0,0 type 0 flight 0 speed 0 direction 0 archer 0
+extent 0 2118,27237 2618,27637 type 70 0 1 11
+extent 1 0,0 0,0 type 70 0 1 5
+global object 0 at 0,0 id 0 stat 0
+global object 1 at 0,0 id 28 stat 0
+global object 2 at 0,0 id 28 stat 0
+global object 3 at 19316,15747 id 11 stat 0
+global object 4 at 18196,15735 id 11 stat 0
+global object 5 at 12439,36202 id 10 stat 2
+global object 6 at 11092,38526 id -107 stat 1
+global object 7 at 25737,10662 id -107 stat 1
+global object 8 at 2910,39023 id -107 stat 1
+global object 9 at 12025,37639 id -107 stat 0
+global object 10 at 6700,33766 id -107 stat 0
+region 0 objects 3 distributed 0
+region 0 object 0 at 3340,6735 id 12 stat 3
+region 0 object 1 at 9678,7035 id 12 stat 3
+region 0 object 2 at 4981,6306 id 12 stat 3
+region 1 objects 1 distributed 0
+region 1 object 0 at 23087,5667 id 102 stat 1
+region 2 objects 5 distributed 0
+region 2 object 0 at 13668,15000 id 0 stat 3
+region 2 object 1 at 10627,13154 id 0 stat 3
+region 2 object 2 at 4981,10056 id 12 stat 3
+region 2 object 3 at 13950,11087 id 16 stat 1
+region 2 object 4 at 10344,36171 id -105 stat 1
+region 3 objects 22 distributed 1
+region 3 object 0 at 19298,16128 id 15 stat 1
+region 3 object 1 at 18310,15969 id 13 stat 3
+region 3 object 2 at 20033,14401 id 0 stat 3
+region 3 object 3 at 24794,13102 id 13 stat 3
+region 3 object 4 at 21626,15446 id 18 stat 1
+region 3 object 5 at 21616,15456 id 13 stat 1
+region 3 object 6 at 21636,15456 id 17 stat 1
+region 3 object 7 at 20117,14222 id 19 stat 1
+region 3 object 8 at 24185,9840 id 16 stat 1
+region 3 object 9 at 25769,10617 id 13 stat 1
+region 3 object 10 at 25678,10703 id 18 stat 1
+region 3 object 11 at 17177,10599 id 20 stat 1
+region 3 object 12 at 18942,12099 id 22 stat 1
+region 3 object 13 at 22680,15445 id 23 stat 1
+region 3 object 14 at 18772,11823 id 16 stat 1
+region 3 object 15 at 16747,15830 id 26 stat 1
+region 3 object 16 at 23815,9369 id 16 stat 1
+region 3 object 17 at 28258,13377 id 16 stat 1
+region 3 object 18 at 20237,12323 id 13 stat 1
+region 3 object 19 at 25297,14024 id 22 stat 1
+region 3 object 20 at 21557,8249 id 16 stat 1
+region 3 object 21 at 25732,9656 id 15 stat 1
+region 4 objects 3 distributed 0
+region 4 object 0 at 0,0 id 0 stat 0
+region 4 object 1 at 0,0 id 0 stat 0
+region 4 object 2 at 6817,19693 id 13 stat 3
+region 5 objects 5 distributed 0
+region 5 object 0 at 22184,21156 id 13 stat 3
+region 5 object 1 at 18734,17595 id 17 stat 1
+region 5 object 2 at 21294,22648 id 15 stat 1
+region 5 object 3 at 22956,19955 id 0 stat 3
+region 5 object 4 at 28342,22613 id 0 stat 3
+region 6 objects 1 distributed 0
+region 6 object 0 at 24794,13102 id 13 stat 3
+region 7 objects 1 distributed 0
+region 7 object 0 at 23297,5797 id 102 stat 1
+region 8 objects 77 distributed 1
+region 8 object 0 at 6700,33756 id 1 stat 3
+region 8 object 1 at 5491,33780 id 5 stat 3
+region 8 object 2 at 5592,33764 id 6 stat 3
+region 8 object 3 at 5514,33668 id 2 stat 3
+region 8 object 4 at 5574,33668 id 2 stat 3
+region 8 object 5 at 8878,38995 id 0 stat 3
+region 8 object 6 at 7776,34084 id 0 stat 3
+region 8 object 7 at 5514,33881 id 3 stat 3
+region 8 object 8 at 5574,33881 id 3 stat 3
+region 8 object 9 at 10853,35656 id 4 stat 3
+region 8 object 10 at 12037,37614 id 7 stat 3
+region 8 object 11 at 11013,36804 id 9 stat 3
+region 8 object 12 at 9631,38953 id 8 stat 3
+region 8 object 13 at 10191,38953 id 8 stat 3
+region 8 object 14 at 10649,38953 id 8 stat 3
+region 8 object 15 at 2966,33964 id 8 stat 3
+region 8 object 16 at 9532,40002 id 31 stat 1
+region 8 object 17 at 6747,33751 id 31 stat 1
+region 8 object 18 at 11410,36169 id -101 stat 1
+region 8 object 19 at 9550,39964 id 23 stat 1
+region 8 object 20 at 9552,39964 id 23 stat 1
+region 8 object 21 at 9682,39964 id 23 stat 1
+region 8 object 22 at 9684,39964 id 23 stat 1
+region 8 object 23 at 9532,40119 id 23 stat 1
+region 8 object 24 at 9575,39459 id 14 stat 1
+region 8 object 25 at 9590,39459 id 14 stat 1
+region 8 object 26 at 9605,39459 id 14 stat 1
+region 8 object 27 at 9680,39453 id 22 stat 1
+region 8 object 28 at 9682,39453 id 22 stat 1
+region 8 object 29 at 9784,39453 id 22 stat 1
+region 8 object 30 at 9668,39554 id 15 stat 1
+region 8 object 31 at 11090,39462 id 13 stat 1
+region 8 object 32 at 11108,39458 id 23 stat 1
+region 8 object 33 at 11118,39459 id 23 stat 1
+region 8 object 34 at 11128,39459 id 23 stat 1
+region 8 object 35 at 11138,39458 id 23 stat 1
+region 8 object 36 at 11148,39459 id 23 stat 1
+region 8 object 37 at 11158,39459 id 23 stat 1
+region 8 object 38 at 11855,36206 id 31 stat 1
+region 8 object 39 at 11909,36198 id 15 stat 1
+region 8 object 40 at 11918,36246 id 23 stat 1
+region 8 object 41 at 11928,36246 id 23 stat 1
+region 8 object 42 at 11938,36246 id 23 stat 1
+region 8 object 43 at 12212,38481 id 15 stat 1
+region 8 object 44 at 11652,38481 id -14 stat 1
+region 8 object 45 at 10427,39977 id 31 stat 1
+region 8 object 46 at 10323,40071 id 14 stat 1
+region 8 object 47 at 10059,38472 id 16 stat 1
+region 8 object 48 at 10344,36171 id -105 stat 1
+region 8 object 49 at 11936,36207 id 20 stat 1
+region 8 object 50 at 9674,35687 id 14 stat 1
+region 8 object 51 at 5473,38699 id -109 stat 1
+region 8 object 52 at 7185,34342 id -108 stat 1
+region 8 object 53 at 7190,34342 id -108 stat 1
+region 8 object 54 at 7195,34342 id -108 stat 1
+region 8 object 55 at 7185,34347 id -108 stat 1
+region 8 object 56 at 7190,34347 id -108 stat 1
+region 8 object 57 at 7195,34347 id -108 stat 1
+region 8 object 58 at 6593,34085 id -108 stat 1
+region 8 object 59 at 6598,34085 id -108 stat 1
+region 8 object 60 at 6593,34090 id -108 stat 1
+region 8 object 61 at 6598,34090 id -108 stat 1
+region 8 object 62 at 3872,33546 id 25 stat 5
+region 8 object 63 at 3887,33510 id 23 stat 5
+region 8 object 64 at 4495,33510 id 22 stat 5
+region 8 object 65 at 3327,33383 id 24 stat 5
+region 8 object 66 at 4221,34119 id 11 stat 5
+region 8 object 67 at 7610,33604 id 22 stat 5
+region 8 object 68 at 7616,33522 id 13 stat 5
+region 8 object 69 at 9570,35768 id 18 stat 5
+region 8 object 70 at 9668,35769 id 11 stat 5
+region 8 object 71 at 9553,38951 id 17 stat 5
+region 8 object 72 at 10062,39005 id 24 stat 5
+region 8 object 73 at 10577,38951 id 22 stat 5
+region 8 object 74 at 11062,39514 id 13 stat 5
+region 8 object 75 at 8845,39494 id -102 stat 5
+region 8 object 76 at 6542,39494 id 19 stat 5
+region 9 objects 9 distributed 1
+region 9 object 0 at 7540,38528 id -111 stat 1
+region 9 object 1 at 9624,36559 id -111 stat 1
+region 9 object 2 at 9624,37459 id -111 stat 1
+region 9 object 3 at 8337,36719 id -111 stat 1
+region 9 object 4 at 8154,34890 id 15 stat 1
+region 9 object 5 at 7826,35741 id 15 stat 1
+region 9 object 6 at 3460,37260 id 0 stat 3
+region 9 object 7 at 8485,35725 id 13 stat 1
+region 9 object 8 at 3723,39340 id -118 stat 1

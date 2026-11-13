@@ -1,0 +1,46 @@
+# Script 20, victory: Julian wins a fight and searches the bodies. The test driver gives him a
+# sword and four glass vials; he takes up the sword ('3', Use). As in script 3 he jumps east of
+# Tambry (the 1987 Ctrl+right cheat) and four enemies come for him from the west; he turns west
+# (a step on the keypad) and holds fight ('0'). He kills three, drinking vials (F3, Magic) as
+# they wound him; he turns southeast to the last and kills it. The battle over, aftermath reports
+# the foes defeated in battle. He takes (T) from the nearest body, then the test driver's jump
+# step stands him by each of the others in turn (a searched body stays the nearest, and has
+# nothing more): a bow and arrows twice, a mace and gold, a sword and a bird totem. Dumps as they
+# come, mid-fight, won and after each body; pictures of the fight, the victory and the last body.
+5    tap space
+240  give Sword 1
+240  ctrl down
+240  give Glass_Vial 4
+250  tap right
+253  tap right
+256  tap right
+259  tap right
+262  ctrl up
+265  tap '3'
+400  key kp4 down
+402  key kp4 up
+410  key '0' down
+500  dump coming.txt
+540  tap f3
+550  dump fighting.txt
+550  picture fighting.png
+565  tap f3
+578  key kp3 down
+580  key kp3 up
+590  tap f3
+625  dump won.txt
+640  key '0' up
+652  picture victory.png
+655  tap 'T'
+667  dump body1.txt
+670  jump 21 3
+675  tap 'T'
+687  dump body2.txt
+690  jump -12 6
+695  tap 'T'
+707  dump body3.txt
+710  jump -28 -10
+715  tap 'T'
+727  dump body4.txt
+727  picture searched.png
+740  quit
