@@ -649,20 +649,30 @@ static const struct
     {"assets/shape_6_Ogre_16x32_x64.png", 50, 11.70, 14.20, -90},
     {"assets/shape_6_Ogre_16x32_x64.png", 56, 7.30, 17.50, -80},
     {"assets/shape_6_Ogre_16x32_x64.png", 58, 10.60, 12.75, 0},
+    /* the necromancer (odd frames): open hands, casting; only his wand is drawn there */
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 33, 0.80, 6.20, KEEP_ANGLE},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 35, 0.20, 8.50, KEEP_ANGLE},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 41, 1.30, 11.60, KEEP_ANGLE},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 43, 1.30, 8.25, KEEP_ANGLE},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 49, 11.00, 3.60, KEEP_ANGLE},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 51, 12.10, 9.00, KEEP_ANGLE},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 57, 11.10, 11.50, KEEP_ANGLE},
+    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 59, 9.90, 9.00, KEEP_ANGLE},
 };
 
-/* grips[]: each painted weapon frame (objects 32-47 maces, 48-63 swords, 64-79 daggers): where it
-   is held, in 1987 pixels from the frame's top-left (a dagger's or sword's: the middle of the
-   handle; a mace's: a quarter of the way up the shaft), the way it points from there, in degrees,
-   and how far its head or point reaches. Measured from the painted strips by the handle's wood
-   and the metal. Frames 8-15 of each are seen end-on or nearly, and some barely show a handle:
+/* grips[]: each painted weapon frame (objects 32-47 maces, 48-63 swords, 64-79 daggers, then
+   103-110 the wand, one for each facing): where it is held, in 1987 pixels from the frame's
+   top-left (a dagger's or sword's: the middle of the handle; a mace's or the wand's: a quarter of
+   the way from the end to the head or flame), the way it points from there, in degrees, and how
+   far its head, point or flame reaches. Measured from the painted strips by the handle's wood,
+   the metal and the flame. Frames 8-15 of each are seen end-on or nearly, and some barely show a handle:
    a reach under 2.5 pixels isn't chosen for a direction. */
 static const struct
 {
     float x, y;
     int   angle;
     float reach;
-} grips[48] = {
+} grips[56] = {
     /* mace */
     {2.95, 6.81, -2, 7.0},
     {2.65, 8.25, 22, 7.0},
@@ -714,6 +724,15 @@ static const struct
     {10.65, 5.85, -138, 6.4},
     {8.45, 7.00, -57, 5.4},
     {8.41, 8.25, -121, 4.4},
+    /* wand */
+    {7.75, 8.85, 133, 8.3},
+    {7.20, 10.51, 88, 7.1},
+    {5.20, 7.89, 47, 8.1},
+    {3.46, 4.41, 2, 8.5},
+    {4.92, 5.16, -47, 8.4},
+    {5.31, 3.67, -89, 7.3},
+    {10.03, 5.35, -133, 8.1},
+    {11.00, 4.41, 178, 8.2},
 };
 
 static int angle_apart(int a, int b)
@@ -724,8 +743,8 @@ static int angle_apart(int a, int b)
 
 int hires_weapon(SDL_Surface * sheet, int frame, int * wframe, int * wx, int * wy)
 {
-    int row;
-    if (*wframe < 32 || *wframe >= 80 || !hires_frame(sheet, frame, &row))
+    int row, wand = *wframe >= 103 && *wframe < 111;
+    if (!(wand || (*wframe >= 32 && *wframe < 80)) || !hires_frame(sheet, frame, &row))
         return 0;
     for (int i = 0; i < NUM_SETS; i++)
         if (sets[i].sheet == sheet && frame >= sets[i].first && frame < sets[i].first + sets[i].count)
@@ -733,8 +752,10 @@ int hires_weapon(SDL_Surface * sheet, int frame, int * wframe, int * wx, int * w
             for (int k = 0; k < (int)(sizeof(fists) / sizeof(fists[0])); k++)
                 if (fists[k].frame == frame && !strcmp(fists[k].sheet_file, sets[i].sheet_file))
                 {
-                    int base = 32 + (*wframe - 32) / 16 * 16, was = *wframe - 32, best = was;
-                    if (fists[k].angle != KEEP_ANGLE)
+                    /* the wand keeps the way the figure faces */
+                    int base = wand ? 0 : 32 + (*wframe - 32) / 16 * 16;
+                    int was = wand ? *wframe - 103 + 48 : *wframe - 32, best = was;
+                    if (!wand && fists[k].angle != KEEP_ANGLE)
                     {
                         /* the orientation nearest the forearm's; one seen end-on only if it's
                            much nearer, and of two alike the one nearer the 1987 swing */
@@ -757,7 +778,7 @@ int hires_weapon(SDL_Surface * sheet, int frame, int * wframe, int * wx, int * w
                             }
                         }
                     }
-                    *wframe = best + 32;
+                    *wframe = wand ? best - 48 + 103 : best + 32;
                     *wx     = (int)lroundf(fists[k].x - grips[best].x);
                     *wy     = (int)lroundf(fists[k].y - grips[best].y);
                     return 1;

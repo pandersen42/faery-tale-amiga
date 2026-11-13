@@ -1296,11 +1296,12 @@ found:
 
 FILE * logfilep;
 
-/* With the painted art: the hand weapon (weapon 1 to 3, an->weapon) of the figure drawn for this
-   state (i is its place in anim_list), placed in the painted fist (hires_weapon): the weapon frame
-   to draw, or -1 for the 1987 one, and how far from the 1987 place. The figure frame is chosen as
-   the drawing loop chooses it. Not while wading: the weapon is cut off at the water there, and
-   moving it would change what is cut. */
+/* With the painted art: the hand weapon or wand (weapon 1 to 3, or 5, an->weapon) of the figure
+   drawn for this state (i is its place in anim_list), placed in the painted fist (hires_weapon):
+   the weapon frame to draw, or -1 for the 1987 one, and how far from the 1987 place (for the wand,
+   before the drawing loop lifts it 6 pixels facing east). The figure frame is chosen as the drawing
+   loop chooses it. Not while wading: the weapon is cut off at the water there, and moving it would
+   change what is cut. */
 static void painted_weapon(struct shape * an, int i, int state, int weapon, int * wframe, int * dx,
                            int * dy)
 {
@@ -1309,7 +1310,7 @@ static void painted_weapon(struct shape * an, int i, int state, int weapon, int 
     *dx = *dy = 0;
     if (!((an->type == ENEMY && an->race != 8) || an->type == PHIL) || an->race == 4 ||
         an->state == FALL || an->environ > 2 || state < 0 || state >= 87 || weapon < 1 ||
-        weapon > 3)
+        weapon == 4 || weapon > 5)
         return;
     fig = statelist[state].figure;
     if (i > 0)
@@ -1319,12 +1320,15 @@ static void painted_weapon(struct shape * an, int i, int state, int weapon, int 
         else
             fig &= 0xfffe;
     }
-    wf = statelist[state].wpn_no + (weapon == 2 ? 32 : weapon == 3 ? 48 : 64);
+    if (weapon == 5)
+        wf = an->facing + 103;
+    else
+        wf = statelist[state].wpn_no + (weapon == 2 ? 32 : weapon == 3 ? 48 : 64);
     if (hires_weapon(seq_list[(int)an->type].surface, fig, &wf, &wx, &wy))
     {
-        *wframe = wf;
+        *wframe = weapon == 5 ? -1 : wf;
         *dx     = wx - statelist[state].wpn_x;
-        *dy     = wy - statelist[state].wpn_y;
+        *dy     = wy - statelist[state].wpn_y + (weapon == 5 && an->facing == 2 ? 6 : 0);
     }
 }
 
