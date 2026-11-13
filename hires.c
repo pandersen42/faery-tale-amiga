@@ -539,6 +539,92 @@ SDL_Surface * hires_frame(SDL_Surface * sheet, int frame, int * row)
     return NULL;
 }
 
+/* The painted fighters' hands. The weapon is drawn apart from the figure, at the 1987 offset for
+   the frame (statelist, fmain.c), which put it in the 1987 hand. The paintings follow the 1987
+   bodies to a pixel or so (packframes.c fits feet and upper body), but not always their arms: in
+   many swings the painted arm is raised or shorter, and the weapon hung below or beside the fist.
+   Each entry is a frame whose painted fist is a pixel or more from the 1987 hand, and by how much
+   (painted minus 1987, measured on the frames side by side, 12 November 2026). Frames left out
+   are within a pixel. The ogres' and orcs' were within a pixel or two where their weapons show,
+   apart from their south swings, where the painted arms hang or box instead of reaching across
+   the body: no shift mends those. */
+static const struct
+{
+    const char * sheet_file;
+    int          frame;
+    signed char  dx, dy;
+} hands[] = {
+    /* Julian: west, north, east */
+    {"assets/shape_0_Julian_16x32_x67.png", 40, -2, 0},
+    {"assets/shape_0_Julian_16x32_x67.png", 41, 0, -2},
+    {"assets/shape_0_Julian_16x32_x67.png", 42, 0, -3},
+    {"assets/shape_0_Julian_16x32_x67.png", 43, 0, -4},
+    {"assets/shape_0_Julian_16x32_x67.png", 44, 1, -1},
+    {"assets/shape_0_Julian_16x32_x67.png", 51, 0, -8},
+    {"assets/shape_0_Julian_16x32_x67.png", 52, 0, -2},
+    {"assets/shape_0_Julian_16x32_x67.png", 56, -1, 0},
+    {"assets/shape_0_Julian_16x32_x67.png", 57, 0, -2},
+    {"assets/shape_0_Julian_16x32_x67.png", 58, -1, -2},
+    {"assets/shape_0_Julian_16x32_x67.png", 59, -2, -2},
+    {"assets/shape_0_Julian_16x32_x67.png", 60, -1, 2},
+    /* Phillip */
+    {"assets/shape_1_Phillip_16x32_x67.png", 40, -2, -1},
+    {"assets/shape_1_Phillip_16x32_x67.png", 41, -1, -1},
+    {"assets/shape_1_Phillip_16x32_x67.png", 42, 0, -3},
+    {"assets/shape_1_Phillip_16x32_x67.png", 43, -1, -2},
+    {"assets/shape_1_Phillip_16x32_x67.png", 44, 0, -2},
+    {"assets/shape_1_Phillip_16x32_x67.png", 51, 1, -4},
+    {"assets/shape_1_Phillip_16x32_x67.png", 52, 0, -4},
+    {"assets/shape_1_Phillip_16x32_x67.png", 56, -1, 0},
+    {"assets/shape_1_Phillip_16x32_x67.png", 57, 0, -1},
+    {"assets/shape_1_Phillip_16x32_x67.png", 58, -2, -3},
+    {"assets/shape_1_Phillip_16x32_x67.png", 59, -1, -3},
+    {"assets/shape_1_Phillip_16x32_x67.png", 60, 0, -3},
+    /* Kevin */
+    {"assets/shape_2_Kevin_16x32_x67.png", 40, -2, -1},
+    {"assets/shape_2_Kevin_16x32_x67.png", 41, 0, -1},
+    {"assets/shape_2_Kevin_16x32_x67.png", 42, 0, -5},
+    {"assets/shape_2_Kevin_16x32_x67.png", 43, -1, -5},
+    {"assets/shape_2_Kevin_16x32_x67.png", 44, 1, -1},
+    {"assets/shape_2_Kevin_16x32_x67.png", 51, 0, -5},
+    {"assets/shape_2_Kevin_16x32_x67.png", 52, -1, 0},
+    {"assets/shape_2_Kevin_16x32_x67.png", 57, 1, -2},
+    {"assets/shape_2_Kevin_16x32_x67.png", 58, -2, -5},
+    {"assets/shape_2_Kevin_16x32_x67.png", 59, -1, -5},
+    {"assets/shape_2_Kevin_16x32_x67.png", 60, 1, -4},
+    /* the skeleton (odd frames): it punches at shoulder height, the 1987 one swings low */
+    {"assets/shape_7_Ghost_16x32_x64.png", 41, -7, -9},
+    {"assets/shape_7_Ghost_16x32_x64.png", 43, 1, -5},
+    {"assets/shape_7_Ghost_16x32_x64.png", 57, 4, -8},
+    {"assets/shape_7_Ghost_16x32_x64.png", 59, -1, -5},
+    /* the dark knight (odd frames): fists raised in guard, the 1987 one's at the hip */
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 41, 0, -5},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 43, 0, -8},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 57, -1, -7},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 59, -1, -5},
+};
+
+int hires_hand(SDL_Surface * sheet, int frame, int * dx, int * dy)
+{
+    *dx = *dy = 0;
+    int row;
+    if (!hires_frame(sheet, frame, &row))
+        return 0;
+    for (int i = 0; i < NUM_SETS; i++)
+        if (sets[i].sheet == sheet && frame >= sets[i].first && frame < sets[i].first + sets[i].count)
+        {
+            for (int k = 0; k < (int)(sizeof(hands) / sizeof(hands[0])); k++)
+                if (hands[k].frame == frame && !strcmp(hands[k].sheet_file, sets[i].sheet_file))
+                {
+                    *dx = hands[k].dx;
+                    *dy = hands[k].dy;
+                    return 1;
+                }
+            return 0;
+        }
+    return 0;
+}
+
 int hires_set_info(int i, const char ** sheet_file, int * first, int * count, const char ** file)
 {
     if (i < 0 || i >= NUM_SETS)

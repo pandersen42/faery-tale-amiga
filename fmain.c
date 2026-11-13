@@ -1296,6 +1296,28 @@ found:
 
 FILE * logfilep;
 
+/* With the painted art: how far the hand of the figure drawn for this state (i is its place in
+   anim_list) is from the 1987 hand, so its weapon can be moved into it (hires_hand). The figure
+   frame is chosen as the drawing loop chooses it. Not while wading: the weapon is cut off at the
+   water there, and moving it would change what is cut. */
+static void painted_hand(struct shape * an, int i, int state, int * dx, int * dy)
+{
+    int fig;
+    *dx = *dy = 0;
+    if (!((an->type == ENEMY && an->race != 8) || an->type == PHIL) || an->race == 4 ||
+        an->state == FALL || an->environ > 2 || state < 0 || state >= 87)
+        return;
+    fig = statelist[state].figure;
+    if (i > 0)
+    {
+        if (an->race & 1)
+            fig |= 1;
+        else
+            fig &= 0xfffe;
+    }
+    hires_hand(seq_list[(int)an->type].surface, fig, dx, dy);
+}
+
 int main(int argc, char ** argv)
 {
     register int32_t i;
@@ -3321,6 +3343,7 @@ no_intro:
             BYTE    blithigh, blitwide, cwide;
             UBYTE   xm, ym, ym1, ym2;
             int16_t xstart1, ystart1, xstop1, ystop1;
+            int     hand_x, hand_y; /* a weapon moved into a painted hand (painted_hand) */
 
             /* passmodes: 0=char, 1=weapon */
             passmode = pass = 0;
@@ -3331,6 +3354,7 @@ no_intro:
 
         newpass:
             inum = an->index; /* which character */
+            hand_x = hand_y = 0;
 
             /* if offscreen, should we skip?? */
 
@@ -3371,8 +3395,9 @@ no_intro:
                 }
                 else
                 {
-                    xstart += statelist[inum].wpn_x;
-                    ystart += statelist[inum].wpn_y;
+                    painted_hand(an, i, inum, &hand_x, &hand_y);
+                    xstart += statelist[inum].wpn_x + hand_x;
+                    ystart += statelist[inum].wpn_y + hand_y;
                 }
 
                 if (k == 4 && inum < 32) /* bow */
@@ -3512,8 +3537,16 @@ no_intro:
                 }
             }
 
-            if (xstart > 319 || ystart > 173 || xstop < 0 || ystop < 0)
+            /* a weapon moved into a painted hand is on screen or off as the 1987 one would be, so
+               the art doesn't change the play (an->visible) */
+            if (xstart - hand_x > 319 || ystart - hand_y > 173 || xstop - hand_x < 0 ||
+                ystop - hand_y < 0)
                 goto offscreen;
+            if (xstart > 319 || ystart > 173 || xstop < 0 || ystop < 0)
+            {
+                an->visible = TRUE;
+                goto offscreen;
+            }
 
             /* clip shape */
             xstart1 = xstart;
