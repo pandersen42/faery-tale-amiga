@@ -871,6 +871,7 @@ void map_message(void)
     SetDrMd(rp, JAM1);
     SetAPen(rp, 24);
     SetRast(rp, 0);
+    hires_begin_page(fp_drawing); /* and the painted figures last drawn on it */
 
     vp_text.Modes = HIRES | SPRITES | VP_HIDE;
     stillscreen();

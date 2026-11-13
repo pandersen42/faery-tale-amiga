@@ -735,8 +735,9 @@ static BOOL port_key(const SDL_KeyboardEvent * k)
         sdl_screenshot = TRUE;
     if (k->keysym.sym == SDLK_F10 && !cheat1)
     {
-        hires_enabled = !hires_enabled;
-        RUNLOGF("*SDL* painted frames %s", hires_enabled ? "on" : "off");
+        /* all the painted art: the figures, letters and beam, and the painted map */
+        hires_enabled = paintmap_enabled = !hires_enabled;
+        RUNLOGF("*SDL* painted art %s", hires_enabled ? "on" : "off");
     }
     if (k->keysym.sym == SDLK_F12)
     {

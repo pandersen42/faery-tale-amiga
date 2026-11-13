@@ -28,7 +28,7 @@
 1000 picture rose.png
 1005 jump -6028 -9999
 1006 jump 0 -9999
-1007 jump 0 -428
+1007 jump 0 -419
 1020 dump door.txt
 1030 tap '4'
 1100 dump cave.txt

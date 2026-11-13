@@ -1596,6 +1596,14 @@ no_intro:
         notpause = !(menus[GAME].enabled[5] & 1);
         if (key)
         {
+            /* a released direction or fight key is let go of whatever else the key is ignored for
+               (a placard, the hero dead): otherwise the next brother starts out walking or
+               fighting */
+            if ((key & 0x80) && (key & 0x7f) == keydir)
+                keydir = 0;
+            if ((key & 0x80) && (key & 0x7f) == '0')
+                keyfight = FALSE;
+
             if (viewstatus && notpause)
             {
                 if ((key & 0x80) == 0)
@@ -4096,6 +4104,7 @@ void revive(int16_t is_new)        // Xark: renamed new -> is_new
 
             rp_map.BitMap = fp_drawing->ri_page->BitMap;
             SetRast(&rp_map, 0);
+            hires_begin_page(fp_drawing);
             rp_map.BitMap = fp_viewing->ri_page->BitMap;
         }
         else if (brother == 2)

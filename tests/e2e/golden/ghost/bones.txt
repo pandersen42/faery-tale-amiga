@@ -42,16 +42,13 @@ pad4 0
 pad5 0
 pad6 0
 pad7 0
-anix 7
-anix2 7
+anix 4
+anix2 4
 mdex 0
-actor 0 at 20172,15751 rel 136,54 type 0 race 255 index 64 visible 1 weapon 1 environ 0 goal 0 tactic 0 state 8 facing 0 vitality 20 vel 0,0
+actor 0 at 20172,15751 rel 136,54 type 0 race 255 index 17 visible 1 weapon 1 environ 0 goal 0 tactic 0 state 13 facing 0 vitality 20 vel 0,0
 actor 1 at 13668,14470 rel 59160,64319 type 3 race 0 index 0 visible 0 weapon 0 environ 0 goal 0 tactic 0 state 0 facing 0 vitality 0 vel 0,0
 actor 2 at 19316,15747 rel 64816,50 type 4 race 139 index 7 visible 0 weapon 0 environ 0 goal 3 tactic 0 state 13 facing 0 vitality 24 vel 0,0
-actor 3 at 18726,15746 rel 64226,49 type 2 race 1 index 13 visible 0 weapon 4 environ 0 goal 5 tactic 5 state 12 facing 7 vitality 12 vel -12,0
-actor 4 at 19960,15757 rel 65460,60 type 2 race 1 index 30 visible 0 weapon 4 environ 0 goal 4 tactic 1 state 12 facing 3 vitality 12 vel 12,0
-actor 5 at 19887,15781 rel 65387,84 type 2 race 1 index 17 visible 0 weapon 4 environ 0 goal 4 tactic 1 state 13 facing 0 vitality 12 vel -12,0
-actor 6 at 19896,15723 rel 65396,26 type 2 race 1 index 24 visible 0 weapon 4 environ 0 goal 4 tactic 1 state 12 facing 3 vitality 12 vel 12,0
+actor 3 at 19293,15516 rel 64793,65355 type 2 race 1 index 13 visible 0 weapon 4 environ 0 goal 5 tactic 5 state 12 facing 7 vitality 12 vel -12,0
 stuff 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 stuff 2 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 stuff 3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0

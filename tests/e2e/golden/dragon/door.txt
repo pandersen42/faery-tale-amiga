@@ -4,7 +4,7 @@ map_y 35858
 hero_x 6552
 hero_y 35952
 safe_x 11036
-safe_y 27389
+safe_y 27374
 safe_r 6
 img_x 400
 img_y 1120
