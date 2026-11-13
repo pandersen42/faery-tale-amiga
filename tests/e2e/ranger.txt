@@ -1,0 +1,23 @@
+# Script 18, ranger: Julian talks (S, Say) to each ranger. The test driver's jump step stands him
+# 24 pixels south of each; two jumps for the first, which is farther than one may go. In the swamp
+# (region 2) the ranger always says the dragon's cave is directly north; in the land north of it
+# (region 0) each of the three says where the cave lies from where he stands, by his goal
+# (speak 53 + goal): south, east (Julian reaching the Mountains of Frost on the way) and west.
+# Each answer dumped; pictures of the swamp ranger and the western one.
+5    tap space
+240  jump -9999 -5675
+241  jump -4056 0
+280  tap 'S'
+295  dump swamp.txt
+295  picture swamp.png
+300  jump 0 -3750
+340  tap 'S'
+355  dump north.txt
+360  jump -1641 429
+400  tap 'S'
+415  dump west.txt
+415  picture west.png
+420  jump 6338 300
+460  tap 'S'
+475  dump east.txt
+480  quit

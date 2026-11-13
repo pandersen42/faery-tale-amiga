@@ -1,0 +1,53 @@
+# Script 17, turtle: Julian rides the turtle. As in script 14, the test driver gives him the sea
+# shell, he jumps eleven times east of Tambry (the 1987 Ctrl+right cheat) and blows the shell
+# ('7'): get_turtle puts the turtle in the lake north of him. The turtle has its own extent; out
+# of it, active_carrier falls back to 0 and an enemy soon takes the slot, so the test driver's
+# jump step puts him beside it at once. Beside it in its extent he is on it (riding 5); he swims
+# north, the turtle carrying him at speed 3, until he reaches the far shore: the turtle stays in
+# deep water (px_to_im 5), and he walks on without it (riding 0). Dumps aboard, swimming, ashore
+# and walked on; a picture of him riding.
+5    tap space
+240  give Sea_Shell 1
+250  ctrl down
+251  tap right
+252  ctrl up
+260  ctrl down
+261  tap right
+262  ctrl up
+270  ctrl down
+271  tap right
+272  ctrl up
+280  ctrl down
+281  tap right
+282  ctrl up
+290  ctrl down
+291  tap right
+292  ctrl up
+300  ctrl down
+301  tap right
+302  ctrl up
+310  ctrl down
+311  tap right
+312  ctrl up
+320  ctrl down
+321  tap right
+322  ctrl up
+330  ctrl down
+331  tap right
+332  ctrl up
+340  ctrl down
+341  tap right
+342  ctrl up
+350  ctrl down
+351  tap right
+352  ctrl up
+370  tap '7'
+372  jump 1 -272
+380  dump boarded.txt
+395  key kp8 down
+420  dump swimming.txt
+420  picture riding.png
+445  dump ashore.txt
+460  key kp8 up
+465  dump walked.txt
+470  quit

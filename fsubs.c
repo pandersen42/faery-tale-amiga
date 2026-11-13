@@ -506,12 +506,17 @@ int32_t rnd(int32_t m)
 
 char numbuf[11] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ' '};
 
+/* the last len digits of val, spaces before, then a space, as the assembler's Text of len + 1
+   from numbuf + 10 - len: in the proportional font a narrower number's space covers the end of
+   a wider one written there before (the status line's 20, then 15). The space goes in the
+   game's bitmap only (TextBlank), clear of the painted letters of the label after it */
 void prdec(int32_t val, int32_t len)
 {
     char numbuf[10] = {0};
     snprintf(numbuf, sizeof(numbuf), "%9d", val);
     RUNLOGF("<= prdec(%d, %9d)", val, len);
     Text(rp, numbuf + 9 - len, len);
+    TextBlank(rp, 1);
 }
 
 //

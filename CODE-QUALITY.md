@@ -563,6 +563,7 @@ change itself.
 | 17 | ~~`bigdraw` is an empty stub (`fsubs.c:1328`): the Bird Totem's map isn't drawn~~ **Translated** (12 November 2026) | original (untranslated assembler) | M | low | a picture of the totem's view (script 12) |
 | 18 | ~~The inventory screen (`do_option`, ITEMS 5) draws no items: the 1987 plane pointers were commented out ("TODO: object images")~~ **Drawn** (12 November 2026), from the objects sheet already loaded, and as painted frames with the painted art | original (unported) | S | low | a picture of every item (script 13) |
 | 19 | ~~`Text` ignores the draw mode: JAM1 text is drawn as JAM2, so the totem map's "+" is a black square~~ **Fixed** (12 November 2026) | shim | S | low | the totem picture (script 12) |
+| 20 | ~~The status line's figures keep bits of the old ones when they change (Lck, Vit, Wlth after a brother's death; Wlth in the shop)~~ **Fixed** (13 November 2026) | shim, translation | S | low | the ghost pictures (script 19) |
 
 Notes on the top items:
 
@@ -924,7 +925,8 @@ No change to the original code. Add `testdrive.c` and two hooks:
   in the opening, before a brother has set out, stops the run with 4), `jump DX DY` (added
   the same day: the hero and the map moved by any amount, as the 1987 Ctrl+arrow cheat moves
   them 280 or 150 at a time, to stand him by a person exactly; also only once play has
-  started), `quit`. Keys are the game's codes, a quoted character, or names
+  started), `luck N` (added 13 November 2026: the hero's luck set to 0–99, so a script can
+  bring on a brother's last death without the four deaths from 20), `quit`. Keys are the game's codes, a quoted character, or names
   such as `space` and `kp1`–`kp9`. A bad script stops the run with exit code 4; the watchdog
   (`FTA_MAX_FRAMES`) with 3; a failed `heap check` with 5.
 - The dump (`dump_state`, `fmain2.c`, with `dump_misc` in `fmain.c` reading the same named
@@ -1133,6 +1135,26 @@ No change to the original code. Add `testdrive.c` and two hooks:
     she is held). The status line keeps showing the old gold, since `rescue` never redraws it.
     He steps back into the cell, and nothing happens: there is no second rescue. Five dumps
     and three pictures (both placards and the hall).
+17. **Turtle** (added 13 November 2026): `tests/e2e/turtle.txt`. As in script 14, Julian blows
+    the sea shell east of Tambry and the turtle appears in the lake north of him. Outside its
+    extent the turtle's slot soon goes to an enemy, so a `jump` puts him beside it at once:
+    he is on it (`riding` 5). He swims north, the turtle carrying him at speed 3, to the far
+    shore. The turtle stays in deep water (`px_to_im` 5), and he walks on without it
+    (`riding` 0). Four dumps and a picture of him riding.
+18. **Ranger** (added 13 November 2026): `tests/e2e/ranger.txt`. `jump` stands Julian by each
+    ranger, and he talks to each one (Say). The one in the swamp (region 2) always says the
+    dragon's cave is directly north. The three in region 0 each give its direction from where
+    they stand, by their goal (`speak(53 + goal)`): south, east and west. Four dumps and two
+    pictures.
+19. **Ghost** (added 13 November 2026): `tests/e2e/ghost.txt`, with the test driver's new
+    `luck` step. Julian's luck is set to 5, so his next death is his last: a death costs 5,
+    and at 0 no fairy comes (`revive(TRUE)`). As in script 3, he is killed east of Tambry.
+    His bones are left where he fell (global object 1), and his ghost stands near Tambry
+    (global object 3). After the placards, Phillip sets out (`brother` 2) and talks to the
+    ghost: "I am the ghost of your dead brother. Find my bones". He takes the bones: Julian's
+    dirk is added to his (two), and the ghost is gone (stat 0). Four dumps (Julian dead,
+    Phillip's start, the ghost, the bones) and two pictures. The pictures first showed the
+    status line's leftovers, which are now fixed (section 2, item 20).
 
 ### What could make runs flaky, and how to pin it down
 
@@ -1398,7 +1420,8 @@ Each step lands on its own, with Paul's go-ahead for each commit.
     day): every item used, and a mount (script 14, the same day): the turtle called, the swan
     ridden, and talking (script 15, the same day): every kind of person near Tambry, and the
     rescue (script 16, 13 November 2026): both placards, the king's gift, no second rescue.
-    Left: riding the turtle, and the ranger and a brother's ghost.
+    Riding the turtle (script 17), the rangers (script 18) and a brother's ghost (script 19)
+    followed on 13 November 2026, which completes the list.
 15. **The two untranslated routines** (section 2, items 16 and 17): **done** (12 November
     2026, at Paul's request). `set_course` is translated word for word from the assembler and
     checked by unit test 15 (`tests/course.c`: every mode from 6 starts to 1225 targets against
@@ -1440,6 +1463,22 @@ Each step lands on its own, with Paul's go-ahead for each commit.
     totem map showed a black square where the hero's cross flashes; script 12's totem picture
     is recorded anew. `map_message` writes on black with a black background pen, so nothing
     else changed.
+18. **The status line's leftovers** (section 2, item 20): **fixed** (13 November 2026, at
+    Paul's request, found by script 19). After Julian's death, Phillip's figures showed parts
+    of Julian's (Lck 0 under 35, Vit 0 under 20, Wlth 20 under 15). There were two slips in
+    the port, and each is now as the Amiga does it:
+    - `Text` (`amigaos.c`) in JAM2 filled only each letter's own bitmap width with the
+      background, not its whole advance. In the proportional font, the gaps between the
+      letters kept the old pixels, which showed through the painted letters' clear ink.
+    - `prdec` (`fsubs.c`) left out the assembler's trailing space (its `Text` is of len + 1,
+      from `numbuf + 10 - len`). That space covers the end of a wider old figure ("20" is
+      three pixels wider than "15"). It goes in the game's bitmap only (`TextBlank`): a
+      painted space would also clear the start of the next label's painted letters, which
+      reach back into it.
+
+    Forty e2e pictures are recorded anew, and no state dump changed. The shop, fight and
+    witch pictures lose old digits. The others change only where the Wlth figure's space
+    now covers four pixels of the scroll's shading (x 403–406), as the 1987 space does.
 
 ## Open questions
 

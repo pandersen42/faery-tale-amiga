@@ -1,0 +1,30 @@
+# Script 19, ghost: Julian's luck runs out and his ghost asks Phillip to find his bones. The test
+# driver's luck step sets Julian's luck to 5, so his next death is his last (a death costs 5, and
+# at 0 there is no fairy: revive(TRUE)), without the four deaths from 20. As in script 3 he jumps
+# east of Tambry and fights the four enemies who come; he is killed, his bones are left where he
+# fell (global object 1, stat 1) and his ghost stands by Tambry (global object 3, stat 3). The
+# placards, then Phillip sets out from Tambry (brother 2). He jumps to the ghost and talks (S):
+# "I am the ghost of your dead brother. Find my bones". He jumps to the bones and takes them (T):
+# Julian's things are his (his dirk: two), and the ghost is gone (stat 0). Dumps at Julian's
+# death, Phillip's start, the ghost and the bones; pictures of the ghost and the bones taken.
+5    tap space
+240  luck 5
+240  ctrl down
+250  tap right
+253  tap right
+256  tap right
+259  tap right
+262  ctrl up
+470  key '0' down
+650  dump dead.txt
+650  key '0' up
+900  dump phillip.txt
+910  jump 280 16
+920  tap 'S'
+935  dump ghost.txt
+935  picture ghost.png
+940  jump 856 -20
+950  tap 'T'
+965  dump bones.txt
+965  picture bones.png
+975  quit

@@ -527,6 +527,26 @@ void SetRGB4(struct ViewPort * vp, int32_t index, uint32_t red, uint32_t green, 
 void (*text_seen)(int32_t x, int32_t y, const char * string, uint32_t len);
 
 // Text -- Write text characters (no formatting).
+// TextBlank -- n of the font's spaces, as Text writes them in JAM2 (the background pen over
+// each one's whole advance), but in the game's bitmap only: the painted letters (hires_text)
+// are left alone, since a painted letter beside the blank may reach back into it (prdec's
+// trailing space, before the status line's next label)
+void TextBlank(struct RastPort * rp, uint32_t n)
+{
+    if (' ' < rp->Font->LoChar || ' ' >= rp->Font->LoChar + rp->Font->NumGlyphs)
+        return;
+    int advance = rp->Font->Glyphs[' ' - rp->Font->LoChar].Spacing;
+    for (uint32_t k = 0; k < n; k++)
+    {
+        if (rp->DrawMode != JAM1)
+        {
+            SDL_Rect dr = {rp->cp_x, rp->cp_y - rp->Font->BaseLine, advance, rp->Font->Bitmap->h};
+            SDL_FillRect(rp->BitMap->Surface, &dr, rp->BgPen);
+        }
+        rp->cp_x += advance;
+    }
+}
+
 LONG Text(struct RastPort * rp, STRPTR string, uint32_t count)
 {
     ULONG res = 0;
@@ -568,10 +588,17 @@ LONG Text(struct RastPort * rp, STRPTR string, uint32_t count)
             SDL_Rect           dr         = {
                 rp->cp_x, rp->cp_y - rp->Font->BaseLine, glyph->BitLength, rp->Font->Bitmap->h};
             SDL_Rect sr = {glyph->LocationStart, 0, glyph->BitLength, rp->Font->Bitmap->h};
-            /* JAM2 fills each letter's box with the background pen; JAM1 draws the letter's own
-               pixels only (the totem map's "+", map_message's words) */
+            /* JAM2 fills each letter's whole advance with the background pen, as the Amiga
+               fills the text's whole extent (a letter narrower than its advance left the old
+               pixels in the gap: the status line's 20 showed through a 15); JAM1 draws the
+               letter's own pixels only (the totem map's "+", map_message's words) */
             if (rp->DrawMode != JAM1)
-                SDL_FillRect(rp->BitMap->Surface, &dr, rp->BgPen);
+            {
+                SDL_Rect box = dr;
+                if (glyph->Spacing > box.w)
+                    box.w = glyph->Spacing;
+                SDL_FillRect(rp->BitMap->Surface, &box, rp->BgPen);
+            }
             sdl_blitsurface8_transmask(rp->Font->Bitmap, &sr, rp->BitMap->Surface, &dr, rp->FgPen);
             rp->cp_x += glyph->Spacing;
         }
