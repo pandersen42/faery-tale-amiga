@@ -926,7 +926,9 @@ No change to the original code. Add `testdrive.c` and two hooks:
   the same day: the hero and the map moved by any amount, as the 1987 Ctrl+arrow cheat moves
   them 280 or 150 at a time, to stand him by a person exactly; also only once play has
   started), `luck N` (added 13 November 2026: the hero's luck set to 0–99, so a script can
-  bring on a brother's last death without the four deaths from 20), `quit`. Keys are the game's codes, a quoted character, or names
+  bring on a brother's last death without the four deaths from 20), `hunger N`, `fatigue N`
+  and `vitality N` (added the same day: each set to 0–999, so a script can reach a long day's
+  hunger and sleep without playing it), `quit`. Keys are the game's codes, a quoted character, or names
   such as `space` and `kp1`–`kp9`. A bad script stops the run with exit code 4; the watchdog
   (`FTA_MAX_FRAMES`) with 3; a failed `heap check` with 5.
 - The dump (`dump_state`, `fmain2.c`, with `dump_misc` in `fmain.c` reading the same named
@@ -1187,6 +1189,21 @@ No change to the original code. Add `testdrive.c` and two hooks:
     held its slot before, and is drawn once before the move code picks a frame. At the eggs a
     snake took the eggs' slot, and their object id (102) read past `statelist`, which
     AddressSanitizer caught. A new enemy now starts on the standing frame.
+23. **A long day** (added 13 November 2026, from the second coverage run): `tests/e2e/day.txt`.
+    Julian gives the beggar near Tambry 2 gold twice (Give, the gold slot): "Alms!", and his
+    kindness grows from 16 to 17. Then hunger and weariness, with the test driver's `hunger`,
+    `fatigue` and `vitality` steps setting each just short of a threshold, and the game's own
+    tick (every 128 of `daynight`, about 256 frames) crossing it:
+    - the first pangs and the first yawn (hunger 35, fatigue 70), then hunger 60 and 90;
+    - hunger 104, where his vitality falls by 2;
+    - Food carried, eaten at the next safe moment (hunger 50 to 21);
+    - the stagger past hunger 120 as he walks;
+    - passing out from hunger past 140 when weak: hunger back to 130, asleep until his
+      fatigue reaches 0, each frame of sleep moving the time on 63;
+    - and passing out from fatigue past 170, asleep until the next morning.
+
+    Twelve dumps and three pictures: the beggar's answer, the hunger messages, the two
+    collapses. About 47 seconds, the longest script: 2,750 frames.
 
 ### What could make runs flaky, and how to pin it down
 
@@ -1362,7 +1379,7 @@ No change to the original code. Add `testdrive.c` and two hooks:
   developer-only picture dumps in `sdlsubs.c` are never run on purpose.
   Script 20 (victory) followed the same day, for the first of these, and script 21 (stones)
   for the magic item at sector 144, and script 22 (encounters) for the extents of types 60
-  and 61.
+  and 61, and script 23 (a long day) for hunger, weariness and Give.
 
   **What play the tests never reach.** Most of what's missed is the game itself, in `fmain.c`'s
   `main` (763 lines) and `do_option` (523 of its 637), not the port's code:

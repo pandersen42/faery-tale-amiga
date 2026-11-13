@@ -1,0 +1,50 @@
+# Script 23, a long day: Julian gives gold to a beggar, then goes hungry and weary. The test
+# driver's jump stands him by the beggar near Tambry, as in script 15; Give (G, then the gold
+# slot) twice: 2 gold each time, and his kindness may grow ("Alms!"). Back at Tambry's start,
+# the driver's hunger, fatigue and vitality steps put him just short of each threshold, and the
+# game's own tick (every 128 of daynight, here about 256 frames) crosses it: hunger 35 and
+# fatigue 70 (the first pangs and the first yawn), hunger 60, hunger 90, hunger 104 (his
+# vitality falls by 2), a meal carried (Food, eaten at the next safe moment: hunger 50 to 21),
+# the stagger past hunger 120 as he walks east, the collapse from hunger past 140 when he is
+# weak (hunger back to 130, asleep: each frame of sleep moves the time on 63 and takes one
+# from his fatigue, until it reaches 0), and the collapse from fatigue past 170, asleep until
+# the next morning. Twelve dumps; pictures of the beggar, the weak hero and the weary one.
+5    tap space
+240  jump -706 214
+245  gold 10
+250  tap 'G'
+260  slot 5
+280  dump beggar.txt
+280  picture beggar.png
+285  tap 'G'
+290  slot 5
+305  dump beggar2.txt
+306  jump 706 -214
+520  hunger 34
+521  fatigue 69
+600  dump hungry.txt
+780  hunger 59
+850  dump hungrier.txt
+1030 hunger 89
+1100 dump ninety.txt
+1290 hunger 103
+1360 dump weak.txt
+1360 picture weak.png
+1540 hunger 50
+1541 give 24 1
+1620 dump fed.txt
+1630 hunger 130
+1640 key kp6 down
+1720 key kp6 up
+1725 dump stagger.txt
+1730 vitality 5
+1731 hunger 143
+1900 dump collapse.txt
+2100 dump woke.txt
+2140 hunger 135
+2141 fatigue 175
+2360 vitality 5
+2420 dump weary.txt
+2420 picture weary.png
+2740 dump rested.txt
+2750 quit

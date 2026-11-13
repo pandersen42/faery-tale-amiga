@@ -48,6 +48,9 @@
 //   luck N                  the hero's luck is set to N (0 to 99): at 0 the next death is his
 //                           last, and the next brother sets out (fmain.c), without the four
 //                           deaths that take a brother's luck from 20 to 0
+//   hunger N, fatigue N     the hero's hunger, weariness or vitality is set to N (0 to 999),
+//   vitality N              so a script can reach a long day's hunger and sleep without
+//                           playing it (each goes up by one every 128 frames, fmain.c)
 //   jump DX DY              the hero and the map move DX across and DY down (-9999 to 9999),
 //                           as the 1987 Ctrl+arrow cheat moves them 280 or 150 at a time: to
 //                           stand by a person or a place exactly. Only once play has started
@@ -77,6 +80,7 @@ extern int      sdl_smooth;    /* sdlsubs.c */
 extern UBYTE *         stuff;
 extern int16_t         wealth;
 extern int16_t         luck;
+extern int16_t         hunger, fatigue;
 extern struct inv_item inv_list[];
 void                   set_options(void);
 #define GIVE_ITEMS     31 /* inv_list's items, before the gold pieces (GOLDBASE, fmain.c) */
@@ -86,7 +90,8 @@ void                   set_options(void);
 enum action
 {
     KEY_DOWN, KEY_UP, CTRL_DOWN, CTRL_UP, TAP, SLOT, PAD_DOWN, PAD_UP, AXIS, DUMP, SHOT, PICTURE,
-    ART_ORIGINAL, ART_PAINTED, HEAP_MARK, HEAP_CHECK, GIVE_ITEM, GIVE_GOLD, SET_LUCK, JUMP, QUIT
+    ART_ORIGINAL, ART_PAINTED, HEAP_MARK, HEAP_CHECK, GIVE_ITEM, GIVE_GOLD, SET_LUCK, SET_STAT, JUMP,
+    QUIT
 };
 
 static struct step
@@ -179,6 +184,17 @@ static int parse_luck(const char * s)
     return isdigit((unsigned char)s[0]) && !*end && n <= 99 ? (int)n : -1;
 }
 
+/* a hunger, fatigue or vitality: 0 to 999, or -1 */
+static int parse_stat(const char * s)
+{
+    char * end;
+    long   n = strtol(s, &end, 10);
+    return isdigit((unsigned char)s[0]) && !*end && n <= 999 ? (int)n : -1;
+}
+
+/* the stats a script can set, in SET_STAT's key */
+static const char * const stat_names[] = {"hunger", "fatigue", "vitality"};
+
 /* a count for give or gold: 1 to 999 */
 static int parse_count(const char * s)
 {
@@ -255,6 +271,12 @@ static int parse_step(char * line, int lineno, struct step * st)
         st->action = GIVE_GOLD;
     else if (!strcmp(a, "luck") && n == 3 && (st->value = parse_luck(word[1])) >= 0)
         st->action = SET_LUCK;
+    else if (n == 3 && (st->value = parse_stat(word[1])) >= 0 &&
+             (!strcmp(a, "hunger") || !strcmp(a, "fatigue") || !strcmp(a, "vitality")))
+    {
+        st->key    = a[0] == 'h' ? 0 : a[0] == 'f' ? 1 : 2;
+        st->action = SET_STAT;
+    }
     else if (!strcmp(a, "jump") && n == 4 && (st->key = parse_offset(word[1])) != 10000 &&
              (st->value = parse_offset(word[2])) != 10000)
         st->action = JUMP;
@@ -537,6 +559,15 @@ void testdrive_frame(void)
             case SET_LUCK:
                 luck = (int16_t)st->value;
                 RUNLOGF("*TEST* luck set to %d", luck);
+                break;
+            case SET_STAT:
+                if (st->key == 0)
+                    hunger = (int16_t)st->value;
+                else if (st->key == 1)
+                    fatigue = (int16_t)st->value;
+                else
+                    anim_list[0].vitality = (int16_t)st->value;
+                RUNLOGF("*TEST* %s set to %d", stat_names[st->key], st->value);
                 break;
             case JUMP: /* as the Ctrl+arrow cheat does (fmain.c), by any amount */
                 if (!stuff)
