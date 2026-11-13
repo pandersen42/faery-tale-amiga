@@ -1163,6 +1163,13 @@ No change to the original code. Add `testdrive.c` and two hooks:
     each, since a searched body stays the nearest and yields nothing more). He finds a bow and
     arrows twice, a mace and gold, and a sword and a bird totem. The dead lie in the 1987 death
     frame (`statelist[82]`, figure 39). Seven dumps and three pictures.
+21. **Stones** (added 13 November 2026, from the second coverage run): `tests/e2e/stones.txt`.
+    The Blue Stone carries Julian between the standing-stone rings (`do_option`, Magic 5).
+    Given three stones, he is jumped to the middle of the ring in the swamp (`stone_list`'s
+    first, sector 144). The ring he goes to is counted on from this one by his facing
+    (facing + 1). Facing 0, he lands in the next ring, in region 5, and one stone is used.
+    Turned to facing 3, he goes four rings on, to the one in region 3. Outside a ring the
+    stone does nothing, and none is used. Five dumps and two pictures.
 
 ### What could make runs flaky, and how to pin it down
 
@@ -1336,7 +1343,8 @@ No change to the original code. Add `testdrive.c` and two hooks:
   60 and 61); the dying and dead foes' frames; a magic item's use at sector 144; hunger and
   weariness over a long day; and Give (gold to the beggar). `copy_protect_junk` and the
   developer-only picture dumps in `sdlsubs.c` are never run on purpose.
-  Script 20 (victory) followed the same day, for the first of these.
+  Script 20 (victory) followed the same day, for the first of these, and script 21 (stones)
+  for the magic item at sector 144.
 
   **What play the tests never reach.** Most of what's missed is the game itself, in `fmain.c`'s
   `main` (763 lines) and `do_option` (523 of its 637), not the port's code:

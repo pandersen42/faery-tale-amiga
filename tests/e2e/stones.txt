@@ -1,0 +1,25 @@
+# Script 21, stones: the Blue Stone carries Julian from one standing-stone ring to another. The
+# test driver gives him three stones and its jump step stands him in the middle of the ring in
+# the swamp (stone_list's first, sector 144). He uses a stone (F1, Magic): which ring he goes to
+# is counted on from this one by the way he faces (facing + 1), so facing 0 he lands in the next,
+# in region 5, and one stone is used. A step on the keypad turns him (facing 3); the stone takes
+# him four rings on, to the one in region 3. Out of the ring (another jump) the stone does
+# nothing, and none is used. Dumps in each ring and after each use; pictures of the first and
+# the last ring.
+5    tap space
+240  give Blue_Stone 3
+245  jump -5084 -4651
+260  dump ring.txt
+260  picture ring.png
+265  tap f1
+300  dump moved.txt
+305  key kp6 down
+306  key kp6 up
+315  dump turned.txt
+320  tap f1
+355  dump moved2.txt
+355  picture moved2.png
+360  jump 400 0
+370  tap f1
+385  dump outside.txt
+390  quit
