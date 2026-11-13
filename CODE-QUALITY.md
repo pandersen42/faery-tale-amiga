@@ -1098,6 +1098,17 @@ No change to the original code. Add `testdrive.c` and two hooks:
     of each key), and `I` opens it: a picture of every column and a dump; a key goes back to
     play and the town is drawn again (a second picture). Written with the fix that draws the
     items (section 2, item 18); before it the screen was black. It matches in both art modes.
+14. **Mount** (added 12 November 2026): `tests/e2e/mount.txt`. The test driver gives Julian the
+    sea shell and the golden lasso. He jumps eleven times east of Tambry (the shell does nothing
+    in the land around it) and blows the shell: `get_turtle` and `load_carrier(5)` put the
+    turtle in water about 300 pixels north (dumped). Back in Tambry, Ctrl+B calls the swan
+    (`load_carrier(11)`); he walks onto it (`riding` 11) and flies southeast, then northwest,
+    `set_course` mode 6 turning the swan's facing 4, 5, ... to the way it flies (the first
+    play of mode 6 since its translation). Fight while fast: "Flying too fast to dismount.";
+    slowed, fight again: he gets down. Eleven dumps and a picture in flight. Riding the turtle
+    is left: it is placed in its own extent away from Julian, `active_carrier` falls back to 0
+    while he is outside it, and within 50 frames an enemy takes its slot, so riding it needs a
+    walk to that water with enemies about.
 
 ### What could make runs flaky, and how to pin it down
 
@@ -1360,7 +1371,8 @@ Each step lands on its own, with Paul's go-ahead for each commit.
     2026), where 61% of `fmain.c` runs. The shop is **done** (script 10, 12 November 2026), with a
     vial drunk and the tavern keeper talked to on the way, and so is the door (script 11, the
     same day), with the test driver's `give` step for the keys, and magic (script 12, the same
-    day): every item used. Left: talking to the other kinds of person, a mount, the rescue.
+    day): every item used, and a mount (script 14, the same day): the turtle called, the swan
+    ridden. Left: talking to the other kinds of person, riding the turtle, the rescue.
 15. **The two untranslated routines** (section 2, items 16 and 17): **done** (12 November
     2026, at Paul's request). `set_course` is translated word for word from the assembler and
     checked by unit test 15 (`tests/course.c`: every mode from 6 starts to 1225 targets against

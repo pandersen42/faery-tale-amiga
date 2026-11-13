@@ -1,0 +1,103 @@
+# Script 14, mount: the turtle called and the swan ridden. The test driver gives Julian the sea
+# shell and the golden lasso. With the 1987 debug cheats he jumps eleven times east of Tambry
+# (Ctrl+right), out of the land around it where the shell does nothing, and blows the shell
+# ('7', Use): get_turtle finds water near him and load_carrier puts the turtle there (dumped).
+# He jumps back, and Ctrl+B calls the swan beside him (load_carrier(11)). He walks onto it
+# with the lasso and rides it (riding 11): southeast, the swan gathering speed, then northwest,
+# set_course (mode 6) turning it to face the way it flies (dumped as it turns, a picture in
+# flight). Fight while flying fast: "Flying too fast to dismount." Slowed, fight again: he gets
+# down (riding 0), and walks away from the swan.
+5    tap space
+240  give Sea_Shell 1
+240  give Golden_Lasso 1
+250  ctrl down
+251  tap right
+252  ctrl up
+260  ctrl down
+261  tap right
+262  ctrl up
+270  ctrl down
+271  tap right
+272  ctrl up
+280  ctrl down
+281  tap right
+282  ctrl up
+290  ctrl down
+291  tap right
+292  ctrl up
+300  ctrl down
+301  tap right
+302  ctrl up
+310  ctrl down
+311  tap right
+312  ctrl up
+320  ctrl down
+321  tap right
+322  ctrl up
+330  ctrl down
+331  tap right
+332  ctrl up
+340  ctrl down
+341  tap right
+342  ctrl up
+350  ctrl down
+351  tap right
+352  ctrl up
+370  tap '7'
+380  dump turtle.txt
+390  ctrl down
+391  tap left
+392  ctrl up
+400  ctrl down
+401  tap left
+402  ctrl up
+410  ctrl down
+411  tap left
+412  ctrl up
+420  ctrl down
+421  tap left
+422  ctrl up
+430  ctrl down
+431  tap left
+432  ctrl up
+440  ctrl down
+441  tap left
+442  ctrl up
+450  ctrl down
+451  tap left
+452  ctrl up
+460  ctrl down
+461  tap left
+462  ctrl up
+470  ctrl down
+471  tap left
+472  ctrl up
+480  ctrl down
+481  tap left
+482  ctrl up
+490  ctrl down
+491  tap left
+492  ctrl up
+500  dump back.txt
+505  ctrl down
+510  tap 'B'
+512  ctrl up
+520  dump swan.txt
+530  key kp3 down
+550  dump mounted.txt
+585  key kp3 up
+588  key '0' down
+593  key '0' up
+595  dump fast.txt
+596  key kp7 down
+606  dump turning.txt
+611  key kp7 up
+612  dump slow.txt
+612  picture flying.png
+614  key '0' down
+620  key '0' up
+625  dump off.txt
+630  key kp6 down
+650  key kp6 up
+660  dump walked.txt
+665  quit
