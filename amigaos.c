@@ -568,7 +568,10 @@ LONG Text(struct RastPort * rp, STRPTR string, uint32_t count)
             SDL_Rect           dr         = {
                 rp->cp_x, rp->cp_y - rp->Font->BaseLine, glyph->BitLength, rp->Font->Bitmap->h};
             SDL_Rect sr = {glyph->LocationStart, 0, glyph->BitLength, rp->Font->Bitmap->h};
-            SDL_FillRect(rp->BitMap->Surface, &dr, rp->BgPen);
+            /* JAM2 fills each letter's box with the background pen; JAM1 draws the letter's own
+               pixels only (the totem map's "+", map_message's words) */
+            if (rp->DrawMode != JAM1)
+                SDL_FillRect(rp->BitMap->Surface, &dr, rp->BgPen);
             sdl_blitsurface8_transmask(rp->Font->Bitmap, &sr, rp->BitMap->Surface, &dr, rp->FgPen);
             rp->cp_x += glyph->Spacing;
         }

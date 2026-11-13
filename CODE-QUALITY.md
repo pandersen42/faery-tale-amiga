@@ -562,6 +562,7 @@ change itself.
 | 16 | ~~`set_course` is an empty stub (`fmain2.c:213`)~~ **Translated** (12 November 2026); as a stub, creatures never turned toward or away from the hero, the witch never faced him, carriers didn't steer, riding the swan didn't steer | original (untranslated assembler) | M | high: every fight's play changes, so the e2e goldens with enemies are recorded anew | a unit test against a model of the assembler (`fmain2.c:47–211`, its comments), as for `newx` |
 | 17 | ~~`bigdraw` is an empty stub (`fsubs.c:1328`): the Bird Totem's map isn't drawn~~ **Translated** (12 November 2026) | original (untranslated assembler) | M | low | a picture of the totem's view (script 12) |
 | 18 | ~~The inventory screen (`do_option`, ITEMS 5) draws no items: the 1987 plane pointers were commented out ("TODO: object images")~~ **Drawn** (12 November 2026), from the objects sheet already loaded, and as painted frames with the painted art | original (unported) | S | low | a picture of every item (script 13) |
+| 19 | ~~`Text` ignores the draw mode: JAM1 text is drawn as JAM2, so the totem map's "+" is a black square~~ **Fixed** (12 November 2026) | shim | S | low | the totem picture (script 12) |
 
 Notes on the top items:
 
@@ -1387,6 +1388,20 @@ Each step lands on its own, with Paul's go-ahead for each commit.
     either that happened to match their tile's colour were painted as ground. Script 13; the
     menus and pad scripts' inventory pictures now show Julian's dirk, and unit tests 3 and 13
     (`limits`, `frames`) test the new limit.
+17. **JAM1 text** (section 2, item 19): **done** (12 November 2026, at Paul's request, from a
+    second, wider audit: every 1987 function and assembler routine against the port's, every
+    commented-out line of `fmain.c` and `fmain2.c`, the Amiga library stand-ins). The rest was
+    done or chosen: the functions missing are the copy protection, the Amiga input handler and
+    devices, the IFF loaders (`unpack_png` instead), `waitnewdisk` (saves go to files) and two
+    music routines 1987 never called; the commented-out lines are Amiga memory, disk and copper
+    handling, with the port's own call beside each one that mattered; the music driver's six
+    "TODO" headings are implemented below them; `Move` and `SetRast` work despite their
+    leftover `(void)` lines. `Text` (`amigaos.c`) now fills each letter's box with the
+    background pen only in JAM2; in JAM1, as `SetDrMd` asks for the totem map's "+"
+    (`fmain.c`, the Bird Totem) and `map_message`, it draws the letter's pixels only. The
+    totem map showed a black square where the hero's cross flashes; script 12's totem picture
+    is recorded anew. `map_message` writes on black with a black background pen, so nothing
+    else changed.
 
 ## Open questions
 
