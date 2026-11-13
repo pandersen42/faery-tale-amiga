@@ -45,6 +45,9 @@
 //                           there, any case, with _ for spaces (Gold_Key, glass_vial). Only once
 //                           play has started: in the opening the run stops with exit code 4
 //   gold N                  the hero is given N more gold
+//   jump DX DY              the hero and the map move DX across and DY down (-9999 to 9999),
+//                           as the 1987 Ctrl+arrow cheat moves them 280 or 150 at a time: to
+//                           stand by a person or a place exactly. Only once play has started
 //   quit                    the run ends after this frame, with exit code 0
 //
 // K is the game's key code: a number (24 or 0x18), a character in quotes ('c'), or one of the
@@ -79,7 +82,7 @@ void                   set_options(void);
 enum action
 {
     KEY_DOWN, KEY_UP, CTRL_DOWN, CTRL_UP, TAP, SLOT, PAD_DOWN, PAD_UP, AXIS, DUMP, SHOT, PICTURE,
-    ART_ORIGINAL, ART_PAINTED, HEAP_MARK, HEAP_CHECK, GIVE_ITEM, GIVE_GOLD, QUIT
+    ART_ORIGINAL, ART_PAINTED, HEAP_MARK, HEAP_CHECK, GIVE_ITEM, GIVE_GOLD, JUMP, QUIT
 };
 
 static struct step
@@ -156,6 +159,14 @@ static int parse_item(const char * s)
     return -1;
 }
 
+/* a jump's distance: -9999 to 9999, or 10000 (never a jump) if it isn't one */
+static int parse_offset(const char * s)
+{
+    char * end;
+    long   n = strtol(s, &end, 10);
+    return *s && !*end && n >= -9999 && n <= 9999 ? (int)n : 10000;
+}
+
 /* a count for give or gold: 1 to 999 */
 static int parse_count(const char * s)
 {
@@ -230,6 +241,9 @@ static int parse_step(char * line, int lineno, struct step * st)
         st->action = GIVE_ITEM;
     else if (!strcmp(a, "gold") && n == 3 && (st->value = parse_count(word[1])) > 0)
         st->action = GIVE_GOLD;
+    else if (!strcmp(a, "jump") && n == 4 && (st->key = parse_offset(word[1])) != 10000 &&
+             (st->value = parse_offset(word[2])) != 10000)
+        st->action = JUMP;
     else if (!strcmp(a, "quit") && n == 2)
         st->action = QUIT;
     else
@@ -506,6 +520,20 @@ void testdrive_frame(void)
                 RUNLOGF("*TEST* gave %d gold: %d now", st->value, wealth);
                 break;
             }
+            case JUMP: /* as the Ctrl+arrow cheat does (fmain.c), by any amount */
+                if (!stuff)
+                {
+                    RUNLOGF("!!! testdrive: jump at frame %u, before play has started",
+                            frame_counter);
+                    sdl_exit(4);
+                }
+                anim_list[0].abs_x += st->key;
+                map_x += st->key;
+                anim_list[0].abs_y += st->value;
+                map_y += st->value;
+                RUNLOGF("*TEST* jumped %d, %d: at %d, %d", st->key, st->value, anim_list[0].abs_x,
+                        anim_list[0].abs_y);
+                break;
             case QUIT:
                 sdl_quit = TRUE;
                 break;

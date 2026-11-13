@@ -921,7 +921,10 @@ No change to the original code. Add `testdrive.c` and two hooks:
   leaks-quick`, section 5), `give ITEM N` and `gold N` (added 12 November 2026: the hero is
   given an item, by its number in `inv_list` or its name with `_` for spaces, or gold, so a
   script reaches play that needs a key or a magic item without the walk to find one; a `give`
-  in the opening, before a brother has set out, stops the run with 4), `quit`. Keys are the game's codes, a quoted character, or names
+  in the opening, before a brother has set out, stops the run with 4), `jump DX DY` (added
+  the same day: the hero and the map moved by any amount, as the 1987 Ctrl+arrow cheat moves
+  them 280 or 150 at a time, to stand him by a person exactly; also only once play has
+  started), `quit`. Keys are the game's codes, a quoted character, or names
   such as `space` and `kp1`–`kp9`. A bad script stops the run with exit code 4; the watchdog
   (`FTA_MAX_FRAMES`) with 3; a failed `heap check` with 5.
 - The dump (`dump_state`, `fmain2.c`, with `dump_misc` in `fmain.c` reading the same named
@@ -1109,6 +1112,16 @@ No change to the original code. Add `testdrive.c` and two hooks:
     is left: it is placed in its own extent away from Julian, `active_carrier` falls back to 0
     while he is outside it, and within 50 frames an enemy takes its slot, so riding it needs a
     walk to that water with enemies about.
+15. **Talk** (added 12 November 2026): `tests/e2e/talk.txt`, with the test driver's new `jump`
+    step. Julian talks (Say) to each kind of person he can reach from Tambry: outdoors the
+    beggar and the wizard; indoors (region 8, entered as in script 11) the king (and a yell at
+    him from close by: "No need to shout"), Lord Trane the noble, two guards, the priest (who
+    heals him; given the writ, a golden statue, then "I already gave the golden statue"), the
+    princess, the sorceress (a golden figurine, then only her luck), the spectre in its crypt
+    (there only at night: the 1987 cheat's Ctrl+F8 moves the time on 1000, fifteen times) and
+    the witch. Eighteen dumps and three pictures (the throne room, the sorceress, the spectre).
+    Every `TALK` case runs but the ranger's (regions 0 and 2), the ghost's (a dead brother's,
+    there only after one has died) and the bartender's, which script 10 has.
 
 ### What could make runs flaky, and how to pin it down
 
@@ -1372,7 +1385,8 @@ Each step lands on its own, with Paul's go-ahead for each commit.
     vial drunk and the tavern keeper talked to on the way, and so is the door (script 11, the
     same day), with the test driver's `give` step for the keys, and magic (script 12, the same
     day): every item used, and a mount (script 14, the same day): the turtle called, the swan
-    ridden. Left: talking to the other kinds of person, riding the turtle, the rescue.
+    ridden, and talking (script 15, the same day): every kind of person near Tambry. Left:
+    riding the turtle, the rescue, and the ranger and a brother's ghost.
 15. **The two untranslated routines** (section 2, items 16 and 17): **done** (12 November
     2026, at Paul's request). `set_course` is translated word for word from the assembler and
     checked by unit test 15 (`tests/course.c`: every mode from 6 starts to 1225 targets against

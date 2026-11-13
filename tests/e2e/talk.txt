@@ -1,0 +1,98 @@
+# Script 15, talk: Julian talks (S, Talk's Say) to each kind of person he can reach from Tambry.
+# The test driver's jump step stands him beside each one (indoors 24 pixels south), as the 1987
+# Ctrl+arrow cheat moves him but by any amount. Outdoors: the beggar ("Alms!") and the wizard
+# (a hint, by his goal). Then, as in script 11, the cheat's jumps north onto the keep's door take
+# him indoors (region 8), and he jumps to the king, Lord Trane the noble, two guards, the priest
+# (who heals him; given the writ, a golden statue, then "I already gave the golden statue"), the
+# princess, the sorceress (a golden figurine the first time; the second only her luck), the
+# spectre (there only at night: the cheat's Ctrl+F8 moves the time on 1000, fifteen times) and,
+# last, the witch. He yells (Y) at the king from close by ("No need to shout"). Each answer is
+# dumped; pictures of the throne room, the sorceress and the spectre.
+5    tap space
+240  jump -706 214
+250  tap 'S'
+265  dump beggar.txt
+270  jump 1723 -1568
+280  tap 'S'
+295  dump wizard.txt
+300  jump -1017 1354
+320  ctrl down
+330  tap right
+333  tap right
+336  tap up
+339  tap up
+342  tap up
+345  tap up
+348  tap up
+351  tap up
+354  tap up
+357  tap up
+360  tap up
+363  tap up
+366  tap up
+369  tap up
+372  tap up
+375  tap up
+378  tap up
+381  tap up
+384  tap up
+387  tap up
+390  tap up
+393  ctrl up
+400  jump -4125 -6228
+410  tap 'S'
+425  dump king.txt
+425  picture king.png
+430  tap 'Y'
+445  dump yell.txt
+450  jump 101 -16
+460  tap 'S'
+475  dump noble.txt
+480  jump -78 -96
+490  tap 'S'
+505  dump guard.txt
+510  jump 0 213
+520  tap 'S'
+535  dump guard2.txt
+540  jump 1186 -125
+550  tap 'S'
+565  dump priest.txt
+570  give Writ 1
+575  tap 'S'
+590  dump writ.txt
+595  tap 'S'
+610  dump writ2.txt
+615  jump 4153 1900
+625  tap 'S'
+640  dump princess.txt
+645  jump 1184 1958
+655  tap 'S'
+670  dump sorceress.txt
+670  picture sorceress.png
+675  tap 'S'
+690  dump sorceress2.txt
+695  jump 402 -1412
+700  ctrl down
+702  tap 18
+706  tap 18
+710  tap 18
+714  tap 18
+718  tap 18
+722  tap 18
+726  tap 18
+730  tap 18
+734  tap 18
+738  tap 18
+742  tap 18
+746  tap 18
+750  tap 18
+754  tap 18
+758  tap 18
+762  ctrl up
+768  tap 'S'
+783  dump spectre.txt
+783  picture spectre.png
+788  jump -1426 602
+798  tap 'S'
+813  dump witch.txt
+818  quit
