@@ -1,0 +1,103 @@
+# Script 27, a bed, the turtle and the spectre. As in script 17, the test driver gives Julian
+# the sea shell, he jumps eleven times east of Tambry and blows it ('7'), and is jumped onto the
+# turtle; he talks to it (S): he has the shell, so "Just hop on my back". Jumped home, he goes
+# in by the keep's door as in script 11 and is jumped onto a bed in the inn (tiles 161 and
+# 162). After 30 moves there (sleepwait): "Julian is not sleepy". Stepped off, his fatigue set
+# to 100 by the driver and back on: he lies down and sleeps, each frame moving the time on 63,
+# until his fatigue is 0, and wakes. The cheat's Ctrl+F8 moves the time on to night, and he is
+# jumped into the crypt beside the spectre, given the bones (item 29) by the driver, and gives
+# them (G, then the Bone, the menu's sixth slot): the spirit rests, and leaves a crystal shard.
+# Dumps as he goes; pictures of the turtle's answer, him asleep and the spectre's thanks.
+5    tap space
+240  give Sea_Shell 1
+250  ctrl down
+251  tap right
+252  ctrl up
+260  ctrl down
+261  tap right
+262  ctrl up
+270  ctrl down
+271  tap right
+272  ctrl up
+280  ctrl down
+281  tap right
+282  ctrl up
+290  ctrl down
+291  tap right
+292  ctrl up
+300  ctrl down
+301  tap right
+302  ctrl up
+310  ctrl down
+311  tap right
+312  ctrl up
+320  ctrl down
+321  tap right
+322  ctrl up
+330  ctrl down
+331  tap right
+332  ctrl up
+340  ctrl down
+341  tap right
+342  ctrl up
+350  ctrl down
+351  tap right
+352  ctrl up
+370  tap '7'
+372  jump 1 -272
+380  dump boarded.txt
+385  tap 'S'
+400  dump talked.txt
+400  picture turtle.png
+410  jump -3081 272
+420  dump home.txt
+520  ctrl down
+530  tap right
+533  tap right
+536  tap up
+539  tap up
+542  tap up
+545  tap up
+548  tap up
+551  tap up
+554  tap up
+557  tap up
+560  tap up
+563  tap up
+566  tap up
+569  tap up
+572  tap up
+575  tap up
+578  tap up
+581  tap up
+584  tap up
+587  tap up
+590  tap up
+593  ctrl up
+610  dump inside.txt
+615  jump -72 -1012
+690  dump bed.txt
+695  jump 0 48
+700  fatigue 100
+705  jump 0 -48
+800  dump asleep.txt
+800  picture asleep.png
+1050 dump awake.txt
+1055 ctrl down
+1060 tap 18
+1064 tap 18
+1068 tap 18
+1072 tap 18
+1076 tap 18
+1080 tap 18
+1084 tap 18
+1088 tap 18
+1092 ctrl up
+1095 jump 2895 -2782
+1100 give 29 1
+1110 dump night.txt
+1115 tap 'G'
+1125 slot 6
+1145 dump spectre.txt
+1145 picture spectre.png
+1150 quit

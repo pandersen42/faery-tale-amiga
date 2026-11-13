@@ -1,0 +1,69 @@
+# Script 25, the dragon and fiery ground. First the lava on the Plain of Grief (region 6,
+# where fiery_death is set): the test driver jumps Julian onto it and he walks south. The heat
+# (his environ) rises and his vitality falls until he burns (the fire frames, 0x58) and dies;
+# a death costs 5 luck and the fairy brings him back at his safe place. Given the Rose (item
+# 23), he walks onto the lava again, past where he burned, unharmed. Then the dragon: jumped
+# onto the dragon cave's door in the north-west (region 0), he is taken in (region 9) and
+# jumped into the dragon's extent (type 70, load_carrier(10)). It breathes fire at him; with a
+# bow and arrows from the test driver ('4', Use) and fire ('0') tapped, he shoots it dead (its
+# dying and dead frames), his vitality kept up by the driver as its fire burns him. Dumps as he
+# goes; pictures of him burning, with the Rose, facing the dragon and with the dragon dead.
+5    tap space
+240  give Bow 1
+240  give Arrows 99
+241  jump -8000 5000
+242  jump 0 6400
+280  dump lava.txt
+285  key kp2 down
+350  dump hot.txt
+358  dump burning.txt
+358  picture burning.png
+400  key kp2 up
+400  dump burnt.txt
+900  dump revived.txt
+905  give Rose 1
+910  key kp2 down
+1000 key kp2 up
+1000 dump rose.txt
+1000 picture rose.png
+1005 jump -6028 -9999
+1006 jump 0 -9999
+1007 jump 0 -428
+1020 dump door.txt
+1030 tap '4'
+1100 dump cave.txt
+1105 jump 447 -787
+1110 vitality 200
+1115 key kp8 down
+1117 key kp8 up
+1130 dump dragon.txt
+1130 picture dragon.png
+1131 tap '0'
+1140 tap '0'
+1141 vitality 200
+1150 tap '0'
+1160 tap '0'
+1170 tap '0'
+1180 tap '0'
+1190 tap '0'
+1200 tap '0'
+1201 vitality 200
+1210 tap '0'
+1220 tap '0'
+1230 tap '0'
+1240 tap '0'
+1250 tap '0'
+1260 tap '0'
+1261 vitality 200
+1270 tap '0'
+1280 tap '0'
+1290 tap '0'
+1300 tap '0'
+1310 tap '0'
+1320 tap '0'
+1321 vitality 200
+1330 tap '0'
+1340 tap '0'
+1360 dump slain.txt
+1360 picture slain.png
+1365 quit

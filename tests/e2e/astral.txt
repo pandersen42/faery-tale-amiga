@@ -1,0 +1,111 @@
+# Script 26, the astral plane: the Spirit Plane, extent type 52 in the dungeons (region 9). The
+# test driver jumps Julian onto the dragon cave's door, as in script 25, and so into region 9,
+# then into the plane, and at once onto a patch of its floor (terrain 7) before the void beneath
+# (terrain 9) takes him. Its creatures (race 8, encounter type 8) appear about 200 pixels south,
+# out of sight over the void, and float there. Given a bow and arrows, he faces south and shoots ('0' tapped)
+# until his arrows are spent; two of them die (race 8's dying and dead frames: a dead one's x is
+# set to 0). Then he walks south off the floor and falls into the void (the FALL state's frames,
+# 2 luck), and the fairy brings him back at the cave's door. The spot on the floor is chosen:
+# creatures are placed only where set_loc finds plain ground (terrain 0) 150 to 213 pixels
+# away, which most of the floor never does. Dumps as he goes; pictures of the creatures and of
+# the fall.
+5    tap space
+240  give Bow 1
+240  give Arrows 99
+241  jump -9999 -8764
+242  jump -4073 0
+250  jump 44 17
+260  tap '4'
+300  dump cave.txt
+305  jump 4328 -1648
+309  jump -100 -50
+340  dump floor.txt
+505  key kp2 down
+506  key kp2 up
+520  tap '0'
+528  tap '0'
+536  tap '0'
+544  tap '0'
+552  tap '0'
+560  tap '0'
+561  dump spirits.txt
+561  picture spirits.png
+562  vitality 100
+568  tap '0'
+576  tap '0'
+584  tap '0'
+592  tap '0'
+600  tap '0'
+608  tap '0'
+616  tap '0'
+622  vitality 100
+624  tap '0'
+632  tap '0'
+640  tap '0'
+648  tap '0'
+656  tap '0'
+664  tap '0'
+672  tap '0'
+680  tap '0'
+681  dump wounded.txt
+682  vitality 100
+688  tap '0'
+696  tap '0'
+704  tap '0'
+712  tap '0'
+720  tap '0'
+728  tap '0'
+736  tap '0'
+742  vitality 100
+744  tap '0'
+752  tap '0'
+760  tap '0'
+768  tap '0'
+776  tap '0'
+784  tap '0'
+792  tap '0'
+800  tap '0'
+802  vitality 100
+808  tap '0'
+816  tap '0'
+824  tap '0'
+832  tap '0'
+840  tap '0'
+848  tap '0'
+856  tap '0'
+862  vitality 100
+864  tap '0'
+872  tap '0'
+880  tap '0'
+888  tap '0'
+896  tap '0'
+904  tap '0'
+912  tap '0'
+920  tap '0'
+921  dump one_slain.txt
+922  vitality 100
+928  tap '0'
+936  tap '0'
+944  tap '0'
+952  tap '0'
+960  tap '0'
+968  tap '0'
+976  tap '0'
+982  vitality 100
+984  tap '0'
+992  tap '0'
+1000 tap '0'
+1008 tap '0'
+1016 tap '0'
+1024 tap '0'
+1032 tap '0'
+1040 tap '0'
+1041 dump shot_out.txt
+1042 vitality 100
+1060 key kp2 down
+1083 dump falling.txt
+1083 picture falling.png
+1100 key kp2 up
+1123 dump falling2.txt
+1303 dump revived.txt
+1305 quit

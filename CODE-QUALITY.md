@@ -1216,6 +1216,38 @@ No change to the original code. Add `testdrive.c` and two hooks:
       Look beside a hidden object, which he then takes: 50 gold pieces.
 
     Fourteen dumps and two pictures (the three keys; the hidden object found).
+25. **The dragon and fiery ground** (added 13 November 2026, from the third coverage run):
+    `tests/e2e/dragon.txt`.
+    - *The lava*, on the Plain of Grief (region 6, where `fiery_death` is set): Julian walks
+      onto it, the heat (his environ) rises and his vitality falls until he burns (the fire
+      frame, 0x58) and dies; the fairy brings him back. Given the Rose (item 23), he walks
+      further onto it unharmed.
+    - *The dragon*: jumped onto the dragon cave's door, he is taken into the dungeons (region
+      9) and jumped into the dragon's extent (type 70, `load_carrier(10)`). It breathes fire;
+      with a bow, fire tapped, he shoots it dead (its dying and dead frames). Its fire pushes
+      him back out of a sword's reach, so a bow it is; the test driver keeps his vitality up.
+
+    Ten dumps and four pictures: burning, with the Rose, facing the dragon, the dragon dead.
+26. **The astral plane** (added 13 November 2026, from the third coverage run):
+    `tests/e2e/astral.txt`. From the dragon cave, Julian is jumped into the Spirit Plane
+    (extent type 52, region 9) and at once onto a patch of its floor, before the void takes
+    him. Its creatures (race 8) appear over the void, out of reach; he shoots until his arrows
+    are spent, and two die (race 8's dying and dead frames). Then he walks off the floor and
+    falls (the FALL state's frames, 2 luck), and the fairy brings him back at the cave's door.
+    The spot on the floor is chosen: creatures are placed only where `set_loc` finds plain
+    ground 150 to 213 pixels away, which from most of the floor it never does.
+
+    Nine dumps and two pictures: on the floor, shooting; falling.
+27. **A bed, the turtle and the spectre** (added 13 November 2026, from the third coverage
+    run): `tests/e2e/bed.txt`.
+    - *The turtle*: called with the shell as in script 17, Julian talks to it ("Just hop on my
+      back").
+    - *A bed*: indoors by the keep's door, he stands on a bed in the inn: "Julian is not
+      sleepy". With his fatigue set to 100 he lies down, sleeps and wakes.
+    - *The spectre*: at night (Ctrl+F8), in the crypt, he gives it the bones (Give, the Bone):
+      the spirit rests and leaves a crystal shard.
+
+    Nine dumps and three pictures: the turtle's answer, asleep, the spectre's thanks.
 
 ### What could make runs flaky, and how to pin it down
 
@@ -1407,8 +1439,11 @@ No change to the original code. Add `testdrive.c` and two hooks:
   - *Fiery ground*: the lava's damage (`fiery_death`, without the protecting item) and the
     burning foes' frames.
   - *A bed*: lying down on a sleeping spot (events 25 and 26).
-  - *Smaller ones*: talking to the swan, giving the bone to the spectre, the `-pixelmap`
+  - *Smaller ones*: talking to the turtle, giving the bone to the spectre, the `-pixelmap`
     argument, the EVADE tactic, a speech with no place to break a line.
+
+  Scripts 25 (the dragon and the lava), 26 (the astral plane) and 27 (a bed, the turtle and
+  the spectre) followed the same day for the rest but the last three.
 
   In `fmain2.c`, what isn't run is mostly on purpose: `copy_protect_junk`, `cursor` (a stub)
   and the developer's position display. `settings.m` (2%) needs a window, as before.
