@@ -539,85 +539,227 @@ SDL_Surface * hires_frame(SDL_Surface * sheet, int frame, int * row)
     return NULL;
 }
 
-/* The painted fighters' hands. The weapon is drawn apart from the figure, at the 1987 offset for
-   the frame (statelist, fmain.c), which put it in the 1987 hand. The paintings follow the 1987
-   bodies to a pixel or so (packframes.c fits feet and upper body), but not always their arms: in
-   many swings the painted arm is raised or shorter, and the weapon hung below or beside the fist.
-   Each entry is a frame whose painted fist is a pixel or more from the 1987 hand, and by how much
-   (painted minus 1987, measured on the frames side by side, 12 November 2026). Frames left out
-   are within a pixel. The ogres' and orcs' were within a pixel or two where their weapons show,
-   apart from their south swings, where the painted arms hang or box instead of reaching across
-   the body: no shift mends those. */
+/* The painted fighters' weapons. The weapon is drawn apart from the figure: in 1987 at an offset
+   and in one of 16 orientations for each fighting state (statelist, fmain.c), which put it in the
+   1987 hand. The paintings follow the 1987 bodies to a pixel or so (packframes.c fits feet and
+   upper body), but not their arms: the painted fists are raised, lowered or held out where the
+   1987 ones weren't. So with the art painted the weapon is placed by the painted frame instead:
+   its handle in the painted fist, pointing the way the painted forearm does.
+
+   fists[]: each painted fighting frame's fist that holds the weapon, in 1987 pixels from the
+   frame's top-left, and the forearm's direction (degrees, anticlockwise from pointing right),
+   read off the frames enlarged on a grid (12 November 2026). KEEP_ANGLE is a fist punched at the
+   viewer: no direction on the page, so the weapon keeps its 1987 orientation. Frames left out
+   keep the 1987 placement: where the fist is hidden behind the body, and the enemies' frames 36,
+   37, 44, 45, 52, 53, 60 and 61, which an enemy never fights in (the fight swing turns its states
+   6 and 7 into 8, fmain.c). */
+#define KEEP_ANGLE 999
 static const struct
 {
     const char * sheet_file;
     int          frame;
-    signed char  dx, dy;
-} hands[] = {
-    /* Julian: west, north, east */
-    {"assets/shape_0_Julian_16x32_x67.png", 40, -2, 0},
-    {"assets/shape_0_Julian_16x32_x67.png", 41, 0, -2},
-    {"assets/shape_0_Julian_16x32_x67.png", 42, 0, -3},
-    {"assets/shape_0_Julian_16x32_x67.png", 43, 0, -4},
-    {"assets/shape_0_Julian_16x32_x67.png", 44, 1, -1},
-    {"assets/shape_0_Julian_16x32_x67.png", 51, 0, -8},
-    {"assets/shape_0_Julian_16x32_x67.png", 52, 0, -2},
-    {"assets/shape_0_Julian_16x32_x67.png", 56, -1, 0},
-    {"assets/shape_0_Julian_16x32_x67.png", 57, 0, -2},
-    {"assets/shape_0_Julian_16x32_x67.png", 58, -1, -2},
-    {"assets/shape_0_Julian_16x32_x67.png", 59, -2, -2},
-    {"assets/shape_0_Julian_16x32_x67.png", 60, -1, 2},
-    /* Phillip */
-    {"assets/shape_1_Phillip_16x32_x67.png", 40, -2, -1},
-    {"assets/shape_1_Phillip_16x32_x67.png", 41, -1, -1},
-    {"assets/shape_1_Phillip_16x32_x67.png", 42, 0, -3},
-    {"assets/shape_1_Phillip_16x32_x67.png", 43, -1, -2},
-    {"assets/shape_1_Phillip_16x32_x67.png", 44, 0, -2},
-    {"assets/shape_1_Phillip_16x32_x67.png", 51, 1, -4},
-    {"assets/shape_1_Phillip_16x32_x67.png", 52, 0, -4},
-    {"assets/shape_1_Phillip_16x32_x67.png", 56, -1, 0},
-    {"assets/shape_1_Phillip_16x32_x67.png", 57, 0, -1},
-    {"assets/shape_1_Phillip_16x32_x67.png", 58, -2, -3},
-    {"assets/shape_1_Phillip_16x32_x67.png", 59, -1, -3},
-    {"assets/shape_1_Phillip_16x32_x67.png", 60, 0, -3},
-    /* Kevin */
-    {"assets/shape_2_Kevin_16x32_x67.png", 40, -2, -1},
-    {"assets/shape_2_Kevin_16x32_x67.png", 41, 0, -1},
-    {"assets/shape_2_Kevin_16x32_x67.png", 42, 0, -5},
-    {"assets/shape_2_Kevin_16x32_x67.png", 43, -1, -5},
-    {"assets/shape_2_Kevin_16x32_x67.png", 44, 1, -1},
-    {"assets/shape_2_Kevin_16x32_x67.png", 51, 0, -5},
-    {"assets/shape_2_Kevin_16x32_x67.png", 52, -1, 0},
-    {"assets/shape_2_Kevin_16x32_x67.png", 57, 1, -2},
-    {"assets/shape_2_Kevin_16x32_x67.png", 58, -2, -5},
-    {"assets/shape_2_Kevin_16x32_x67.png", 59, -1, -5},
-    {"assets/shape_2_Kevin_16x32_x67.png", 60, 1, -4},
-    /* the skeleton (odd frames): it punches at shoulder height, the 1987 one swings low */
-    {"assets/shape_7_Ghost_16x32_x64.png", 41, -7, -9},
-    {"assets/shape_7_Ghost_16x32_x64.png", 43, 1, -5},
-    {"assets/shape_7_Ghost_16x32_x64.png", 57, 4, -8},
-    {"assets/shape_7_Ghost_16x32_x64.png", 59, -1, -5},
-    /* the dark knight (odd frames): fists raised in guard, the 1987 one's at the hip */
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 41, 0, -5},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 43, 0, -8},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 57, -1, -7},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 59, -1, -5},
+    float        x, y;
+    int          angle;
+} fists[] = {
+    {"assets/shape_0_Julian_16x32_x67.png", 32, 2.25, 16.50, -90},
+    {"assets/shape_0_Julian_16x32_x67.png", 33, 4.10, 14.40, -45},
+    {"assets/shape_0_Julian_16x32_x67.png", 34, 4.60, 12.80, -25},
+    {"assets/shape_0_Julian_16x32_x67.png", 35, 1.30, 9.50, KEEP_ANGLE},
+    {"assets/shape_0_Julian_16x32_x67.png", 36, 1.60, 7.40, 90},
+    {"assets/shape_0_Julian_16x32_x67.png", 40, 3.00, 15.90, -120},
+    {"assets/shape_0_Julian_16x32_x67.png", 41, 1.50, 13.60, -138},
+    {"assets/shape_0_Julian_16x32_x67.png", 42, 1.30, 12.90, -148},
+    {"assets/shape_0_Julian_16x32_x67.png", 43, 2.00, 10.10, 180},
+    {"assets/shape_0_Julian_16x32_x67.png", 44, 3.50, 12.25, -131},
+    {"assets/shape_0_Julian_16x32_x67.png", 48, 9.90, 15.40, -90},
+    {"assets/shape_0_Julian_16x32_x67.png", 49, 11.40, 13.10, -60},
+    {"assets/shape_0_Julian_16x32_x67.png", 50, 11.10, 8.90, 24},
+    {"assets/shape_0_Julian_16x32_x67.png", 51, 12.10, 7.10, 30},
+    {"assets/shape_0_Julian_16x32_x67.png", 52, 13.40, 11.40, -34},
+    {"assets/shape_0_Julian_16x32_x67.png", 56, 7.25, 16.50, -85},
+    {"assets/shape_0_Julian_16x32_x67.png", 57, 10.40, 13.75, -37},
+    {"assets/shape_0_Julian_16x32_x67.png", 58, 10.80, 12.50, -15},
+    {"assets/shape_0_Julian_16x32_x67.png", 59, 9.00, 9.90, 38},
+    {"assets/shape_0_Julian_16x32_x67.png", 60, 7.90, 15.50, -64},
+    {"assets/shape_1_Phillip_16x32_x67.png", 32, 2.60, 17.10, -95},
+    {"assets/shape_1_Phillip_16x32_x67.png", 33, 5.80, 16.25, -50},
+    {"assets/shape_1_Phillip_16x32_x67.png", 34, 6.40, 13.60, -27},
+    {"assets/shape_1_Phillip_16x32_x67.png", 35, 2.25, 8.25, KEEP_ANGLE},
+    {"assets/shape_1_Phillip_16x32_x67.png", 36, 3.90, 7.60, 60},
+    {"assets/shape_1_Phillip_16x32_x67.png", 40, 2.75, 14.50, -131},
+    {"assets/shape_1_Phillip_16x32_x67.png", 41, 1.50, 14.10, -148},
+    {"assets/shape_1_Phillip_16x32_x67.png", 42, 1.75, 12.70, -156},
+    {"assets/shape_1_Phillip_16x32_x67.png", 43, 1.90, 11.40, 175},
+    {"assets/shape_1_Phillip_16x32_x67.png", 44, 3.40, 13.40, -144},
+    {"assets/shape_1_Phillip_16x32_x67.png", 48, 9.60, 14.20, -90},
+    {"assets/shape_1_Phillip_16x32_x67.png", 50, 10.25, 8.25, 71},
+    {"assets/shape_1_Phillip_16x32_x67.png", 51, 12.90, 11.25, -37},
+    {"assets/shape_1_Phillip_16x32_x67.png", 52, 14.25, 9.20, -15},
+    {"assets/shape_1_Phillip_16x32_x67.png", 56, 8.10, 16.25, -90},
+    {"assets/shape_1_Phillip_16x32_x67.png", 57, 10.10, 14.75, -35},
+    {"assets/shape_1_Phillip_16x32_x67.png", 58, 10.00, 12.10, 0},
+    {"assets/shape_1_Phillip_16x32_x67.png", 59, 9.20, 8.50, 29},
+    {"assets/shape_1_Phillip_16x32_x67.png", 60, 8.80, 9.20, 32},
+    {"assets/shape_2_Kevin_16x32_x67.png", 32, 1.60, 17.30, -95},
+    {"assets/shape_2_Kevin_16x32_x67.png", 33, 3.50, 15.90, -58},
+    {"assets/shape_2_Kevin_16x32_x67.png", 34, 4.60, 13.25, -26},
+    {"assets/shape_2_Kevin_16x32_x67.png", 35, 3.60, 9.20, -5},
+    {"assets/shape_2_Kevin_16x32_x67.png", 36, 1.10, 12.00, -80},
+    {"assets/shape_2_Kevin_16x32_x67.png", 40, 3.50, 14.80, -133},
+    {"assets/shape_2_Kevin_16x32_x67.png", 41, 1.80, 14.40, -141},
+    {"assets/shape_2_Kevin_16x32_x67.png", 42, 1.40, 10.25, -176},
+    {"assets/shape_2_Kevin_16x32_x67.png", 43, 1.50, 8.25, 158},
+    {"assets/shape_2_Kevin_16x32_x67.png", 44, 3.80, 14.00, -127},
+    {"assets/shape_2_Kevin_16x32_x67.png", 51, 11.75, 9.80, -43},
+    {"assets/shape_2_Kevin_16x32_x67.png", 52, 13.00, 13.10, -41},
+    {"assets/shape_2_Kevin_16x32_x67.png", 56, 7.60, 16.40, -90},
+    {"assets/shape_2_Kevin_16x32_x67.png", 57, 11.60, 14.10, -23},
+    {"assets/shape_2_Kevin_16x32_x67.png", 58, 10.40, 9.25, 26},
+    {"assets/shape_2_Kevin_16x32_x67.png", 59, 11.40, 6.75, 27},
+    {"assets/shape_2_Kevin_16x32_x67.png", 60, 9.75, 8.25, 23},
+    {"assets/shape_7_Ghost_16x32_x64.png", 33, 0.60, 9.30, KEEP_ANGLE},
+    {"assets/shape_7_Ghost_16x32_x64.png", 35, 0.60, 12.40, -100},
+    {"assets/shape_7_Ghost_16x32_x64.png", 41, 0.00, 7.50, 180},
+    {"assets/shape_7_Ghost_16x32_x64.png", 43, 3.60, 8.90, 150},
+    {"assets/shape_7_Ghost_16x32_x64.png", 49, 10.60, 14.75, -90},
+    {"assets/shape_7_Ghost_16x32_x64.png", 51, 11.00, 14.20, -72},
+    {"assets/shape_7_Ghost_16x32_x64.png", 57, 14.00, 7.30, 0},
+    {"assets/shape_7_Ghost_16x32_x64.png", 59, 9.25, 8.80, 48},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 33, 3.90, 8.00, 90},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 35, 4.00, 7.60, 90},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 41, 2.30, 10.10, 180},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 43, 2.40, 7.00, 129},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 49, 10.00, 9.00, 90},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 51, 10.00, 8.20, 90},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 57, 9.60, 9.80, 18},
+    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 59, 10.10, 8.80, 20},
+    {"assets/shape_6_Ogre_16x32_x64.png", 33, 3.90, 15.50, -60},
+    {"assets/shape_6_Ogre_16x32_x64.png", 35, 1.25, 14.10, -80},
+    {"assets/shape_6_Ogre_16x32_x64.png", 41, 2.40, 14.70, -155},
+    {"assets/shape_6_Ogre_16x32_x64.png", 43, 2.40, 14.10, -165},
+    {"assets/shape_6_Ogre_16x32_x64.png", 49, 10.40, 14.00, -90},
+    {"assets/shape_6_Ogre_16x32_x64.png", 51, 13.50, 13.20, -60},
+    {"assets/shape_6_Ogre_16x32_x64.png", 57, 8.80, 16.50, -67},
+    {"assets/shape_6_Ogre_16x32_x64.png", 59, 7.60, 14.20, -35},
+    {"assets/shape_6_Ogre_16x32_x64.png", 32, 13.10, 12.80, -80},
+    {"assets/shape_6_Ogre_16x32_x64.png", 34, 3.75, 8.50, KEEP_ANGLE},
+    {"assets/shape_6_Ogre_16x32_x64.png", 40, 0.00, 16.80, -150},
+    {"assets/shape_6_Ogre_16x32_x64.png", 42, 0.00, 14.90, -162},
+    {"assets/shape_6_Ogre_16x32_x64.png", 48, 11.80, 14.20, -90},
+    {"assets/shape_6_Ogre_16x32_x64.png", 50, 11.70, 14.20, -90},
+    {"assets/shape_6_Ogre_16x32_x64.png", 56, 7.30, 17.50, -80},
+    {"assets/shape_6_Ogre_16x32_x64.png", 58, 10.60, 12.75, 0},
 };
 
-int hires_hand(SDL_Surface * sheet, int frame, int * dx, int * dy)
+/* grips[]: each painted weapon frame (objects 32-47 maces, 48-63 swords, 64-79 daggers): where it
+   is held, in 1987 pixels from the frame's top-left (a dagger's or sword's: the middle of the
+   handle; a mace's: a quarter of the way up the shaft), the way it points from there, in degrees,
+   and how far its head or point reaches. Measured from the painted strips by the handle's wood
+   and the metal. Frames 8-15 of each are seen end-on or nearly, and some barely show a handle:
+   a reach under 2.5 pixels isn't chosen for a direction. */
+static const struct
 {
-    *dx = *dy = 0;
+    float x, y;
+    int   angle;
+    float reach;
+} grips[48] = {
+    /* mace */
+    {2.95, 6.81, -2, 7.0},
+    {2.65, 8.25, 22, 7.0},
+    {5.24, 10.97, 41, 6.4},
+    {5.86, 10.72, 66, 6.3},
+    {8.25, 12.68, 94, 5.9},
+    {11.90, 11.74, 114, 6.2},
+    {12.39, 11.86, 137, 6.6},
+    {11.25, 10.07, 157, 7.0},
+    {12.25, 7.60, -177, 6.4},
+    {9.10, 4.08, -155, 5.9},
+    {5.96, 5.38, -25, 5.3},
+    {4.78, 4.60, -3, 5.7},
+    {8.95, 7.92, 0, 0.0},
+    {9.70, 5.62, -174, 3.5},
+    {10.81, 10.26, 134, 5.2},
+    {6.29, 11.44, 37, 5.3},
+    /* sword */
+    {3.33, 6.86, 2, 12.6},
+    {4.22, 9.50, 20, 12.3},
+    {5.24, 11.66, 44, 12.4},
+    {6.31, 10.21, 62, 11.6},
+    {7.90, 12.18, 93, 12.2},
+    {12.39, 12.31, 120, 12.7},
+    {11.94, 11.65, 134, 13.3},
+    {11.66, 10.22, 156, 12.7},
+    {11.72, 7.66, -176, 11.8},
+    {12.01, 3.84, -156, 12.2},
+    {2.27, 5.34, -25, 13.0},
+    {5.40, 4.24, -45, 9.4},
+    {7.44, 8.81, 91, 5.4},
+    {5.49, 9.80, 43, 8.4},
+    {10.18, 9.09, 134, 8.1},
+    {6.34, 10.35, 44, 6.3},
+    /* dagger */
+    {1.50, 6.14, 1, 9.0},
+    {2.52, 9.29, 23, 8.4},
+    {4.30, 11.72, 48, 8.9},
+    {6.17, 10.72, 72, 7.7},
+    {8.32, 13.00, 89, 7.6},
+    {12.25, 12.55, 114, 8.8},
+    {12.39, 11.82, 133, 8.5},
+    {12.89, 10.03, 153, 9.0},
+    {14.60, 7.35, 179, 8.7},
+    {12.56, 4.16, -155, 7.9},
+    {1.93, 4.94, -21, 8.1},
+    {6.47, 7.24, 0, 0.0},
+    {7.31, 9.30, 88, 6.1},
+    {10.65, 5.85, -138, 6.4},
+    {8.45, 7.00, -57, 5.4},
+    {8.41, 8.25, -121, 4.4},
+};
+
+static int angle_apart(int a, int b)
+{
+    int d = ((a - b) % 360 + 360) % 360;
+    return d > 180 ? 360 - d : d;
+}
+
+int hires_weapon(SDL_Surface * sheet, int frame, int * wframe, int * wx, int * wy)
+{
     int row;
-    if (!hires_frame(sheet, frame, &row))
+    if (*wframe < 32 || *wframe >= 80 || !hires_frame(sheet, frame, &row))
         return 0;
     for (int i = 0; i < NUM_SETS; i++)
         if (sets[i].sheet == sheet && frame >= sets[i].first && frame < sets[i].first + sets[i].count)
         {
-            for (int k = 0; k < (int)(sizeof(hands) / sizeof(hands[0])); k++)
-                if (hands[k].frame == frame && !strcmp(hands[k].sheet_file, sets[i].sheet_file))
+            for (int k = 0; k < (int)(sizeof(fists) / sizeof(fists[0])); k++)
+                if (fists[k].frame == frame && !strcmp(fists[k].sheet_file, sets[i].sheet_file))
                 {
-                    *dx = hands[k].dx;
-                    *dy = hands[k].dy;
+                    int base = 32 + (*wframe - 32) / 16 * 16, was = *wframe - 32, best = was;
+                    if (fists[k].angle != KEEP_ANGLE)
+                    {
+                        /* the orientation nearest the forearm's; one seen end-on only if it's
+                           much nearer, and of two alike the one nearer the 1987 swing */
+                        float most = 0;
+                        for (int j = base - 32; j < base - 32 + 16; j++)
+                            if (grips[j].reach > most)
+                                most = grips[j].reach;
+                        float least = 1e9f;
+                        for (int j = base - 32; j < base - 32 + 16; j++)
+                        {
+                            if (grips[j].reach < 2.5f)
+                                continue;
+                            float d = angle_apart(grips[j].angle, fists[k].angle) +
+                                      (grips[j].reach < 0.8f * most ? 15 : 0) +
+                                      0.01f * angle_apart(grips[j].angle, grips[was].angle);
+                            if (d < least)
+                            {
+                                least = d;
+                                best  = j;
+                            }
+                        }
+                    }
+                    *wframe = best + 32;
+                    *wx     = (int)lroundf(fists[k].x - grips[best].x);
+                    *wy     = (int)lroundf(fists[k].y - grips[best].y);
                     return 1;
                 }
             return 0;

@@ -28,10 +28,11 @@ void hires_begin_page(struct fpage * page);
 /* the painted image and the row in it for this sheet's frame, or NULL */
 SDL_Surface * hires_frame(SDL_Surface * sheet, int frame, int * row);
 
-/* where a painted fighting frame's hand is, from the 1987 frame's hand, in 1987 pixels: the
-   weapon is moved by that much so it stays in the painted hand. 0 (and 0, 0) when the frame isn't
-   painted or its hand is where the 1987 one is */
-int hires_hand(SDL_Surface * sheet, int frame, int * dx, int * dy);
+/* a hand weapon (wframe, objects frame 32-79) held by this sheet's painted fighting frame: the
+   weapon frame to draw instead, turned the way the painted forearm points, and where to draw it
+   from the figure's top-left, in 1987 pixels, so its handle is in the painted fist. 0, and nothing
+   changed, when the frame isn't painted or isn't in the table (then the 1987 placement stands) */
+int hires_weapon(SDL_Surface * sheet, int frame, int * wframe, int * wx, int * wy);
 
 /* record a painted frame drawn on the page: the frame's top-left in page
    pixels, the clipped rectangle drawn, and the visible pixels (1 = shown),
