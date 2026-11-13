@@ -1,0 +1,72 @@
+# Script 24, chests and Look: Julian opens containers (T, Take) and searches (?, Look). The test
+# driver's jump stands him on each. Outdoors near Tambry: a chest and four sacks, then a second
+# chest, whose random contents (rand4, then rand8) come out, with these frames, as a magic item
+# (a Blue Stone), two items, three keys, three of one item, two items again and nothing; a
+# frame earlier or later gives others. Then, as in script 11, the cheat's jumps onto the keep's
+# door take him indoors (region 8): Look where nothing is hidden, a brass urn, an apple put
+# away for later (he isn't hungry), another eaten (hunger set to 20), and Look beside a hidden
+# object, which he takes: 50 gold pieces. Fourteen dumps; pictures of the keys and of Look.
+5    tap space
+240  jump 262 373
+250  tap 'T'
+265  dump chest.txt
+270  jump -526 -4305
+281  tap 'T'
+295  dump sacks.txt
+300  jump 2785 -3574
+312  tap 'T'
+325  dump sacks2.txt
+325  picture keys.png
+330  jump 2258 1120
+341  tap 'T'
+355  dump sacks3.txt
+360  jump 370 471
+371  tap 'T'
+385  dump sacks4.txt
+390  jump 1547 -184
+403  tap 'T'
+415  dump chest2.txt
+420  jump -6696 6099
+520  ctrl down
+530  tap right
+533  tap right
+536  tap up
+539  tap up
+542  tap up
+545  tap up
+548  tap up
+551  tap up
+554  tap up
+557  tap up
+560  tap up
+563  tap up
+566  tap up
+569  tap up
+572  tap up
+575  tap up
+578  tap up
+581  tap up
+584  tap up
+587  tap up
+590  tap up
+593  ctrl up
+610  dump inside.txt
+615  tap '?'
+630  dump look0.txt
+635  jump -26 -573
+645  tap 'T'
+660  dump urn.txt
+665  jump -2405 -5117
+675  tap 'T'
+690  dump apple.txt
+695  hunger 20
+696  jump 5 0
+705  tap 'T'
+720  dump apple2.txt
+725  jump 426 -820
+735  tap '?'
+750  dump look.txt
+750  picture look.png
+755  tap 'T'
+770  dump gold.txt
+775  quit

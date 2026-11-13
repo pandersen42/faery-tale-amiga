@@ -1204,6 +1204,18 @@ No change to the original code. Add `testdrive.c` and two hooks:
 
     Twelve dumps and three pictures: the beggar's answer, the hunger messages, the two
     collapses. About 47 seconds, the longest script: 2,750 frames.
+24. **Chests and Look** (added 13 November 2026, from the third coverage run):
+    `tests/e2e/chests.txt`. Julian opens containers (Take) and searches (Look), jumped onto
+    each:
+    - Outdoors near Tambry, a chest and four sacks, then a second chest. Their contents are
+      random (`rand4`, then `rand8`); with these frames they come out as a magic item, two
+      items, three keys, three of one item, two items again, and nothing. A Take a frame
+      earlier or later gives others, so the frames are chosen, not arbitrary.
+    - Indoors, by the keep's door as in script 11: Look where nothing is hidden, a brass urn,
+      an apple put away for later (he isn't hungry), another eaten (hunger set to 20), and
+      Look beside a hidden object, which he then takes: 50 gold pieces.
+
+    Fourteen dumps and two pictures (the three keys; the hidden object found).
 
 ### What could make runs flaky, and how to pin it down
 
@@ -1387,7 +1399,8 @@ No change to the original code. Add `testdrive.c` and two hooks:
   are all play no script reaches yet. In `fmain.c`:
   - *Containers*: opening a chest, an urn or sacks (`announce_container`) and their random
     contents, some 60 lines in `do_option`'s Take; also picking up an apple.
-  - *Look* (Items, Look): searching for hidden things nearby.
+  - *Look* (Items, Look): searching for hidden things nearby. Script 24 followed the same
+    day for these two.
   - *The dragon*: its frames and its fire.
   - *The astral plane* (extent type 52): its creatures (race 8) and falling into the void
     (the FALL state's frames).
