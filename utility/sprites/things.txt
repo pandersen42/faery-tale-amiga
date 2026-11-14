@@ -2,7 +2,8 @@
 # The area is tw x th world tiles from (tx, ty) in that region (maptiles.swift tileat shows them);
 # tiles written -set-tile are left out, to be a texture (way A) or left as the game draws them.
 keep|5|1760|656|16|8|a grey stone keep with four round corner towers with flat round tops, a flat roof of square grey stone slabs, dark grey brick walls below, and a small wooden door in its right side|1987|-280-14 -280-26 -280-28 -280-31
-crystal|0|977|208|30|16|a cross-shaped palace of blue ice crystal seen from above, its flat roofs covered in a fine grid of small faceted crystal studs, rows of tall sharp pale blue crystal spikes standing along every wall's edge, deep blue shadows; no house, no stairs, no doorway arch|99|
+crystal|0|977|208|30|16|a cross-shaped palace of blue ice crystal seen from above, its flat roofs covered in a fine grid of small faceted crystal studs, rows of tall sharp pale blue crystal spikes standing along every wall's edge, deep blue shadows; no house, no stairs, no doorway arch|blue|
+# the rug: raw/rug-bright.png, cut with THINGFIT=1 (no outline of its own), which this script doesn't do
 rug|8|419|1055|2|1|a flat woven rug lying perfectly flat, seen from straight above, an exact upright rectangle filling the whole shape of the pixel rug edge to edge, deep red with rows of orange and yellow square medallions and a dotted yellow border, soft wool texture; not tilted, not in perspective, no fringe|99|
 bed|8|475|1050|2|1|a wooden bed seen from straight above, a dark brown wooden frame with a round post at each corner, a deep blue quilt with a fine diamond quilting pattern filling it, two plump white pillows side by side at the bottom end; flat, not in perspective, no person in it|99|
 table|8|476|1049|2|1|a heavy wooden table seen from above at a slight angle, its top of warm brown planks with the grain running across, its front edge and two stout legs showing below it|99|
@@ -26,16 +27,17 @@ stove|8|280|1046|2|2|an old stone stove built into the corner of a cabin: a hood
 # THINGCLEAR=1 sh utility/sprites/paintthings.sh - strawbed
 strawbed|8|241|1048|2|1|a loose heap of straw bedding lying flat on the floor seen from straight above, a square of soft pale silver-grey and white straw in long diagonal strands, its ragged edges of loose golden-yellow and orange straw sticking out all round it; no wooden frame, no pallet, no pillow, flat, not in perspective|7|
 # a cabinet, the throne and an urn, with their outlines drawn by hand as the long table's
-wardrobe|8|475|1047|2|2|a low dark brown wooden cabinet seen from above at a slight angle, its flat top of dark boards, its front of two plain wooden doors slanting down to the right, crisp black edges; one solid piece of furniture, not standing upright|99|
+wardrobe|8|475|1047|2|2|a low dark brown wooden cabinet seen from above at a slight angle, its flat top of dark boards, its front of two plain wooden doors slanting down to the right, crisp black edges; one solid piece of furniture, not standing upright|box|
 throne|8|342|1055|2|1|a golden throne seen from straight above, an upright square block of polished gold filling the shape: a tall gold back along its left and top edges with a deep red cushion inside it, a raised gold armrest curling on the right, a dark brown seat in the lower middle; not tilted, not in perspective|99|
+# the urn: raw/urn-half-7.png, cut with THINGMASK=art/seeds/map/things/urn-round-mask.png THINGFIT=1 THINGGROW=1
 urn|8|342|1053|1|1|a round golden urn seen from directly above, a thick ring of polished orange gold round a dark open mouth, a little brown shadow on its lower side; one round pot filling the shape|99|
 # things on the walls indoors, and a fire, with their outlines drawn by hand
-torch|8|453|1043|1|1|an iron wall torch seen at the same slight angle as the pixel art: a curved black iron bracket holding a short wooden torch with a small bright orange flame at its top|99|
-banner|8|454|1043|1|1|a small red cloth banner hanging slanted exactly as in the pixel art, a gold ring emblem in its middle, a row of small gold dots along its top and its bottom, a forked tail at its lower right|99|
+torch|8|453|1043|1|1|an iron wall torch seen at the same slight angle as the pixel art: a curved black iron bracket holding a short wooden torch with a small bright orange flame at its top|face|
+banner|8|454|1043|1|1|a small red cloth banner hanging slanted exactly as in the pixel art, a gold ring emblem in its middle, a row of small gold dots along its top and its bottom, a forked tail at its lower right|face|
 tapestry|8|710|1112|2|1|a blue woven tapestry seen slanted as a parallelogram exactly as in the pixel art, deep blue with a darker blue border, a pale grey beast's head emblem with red eyes in its middle, small green leaves round it; flat cloth|99|
 shelves|8|707|1115|2|1|dark wooden wall shelves seen slanted as a parallelogram exactly as in the pixel art: three long dark brown boards one above another with black shadowed gaps between them; plain, nothing on them|99|
 doors|8|345|1051|3|1|a pair of wooden double doors seen slanted as a parallelogram exactly as in the pixel art, warm brown planks with rows of small gold studs along their edges, a gold ring handle on each door, a thin gold line where they meet; flat, closed|99|
-fire|8|751|1146|1|1|a fire burning in a hearth seen from the front, tall red and orange flames with a few yellow tongues rising from glowing embers, a black iron bar across its top|99|
+fire|8|751|1146|1|1|a fire burning in a hearth seen from the front, tall red and orange flames with a few yellow tongues rising from glowing embers, a black iron bar across its top|face|
 # a cabin's window and a golden door, the last things indoors, outlines drawn by hand
 # the window was painted as a square frame turned at an angle; raw/window-flat-11.png is it unslanted
 # into an upright rectangle (STEP=17:3 shearthing.swift unshear 1 12 12 4 16 23), painted face-on with
@@ -51,7 +53,7 @@ timberhall|3|1139|381|13|2|the front of a long wooden house: a row of small over
 # the roots don't land exactly on the pixels and their soft edges leave a pale rim, so cut them with
 # THINGGROW=2 THINGTRIM=3 sh utility/sprites/paintthings.sh - forestedge; the tiles with only the
 # grass's specks are left out
-forestedge|3|1594|248|22|12|banks of gnarled roots and grey rocks along the edge of a forest, in clumps exactly where the pixel art has them|gpt|-320-39 -320-41 -400-35 -400-42 -400-44 -400-46
+forestedge|3|1594|248|22|12|banks of gnarled roots and grey rocks along the edge of a forest, in clumps exactly where the pixel art has them|grey|-320-39 -320-41 -400-35 -400-42 -400-44 -400-46
 # the caves' rock walls, painted by ChatGPT after Draw Things painted noisy stripes and a starburst;
 # the black void (680:0) and the boulders, painted on their own (760:34, 35), are left out
 cavewall|9|90|1048|24|8|rough dark blue-grey rock walls of a cave passage, jagged upright stone faces with deep black cracks, the unlit rock round them solid black|gpt|-680-0 -760-34 -760-35

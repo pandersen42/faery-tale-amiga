@@ -172,6 +172,12 @@
 680:46-49,55,60,61 994411 planks
 680:46-49,55,60,61 ee9966 planks
 680:46-49,55,60,61 333333 shadow>planks
+# the strips of floor in the walls' shadow at a room's sides (680:36 by the left wall, 680:37 by the right):
+# only their floor colours, the walls' greys kept
+680:36-37 bb6633 planks
+680:36-37 994411 planks
+680:36-37 ee9966 planks
+680:36-37 333333 shadow>planks
 # the inns' long tables (680:57-59) are in the floor's browns: there all of them is planks, and the
 # tables are painted whole over it with their outline drawn by hand (things.txt longtable)
 680:57-59 bb6633 planks
