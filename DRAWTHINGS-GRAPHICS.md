@@ -258,8 +258,8 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
   crypt and the town wall's towers; the log cabin's roof in the game.
 - **Set 280 so far:** the walled city in Bay/City/Farms (`art/painted/map/things/preview-city.png`):
   the castle's and the houses' slab roofs and the walls' bricks are textures, the towers are the
-  keep's. Since then the streets are setts and the houses' fronts slate (way A); their sunlit
-  sides and the doors are still pixels. `preview-houses.png` shows houses close up, original and
+  keep's. Since then the streets are setts and the houses' fronts slate (way A), their doors the
+  planks darkened (way A) and their sunlit sides painted by ChatGPT (way B, below). `preview-houses.png` shows houses close up, original and
   painted. The setts, the slate fronts and the indoor walls are checked in the game: the city of
   Marheim, a small keep in the Witch Woods (`preview-keep-game.png`) and King Mar's castle.
 - **Azal**, the hidden desert city (set 480, `things.txt` deserttown, `preview-azal.png`; in the
