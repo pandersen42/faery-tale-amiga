@@ -1,0 +1,77 @@
+# Script 28, necromancer: the end of the quest by play. The test driver gives Julian a bow and
+# arrows and jumps him onto the dragon cave's door, as in script 25, and so into the dungeons
+# (region 9), then into the necromancer's arena (extent type 60, encounter 9). The necromancer
+# (race 9, 50 vitality) appears and speaks his threat; only a bow or a wand hurts him (dohit,
+# fmain2.c). Julian takes up the bow ('4') and stands facing north, shooting ('0' tapped), and
+# hits the necromancer each time he crosses in front, until he dies: he turns into a farmer
+# (race 10, unarmed) and leaves the Talisman (leave_item, ob_listg[0]). The shooting stops
+# there, and the test driver keeps Julian's vitality up through the fight. Julian is jumped onto
+# the Talisman and takes it (T): having it wins the game (quitflag, win_colors): the placard,
+# Julian's homecoming at sunrise fading to night, and the game ends by itself with 0.
+# Dumps in the arena, mid-fight, as the necromancer dies, at the Talisman and with it; pictures
+# of the arena, the placard, the homecoming and its fading.
+5    tap space
+240  give Bow 1
+240  give Arrows 99
+241  jump -9999 -8764
+242  jump -4073 0
+250  jump 44 17
+260  tap '4'
+300  dump cave.txt
+305  jump 3298 -1782
+340  dump arena.txt
+340  picture arena.png
+350  tap '0'
+350  vitality 200
+358  tap '0'
+366  tap '0'
+374  tap '0'
+382  tap '0'
+390  tap '0'
+390  vitality 200
+398  tap '0'
+406  tap '0'
+414  tap '0'
+422  tap '0'
+430  tap '0'
+430  vitality 200
+438  tap '0'
+446  tap '0'
+454  tap '0'
+462  tap '0'
+470  tap '0'
+470  vitality 200
+478  tap '0'
+486  tap '0'
+494  tap '0'
+502  tap '0'
+510  tap '0'
+510  vitality 200
+518  tap '0'
+526  tap '0'
+534  tap '0'
+542  tap '0'
+550  tap '0'
+550  vitality 200
+558  tap '0'
+560  dump fight.txt
+566  tap '0'
+574  tap '0'
+582  tap '0'
+590  tap '0'
+590  vitality 200
+598  tap '0'
+606  tap '0'
+614  tap '0'
+622  tap '0'
+630  tap '0'
+630  vitality 200
+640  dump dying.txt
+660  dump farmer.txt
+700  jump -44 -50
+720  dump talisman.txt
+730  tap 'T'
+760  dump won.txt
+760  picture placard.png
+830  picture homecoming.png
+870  picture night.png

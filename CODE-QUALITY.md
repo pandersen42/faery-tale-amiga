@@ -1248,6 +1248,17 @@ No change to the original code. Add `testdrive.c` and two hooks:
       the spirit rests and leaves a crystal shard.
 
     Nine dumps and three pictures: the turtle's answer, asleep, the spectre's thanks.
+28. **The necromancer and the Talisman** (added 13 November 2026, from the fourth coverage
+    run): `tests/e2e/necromancer.txt`. The end of the quest by play. From the dragon cave,
+    Julian is jumped into the necromancer's arena (extent type 60, region 9); the necromancer
+    (race 9, 50 vitality) appears and speaks his threat. Only a bow or a wand hurts him
+    (`dohit`), so Julian stands facing north with the bow, shooting, and hits him each time he
+    crosses in front, the test driver keeping Julian's vitality up. He dies, turns into a
+    farmer (race 10, unarmed) and leaves the Talisman; the shooting stops there. Jumped onto
+    the Talisman, Julian takes it, which wins the game (`quitflag`, `win_colors`): the placard,
+    the homecoming at sunrise fading to night, and the game ends by itself with 0.
+
+    Seven dumps and four pictures: the arena, the placard, the homecoming, its fading.
 
 ### What could make runs flaky, and how to pin it down
 
@@ -1451,6 +1462,7 @@ No change to the original code. Add `testdrive.c` and two hooks:
   - *The end of the quest*: the necromancer killed (he becomes race 10, unarmed, and leaves
     the Talisman) and the Talisman taken, which wins the game (`quitflag`, `win_colors`). Script 9 shows the ending by
     the `-ending` argument, not by play.
+    Script 28 (the necromancer and the Talisman) followed the same day.
   - *Small pieces of play*: sinking in the swamp at sector 181 (which drops the hero into the
     dungeons), the scrap of paper, the wand's bolts, the raft following him, a door's other
     opened tiles, the witch's and necromancer's areas (`xtype` over 80) while shooting.
