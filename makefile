@@ -145,9 +145,10 @@ analyze:
 # the C lines changed since FORMAT_BASE are in .clang-format's style: by default HEAD, the
 # changes not yet committed; FORMAT_BASE=origin/modernization checks the commits not yet pushed.
 # Only changed lines are looked at, so untouched 1987 lines are never reformatted. A new file is
-# looked at once it is added (git add). To apply the style: git clang-format (staged changes) or
-# git clang-format HEAD. Objective-C (settings.m) is left out: .clang-format has no section for
-# it. Skipped outside a git checkout (a scratch copy) or without clang-format installed.
+# looked at once it is added (git add). To apply the style: git clang-format --force HEAD
+# (--force, as it otherwise won't touch files with changes not yet staged). Objective-C
+# (settings.m) is left out: .clang-format has no section for it. Skipped outside a git checkout
+# (a scratch copy) or without clang-format installed.
 FORMAT_BASE ?= HEAD
 format-check:
 	@if ! git rev-parse --git-dir > /dev/null 2>&1; then \
@@ -162,7 +163,7 @@ format-check:
 		elif [ $$s -eq 1 ]; then \
 			cat build/format.diff; \
 			echo "format-check: these changed lines aren't in .clang-format's style"; \
-			echo "(git clang-format $(FORMAT_BASE) puts them in it)"; \
+			echo "(git clang-format --force $(FORMAT_BASE) puts them in it)"; \
 			exit 1; \
 		else \
 			cat build/format.diff; \

@@ -370,6 +370,90 @@ static SDL_Texture * smooth_frame(int vnum, SDL_Surface * s, const SDL_Rect * sr
     return sv->tex;
 }
 
+/* one of the Amiga View's viewports: its bitmap in its colours, a DWidth x DHeight window into
+   it from the RasInfo scroll offsets (fine scrolling), doubled (only across for HIRES), the play
+   area through the 2xBR filter when smoothing is on, and the painted frames over it */
+static void draw_viewport(struct ViewPort * curvp, int vnum)
+{
+#if FLIPSPAM
+    DPRINTF("ViewPort #%d\n", vnum);
+    DPRINTF("  ColorMap = %p\n", curvp->ColorMap);
+    DPRINTF("  RasInfo = %p\n", curvp->RasInfo);
+    DPRINTF("  DWidth, DHeight = %d, %d\n", curvp->DWidth, curvp->DHeight);
+    DPRINTF("  DxOffset, DyOffset = %d, %d\n", curvp->DxOffset, curvp->DyOffset);
+    DPRINTF("  Modes = 0x%x\n", curvp->Modes);
+#endif
+
+    SDL_Surface * s = curvp->RasInfo->BitMap->Surface;
+    // use colors fromin VP
+    SDL_Color * ac = curvp->ColorMap->colors;
+    SDL_Color * sc = s->format->palette->colors;
+    for (int i = 0; i < NUM_AMIGA_COLORS; i++)
+        sc[i] = ac[i];
+    SDL_SetPaletteColors(s->format->palette, sc, 0, NUM_AMIGA_COLORS);
+
+#if FLIPSPAM
+    print_bitmap_info("RasInfo.BitMap", curvp->RasInfo->BitMap);
+#endif
+
+    float x_window_scale = (curvp->Modes & HIRES) ? 1.0f : 2.0f;
+    float y_window_scale = 2.0f;
+
+    // ignore if height <= 0
+    if (curvp->DHeight <= 0)
+    {
+        DPRINT("... [height <= 0]\n");
+        return;
+    }
+    DPRINTF("... [render VP #%d \"%s\" to %d,%d - %dx%d, xy_scale %.02f, %.02f]%s\n",
+            vnum,
+            curvp->RasInfo->BitMap->Name,
+            curvp->DxOffset,
+            curvp->DyOffset,
+            curvp->DWidth,
+            curvp->DHeight,
+            x_window_scale,
+            y_window_scale,
+            curvp->Modes & HIRES ? " HIRES" : "");
+#if 0        // show colormap
+    for (int c = 1; c < 32; c++)
+    {
+        SDL_Rect cr = {c * 4, 1, 3, 3};
+        SDL_FillRect(s, &cr, c);
+    }
+#endif
+    // Like the Amiga, show a DWidth x DHeight window into the bitmap starting at the
+    // RasInfo scroll offsets (fine scrolling), rather than squashing the whole bitmap in.
+    SDL_Rect sr = {
+        curvp->RasInfo->RxOffset, curvp->RasInfo->RyOffset, curvp->DWidth, curvp->DHeight};
+    if (sr.x < 0)
+        sr.x = 0;
+    if (sr.y < 0)
+        sr.y = 0;
+    if (sr.x + sr.w > s->w)
+        sr.w = s->w - sr.x;
+    if (sr.y + sr.h > s->h)
+        sr.h = s->h - sr.y;
+    SDL_Rect dr = {curvp->DxOffset * x_window_scale,
+                   curvp->DyOffset * y_window_scale,
+                   sr.w * x_window_scale,
+                   sr.h * y_window_scale};
+    if (sdl_smooth && !(curvp->Modes & HIRES) && vnum < MAX_SMOOTH_VP)
+    {
+        /* draw the low-resolution play area through the 2xBR filter, twice (4x) */
+        SDL_Texture * st = smooth_frame(vnum, s, &sr);
+        if (st)
+            SDL_RenderCopy(sdl_renderer, st, NULL, &dr);
+    }
+    else
+    {
+        SDL_Texture * texture = SDL_CreateTextureFromSurface(sdl_renderer, s);
+        SDL_RenderCopy(sdl_renderer, texture, &sr, &dr);
+        SDL_DestroyTexture(texture);
+    }
+    hires_draw(sdl_renderer, s, &sr, &dr);
+}
+
 void sdl_drawframe(void)
 {
     // draw Amiga View
@@ -379,104 +463,8 @@ void sdl_drawframe(void)
     struct ViewPort * curvp = v.ViewPort;
     sdl_update_cursor(curvp);
 
-    int vnum = 0;
-    (void)vnum;
-    while (curvp)
-    {
-#if FLIPSPAM
-        DPRINTF("ViewPort #%d\n", vnum);
-        DPRINTF("  ColorMap = %p\n", curvp->ColorMap);
-        DPRINTF("  RasInfo = %p\n", curvp->RasInfo);
-        DPRINTF("  DWidth, DHeight = %d, %d\n", curvp->DWidth, curvp->DHeight);
-        DPRINTF("  DxOffset, DyOffset = %d, %d\n", curvp->DxOffset, curvp->DyOffset);
-        DPRINTF("  Modes = 0x%x\n", curvp->Modes);
-#endif
-
-        SDL_Surface * s = curvp->RasInfo->BitMap->Surface;
-        // use colors fromin VP
-        SDL_Color * ac = curvp->ColorMap->colors;
-        SDL_Color * sc = s->format->palette->colors;
-        for (int i = 0; i < NUM_AMIGA_COLORS; i++)
-        {
-            sc[i] = ac[i];
-            sc[i] = ac[i];
-            sc[i] = ac[i];
-            sc[i] = ac[i];
-        }
-
-        SDL_SetPaletteColors(s->format->palette, sc, 0, NUM_AMIGA_COLORS);
-
-#if FLIPSPAM
-        print_bitmap_info("RasInfo.BitMap", curvp->RasInfo->BitMap);
-#endif
-
-        float x_window_scale = 2.0f;
-        float y_window_scale = 2.0f;
-
-        if (curvp->Modes & HIRES)
-        {
-            x_window_scale = 1.0f;
-        }
-
-        // ignore if height <= 0
-        if (curvp->DHeight > 0)
-        {
-            DPRINTF("... [render VP #%d \"%s\" to %d,%d - %dx%d, xy_scale %.02f, %.02f]%s\n",
-                    vnum,
-                    curvp->RasInfo->BitMap->Name,
-                    curvp->DxOffset,
-                    curvp->DyOffset,
-                    curvp->DWidth,
-                    curvp->DHeight,
-                    x_window_scale,
-                    y_window_scale,
-                    curvp->Modes & HIRES ? " HIRES" : "");
-#if 0        // show colormap
-            for (int c = 1; c < 32; c++)
-            {
-                SDL_Rect cr = {c * 4, 1, 3, 3};
-                SDL_FillRect(s, &cr, c);
-            }
-#endif
-            SDL_Texture * texture = NULL;
-            // Like the Amiga, show a DWidth x DHeight window into the bitmap starting at the
-            // RasInfo scroll offsets (fine scrolling), rather than squashing the whole bitmap in.
-            SDL_Rect sr = {curvp->RasInfo->RxOffset, curvp->RasInfo->RyOffset, curvp->DWidth, curvp->DHeight};
-            if (sr.x < 0)
-                sr.x = 0;
-            if (sr.y < 0)
-                sr.y = 0;
-            if (sr.x + sr.w > s->w)
-                sr.w = s->w - sr.x;
-            if (sr.y + sr.h > s->h)
-                sr.h = s->h - sr.y;
-            SDL_Rect dr = {curvp->DxOffset * x_window_scale,
-                           curvp->DyOffset * y_window_scale,
-                           sr.w * x_window_scale,
-                           sr.h * y_window_scale};
-            if (sdl_smooth && !(curvp->Modes & HIRES) && vnum < MAX_SMOOTH_VP)
-            {
-                /* draw the low-resolution play area through the 2xBR filter, twice (4x) */
-                SDL_Texture * st = smooth_frame(vnum, s, &sr);
-                if (st)
-                    SDL_RenderCopy(sdl_renderer, st, NULL, &dr);
-            }
-            else
-            {
-                texture = SDL_CreateTextureFromSurface(sdl_renderer, s);
-                SDL_RenderCopy(sdl_renderer, texture, &sr, &dr);
-                SDL_DestroyTexture(texture);
-            }
-            hires_draw(sdl_renderer, s, &sr, &dr);
-        }
-        else
-        {
-            DPRINT("... [height <= 0]\n");
-        }
-
-        curvp = curvp->Next;
-        vnum++;
-    }
+    for (int vnum = 0; curvp; curvp = curvp->Next, vnum++)
+        draw_viewport(curvp, vnum);
 
     if (sdl_screenshot)
     {

@@ -143,7 +143,8 @@ and reads or writes 80 bytes from it. That's the save problem below.
 rest gone with the save and `fread` fixes. The `draw_shadow` finding is a false positive: `ink`
 is only ever set together with `bm` (`hires.c:633–636`), so `live(i)` means `bm` isn't null;
 the analyser takes the earlier `shadows[i].bm &&` test to mean it can be. All 8 are the
-baseline in `tests/analyze-baseline.txt`.
+baseline in `tests/analyze-baseline.txt`. **Now 7** (14 November 2026, item 23): `draw_shadow` tests `bm` itself
+as well, so the false positive is gone; the 7 left are dead stores in the 1987 code.
 
 ### Sanitiser run
 
@@ -574,6 +575,7 @@ change itself.
 | 20 | ~~The status line's figures keep bits of the old ones when they change (Lck, Vit, Wlth after a brother's death; Wlth in the shop)~~ **Fixed** (13 November 2026) | shim, translation | S | low | the ghost pictures (script 19) |
 | 21 | ~~The modern files without `-Wshadow` and `-Wcast-align`, and dead export code~~ **Done** (14 November 2026) | modern | S | none | disassembly compared; painted screenshots |
 | 22 | ~~No formatting check: `.clang-format` exists, but nothing runs it~~ **Done** (14 November 2026) | tooling | S | none | a bad change fails `make format-check`; disassembly unchanged |
+| 23 | ~~The next four long modern functions (`testdrive_frame`, `hires_page_load`, `draw_following`, `sdl_drawframe`)~~ **Done** (14 November 2026) | modern | M | low | painted screenshots; golden states |
 
 Notes on the top items:
 
@@ -653,6 +655,21 @@ to a file; it's larger when a terminal shows it, which wasn't measured. Nothing 
 repository reads the log's text, so no test changed. (Two copies of the game started in the
 same folder write the same `logs/FTA-gamerun.log` and garble it, as they always did; the first
 measurement here was spoiled that way, by another session's run.)
+
+**23. The next four long modern functions. Done** on 14 November 2026. After item 15 these
+were the longest code the port added. `testdrive_frame` (153 lines) runs each step through
+`run_step`, with `pad_event`, `heap_check`, `set_hero`, `jump`, `need_play` and `write_or_stop`;
+`hires_page_load` (127) calls `load_base`, `follow_palette`, `follow_sky`, `load_words`, `is_sky`
+and `copy_low` (the last two each replace code written out two or three times);
+`draw_following` (119) calls `colour_changes`, `smoothed_changes` and `recolour`; and
+`sdl_drawframe` (118) draws each viewport with `draw_viewport`. The longest modern function is
+now 85 lines (`parse_step`). Seen alone, two of the new pieces drew analyser findings the whole
+functions hadn't: `follow_sky` now returns at once for a picture at a negative place (never
+the case), and `smoothed_changes` zeroes its buffer (`calloc`), which it then fills entirely. The
+`draw_shadow` false positive went too (`make analyze`: 7 findings). `make format-check`'s hint
+is now `git clang-format --force HEAD`: without `--force` it won't touch a file with changes not
+yet staged. Checked: all 75 painted screenshots of the 29 scripts byte-identical, every golden
+state matched, `make check` passes.
 
 **21. Stricter warnings for the modern files. Done** on 14 November 2026. The makefile's
 `MODERN` list (the port's own files) now includes `paintmap` and `pad`, which it had missed, and

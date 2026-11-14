@@ -437,6 +437,175 @@ static int write_picture(const char * file)
     return fclose(f) == 0 && ok;
 }
 
+/* a game pad's button (PAD_DOWN, PAD_UP) or stick (AXIS), as an SDL event: it reaches the game
+   through sdl_pump and pad.c, as a real pad's does */
+static void pad_event(const struct step * st)
+{
+    SDL_Event e;
+    SDL_zero(e);
+    if (st->action == AXIS)
+    {
+        e.type        = SDL_CONTROLLERAXISMOTION;
+        e.caxis.axis  = (Uint8)st->key;
+        e.caxis.value = (Sint16)(st->value < -32768  ? -32768
+                                 : st->value > 32767 ? 32767
+                                                     : st->value);
+    }
+    else
+    {
+        e.type = st->action == PAD_DOWN ? SDL_CONTROLLERBUTTONDOWN : SDL_CONTROLLERBUTTONUP;
+        e.cbutton.button = (Uint8)st->key;
+        e.cbutton.state  = st->action == PAD_DOWN ? SDL_PRESSED : SDL_RELEASED;
+    }
+    SDL_PushEvent(&e);
+}
+
+/* stops the run (exit 4) when a step that needs a brother in play comes before one has set out */
+static void need_play(const char * what)
+{
+    if (!stuff) /* the opening: no brother has set out yet */
+    {
+        RUNLOGF("!!! testdrive: %s at frame %u, before play has started", what, frame_counter);
+        sdl_exit(4);
+    }
+}
+
+/* the heap has grown no more than st->key KB since the mark, or the run stops (exit 5) */
+static void heap_check(const struct step * st)
+{
+    long grown = ((long)heap_in_use() - (long)heap_marked) / 1024;
+    RUNLOGF("*TEST* heap: grew %ld KB since the mark (limit %d KB)", grown, st->key);
+    if (grown > st->key)
+    {
+        RUNLOGF("!!! testdrive: the heap grew %ld KB, more than %d KB", grown, st->key);
+        sdl_exit(5);
+    }
+}
+
+/* give, gold, luck and the stats: the hero's state changed directly, as a cheat would */
+static void set_hero(const struct step * st)
+{
+    switch (st->action)
+    {
+        case GIVE_ITEM: {
+            need_play("give");
+            int now        = stuff[st->key] + st->value;
+            stuff[st->key] = (UBYTE)(now > 255 ? 255 : now);
+            set_options();
+            RUNLOGF("*TEST* gave %d %s: %d now", st->value, inv_list[st->key].name, stuff[st->key]);
+            break;
+        }
+        case GIVE_GOLD: {
+            int now = wealth + st->value;
+            wealth  = (int16_t)(now > 30000 ? 30000 : now);
+            set_options();
+            RUNLOGF("*TEST* gave %d gold: %d now", st->value, wealth);
+            break;
+        }
+        case SET_LUCK:
+            luck = (int16_t)st->value;
+            RUNLOGF("*TEST* luck set to %d", luck);
+            break;
+        case SET_STAT:
+            if (st->key == 0)
+                hunger = (int16_t)st->value;
+            else if (st->key == 1)
+                fatigue = (int16_t)st->value;
+            else
+                anim_list[0].vitality = (int16_t)st->value;
+            RUNLOGF("*TEST* %s set to %d", stat_names[st->key], st->value);
+            break;
+        default:
+            break;
+    }
+}
+
+/* as the Ctrl+arrow cheat does (fmain.c), by any amount */
+static void jump(const struct step * st)
+{
+    need_play("jump");
+    anim_list[0].abs_x += st->key;
+    map_x += st->key;
+    anim_list[0].abs_y += st->value;
+    map_y += st->value;
+    RUNLOGF("*TEST* jumped %d, %d: at %d, %d",
+            st->key,
+            st->value,
+            anim_list[0].abs_x,
+            anim_list[0].abs_y);
+}
+
+/* writes a dump or a picture, or stops the run (exit 4) */
+static void write_or_stop(int ok, const char * file)
+{
+    if (!ok)
+    {
+        RUNLOGF("!!! testdrive: can't write %s", file);
+        sdl_exit(4);
+    }
+}
+
+static void run_step(const struct step * st)
+{
+    switch (st->action)
+    {
+        case KEY_DOWN:
+            add_to_keybuf(st->key);
+            break;
+        case KEY_UP:
+            add_to_keybuf(st->key | IECODE_UP_PREFIX);
+            break;
+        case CTRL_DOWN:
+        case CTRL_UP:
+            cheat1 = st->action == CTRL_DOWN;
+            break;
+        case TAP:
+        case SLOT:
+            if (release_key >= 0)
+                add_to_keybuf(release_key | IECODE_UP_PREFIX);
+            add_to_keybuf(st->key);
+            release_key = st->key;
+            break;
+        case PAD_DOWN:
+        case PAD_UP:
+        case AXIS:
+            pad_event(st);
+            break;
+        case DUMP:
+            write_or_stop(dump_state(st->file), st->file);
+            break;
+        case SHOT:
+            sdl_screenshot = TRUE;
+            break;
+        case PICTURE:
+            write_or_stop(write_picture(st->file), st->file);
+            break;
+        case ART_ORIGINAL:
+        case ART_PAINTED:
+            hires_enabled = paintmap_enabled = sdl_smooth = st->action == ART_PAINTED;
+            break;
+        case HEAP_MARK:
+            heap_marked = heap_in_use();
+            RUNLOGF("*TEST* heap: %zu KB in use", heap_marked / 1024);
+            break;
+        case HEAP_CHECK:
+            heap_check(st);
+            break;
+        case GIVE_ITEM:
+        case GIVE_GOLD:
+        case SET_LUCK:
+        case SET_STAT:
+            set_hero(st);
+            break;
+        case JUMP:
+            jump(st);
+            break;
+        case QUIT:
+            sdl_quit = TRUE;
+            break;
+    }
+}
+
 void testdrive_frame(void)
 {
     if (!started)
@@ -453,140 +622,7 @@ void testdrive_frame(void)
     }
     while (next_step < nsteps && steps[next_step].frame <= frame_counter)
     {
-        struct step * st = &steps[next_step++];
-        switch (st->action)
-        {
-            case KEY_DOWN:
-                add_to_keybuf(st->key);
-                break;
-            case KEY_UP:
-                add_to_keybuf(st->key | IECODE_UP_PREFIX);
-                break;
-            case CTRL_DOWN:
-            case CTRL_UP:
-                cheat1 = st->action == CTRL_DOWN;
-                break;
-            case TAP:
-            case SLOT:
-                if (release_key >= 0)
-                    add_to_keybuf(release_key | IECODE_UP_PREFIX);
-                add_to_keybuf(st->key);
-                release_key = st->key;
-                break;
-            case PAD_DOWN:
-            case PAD_UP:
-            {
-                SDL_Event e;
-                SDL_zero(e);
-                e.type           = st->action == PAD_DOWN ? SDL_CONTROLLERBUTTONDOWN
-                                                          : SDL_CONTROLLERBUTTONUP;
-                e.cbutton.button = (Uint8)st->key;
-                e.cbutton.state  = st->action == PAD_DOWN ? SDL_PRESSED : SDL_RELEASED;
-                SDL_PushEvent(&e);
-                break;
-            }
-            case AXIS:
-            {
-                SDL_Event e;
-                SDL_zero(e);
-                e.type        = SDL_CONTROLLERAXISMOTION;
-                e.caxis.axis  = (Uint8)st->key;
-                e.caxis.value = (Sint16)(st->value < -32768 ? -32768
-                                         : st->value > 32767 ? 32767
-                                                             : st->value);
-                SDL_PushEvent(&e);
-                break;
-            }
-            case DUMP:
-                if (!dump_state(st->file))
-                {
-                    RUNLOGF("!!! testdrive: can't write %s", st->file);
-                    sdl_exit(4);
-                }
-                break;
-            case SHOT:
-                sdl_screenshot = TRUE;
-                break;
-            case PICTURE:
-                if (!write_picture(st->file))
-                {
-                    RUNLOGF("!!! testdrive: can't write %s", st->file);
-                    sdl_exit(4);
-                }
-                break;
-            case ART_ORIGINAL:
-            case ART_PAINTED:
-                hires_enabled = paintmap_enabled = sdl_smooth = st->action == ART_PAINTED;
-                break;
-            case HEAP_MARK:
-                heap_marked = heap_in_use();
-                RUNLOGF("*TEST* heap: %zu KB in use", heap_marked / 1024);
-                break;
-            case HEAP_CHECK:
-            {
-                long grown = ((long)heap_in_use() - (long)heap_marked) / 1024;
-                RUNLOGF("*TEST* heap: grew %ld KB since the mark (limit %d KB)", grown, st->key);
-                if (grown > st->key)
-                {
-                    RUNLOGF("!!! testdrive: the heap grew %ld KB, more than %d KB", grown, st->key);
-                    sdl_exit(5);
-                }
-                break;
-            }
-            case GIVE_ITEM:
-            {
-                if (!stuff) /* the opening: no brother has set out yet */
-                {
-                    RUNLOGF("!!! testdrive: give at frame %u, before play has started",
-                            frame_counter);
-                    sdl_exit(4);
-                }
-                int now        = stuff[st->key] + st->value;
-                stuff[st->key] = (UBYTE)(now > 255 ? 255 : now);
-                set_options();
-                RUNLOGF("*TEST* gave %d %s: %d now", st->value, inv_list[st->key].name,
-                        stuff[st->key]);
-                break;
-            }
-            case GIVE_GOLD:
-            {
-                int now = wealth + st->value;
-                wealth  = (int16_t)(now > 30000 ? 30000 : now);
-                set_options();
-                RUNLOGF("*TEST* gave %d gold: %d now", st->value, wealth);
-                break;
-            }
-            case SET_LUCK:
-                luck = (int16_t)st->value;
-                RUNLOGF("*TEST* luck set to %d", luck);
-                break;
-            case SET_STAT:
-                if (st->key == 0)
-                    hunger = (int16_t)st->value;
-                else if (st->key == 1)
-                    fatigue = (int16_t)st->value;
-                else
-                    anim_list[0].vitality = (int16_t)st->value;
-                RUNLOGF("*TEST* %s set to %d", stat_names[st->key], st->value);
-                break;
-            case JUMP: /* as the Ctrl+arrow cheat does (fmain.c), by any amount */
-                if (!stuff)
-                {
-                    RUNLOGF("!!! testdrive: jump at frame %u, before play has started",
-                            frame_counter);
-                    sdl_exit(4);
-                }
-                anim_list[0].abs_x += st->key;
-                map_x += st->key;
-                anim_list[0].abs_y += st->value;
-                map_y += st->value;
-                RUNLOGF("*TEST* jumped %d, %d: at %d, %d", st->key, st->value, anim_list[0].abs_x,
-                        anim_list[0].abs_y);
-                break;
-            case QUIT:
-                sdl_quit = TRUE;
-                break;
-        }
+        run_step(&steps[next_step++]);
         RUNLOGF("*TEST* frame %u: step %d done", frame_counter, next_step);
     }
 }
