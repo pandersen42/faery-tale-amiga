@@ -31,6 +31,12 @@
 #   E2E_ART=painted      run with the painted art instead (slower; the same golden state must
 #                        come out, since the art mustn't change the play)
 #   E2E_MAX_FRAMES=n     the watchdog (default: 600 frames past the script's last step)
+#   E2E_SHOTS=dir        also take a screenshot of the window at every picture step and keep them
+#                        in dir/<script>/ (part-frame.png). Nothing compares them: they pin what
+#                        the window shows across a change to the drawing that mustn't change it,
+#                        such as splitting a function. Run with the painted art before and after,
+#                        into two folders, and "diff -r" them: the painted pictures aren't golden,
+#                        since the paintings change from day to day.
 #
 # The scripts' steps are described in testdrive.c.
 
@@ -78,13 +84,25 @@ for name in "${names[@]}"; do
         sed -E 's/^#[[:space:]]+args[[:space:]]+//')
     while [ -f "$part_script" ]; do
         suffix=""; [ $part -gt 1 ] && suffix=".$part"
-        { echo "0 art $art"; cat "$part_script"; } > "$run/script$suffix.txt"
+        if [ -n "${E2E_SHOTS:-}" ]; then
+            { echo "0 art $art"; awk '{ print } $2 == "picture" { print $1 " shot" }' "$part_script"; } > "$run/script$suffix.txt"
+        else
+            { echo "0 art $art"; cat "$part_script"; } > "$run/script$suffix.txt"
+        fi
         last=$(grep -v '^[[:space:]]*#' "$part_script" | awk 'NF { f = $1 } END { print f + 0 }')
         max=${E2E_MAX_FRAMES:-$((last + 600))}
         (cd "$run" && env FTA_SCRIPT="script$suffix.txt" FTA_FAST=1 FTA_MAX_FRAMES="$max" \
             SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy "$bin" ${game_args[@]+"${game_args[@]}"} \
             > "stdout$suffix.txt" 2> "stderr$suffix.txt" < /dev/null)
         code=$?
+        if [ -n "${E2E_SHOTS:-}" ]; then
+            mkdir -p "$E2E_SHOTS/$name"
+            for f in "$run"/logs/fta-screenshot-f*.png; do
+                [ -f "$f" ] || continue
+                b=$(basename "$f" .png)
+                mv "$f" "$E2E_SHOTS/$name/$part-${b#fta-screenshot-f}.png"
+            done
+        fi
         [ $code -ne 0 ] && break
         part=$((part + 1))
         part_script=tests/e2e/$name.$part.txt

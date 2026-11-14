@@ -448,42 +448,20 @@ static void paint_ground(uint32_t * o, int gx, int gy, float fx, float fy, int t
     put(o, r, g, b);
 }
 
-void paintmap_compose(SDL_Surface * s, const SDL_Rect * sr, uint32_t * out, int Z)
+/* the page being shown or drawn on, if s is one of the map's pages */
+static struct fpage * map_page(SDL_Surface * s)
 {
-    if (!paintmap_enabled || Z != 4)
-        return;
-    if (!loaded)
-        load();
-    if (failed || region_num > 9 || new_region < NO_REGION)
-        return;
-    /* the page shows the map (bigdraw) or the inventory, not the scenery: a pixel left in its
-       tile's colour there is chance */
-    if (viewstatus == 1 || viewstatus == 4)
-        return;
-
-    struct fpage * page = NULL;
     if (fp_viewing && fp_viewing->ri_page->BitMap->Surface == s)
-        page = fp_viewing;
-    else if (fp_drawing && fp_drawing->ri_page->BitMap->Surface == s)
-        page = fp_drawing;
-    if (!page || s->format->BytesPerPixel != 1)
-        return;
+        return fp_viewing;
+    if (fp_drawing && fp_drawing->ri_page->BitMap->Surface == s)
+        return fp_drawing;
+    return NULL;
+}
 
-    for (int i = 0; i < 4; i++)
-    {
-        if (!image_surface[i])
-            return;
-        if (sets[i].surface != image_surface[i] || sets[i].set != current_loads.image[i])
-            sort_set(i);
-    }
-
-    /* each page pixel's kind: NONE unless it still shows its tile's own pixel */
-    int pw = s->w < PW ? s->w : PW, ph = s->h < PH ? s->h : PH;
-    if (pw > 19 * 16)
-        pw = 19 * 16;
-    if (ph > 6 * 32)
-        ph = 6 * 32;
-    int ox = page->isv_x * 16, oy = page->isv_y * 32;
+/* each page pixel's kind: NONE unless it still shows its tile's own pixel; and the painting of
+   its tile, where it has one */
+static void classify_page(SDL_Surface * s, int pw, int ph, int ox, int oy)
+{
     for (int py = 0; py < ph; py++)
     {
         const uint8_t * p  = (const uint8_t *)s->pixels + py * s->pitch;
@@ -511,9 +489,13 @@ void paintmap_compose(SDL_Surface * s, const SDL_Rect * sr, uint32_t * out, int 
                                                           : sets[sl].kind[n][wy & 31][wx & 15];
         }
     }
+}
 
-    /* a lone pixel among ground of one kind (a fleck in the grass) is that ground too; then
-       each ground pixel takes the commonest kind of ground around it, as maptiles.swift does */
+/* a lone pixel among ground of one kind (a fleck in the grass) is that ground too; then each
+   ground pixel takes the commonest kind of ground around it, as maptiles.swift does: into
+   smooth_kind */
+static void smooth_kinds(int pw, int ph)
+{
     for (int pass = 0; pass < 2; pass++)
     {
         memcpy(smooth_kind, page_kind, sizeof(page_kind));
@@ -545,11 +527,13 @@ void paintmap_compose(SDL_Surface * s, const SDL_Rect * sr, uint32_t * out, int 
                     best = k;
             smooth_kind[y][x] = (uint8_t)best;
         }
+}
 
-    /* each kind's colour by day: as painted, but a kind drawn with another's texture is as
-       much darker than that kind as its own colour is (a building's shadow on the grass).
-       The night fade comes after, as fade_page does to the game's colours */
-    float tint[MAX_KINDS];
+/* each kind's colour by day: as painted, but a kind drawn with another's texture is as much
+   darker than that kind as its own colour is (a building's shadow on the grass). The night fade
+   comes after, as fade_page does to the game's colours */
+static void kind_tints(float * tint)
+{
     for (int k = 0; k < nkinds; k++)
     {
         tint[k] = 1;
@@ -562,6 +546,57 @@ void paintmap_compose(SDL_Surface * s, const SDL_Rect * sr, uint32_t * out, int 
         SDL_Color a = pa[ia], b = pb[ib];
         tint[k] = (30 * a.r + 59 * a.g + 11 * a.b + 800.0f) / (30 * b.r + 59 * b.g + 11 * b.b + 800.0f);
     }
+}
+
+/* a painted tile's pixel over an output pixel, where the page still shows that tile */
+static void paint_tile(uint32_t * o, const uint32_t * pt, int wx, int wy)
+{
+    uint32_t c = pt[(wy & (PTH - 1)) * PTW + (wx & (PTW - 1))];
+    float    a = (c >> 24) / 255.0f;
+    if (a > 0)
+    {
+        float r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+        fade(&r, &g, &b);
+        put(o, r * a + ((*o >> 16) & 255) * (1 - a), g * a + ((*o >> 8) & 255) * (1 - a),
+            b * a + (*o & 255) * (1 - a));
+    }
+}
+
+void paintmap_compose(SDL_Surface * s, const SDL_Rect * sr, uint32_t * out, int Z)
+{
+    if (!paintmap_enabled || Z != 4)
+        return;
+    if (!loaded)
+        load();
+    if (failed || region_num > 9 || new_region < NO_REGION)
+        return;
+    /* the page shows the map (bigdraw) or the inventory, not the scenery: a pixel left in its
+       tile's colour there is chance */
+    if (viewstatus == 1 || viewstatus == 4)
+        return;
+
+    struct fpage * page = map_page(s);
+    if (!page || s->format->BytesPerPixel != 1)
+        return;
+
+    for (int i = 0; i < 4; i++)
+    {
+        if (!image_surface[i])
+            return;
+        if (sets[i].surface != image_surface[i] || sets[i].set != current_loads.image[i])
+            sort_set(i);
+    }
+
+    int pw = s->w < PW ? s->w : PW, ph = s->h < PH ? s->h : PH;
+    if (pw > 19 * 16)
+        pw = 19 * 16;
+    if (ph > 6 * 32)
+        ph = 6 * 32;
+    int ox = page->isv_x * 16, oy = page->isv_y * 32;
+    classify_page(s, pw, ph, ox, oy);
+    smooth_kinds(pw, ph);
+    float tint[MAX_KINDS];
+    kind_tints(tint);
 
     /* each output pixel: the painted ground, if it is ground; then a painted tile over it, where
        the page still shows a tile that has one */
@@ -583,19 +618,8 @@ void paintmap_compose(SDL_Surface * s, const SDL_Rect * sr, uint32_t * out, int 
             uint32_t * o  = &out[y * W + x];
             if (smooth_kind[gy][gx] != NONE)
                 paint_ground(o, gx, gy, fx, fy, wx & (TEX - 1), wy & (TEX - 1), pw, ph, tint);
-            const uint32_t * pt = page_painted[gy][gx];
-            if (pt)
-            {
-                uint32_t c = pt[(wy & (PTH - 1)) * PTW + (wx & (PTW - 1))];
-                float    a = (c >> 24) / 255.0f;
-                if (a > 0)
-                {
-                    float r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
-                    fade(&r, &g, &b);
-                    put(o, r * a + ((*o >> 16) & 255) * (1 - a), g * a + ((*o >> 8) & 255) * (1 - a),
-                        b * a + (*o & 255) * (1 - a));
-                }
-            }
+            if (page_painted[gy][gx])
+                paint_tile(o, page_painted[gy][gx], wx, wy);
         }
     }
 }

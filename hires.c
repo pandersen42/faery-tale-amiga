@@ -1865,13 +1865,15 @@ static void draw_shadow(SDL_Renderer * r, SDL_Surface * page_surface, const SDL_
    pointing right from the witch at (0, 60); premultiplied, see-through where black */
 #define BEAM_Z      4
 #define BEAM_PIVOT  60
-#define BEAM_FLICK  120 /* milliseconds each painting is shown */
+#define BEAM_FLICK  7 /* frames each painting is shown (about 120 ms): counted in frames, not read
+                          from the clock, so what the window shows follows the play alone */
 static const char * beam_file[2] = {"assets/hires/witch_beam_1.png", "assets/hires/witch_beam_2.png"};
 static SDL_Surface * beam_img[2];
 static SDL_Texture * beam_tex[2];
 static int           beam_tried;
 
 extern BYTE witchpoints[];
+extern uint32_t frame_counter; /* sdlsubs.c */
 
 int hires_witch_beam(void)
 {
@@ -1902,7 +1904,7 @@ static void draw_witch_beam(SDL_Renderer * r, SDL_Surface * page_surface, const 
     if (!p || !p->wflag || p->wdrawn || !hires_witch_beam())
         return;
 
-    int i = (SDL_GetTicks() / BEAM_FLICK) & 1;
+    int i = (frame_counter / BEAM_FLICK) & 1;
     if (!beam_tex[i])
     {
         beam_tex[i] = SDL_CreateTextureFromSurface(r, beam_img[i]);
@@ -1941,6 +1943,58 @@ static void draw_witch_beam(SDL_Renderer * r, SDL_Surface * page_surface, const 
     SDL_RenderSetClipRect(r, NULL);
 }
 
+/* a draw's painted frame, the part of it the 1987 bitmap showed (its mask), cut from the painted
+   strip and laid over the window at the draw's place */
+static void draw_painted(SDL_Renderer * r, const struct draw * d, const SDL_Rect * sr,
+                         const SDL_Rect * dr, float sx, float sy)
+{
+    /* the painted strip's scale: frames are a whole multiple of the sheet's */
+    int frame_w = 0;
+    for (int s = 0; s < NUM_SETS; s++)
+        if (sets[s].img == d->img && sets[s].sheet)
+            frame_w = sets[s].sheet->w;
+    if (frame_w <= 0)
+        return;
+    int Z = d->img->w / frame_w;
+    int w = d->x1 - d->x0 + 1, h = d->y1 - d->y0 + 1;
+
+    SDL_Surface * part =
+        SDL_CreateRGBSurfaceWithFormat(0, w * Z, h * Z, 32, SDL_PIXELFORMAT_ARGB8888);
+    if (!part)
+        return;
+    SDL_FillRect(part, NULL, 0);
+    int frame_h = 0;
+    for (int s = 0; s < NUM_SETS; s++)
+        if (sets[s].img == d->img)
+            frame_h = d->img->h / sets[s].count;
+    for (int y = 0; y < h * Z; y++)
+    {
+        int ly = y / Z;
+        int iy = d->row * frame_h + (d->y0 - d->fy) * Z + y;
+        if (iy < 0 || iy >= d->img->h)
+            continue;
+        const uint32_t * src =
+            (const uint32_t *)((const uint8_t *)d->img->pixels + iy * d->img->pitch);
+        uint32_t * dst = (uint32_t *)((uint8_t *)part->pixels + y * part->pitch);
+        for (int x = 0; x < w * Z; x++)
+        {
+            int ix = (d->x0 - d->fx) * Z + x;
+            if (ix >= 0 && ix < d->img->w && d->visible[ly][x / Z])
+                dst[x] = src[ix];
+        }
+    }
+    SDL_Texture * t = SDL_CreateTextureFromSurface(r, part);
+    SDL_FreeSurface(part);
+    if (!t)
+        return;
+    SDL_SetTextureBlendMode(t, SDL_BLENDMODE_BLEND);
+    SDL_SetTextureScaleMode(t, SDL_ScaleModeLinear);
+    SDL_FRect to = {dr->x + (d->x0 - sr->x) * sx, dr->y + (d->y0 - sr->y) * sy, w * sx,
+                    h * sy};
+    SDL_RenderCopyF(r, t, NULL, &to);
+    SDL_DestroyTexture(t);
+}
+
 void hires_draw(SDL_Renderer * r, SDL_Surface * page_surface, const SDL_Rect * sr,
                 const SDL_Rect * dr)
 {
@@ -1964,51 +2018,7 @@ void hires_draw(SDL_Renderer * r, SDL_Surface * page_surface, const SDL_Rect * s
                 draw_sprite(r, page_surface, d, &to);
                 continue;
             }
-            /* the painted strip's scale: frames are a whole multiple of the sheet's */
-            int frame_w = 0;
-            for (int s = 0; s < NUM_SETS; s++)
-                if (sets[s].img == d->img && sets[s].sheet)
-                    frame_w = sets[s].sheet->w;
-            if (frame_w <= 0)
-                continue;
-            int Z = d->img->w / frame_w;
-            int w = d->x1 - d->x0 + 1, h = d->y1 - d->y0 + 1;
-
-            SDL_Surface * part =
-                SDL_CreateRGBSurfaceWithFormat(0, w * Z, h * Z, 32, SDL_PIXELFORMAT_ARGB8888);
-            if (!part)
-                continue;
-            SDL_FillRect(part, NULL, 0);
-            int frame_h = 0;
-            for (int s = 0; s < NUM_SETS; s++)
-                if (sets[s].img == d->img)
-                    frame_h = d->img->h / sets[s].count;
-            for (int y = 0; y < h * Z; y++)
-            {
-                int ly = y / Z;
-                int iy = d->row * frame_h + (d->y0 - d->fy) * Z + y;
-                if (iy < 0 || iy >= d->img->h)
-                    continue;
-                const uint32_t * src =
-                    (const uint32_t *)((const uint8_t *)d->img->pixels + iy * d->img->pitch);
-                uint32_t * dst = (uint32_t *)((uint8_t *)part->pixels + y * part->pitch);
-                for (int x = 0; x < w * Z; x++)
-                {
-                    int ix = (d->x0 - d->fx) * Z + x;
-                    if (ix >= 0 && ix < d->img->w && d->visible[ly][x / Z])
-                        dst[x] = src[ix];
-                }
-            }
-            SDL_Texture * t = SDL_CreateTextureFromSurface(r, part);
-            SDL_FreeSurface(part);
-            if (!t)
-                continue;
-            SDL_SetTextureBlendMode(t, SDL_BLENDMODE_BLEND);
-            SDL_SetTextureScaleMode(t, SDL_ScaleModeLinear);
-            SDL_FRect to = {dr->x + (d->x0 - sr->x) * sx, dr->y + (d->y0 - sr->y) * sy, w * sx,
-                            h * sy};
-            SDL_RenderCopyF(r, t, NULL, &to);
-            SDL_DestroyTexture(t);
+            draw_painted(r, d, sr, dr, sx, sy);
         }
         SDL_RenderSetClipRect(r, NULL);
     }

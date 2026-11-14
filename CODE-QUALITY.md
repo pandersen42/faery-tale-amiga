@@ -74,12 +74,12 @@ The biggest functions:
 | `do_option` (every menu command) | 661 | `fmain.c:4420` |
 | `open_all` | 257 | `fmain.c:779` |
 | `sdl_pump` | 188 | `sdlsubs.c:681` |
-| `paintmap_compose` | 145 | `paintmap.c:399` |
 | `revive` | 143 | `fmain.c:4012` |
 
 `main` and `do_option` are the original's shape and should stay as they are: splitting them is
-exactly the kind of change that alters play by accident. `sdl_pump` and `paintmap_compose` are
-modern and can be split freely.
+exactly the kind of change that alters play by accident. `sdl_pump` (188 lines) and
+`paintmap_compose` (145) were modern and have been split (item 15): `sdl_pump` on 12 November
+2026, `paintmap_compose` to 61 lines on 13 November.
 
 ### Globals and coupling
 
@@ -558,7 +558,7 @@ change itself.
 | 12 | ~~`sdl_pump` takes one event per call~~ **Fixed** (11 November 2026) | modern | S | low | E2E smoke (already in APPLE-TV.md) |
 | 13 | ~~Rotten `ORIGINAL_*` branches~~ **Deleted** (12 November 2026) | original (dead) | S | none | build |
 | 14 | `hires.c`'s `sets[]` as a data file or generated from file names | modern | M | medium (other sessions edit it daily) | painted-mode smoke run; wait until the painting settles |
-| 15 | Split `sdl_pump`, `paintmap_compose`, `hires_draw` into smaller functions (`sdl_pump` **done**, 12 November 2026) | modern | M | low | E2E screenshots in both art modes |
+| 15 | ~~Split `sdl_pump`, `paintmap_compose`, `hires_draw` into smaller functions~~ **Done** (`sdl_pump` 12 November 2026; `paintmap_compose` and `hires_draw` 13 November, pinned by `E2E_SHOTS`: every painted screenshot of all 29 scripts byte-identical before and after) | modern | M | low | E2E screenshots in both art modes |
 | 16 | ~~`set_course` is an empty stub (`fmain2.c:213`)~~ **Translated** (12 November 2026); as a stub, creatures never turned toward or away from the hero, the witch never faced him, carriers didn't steer, riding the swan didn't steer | original (untranslated assembler) | M | high: every fight's play changes, so the e2e goldens with enemies are recorded anew | a unit test against a model of the assembler (`fmain2.c:47–211`, its comments), as for `newx` |
 | 17 | ~~`bigdraw` is an empty stub (`fsubs.c:1328`): the Bird Totem's map isn't drawn~~ **Translated** (12 November 2026) | original (untranslated assembler) | M | low | a picture of the totem's view (script 12) |
 | 18 | ~~The inventory screen (`do_option`, ITEMS 5) draws no items: the 1987 plane pointers were commented out ("TODO: object images")~~ **Drawn** (12 November 2026), from the objects sheet already loaded, and as painted frames with the painted art | original (unported) | S | low | a picture of every item (script 13) |
@@ -643,6 +643,18 @@ to a file; it's larger when a terminal shows it, which wasn't measured. Nothing 
 repository reads the log's text, so no test changed. (Two copies of the game started in the
 same folder write the same `logs/FTA-gamerun.log` and garble it, as they always did; the first
 measurement here was spoiled that way, by another session's run.)
+
+**15. The long modern functions. Done** on 13 November 2026 (`sdl_pump` on 12 November, under
+the pad script's "The split and the pad"). `paintmap_compose` (145 lines) is now 61, calling `map_page`,
+`classify_page`, `smooth_kinds`, `kind_tints` and `paint_tile`; `hires_draw` hands each painted
+strip to `draw_painted`. Nothing they draw changed, and a test pins that: `E2E_SHOTS=dir
+tests/e2e.sh` takes a screenshot of the window at every picture step of every script and keeps
+them, so two runs can be compared file by file (`diff -rq`). With `E2E_ART=painted`, all 75
+screenshots of the 29 scripts were byte-identical before and after the split. Making them
+repeatable needed one fix: the witch's beam flickered between its two paintings by the wall
+clock (`SDL_GetTicks`), so a screenshot of it depended on the machine's speed; it now changes
+every 7 frames (`BEAM_FLICK`, about the same 120 ms), so what the window shows follows the play
+alone.
 
 **12. `sdl_pump`. Fixed** on 11 November 2026. It now takes every event waiting (`while`, not
 `if`, round `SDL_PollEvent`), as the Amiga's input handler did on each interrupt, so a pad's
