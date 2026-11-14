@@ -573,6 +573,7 @@ change itself.
 | 19 | ~~`Text` ignores the draw mode: JAM1 text is drawn as JAM2, so the totem map's "+" is a black square~~ **Fixed** (12 November 2026) | shim | S | low | the totem picture (script 12) |
 | 20 | ~~The status line's figures keep bits of the old ones when they change (Lck, Vit, Wlth after a brother's death; Wlth in the shop)~~ **Fixed** (13 November 2026) | shim, translation | S | low | the ghost pictures (script 19) |
 | 21 | ~~The modern files without `-Wshadow` and `-Wcast-align`, and dead export code~~ **Done** (14 November 2026) | modern | S | none | disassembly compared; painted screenshots |
+| 22 | ~~No formatting check: `.clang-format` exists, but nothing runs it~~ **Done** (14 November 2026) | tooling | S | none | a bad change fails `make format-check`; disassembly unchanged |
 
 Notes on the top items:
 
@@ -1553,7 +1554,9 @@ No change to the original code. Add `testdrive.c` and two hooks:
   first, the other two aren't worth it: `-Wshadow` gives 23 hits on those files, every one a
   local named like a 1987 global (`v`, `i`), and `-Wcast-align` gives 5, all SDL pixel-buffer
   casts that are aligned in practice. `paintmap.c` is left out while the map work is going on
-  in it (it has 2 warnings of its own at the stricter level).
+  in it (it has 2 warnings of its own at the stricter level). **Done** (14 November 2026, item
+  21): all three are on for every modern file, `paintmap.c` and `pad.c` included, after the
+  shadows were renamed and the casts put through `pixel_row`.
 - **`-fsigned-char`** in `CFLAGS` for every build. Done.
 - **Formatting.** A `.clang-format` exists (Xark's: Allman braces, aligned declarations,
   100 columns), and the original files were already put through it in November 2024 ("clang-format
@@ -1563,6 +1566,13 @@ No change to the original code. Add `testdrive.c` and two hooks:
   original lines. `hires.c`'s table (163 lines over 100 columns) would be its first complaint;
   leave it until the painting settles. Never reformat a whole original file in the same commit as
   a fix, so blame and diffs stay readable.
+  **Done** (14 November 2026, item 22): `clang-format` 23.1.5 is installed (Homebrew), and `make
+  format-check` runs `git clang-format --diff` on the C lines changed since `FORMAT_BASE` (`HEAD`
+  by default, so what isn't committed yet; `FORMAT_BASE=origin/modernization` for the commits not
+  yet pushed). It is step 0 of `make check`, and is skipped in a scratch copy without git. One
+  change to `.clang-format`: `ReflowComments: false`, as reflowing joined two shell commands in a
+  tool's usage comment into one wrong line. `settings.m` isn't checked (`.clang-format` has no
+  Objective-C section).
 - **A local check script** (`tests/check.sh`), the nearest thing to CI on one machine, run before
   a commit: `make`, `make test`, `make analyze` against the baseline, `make leaks`, the E2E
   smoke scripts under ASan in both art modes, and `format-check`. Each step builds in its own `build/` directory, so
@@ -1714,7 +1724,12 @@ Each step lands on its own, with Paul's go-ahead for each commit.
   state is unchanged, and unit test 6 now calls `rand()` between the game's draws: it fails on
   the old `ft_rand`. With the fix, the regions and witch scripts match their golden state under
   `make tsan` with the painted art and Core Audio, the runs that diverged before.
-- **Formatting drift**: unmeasured, as `clang-format` isn't installed here.
+- **Formatting drift**: measured on 14 November 2026 (item 22). Lines that would change, by
+  file: `hires.c` 139, `gdriver.c` 80, `tests/course.c` 65, `fmain.c` 59, `fmain2.h` 52,
+  `paintmap.c` 41, `testdrive.c` 37, the rest under 35 each; most are declarations that later
+  edits left unaligned. Left as it is: `make format-check` only looks at changed lines, so each
+  file comes into step where it is next edited. The 31 such lines in the last eight commits (all
+  this session's) were put in style.
 - **Why `leaks` can't see the old shape sheets.** My explanation (SDL3's table of valid
   objects) is from memory of SDL3, not from its source.
 

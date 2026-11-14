@@ -142,6 +142,35 @@ analyze:
 	fi
 	echo "analyze: `wc -l < build/analyze/found.txt | tr -d ' '` findings, none new"
 
+# the C lines changed since FORMAT_BASE are in .clang-format's style: by default HEAD, the
+# changes not yet committed; FORMAT_BASE=origin/modernization checks the commits not yet pushed.
+# Only changed lines are looked at, so untouched 1987 lines are never reformatted. A new file is
+# looked at once it is added (git add). To apply the style: git clang-format (staged changes) or
+# git clang-format HEAD. Objective-C (settings.m) is left out: .clang-format has no section for
+# it. Skipped outside a git checkout (a scratch copy) or without clang-format installed.
+FORMAT_BASE ?= HEAD
+format-check:
+	@if ! git rev-parse --git-dir > /dev/null 2>&1; then \
+		echo "format-check: not a git checkout, skipped"; \
+	elif ! command -v git-clang-format > /dev/null; then \
+		echo "format-check: no clang-format (brew install clang-format), skipped"; \
+	else \
+		mkdir -p build; \
+		git clang-format --diff --extensions c,h $(FORMAT_BASE) > build/format.diff 2>&1; s=$$?; \
+		if [ $$s -eq 0 ]; then \
+			echo "format-check: the lines changed since $(FORMAT_BASE) are in style"; \
+		elif [ $$s -eq 1 ]; then \
+			cat build/format.diff; \
+			echo "format-check: these changed lines aren't in .clang-format's style"; \
+			echo "(git clang-format $(FORMAT_BASE) puts them in it)"; \
+			exit 1; \
+		else \
+			cat build/format.diff; \
+			echo "format-check: git clang-format failed"; \
+			exit $$s; \
+		fi; \
+	fi
+
 # everything to run before a commit: builds, unit tests, analyser, e2e, the same under ASan
 # and on the release build (tests/check.sh, about twelve minutes; tests/check.sh --quick stops
 # after the analyser, and make check-full or tests/check.sh --full adds ThreadSanitizer and
@@ -218,4 +247,4 @@ clean:
 	rm -rf build
 	rm -f fta
 
-.PHONY: all asan tsan uninit release coverage analyze check check-full debug leaks leaks-regions leaks-quick leaks-paths e2e test clean
+.PHONY: all asan tsan uninit release coverage analyze format-check check check-full debug leaks leaks-regions leaks-quick leaks-paths e2e test clean

@@ -445,8 +445,14 @@ void ScrollRaster(struct RastPort * port,
                   int32_t           xMax,
                   int32_t           yMax)
 {
-    RUNLOGF(
-        "<= graphics.ScrollRaster(%p, %d, %d, %d, %d, %d, %d)", port, dx, dy, xMin, yMin, xMax, yMax);
+    RUNLOGF("<= graphics.ScrollRaster(%p, %d, %d, %d, %d, %d, %d)",
+            port,
+            dx,
+            dy,
+            xMin,
+            yMin,
+            xMax,
+            yMax);
 
     ASSERT(dy > 0);
 
@@ -540,7 +546,8 @@ void TextBlank(struct RastPort * port, uint32_t n)
     {
         if (port->DrawMode != JAM1)
         {
-            SDL_Rect dr = {port->cp_x, port->cp_y - port->Font->BaseLine, advance, port->Font->Bitmap->h};
+            SDL_Rect dr = {
+                port->cp_x, port->cp_y - port->Font->BaseLine, advance, port->Font->Bitmap->h};
             SDL_FillRect(port->BitMap->Surface, &dr, port->BgPen);
         }
         port->cp_x += advance;
@@ -576,17 +583,30 @@ LONG Text(struct RastPort * port, STRPTR string, uint32_t count)
                 adv[x] = port->Font->Glyphs[string[x] - port->Font->LoChar].Spacing;
             width += adv[x];
         }
-        hires_text(port->BitMap, port->Font->Name, port->cp_x, port->cp_y, port->cp_y - port->Font->BaseLine,
-                   width, port->Font->Bitmap->h, string, adv, n, port->FgPen, port->BgPen);
+        hires_text(port->BitMap,
+                   port->Font->Name,
+                   port->cp_x,
+                   port->cp_y,
+                   port->cp_y - port->Font->BaseLine,
+                   width,
+                   port->Font->Bitmap->h,
+                   string,
+                   adv,
+                   n,
+                   port->FgPen,
+                   port->BgPen);
     }
     for (uint32_t x = 0; x < len && string[x]; x++)
     {
-        if (string[x] >= port->Font->LoChar && string[x] < port->Font->LoChar + port->Font->NumGlyphs)
+        if (string[x] >= port->Font->LoChar &&
+            string[x] < port->Font->LoChar + port->Font->NumGlyphs)
         {
             uint8_t            glyphIndex = string[x] - port->Font->LoChar;
             struct GlyphInfo * glyph      = &(port->Font->Glyphs[glyphIndex]);
-            SDL_Rect           dr         = {
-                port->cp_x, port->cp_y - port->Font->BaseLine, glyph->BitLength, port->Font->Bitmap->h};
+            SDL_Rect           dr         = {port->cp_x,
+                                             port->cp_y - port->Font->BaseLine,
+                                             glyph->BitLength,
+                                             port->Font->Bitmap->h};
             SDL_Rect sr = {glyph->LocationStart, 0, glyph->BitLength, port->Font->Bitmap->h};
             /* JAM2 fills each letter's whole advance with the background pen, as the Amiga
                fills the text's whole extent (a letter narrower than its advance left the old
@@ -599,7 +619,8 @@ LONG Text(struct RastPort * port, STRPTR string, uint32_t count)
                     box.w = glyph->Spacing;
                 SDL_FillRect(port->BitMap->Surface, &box, port->BgPen);
             }
-            sdl_blitsurface8_transmask(port->Font->Bitmap, &sr, port->BitMap->Surface, &dr, port->FgPen);
+            sdl_blitsurface8_transmask(
+                port->Font->Bitmap, &sr, port->BitMap->Surface, &dr, port->FgPen);
             port->cp_x += glyph->Spacing;
         }
     }

@@ -188,6 +188,7 @@ int main(int argc, char ** argv)
     EXPECT(hires_overlaps(&page, 0, 3510, 1, 3511));  /* the 352nd */
     EXPECT(!hires_overlaps(&page, 0, 3520, 1, 3521)); /* the 353rd, past MAX_DRAWS */
 
-    return t_done("frames", "every painted strip in the table, and every set against its sheet and strip; the lookup in and out "
-                            "of range; oversized and excess records refused");
+    return t_done("frames",
+                  "every painted strip in the table, and every set against its sheet and strip; "
+                  "the lookup in and out of range; oversized and excess records refused");
 }

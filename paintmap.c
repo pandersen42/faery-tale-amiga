@@ -557,7 +557,9 @@ static void paint_tile(uint32_t * o, const uint32_t * pt, int wx, int wy)
     {
         float r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
         fade(&r, &g, &b);
-        put(o, r * a + ((*o >> 16) & 255) * (1 - a), g * a + ((*o >> 8) & 255) * (1 - a),
+        put(o,
+            r * a + ((*o >> 16) & 255) * (1 - a),
+            g * a + ((*o >> 8) & 255) * (1 - a),
             b * a + (*o & 255) * (1 - a));
     }
 }

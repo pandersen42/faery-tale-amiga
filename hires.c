@@ -56,7 +56,7 @@ static int find_sheet(const char * stem, char * out, size_t size)
 static int set_order(const void * a, const void * b)
 {
     const struct set *x = a, *y = b;
-    int c = strcmp(x->sheet_file, y->sheet_file);
+    int               c = strcmp(x->sheet_file, y->sheet_file);
     return c ? c : x->first - y->first;
 }
 
@@ -98,12 +98,14 @@ static void read_sets(void)
             continue;
         }
         memcpy(stem, e->d_name, n);
-        stem[n]   = 0;
+        stem[n]        = 0;
         struct set * s = &sets[nsets];
         if (!find_sheet(stem, s->sheet_file, sizeof s->sheet_file) ||
             snprintf(s->file, sizeof s->file, HIRES_DIR "/%s", e->d_name) >= (int)sizeof s->file)
         {
-            RUNLOGF("... painted frames %s: no sheet %s/%s_<w>x<h>_x<n>.png", e->d_name, SHEET_DIR,
+            RUNLOGF("... painted frames %s: no sheet %s/%s_<w>x<h>_x<n>.png",
+                    e->d_name,
+                    SHEET_DIR,
                     stem);
             continue;
         }
@@ -1436,11 +1438,11 @@ static void draw_following(SDL_Renderer * r, const SDL_Palette * pal, int i, con
         free(t);
         for (int py = 0; py < ink->h; py++)
         {
-            float  fv  = (py + 0.5f) / zy - 0.5f;
-            int    y0 = fv < 0 ? 0 : (int)fv, y1 = y0 + 1 < lh ? y0 + 1 : lh - 1;
-            float  ty = fv < 0 ? 0 : fv - y0;
-            Uint32 *src = pixel_row(ink, py);
-            Uint32 *dst = pixel_row(shadows[i].recol, py);
+            float    fv = (py + 0.5f) / zy - 0.5f;
+            int      y0 = fv < 0 ? 0 : (int)fv, y1 = y0 + 1 < lh ? y0 + 1 : lh - 1;
+            float    ty  = fv < 0 ? 0 : fv - y0;
+            Uint32 * src = pixel_row(ink, py);
+            Uint32 * dst = pixel_row(shadows[i].recol, py);
             for (int px = 0; px < ink->w; px++)
             {
                 float u  = (px + 0.5f) / zx - 0.5f;
@@ -1450,12 +1452,12 @@ static void draw_following(SDL_Renderer * r, const SDL_Palette * pal, int i, con
                 const float * c = g + 4 * (y1 * lw + x0), *d = g + 4 * (y1 * lw + x1);
                 Uint32 s = src[px], out = s & 0xff000000u;
                 float  lum = 0.3f * ((s >> 16) & 255) + 0.59f * ((s >> 8) & 255) + 0.11f * (s & 255);
-                float  blend  = lum < 40 ? 0 : lum > 100 ? 1 : (lum - 40) / 60;
+                float         blend = lum < 40 ? 0 : lum > 100 ? 1 : (lum - 40) / 60;
                 float  dim = (a[3] * (1 - tx) + b[3] * tx) * (1 - ty) + (c[3] * (1 - tx) + d[3] * tx) * ty;
                 for (int k = 0; k < 3; k++)
                 {
                     float m = (a[k] * (1 - tx) + b[k] * tx) * (1 - ty) + (c[k] * (1 - tx) + d[k] * tx) * ty;
-                    m       = dim + (m - dim) * blend;
+                    m         = dim + (m - dim) * blend;
                     int   sh = 16 - 8 * k; /* ARGB: r, g, b */
                     float val = ((s >> sh) & 255) * m;
                     out |= (Uint32)(val > 255 ? 255 : val) << sh;
@@ -1513,7 +1515,8 @@ static void draw_shadow(SDL_Renderer * r, SDL_Surface * page_surface, const SDL_
    pointing right from the witch at (0, 60); premultiplied, see-through where black */
 #define BEAM_Z      4
 #define BEAM_PIVOT  60
-#define BEAM_FLICK  7 /* frames each painting is shown (about 120 ms): counted in frames, not read
+#define BEAM_FLICK                                                                                 \
+    7 /* frames each painting is shown (about 120 ms): counted in frames, not read
                           from the clock, so what the window shows follows the play alone */
 static const char * beam_file[2] = {"assets/hires/witch_beam_1.png", "assets/hires/witch_beam_2.png"};
 static SDL_Surface * beam_img[2];
@@ -1593,8 +1596,12 @@ static void draw_witch_beam(SDL_Renderer * r, SDL_Surface * page_surface, const 
 
 /* a draw's painted frame, the part of it the 1987 bitmap showed (its mask), cut from the painted
    strip and laid over the window at the draw's place */
-static void draw_painted(SDL_Renderer * r, const struct draw * d, const SDL_Rect * sr,
-                         const SDL_Rect * dr, float sx, float sy)
+static void draw_painted(SDL_Renderer *      r,
+                         const struct draw * d,
+                         const SDL_Rect *    sr,
+                         const SDL_Rect *    dr,
+                         float               sx,
+                         float               sy)
 {
     /* the painted strip's scale: frames are a whole multiple of the sheet's */
     int frame_w = 0;
@@ -1622,7 +1629,7 @@ static void draw_painted(SDL_Renderer * r, const struct draw * d, const SDL_Rect
         if (iy < 0 || iy >= d->img->h)
             continue;
         const uint32_t * src = pixel_row(d->img, iy);
-        uint32_t * dst = pixel_row(part, y);
+        uint32_t *       dst = pixel_row(part, y);
         for (int x = 0; x < w * Z; x++)
         {
             int ix = (d->x0 - d->fx) * Z + x;
@@ -1636,8 +1643,7 @@ static void draw_painted(SDL_Renderer * r, const struct draw * d, const SDL_Rect
         return;
     SDL_SetTextureBlendMode(t, SDL_BLENDMODE_BLEND);
     SDL_SetTextureScaleMode(t, SDL_ScaleModeLinear);
-    SDL_FRect to = {dr->x + (d->x0 - sr->x) * sx, dr->y + (d->y0 - sr->y) * sy, w * sx,
-                    h * sy};
+    SDL_FRect to = {dr->x + (d->x0 - sr->x) * sx, dr->y + (d->y0 - sr->y) * sy, w * sx, h * sy};
     SDL_RenderCopyF(r, t, NULL, &to);
     SDL_DestroyTexture(t);
 }

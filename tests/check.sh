@@ -1,6 +1,8 @@
 #!/bin/bash
 # make check: everything to run before a commit, in order, stopping at the first failure.
 #
+#   0. the changed C lines are in .clang-format's style (make format-check; skipped outside a
+#      git checkout or without clang-format)
 #   1. the debug build (./fta, warnings are errors)
 #   2. the unit tests and the quick leak check (make test)
 #   3. the static analyser, against tests/analyze-baseline.txt (make analyze)
@@ -12,8 +14,8 @@
 #   8. the end-to-end scripts under ThreadSanitizer (make tsan): races with the sound thread
 #   9. the end-to-end scripts with locals started as a pattern and as zero (make uninit)
 #
-#   tests/check.sh           steps 1 to 7, about thirteen minutes
-#   tests/check.sh --quick   steps 1 to 3, about three and a half minutes
+#   tests/check.sh           steps 0 to 7, about thirteen minutes
+#   tests/check.sh --quick   steps 0 to 3, about three and a half minutes
 #   tests/check.sh --full    every step, about 27 minutes: before merging into another
 #                            branch (appletv) or a release
 #
@@ -35,6 +37,7 @@ start=$(date +%s)
 step() { printf '\n== %s (%d s in)\n' "$*" $(($(date +%s) - start)); }
 done_() { printf '\ncheck: %s passed, in %d s\n' "$1" $(($(date +%s) - start)); }
 
+step "format";                     make -s format-check
 step "debug build";                make -s
 step "unit tests and quick leaks"; make -s test
 step "static analysis";            make -s analyze
