@@ -5,6 +5,7 @@
 #include "ftale.h"
 
 #include <SDL_image.h>
+#include <dirent.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -12,462 +13,107 @@
 
 int hires_enabled = 1;
 
-/* painted frames: which sheet, which of its frames, and the painted strip,
-   its frames stacked top to bottom at a whole multiple of the sheet's size */
-static struct
+/* painted frames: which sheet, which of its frames, and the painted strip, its frames stacked
+   top to bottom at a whole multiple of the sheet's size. The table is read from the painted
+   strips' file names, so a new painting needs only its file: "assets/hires/<sheet>_frames_<a>.png"
+   holds frame a of the sheet "assets/<sheet>_<w>x<h>_x<n>.png", and "..._frames_<a>-<b>.png" its
+   frames a to b. Sets are kept in order of sheet and first frame. */
+#define MAX_SETS  512
+#define HIRES_DIR "assets/hires"
+#define SHEET_DIR "assets"
+struct set
 {
-    const char *  sheet_file;
+    char          sheet_file[128];
     int           first, count;
-    const char *  file;
+    char          file[128];
     SDL_Surface * sheet; /* the loaded sheet it replaces frames of */
     SDL_Surface * img;
-} sets[] = {
-    {"assets/shape_0_Julian_16x32_x67.png", 0, 8, "assets/hires/shape_0_Julian_frames_0-7.png",
-     NULL, NULL},
-    {"assets/shape_0_Julian_16x32_x67.png", 8, 8, "assets/hires/shape_0_Julian_frames_8-15.png",
-     NULL, NULL},
-    {"assets/shape_0_Julian_16x32_x67.png", 16, 8, "assets/hires/shape_0_Julian_frames_16-23.png",
-     NULL, NULL},
-    {"assets/shape_0_Julian_16x32_x67.png", 24, 8, "assets/hires/shape_0_Julian_frames_24-31.png",
-     NULL, NULL},
-    {"assets/shape_0_Julian_16x32_x67.png", 32, 7, "assets/hires/shape_0_Julian_frames_32-38.png",
-     NULL, NULL},
-    {"assets/shape_0_Julian_16x32_x67.png", 39, 1, "assets/hires/shape_0_Julian_frames_39.png",
-     NULL, NULL},
-    {"assets/shape_0_Julian_16x32_x67.png", 40, 7, "assets/hires/shape_0_Julian_frames_40-46.png",
-     NULL, NULL},
-    {"assets/shape_0_Julian_16x32_x67.png", 47, 1, "assets/hires/shape_0_Julian_frames_47.png",
-     NULL, NULL},
-    {"assets/shape_0_Julian_16x32_x67.png", 48, 7, "assets/hires/shape_0_Julian_frames_48-54.png",
-     NULL, NULL},
-    {"assets/shape_0_Julian_16x32_x67.png", 55, 1, "assets/hires/shape_0_Julian_frames_55.png",
-     NULL, NULL},
-    {"assets/shape_0_Julian_16x32_x67.png", 56, 7, "assets/hires/shape_0_Julian_frames_56-62.png",
-     NULL, NULL},
-    {"assets/shape_0_Julian_16x32_x67.png", 63, 4, "assets/hires/shape_0_Julian_frames_63-66.png",
-     NULL, NULL},
-    {"assets/shape_1_Phillip_16x32_x67.png", 0, 8, "assets/hires/shape_1_Phillip_frames_0-7.png",
-     NULL, NULL},
-    {"assets/shape_1_Phillip_16x32_x67.png", 8, 8, "assets/hires/shape_1_Phillip_frames_8-15.png",
-     NULL, NULL},
-    {"assets/shape_1_Phillip_16x32_x67.png", 16, 8, "assets/hires/shape_1_Phillip_frames_16-23.png",
-     NULL, NULL},
-    {"assets/shape_1_Phillip_16x32_x67.png", 24, 8, "assets/hires/shape_1_Phillip_frames_24-31.png",
-     NULL, NULL},
-    {"assets/shape_1_Phillip_16x32_x67.png", 32, 7, "assets/hires/shape_1_Phillip_frames_32-38.png",
-     NULL, NULL},
-    {"assets/shape_1_Phillip_16x32_x67.png", 39, 1, "assets/hires/shape_1_Phillip_frames_39.png",
-     NULL, NULL},
-    {"assets/shape_1_Phillip_16x32_x67.png", 40, 7, "assets/hires/shape_1_Phillip_frames_40-46.png",
-     NULL, NULL},
-    {"assets/shape_1_Phillip_16x32_x67.png", 47, 1, "assets/hires/shape_1_Phillip_frames_47.png",
-     NULL, NULL},
-    {"assets/shape_1_Phillip_16x32_x67.png", 48, 7, "assets/hires/shape_1_Phillip_frames_48-54.png",
-     NULL, NULL},
-    {"assets/shape_1_Phillip_16x32_x67.png", 55, 1, "assets/hires/shape_1_Phillip_frames_55.png",
-     NULL, NULL},
-    {"assets/shape_1_Phillip_16x32_x67.png", 56, 7, "assets/hires/shape_1_Phillip_frames_56-62.png",
-     NULL, NULL},
-    {"assets/shape_1_Phillip_16x32_x67.png", 63, 4, "assets/hires/shape_1_Phillip_frames_63-66.png",
-     NULL, NULL},
-    {"assets/shape_2_Kevin_16x32_x67.png", 0, 8, "assets/hires/shape_2_Kevin_frames_0-7.png",
-     NULL, NULL},
-    {"assets/shape_2_Kevin_16x32_x67.png", 8, 8, "assets/hires/shape_2_Kevin_frames_8-15.png",
-     NULL, NULL},
-    {"assets/shape_2_Kevin_16x32_x67.png", 16, 8, "assets/hires/shape_2_Kevin_frames_16-23.png",
-     NULL, NULL},
-    {"assets/shape_2_Kevin_16x32_x67.png", 24, 8, "assets/hires/shape_2_Kevin_frames_24-31.png",
-     NULL, NULL},
-    {"assets/shape_2_Kevin_16x32_x67.png", 32, 7, "assets/hires/shape_2_Kevin_frames_32-38.png",
-     NULL, NULL},
-    {"assets/shape_2_Kevin_16x32_x67.png", 39, 1, "assets/hires/shape_2_Kevin_frames_39.png",
-     NULL, NULL},
-    {"assets/shape_2_Kevin_16x32_x67.png", 40, 7, "assets/hires/shape_2_Kevin_frames_40-46.png",
-     NULL, NULL},
-    {"assets/shape_2_Kevin_16x32_x67.png", 47, 1, "assets/hires/shape_2_Kevin_frames_47.png",
-     NULL, NULL},
-    {"assets/shape_2_Kevin_16x32_x67.png", 48, 7, "assets/hires/shape_2_Kevin_frames_48-54.png",
-     NULL, NULL},
-    {"assets/shape_2_Kevin_16x32_x67.png", 55, 1, "assets/hires/shape_2_Kevin_frames_55.png",
-     NULL, NULL},
-    {"assets/shape_2_Kevin_16x32_x67.png", 56, 7, "assets/hires/shape_2_Kevin_frames_56-62.png",
-     NULL, NULL},
-    {"assets/shape_2_Kevin_16x32_x67.png", 63, 3, "assets/hires/shape_2_Kevin_frames_63-65.png",
-     NULL, NULL},
-    /* the arrows in flight: painted from their seed in CHARACTER-PROMPTS.md */
-    {"assets/shape_3_Objects_16x16_x116.png", 0, 8, "assets/hires/shape_3_Objects_frames_0-7.png",
-     NULL, NULL},
-    /* objects lying about: see utility/sprites/paintitems.sh */
-    {"assets/shape_3_Objects_16x16_x116.png", 8, 22, "assets/hires/shape_3_Objects_frames_8-29.png",
-     NULL, NULL},
-    /* frame 30, the bow carried while walking, drawn with the hero: painted
-       from its seed in CHARACTER-PROMPTS.md */
-    {"assets/shape_3_Objects_16x16_x116.png", 30, 1, "assets/hires/shape_3_Objects_frames_30.png",
-     NULL, NULL},
-    {"assets/shape_3_Objects_16x16_x116.png", 31, 1, "assets/hires/shape_3_Objects_frames_31.png",
-     NULL, NULL},
-    /* the weapons in the brothers' hands: painted from the seeds in CHARACTER-PROMPTS.md */
-    {"assets/shape_3_Objects_16x16_x116.png", 32, 16, "assets/hires/shape_3_Objects_frames_32-47.png",
-     NULL, NULL},
-    {"assets/shape_3_Objects_16x16_x116.png", 48, 16, "assets/hires/shape_3_Objects_frames_48-63.png",
-     NULL, NULL},
-    {"assets/shape_3_Objects_16x16_x116.png", 64, 16, "assets/hires/shape_3_Objects_frames_64-79.png",
-     NULL, NULL},
-    {"assets/shape_3_Objects_16x16_x116.png", 80, 4, "assets/hires/shape_3_Objects_frames_80-83.png",
-     NULL, NULL},
-    /* frame 88, the magic bolt's burst: painted by Draw Things from
-       art/seeds/objects/single/burst.png, packed with packframes --glow */
-    {"assets/shape_3_Objects_16x16_x116.png", 88, 1, "assets/hires/shape_3_Objects_frames_88.png",
-     NULL, NULL},
-    {"assets/shape_3_Objects_16x16_x116.png", 89, 8, "assets/hires/shape_3_Objects_frames_89-96.png",
-     NULL, NULL},
-    {"assets/shape_3_Objects_16x16_x116.png", 99, 1, "assets/hires/shape_3_Objects_frames_99.png",
-     NULL, NULL},
-    /* the fairy, frames 100 and 101: painted from its seed in CHARACTER-PROMPTS.md */
-    {"assets/shape_3_Objects_16x16_x116.png", 100, 2, "assets/hires/shape_3_Objects_frames_100-101.png",
-     NULL, NULL},
-    {"assets/shape_3_Objects_16x16_x116.png", 102, 1, "assets/hires/shape_3_Objects_frames_102.png",
-     NULL, NULL},
-    /* the wand in the brothers' hands: painted from its seed in CHARACTER-PROMPTS.md */
-    {"assets/shape_3_Objects_16x16_x116.png", 103, 8, "assets/hires/shape_3_Objects_frames_103-110.png",
-     NULL, NULL},
-    /* a brother falling into a pit, frames 111 to 113: painted from its seed in CHARACTER-PROMPTS.md */
-    {"assets/shape_3_Objects_16x16_x116.png", 111, 3, "assets/hires/shape_3_Objects_frames_111-113.png",
-     NULL, NULL},
-    {"assets/shape_3_Objects_16x16_x116.png", 114, 1, "assets/hires/shape_3_Objects_frames_114.png",
-     NULL, NULL},
-    /* the raft and the swan: painted from their seed in CHARACTER-PROMPTS.md (art/painted/mounts/raft-swan.png) */
-    {"assets/shape_4_Raft_32x32_x2.png", 0, 2, "assets/hires/shape_4_Raft_frames_0-1.png", NULL, NULL},
-    /* the turtle, both strokes: painted from their seeds in CHARACTER-PROMPTS.md */
-    {"assets/shape_5_Turtle_32x32_x16.png", 0, 8, "assets/hires/shape_5_Turtle_frames_0-7.png", NULL, NULL},
-    {"assets/shape_5_Turtle_32x32_x16.png", 8, 8, "assets/hires/shape_5_Turtle_frames_8-15.png", NULL, NULL},
-    /* the giant bird: painted from its seed in CHARACTER-PROMPTS.md */
-    {"assets/shape_11_Bird_64x64_x8.png", 0, 8, "assets/hires/shape_11_Bird_frames_0-7.png", NULL, NULL},
-    /* the dragon: painted from its seed in CHARACTER-PROMPTS.md (art/painted/enemies/dragon.png) */
-    {"assets/shape_10_Dragon_48x40_x5.png", 0, 5, "assets/hires/shape_10_Dragon_frames_0-4.png", NULL, NULL},
-    /* the grey brute walking south: painted from its seed in CHARACTER-PROMPTS.md */
-    {"assets/shape_6_Ogre_16x32_x64.png", 0, 1, "assets/hires/shape_6_Ogre_frames_0.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 2, 1, "assets/hires/shape_6_Ogre_frames_2.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 4, 1, "assets/hires/shape_6_Ogre_frames_4.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 6, 1, "assets/hires/shape_6_Ogre_frames_6.png", NULL, NULL},
-    /* the grey brute walking west */
-    {"assets/shape_6_Ogre_16x32_x64.png", 8, 1, "assets/hires/shape_6_Ogre_frames_8.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 10, 1, "assets/hires/shape_6_Ogre_frames_10.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 12, 1, "assets/hires/shape_6_Ogre_frames_12.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 14, 1, "assets/hires/shape_6_Ogre_frames_14.png", NULL, NULL},
-    /* the grey brute walking north */
-    {"assets/shape_6_Ogre_16x32_x64.png", 16, 1, "assets/hires/shape_6_Ogre_frames_16.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 18, 1, "assets/hires/shape_6_Ogre_frames_18.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 20, 1, "assets/hires/shape_6_Ogre_frames_20.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 22, 1, "assets/hires/shape_6_Ogre_frames_22.png", NULL, NULL},
-    /* the grey brute walking east */
-    {"assets/shape_6_Ogre_16x32_x64.png", 24, 1, "assets/hires/shape_6_Ogre_frames_24.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 26, 1, "assets/hires/shape_6_Ogre_frames_26.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 28, 1, "assets/hires/shape_6_Ogre_frames_28.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 30, 1, "assets/hires/shape_6_Ogre_frames_30.png", NULL, NULL},
-    /* the grey brute fighting south */
-    {"assets/shape_6_Ogre_16x32_x64.png", 32, 1, "assets/hires/shape_6_Ogre_frames_32.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 34, 1, "assets/hires/shape_6_Ogre_frames_34.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 36, 1, "assets/hires/shape_6_Ogre_frames_36.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 38, 1, "assets/hires/shape_6_Ogre_frames_38.png", NULL, NULL},
-    /* the grey brute fighting west */
-    {"assets/shape_6_Ogre_16x32_x64.png", 40, 1, "assets/hires/shape_6_Ogre_frames_40.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 42, 1, "assets/hires/shape_6_Ogre_frames_42.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 44, 1, "assets/hires/shape_6_Ogre_frames_44.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 46, 1, "assets/hires/shape_6_Ogre_frames_46.png", NULL, NULL},
-    /* the grey brute fighting north */
-    {"assets/shape_6_Ogre_16x32_x64.png", 48, 1, "assets/hires/shape_6_Ogre_frames_48.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 50, 1, "assets/hires/shape_6_Ogre_frames_50.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 52, 1, "assets/hires/shape_6_Ogre_frames_52.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 54, 1, "assets/hires/shape_6_Ogre_frames_54.png", NULL, NULL},
-    /* the grey brute fighting east */
-    {"assets/shape_6_Ogre_16x32_x64.png", 56, 1, "assets/hires/shape_6_Ogre_frames_56.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 58, 1, "assets/hires/shape_6_Ogre_frames_58.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 60, 1, "assets/hires/shape_6_Ogre_frames_60.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 62, 1, "assets/hires/shape_6_Ogre_frames_62.png", NULL, NULL},
-    /* the brown brute walking south */
-    {"assets/shape_6_Ogre_16x32_x64.png", 1, 1, "assets/hires/shape_6_Ogre_frames_1.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 3, 1, "assets/hires/shape_6_Ogre_frames_3.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 5, 1, "assets/hires/shape_6_Ogre_frames_5.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 7, 1, "assets/hires/shape_6_Ogre_frames_7.png", NULL, NULL},
-    /* the brown brute walking west */
-    {"assets/shape_6_Ogre_16x32_x64.png", 9, 1, "assets/hires/shape_6_Ogre_frames_9.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 11, 1, "assets/hires/shape_6_Ogre_frames_11.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 13, 1, "assets/hires/shape_6_Ogre_frames_13.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 15, 1, "assets/hires/shape_6_Ogre_frames_15.png", NULL, NULL},
-    /* the brown brute walking north */
-    {"assets/shape_6_Ogre_16x32_x64.png", 17, 1, "assets/hires/shape_6_Ogre_frames_17.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 19, 1, "assets/hires/shape_6_Ogre_frames_19.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 21, 1, "assets/hires/shape_6_Ogre_frames_21.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 23, 1, "assets/hires/shape_6_Ogre_frames_23.png", NULL, NULL},
-    /* the brown brute walking east */
-    {"assets/shape_6_Ogre_16x32_x64.png", 25, 1, "assets/hires/shape_6_Ogre_frames_25.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 27, 1, "assets/hires/shape_6_Ogre_frames_27.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 29, 1, "assets/hires/shape_6_Ogre_frames_29.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 31, 1, "assets/hires/shape_6_Ogre_frames_31.png", NULL, NULL},
-    /* the brown brute fighting south */
-    {"assets/shape_6_Ogre_16x32_x64.png", 33, 1, "assets/hires/shape_6_Ogre_frames_33.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 35, 1, "assets/hires/shape_6_Ogre_frames_35.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 37, 1, "assets/hires/shape_6_Ogre_frames_37.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 39, 1, "assets/hires/shape_6_Ogre_frames_39.png", NULL, NULL},
-    /* the brown brute fighting west */
-    {"assets/shape_6_Ogre_16x32_x64.png", 41, 1, "assets/hires/shape_6_Ogre_frames_41.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 43, 1, "assets/hires/shape_6_Ogre_frames_43.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 45, 1, "assets/hires/shape_6_Ogre_frames_45.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 47, 1, "assets/hires/shape_6_Ogre_frames_47.png", NULL, NULL},
-    /* the brown brute fighting north */
-    {"assets/shape_6_Ogre_16x32_x64.png", 49, 1, "assets/hires/shape_6_Ogre_frames_49.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 51, 1, "assets/hires/shape_6_Ogre_frames_51.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 53, 1, "assets/hires/shape_6_Ogre_frames_53.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 55, 1, "assets/hires/shape_6_Ogre_frames_55.png", NULL, NULL},
-    /* the brown brute fighting east */
-    {"assets/shape_6_Ogre_16x32_x64.png", 57, 1, "assets/hires/shape_6_Ogre_frames_57.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 59, 1, "assets/hires/shape_6_Ogre_frames_59.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 61, 1, "assets/hires/shape_6_Ogre_frames_61.png", NULL, NULL},
-    {"assets/shape_6_Ogre_16x32_x64.png", 63, 1, "assets/hires/shape_6_Ogre_frames_63.png", NULL, NULL},
-    /* the wraith gliding south */
-    {"assets/shape_7_Ghost_16x32_x64.png", 0, 1, "assets/hires/shape_7_Ghost_frames_0.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 2, 1, "assets/hires/shape_7_Ghost_frames_2.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 4, 1, "assets/hires/shape_7_Ghost_frames_4.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 6, 1, "assets/hires/shape_7_Ghost_frames_6.png", NULL, NULL},
-    /* the wraith gliding west */
-    {"assets/shape_7_Ghost_16x32_x64.png", 8, 1, "assets/hires/shape_7_Ghost_frames_8.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 10, 1, "assets/hires/shape_7_Ghost_frames_10.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 12, 1, "assets/hires/shape_7_Ghost_frames_12.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 14, 1, "assets/hires/shape_7_Ghost_frames_14.png", NULL, NULL},
-    /* the wraith gliding north */
-    {"assets/shape_7_Ghost_16x32_x64.png", 16, 1, "assets/hires/shape_7_Ghost_frames_16.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 18, 1, "assets/hires/shape_7_Ghost_frames_18.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 20, 1, "assets/hires/shape_7_Ghost_frames_20.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 22, 1, "assets/hires/shape_7_Ghost_frames_22.png", NULL, NULL},
-    /* the wraith gliding east */
-    {"assets/shape_7_Ghost_16x32_x64.png", 24, 1, "assets/hires/shape_7_Ghost_frames_24.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 26, 1, "assets/hires/shape_7_Ghost_frames_26.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 28, 1, "assets/hires/shape_7_Ghost_frames_28.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 30, 1, "assets/hires/shape_7_Ghost_frames_30.png", NULL, NULL},
-    /* the skeleton walking south */
-    {"assets/shape_7_Ghost_16x32_x64.png", 1, 1, "assets/hires/shape_7_Ghost_frames_1.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 3, 1, "assets/hires/shape_7_Ghost_frames_3.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 5, 1, "assets/hires/shape_7_Ghost_frames_5.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 7, 1, "assets/hires/shape_7_Ghost_frames_7.png", NULL, NULL},
-    /* the skeleton walking west */
-    {"assets/shape_7_Ghost_16x32_x64.png", 9, 1, "assets/hires/shape_7_Ghost_frames_9.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 11, 1, "assets/hires/shape_7_Ghost_frames_11.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 13, 1, "assets/hires/shape_7_Ghost_frames_13.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 15, 1, "assets/hires/shape_7_Ghost_frames_15.png", NULL, NULL},
-    /* the skeleton walking north */
-    {"assets/shape_7_Ghost_16x32_x64.png", 17, 1, "assets/hires/shape_7_Ghost_frames_17.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 19, 1, "assets/hires/shape_7_Ghost_frames_19.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 21, 1, "assets/hires/shape_7_Ghost_frames_21.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 23, 1, "assets/hires/shape_7_Ghost_frames_23.png", NULL, NULL},
-    /* the skeleton walking east */
-    {"assets/shape_7_Ghost_16x32_x64.png", 25, 1, "assets/hires/shape_7_Ghost_frames_25.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 27, 1, "assets/hires/shape_7_Ghost_frames_27.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 29, 1, "assets/hires/shape_7_Ghost_frames_29.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 31, 1, "assets/hires/shape_7_Ghost_frames_31.png", NULL, NULL},
-    /* the wraith fighting */
-    {"assets/shape_7_Ghost_16x32_x64.png", 32, 1, "assets/hires/shape_7_Ghost_frames_32.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 34, 1, "assets/hires/shape_7_Ghost_frames_34.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 40, 1, "assets/hires/shape_7_Ghost_frames_40.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 42, 1, "assets/hires/shape_7_Ghost_frames_42.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 48, 1, "assets/hires/shape_7_Ghost_frames_48.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 50, 1, "assets/hires/shape_7_Ghost_frames_50.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 56, 1, "assets/hires/shape_7_Ghost_frames_56.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 58, 1, "assets/hires/shape_7_Ghost_frames_58.png", NULL, NULL},
-    /* the skeleton fighting */
-    {"assets/shape_7_Ghost_16x32_x64.png", 33, 1, "assets/hires/shape_7_Ghost_frames_33.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 35, 1, "assets/hires/shape_7_Ghost_frames_35.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 41, 1, "assets/hires/shape_7_Ghost_frames_41.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 43, 1, "assets/hires/shape_7_Ghost_frames_43.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 49, 1, "assets/hires/shape_7_Ghost_frames_49.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 51, 1, "assets/hires/shape_7_Ghost_frames_51.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 57, 1, "assets/hires/shape_7_Ghost_frames_57.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 59, 1, "assets/hires/shape_7_Ghost_frames_59.png", NULL, NULL},
-    /* the brute on the ghost sheet, walking */
-    {"assets/shape_7_Ghost_16x32_x64.png", 36, 1, "assets/hires/shape_7_Ghost_frames_36.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 37, 1, "assets/hires/shape_7_Ghost_frames_37.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 44, 1, "assets/hires/shape_7_Ghost_frames_44.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 45, 1, "assets/hires/shape_7_Ghost_frames_45.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 52, 1, "assets/hires/shape_7_Ghost_frames_52.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 53, 1, "assets/hires/shape_7_Ghost_frames_53.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 60, 1, "assets/hires/shape_7_Ghost_frames_60.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 61, 1, "assets/hires/shape_7_Ghost_frames_61.png", NULL, NULL},
-    /* the wraith and skeleton endings */
-    {"assets/shape_7_Ghost_16x32_x64.png", 38, 1, "assets/hires/shape_7_Ghost_frames_38.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 39, 1, "assets/hires/shape_7_Ghost_frames_39.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 46, 1, "assets/hires/shape_7_Ghost_frames_46.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 47, 1, "assets/hires/shape_7_Ghost_frames_47.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 54, 1, "assets/hires/shape_7_Ghost_frames_54.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 55, 1, "assets/hires/shape_7_Ghost_frames_55.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 62, 1, "assets/hires/shape_7_Ghost_frames_62.png", NULL, NULL},
-    {"assets/shape_7_Ghost_16x32_x64.png", 63, 1, "assets/hires/shape_7_Ghost_frames_63.png", NULL, NULL},
-    /* the spider crawling south */
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 0, 1, "assets/hires/shape_8_DKnight-Spiders_frames_0.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 2, 1, "assets/hires/shape_8_DKnight-Spiders_frames_2.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 4, 1, "assets/hires/shape_8_DKnight-Spiders_frames_4.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 6, 1, "assets/hires/shape_8_DKnight-Spiders_frames_6.png", NULL, NULL},
-    /* the spider crawling west */
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 8, 1, "assets/hires/shape_8_DKnight-Spiders_frames_8.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 10, 1, "assets/hires/shape_8_DKnight-Spiders_frames_10.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 12, 1, "assets/hires/shape_8_DKnight-Spiders_frames_12.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 14, 1, "assets/hires/shape_8_DKnight-Spiders_frames_14.png", NULL, NULL},
-    /* the spider crawling north */
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 16, 1, "assets/hires/shape_8_DKnight-Spiders_frames_16.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 18, 1, "assets/hires/shape_8_DKnight-Spiders_frames_18.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 20, 1, "assets/hires/shape_8_DKnight-Spiders_frames_20.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 22, 1, "assets/hires/shape_8_DKnight-Spiders_frames_22.png", NULL, NULL},
-    /* the spider crawling east */
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 24, 1, "assets/hires/shape_8_DKnight-Spiders_frames_24.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 26, 1, "assets/hires/shape_8_DKnight-Spiders_frames_26.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 28, 1, "assets/hires/shape_8_DKnight-Spiders_frames_28.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 30, 1, "assets/hires/shape_8_DKnight-Spiders_frames_30.png", NULL, NULL},
-    /* the spider fighting */
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 32, 1, "assets/hires/shape_8_DKnight-Spiders_frames_32.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 34, 1, "assets/hires/shape_8_DKnight-Spiders_frames_34.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 40, 1, "assets/hires/shape_8_DKnight-Spiders_frames_40.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 42, 1, "assets/hires/shape_8_DKnight-Spiders_frames_42.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 48, 1, "assets/hires/shape_8_DKnight-Spiders_frames_48.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 50, 1, "assets/hires/shape_8_DKnight-Spiders_frames_50.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 56, 1, "assets/hires/shape_8_DKnight-Spiders_frames_56.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 58, 1, "assets/hires/shape_8_DKnight-Spiders_frames_58.png", NULL, NULL},
-    /* the dark knight walking south */
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 1, 1, "assets/hires/shape_8_DKnight-Spiders_frames_1.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 3, 1, "assets/hires/shape_8_DKnight-Spiders_frames_3.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 5, 1, "assets/hires/shape_8_DKnight-Spiders_frames_5.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 7, 1, "assets/hires/shape_8_DKnight-Spiders_frames_7.png", NULL, NULL},
-    /* the dark knight walking west */
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 9, 1, "assets/hires/shape_8_DKnight-Spiders_frames_9.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 11, 1, "assets/hires/shape_8_DKnight-Spiders_frames_11.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 13, 1, "assets/hires/shape_8_DKnight-Spiders_frames_13.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 15, 1, "assets/hires/shape_8_DKnight-Spiders_frames_15.png", NULL, NULL},
-    /* the dark knight walking north */
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 17, 1, "assets/hires/shape_8_DKnight-Spiders_frames_17.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 19, 1, "assets/hires/shape_8_DKnight-Spiders_frames_19.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 21, 1, "assets/hires/shape_8_DKnight-Spiders_frames_21.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 23, 1, "assets/hires/shape_8_DKnight-Spiders_frames_23.png", NULL, NULL},
-    /* the dark knight walking east */
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 25, 1, "assets/hires/shape_8_DKnight-Spiders_frames_25.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 27, 1, "assets/hires/shape_8_DKnight-Spiders_frames_27.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 29, 1, "assets/hires/shape_8_DKnight-Spiders_frames_29.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 31, 1, "assets/hires/shape_8_DKnight-Spiders_frames_31.png", NULL, NULL},
-    /* the dark knight fighting */
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 33, 1, "assets/hires/shape_8_DKnight-Spiders_frames_33.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 35, 1, "assets/hires/shape_8_DKnight-Spiders_frames_35.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 41, 1, "assets/hires/shape_8_DKnight-Spiders_frames_41.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 43, 1, "assets/hires/shape_8_DKnight-Spiders_frames_43.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 49, 1, "assets/hires/shape_8_DKnight-Spiders_frames_49.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 51, 1, "assets/hires/shape_8_DKnight-Spiders_frames_51.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 57, 1, "assets/hires/shape_8_DKnight-Spiders_frames_57.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 59, 1, "assets/hires/shape_8_DKnight-Spiders_frames_59.png", NULL, NULL},
-    /* the snake */
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 36, 1, "assets/hires/shape_8_DKnight-Spiders_frames_36.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 37, 1, "assets/hires/shape_8_DKnight-Spiders_frames_37.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 44, 1, "assets/hires/shape_8_DKnight-Spiders_frames_44.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 45, 1, "assets/hires/shape_8_DKnight-Spiders_frames_45.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 52, 1, "assets/hires/shape_8_DKnight-Spiders_frames_52.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 53, 1, "assets/hires/shape_8_DKnight-Spiders_frames_53.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 60, 1, "assets/hires/shape_8_DKnight-Spiders_frames_60.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 61, 1, "assets/hires/shape_8_DKnight-Spiders_frames_61.png", NULL, NULL},
-    /* the snake coiled (frame 55 is empty in the original) */
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 39, 1, "assets/hires/shape_8_DKnight-Spiders_frames_39.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 47, 1, "assets/hires/shape_8_DKnight-Spiders_frames_47.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 63, 1, "assets/hires/shape_8_DKnight-Spiders_frames_63.png", NULL, NULL},
-    /* the spider's endings: dead, from above, a hooded figure sinking, from above */
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 38, 1, "assets/hires/shape_8_DKnight-Spiders_frames_38.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 46, 1, "assets/hires/shape_8_DKnight-Spiders_frames_46.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 54, 1, "assets/hires/shape_8_DKnight-Spiders_frames_54.png", NULL, NULL},
-    {"assets/shape_8_DKnight-Spiders_16x32_x64.png", 62, 1, "assets/hires/shape_8_DKnight-Spiders_frames_62.png", NULL, NULL},
-    /* the farmer walking south */
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 0, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_0.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 2, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_2.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 4, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_4.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 6, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_6.png", NULL, NULL},
-    /* the farmer walking west */
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 8, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_8.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 10, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_10.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 12, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_12.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 14, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_14.png", NULL, NULL},
-    /* the farmer walking north */
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 16, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_16.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 18, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_18.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 20, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_20.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 22, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_22.png", NULL, NULL},
-    /* the farmer walking east */
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 24, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_24.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 26, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_26.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 28, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_28.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 30, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_30.png", NULL, NULL},
-    /* the necromancer walking south */
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 1, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_1.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 3, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_3.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 5, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_5.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 7, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_7.png", NULL, NULL},
-    /* the necromancer walking west */
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 9, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_9.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 11, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_11.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 13, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_13.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 15, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_15.png", NULL, NULL},
-    /* the necromancer walking north */
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 17, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_17.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 19, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_19.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 21, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_21.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 23, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_23.png", NULL, NULL},
-    /* the necromancer walking east */
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 25, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_25.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 27, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_27.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 29, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_29.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 31, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_31.png", NULL, NULL},
-    /* the necromancer casting */
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 33, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_33.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 35, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_35.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 41, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_41.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 43, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_43.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 49, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_49.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 51, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_51.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 57, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_57.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 59, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_59.png", NULL, NULL},
-    /* the farmer's endings */
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 38, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_38.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 46, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_46.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 54, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_54.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 62, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_62.png", NULL, NULL},
-    /* the spell's cubes and pyramids */
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 40, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_40.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 42, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_42.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 44, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_44.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 45, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_45.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 48, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_48.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 50, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_50.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 52, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_52.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 53, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_53.png", NULL, NULL},
-    /* the spell's ball, sparks and star */
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 37, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_37.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 47, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_47.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 63, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_63.png", NULL, NULL},
-    /* the brothers flung by the spell */
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 32, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_32.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 36, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_36.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 39, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_39.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 55, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_55.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 56, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_56.png", NULL, NULL},
-    /* the brothers shrunk small and tumbling */
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 34, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_34.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 58, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_58.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 60, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_60.png", NULL, NULL},
-    {"assets/shape_9_Necro-Farmer-Loraii_16x32_x64.png", 61, 1, "assets/hires/shape_9_Necro-Farmer-Loraii_frames_61.png", NULL, NULL},
-    /* the standing characters: see utility/sprites/paintfigures.sh */
-    {"assets/shape_13_Wizard-Priest_16x32_x8.png", 0, 8, "assets/hires/shape_13_Wizard-Priest_frames_0-7.png", NULL,
-     NULL},
-    {"assets/shape_14_Royal-Set_16x32_x8.png", 0, 8, "assets/hires/shape_14_Royal-Set_frames_0-7.png", NULL,
-     NULL},
-    {"assets/shape_15_Bartender_16x32_x8.png", 0, 8, "assets/hires/shape_15_Bartender_frames_0-7.png", NULL,
-     NULL},
-    {"assets/shape_16_Witch_16x32_x8.png", 0, 8, "assets/hires/shape_16_Witch_frames_0-7.png", NULL,
-     NULL},
-    {"assets/shape_17_Ranger-Beggar_16x32_x8.png", 0, 8, "assets/hires/shape_17_Ranger-Beggar_frames_0-7.png", NULL,
-     NULL},
 };
-#define NUM_SETS ((int)(sizeof(sets) / sizeof(sets[0])))
+static struct set sets[MAX_SETS];
+static int        nsets;
+
+/* the sheet whose file is "<stem>_<w>x<h>_x<n>.png" in SHEET_DIR, or 0 */
+static int find_sheet(const char * stem, char * out, size_t size)
+{
+    DIR * dir = opendir(SHEET_DIR);
+    if (!dir)
+        return 0;
+    size_t          n = strlen(stem);
+    struct dirent * e;
+    int             found = 0;
+    while (!found && (e = readdir(dir)) != NULL)
+    {
+        int w, h, c, end = 0;
+        if (strncmp(e->d_name, stem, n) == 0 && e->d_name[n] == '_' &&
+            sscanf(e->d_name + n + 1, "%dx%d_x%d.png%n", &w, &h, &c, &end) == 3 &&
+            e->d_name[n + 1 + end] == 0)
+            found = snprintf(out, size, SHEET_DIR "/%s", e->d_name) < (int)size;
+    }
+    closedir(dir);
+    return found;
+}
+
+static int set_order(const void * a, const void * b)
+{
+    const struct set *x = a, *y = b;
+    int c = strcmp(x->sheet_file, y->sheet_file);
+    return c ? c : x->first - y->first;
+}
+
+/* the table, read once from HIRES_DIR's file names; a name that doesn't fit is logged */
+static void read_sets(void)
+{
+    static int done;
+    if (done)
+        return;
+    done      = 1;
+    DIR * dir = opendir(HIRES_DIR);
+    if (!dir)
+    {
+        RUNLOGF("... painted frames: no %s", HIRES_DIR);
+        return;
+    }
+    struct dirent * e;
+    while ((e = readdir(dir)) != NULL)
+    {
+        const char * at = strstr(e->d_name, "_frames_");
+        if (!at)
+            continue;
+        /* the frames: "_frames_<a>" or "_frames_<a>-<b>", then ".png" */
+        char         stem[96];
+        int          a, b, end = 0, ok = sscanf(at, "_frames_%d%n", &a, &end) == 1;
+        const char * rest = at + end;
+        b                 = a;
+        if (ok && *rest == '-')
+        {
+            end = 0;
+            ok  = sscanf(rest, "-%d%n", &b, &end) == 1;
+            rest += end;
+        }
+        size_t n = (size_t)(at - e->d_name);
+        if (!ok || strcmp(rest, ".png") != 0 || b < a || n >= sizeof stem || nsets >= MAX_SETS)
+        {
+            RUNLOGF("... painted frames %s: not a name of the form <sheet>_frames_<a>[-<b>].png",
+                    e->d_name);
+            continue;
+        }
+        memcpy(stem, e->d_name, n);
+        stem[n]   = 0;
+        struct set * s = &sets[nsets];
+        if (!find_sheet(stem, s->sheet_file, sizeof s->sheet_file) ||
+            snprintf(s->file, sizeof s->file, HIRES_DIR "/%s", e->d_name) >= (int)sizeof s->file)
+        {
+            RUNLOGF("... painted frames %s: no sheet %s/%s_<w>x<h>_x<n>.png", e->d_name, SHEET_DIR,
+                    stem);
+            continue;
+        }
+        s->first = a;
+        s->count = b - a + 1;
+        nsets++;
+    }
+    closedir(dir);
+    qsort(sets, (size_t)nsets, sizeof sets[0], set_order);
+}
 
 /* painted frames and the sprites drawn over them, per page: the inventory (do_option) can show
    342 items, each a record */
@@ -507,7 +153,8 @@ static int page_index(struct fpage * page)
 
 void hires_attach(const char * png_name, SDL_Surface * sheet)
 {
-    for (int i = 0; i < NUM_SETS; i++)
+    read_sets();
+    for (int i = 0; i < nsets; i++)
     {
         if (strcmp(sets[i].sheet_file, png_name) != 0)
             continue;
@@ -529,7 +176,7 @@ SDL_Surface * hires_frame(SDL_Surface * sheet, int frame, int * row)
 {
     if (!hires_enabled || !sheet)
         return NULL;
-    for (int i = 0; i < NUM_SETS; i++)
+    for (int i = 0; i < nsets; i++)
         if (sets[i].sheet == sheet && sets[i].img && frame >= sets[i].first &&
             frame < sets[i].first + sets[i].count)
         {
@@ -746,7 +393,7 @@ int hires_weapon(SDL_Surface * sheet, int frame, int * wframe, int * wx, int * w
     int row, wand = *wframe >= 103 && *wframe < 111;
     if (!(wand || (*wframe >= 32 && *wframe < 80)) || !hires_frame(sheet, frame, &row))
         return 0;
-    for (int i = 0; i < NUM_SETS; i++)
+    for (int i = 0; i < nsets; i++)
         if (sets[i].sheet == sheet && frame >= sets[i].first && frame < sets[i].first + sets[i].count)
         {
             for (int k = 0; k < (int)(sizeof(fists) / sizeof(fists[0])); k++)
@@ -790,7 +437,8 @@ int hires_weapon(SDL_Surface * sheet, int frame, int * wframe, int * wx, int * w
 
 int hires_set_info(int i, const char ** sheet_file, int * first, int * count, const char ** file)
 {
-    if (i < 0 || i >= NUM_SETS)
+    read_sets();
+    if (i < 0 || i >= nsets)
         return 0;
     *sheet_file = sets[i].sheet_file;
     *first      = sets[i].first;
@@ -1950,7 +1598,7 @@ static void draw_painted(SDL_Renderer * r, const struct draw * d, const SDL_Rect
 {
     /* the painted strip's scale: frames are a whole multiple of the sheet's */
     int frame_w = 0;
-    for (int s = 0; s < NUM_SETS; s++)
+    for (int s = 0; s < nsets; s++)
         if (sets[s].img == d->img && sets[s].sheet)
             frame_w = sets[s].sheet->w;
     if (frame_w <= 0)
@@ -1964,7 +1612,7 @@ static void draw_painted(SDL_Renderer * r, const struct draw * d, const SDL_Rect
         return;
     SDL_FillRect(part, NULL, 0);
     int frame_h = 0;
-    for (int s = 0; s < NUM_SETS; s++)
+    for (int s = 0; s < nsets; s++)
         if (sets[s].img == d->img)
             frame_h = d->img->h / sets[s].count;
     for (int y = 0; y < h * Z; y++)

@@ -427,8 +427,8 @@ on a five-line program. I haven't tried Homebrew's LLVM, which isn't installed.
 - **Duplication in the modern code**: `RUNLOG`, `DPRINTF` and `ASSERT`/`CHECK` each print the
   same text twice, to the file and to stdout; several near-identical PNG export routines
   (`save_png_1bpp_asset`, `save_png_5bpp_asset`, `sdlsubs.c:1117`, `:1161`); the 190-entry
-  `sets[]` table in `hires.c` is data written as code, and accounts for 163 of the code's lines
-  over the 100-column limit.
+  `sets[]` table in `hires.c` was data written as code, and accounted for 163 of the code's lines
+  over the 100-column limit. **Fixed** (14 November 2026): it is read from the file names (item 14).
 
 ### Deviations from the original already in the port
 
@@ -554,10 +554,10 @@ change itself.
 | 8 | ~~Logging on every call, flushed, to two places~~ **Fixed** (11 November 2026) | modern | M | low | log-text comparison in E2E still works at the chosen level |
 | 9 | ~~Leaks: two cursors a frame (`sdlsubs.c:259`), a shape sheet per load (`fmain2.c:1088`, with `hires.c`'s sheet keys)~~ **Fixed** (`5a19049`, `fa25b12`) | modern; original call site | S, M | none, low | `make leaks` in a window: `NSCursor` count flat, no growth under `read_shapes` |
 | 10 | ~~Unchecked `fread`/`malloc` in `OpenFont`, `read_score`, `xbr`~~ **Fixed** (11 November 2026) | shim, modern | S | none | start-up with a truncated font file in a test directory |
-| 11 | Build: `build/` dirs, `-MMD`, release, `asan`, `analyze`, `test` targets; no `killall` | build | M | none | `make`, `make test` |
+| 11 | ~~Build: `build/` dirs, `-MMD`, release, `asan`, `analyze`, `test` targets; no `killall`~~ **Done** (11 November 2026; see "The build") | build | M | none | `make`, `make test` |
 | 12 | ~~`sdl_pump` takes one event per call~~ **Fixed** (11 November 2026) | modern | S | low | E2E smoke (already in APPLE-TV.md) |
 | 13 | ~~Rotten `ORIGINAL_*` branches~~ **Deleted** (12 November 2026) | original (dead) | S | none | build |
-| 14 | `hires.c`'s `sets[]` as a data file or generated from file names | modern | M | medium (other sessions edit it daily) | painted-mode smoke run; wait until the painting settles |
+| 14 | ~~`hires.c`'s `sets[]` as a data file or generated from file names~~ **Done** (14 November 2026): read from the painted strips' file names | modern | M | medium (other sessions edit it daily) | painted-mode smoke run; wait until the painting settles |
 | 15 | ~~Split `sdl_pump`, `paintmap_compose`, `hires_draw` into smaller functions~~ **Done** (`sdl_pump` 12 November 2026; `paintmap_compose` and `hires_draw` 13 November, pinned by `E2E_SHOTS`: every painted screenshot of all 29 scripts byte-identical before and after) | modern | M | low | E2E screenshots in both art modes |
 | 16 | ~~`set_course` is an empty stub (`fmain2.c:213`)~~ **Translated** (12 November 2026); as a stub, creatures never turned toward or away from the hero, the witch never faced him, carriers didn't steer, riding the swan didn't steer | original (untranslated assembler) | M | high: every fight's play changes, so the e2e goldens with enemies are recorded anew | a unit test against a model of the assembler (`fmain2.c:47–211`, its comments), as for `newx` |
 | 17 | ~~`bigdraw` is an empty stub (`fsubs.c:1328`): the Bird Totem's map isn't drawn~~ **Translated** (12 November 2026) | original (untranslated assembler) | M | low | a picture of the totem's view (script 12) |
@@ -643,6 +643,17 @@ to a file; it's larger when a terminal shows it, which wasn't measured. Nothing 
 repository reads the log's text, so no test changed. (Two copies of the game started in the
 same folder write the same `logs/FTA-gamerun.log` and garble it, as they always did; the first
 measurement here was spoiled that way, by another session's run.)
+
+**14. The painted frames' table. Done** on 14 November 2026. `hires.c`'s `sets[]` was 317
+entries written out by hand (about 440 lines), and every painted sheet added one, so sessions
+painting at once edited the same lines. It is now read from the painted strips' file names the
+first time a sheet is attached: `assets/hires/<sheet>_frames_<a>-<b>.png` (or `_frames_<a>.png`)
+holds frames a to b of the sheet `assets/<sheet>_<w>x<h>_x<n>.png`, so a new painting needs only
+its file. A name that doesn't fit, or whose sheet isn't there, is logged and left out, and
+`tests/frames.c` now fails for any strip in `assets/hires` the table doesn't hold. Pinned twice:
+the table read from the names was compared once with the old one, entry for entry (all 317 the
+same), and all 75 painted screenshots of the 29 scripts (`E2E_SHOTS`, item 15) were
+byte-identical before and after.
 
 **15. The long modern functions. Done** on 13 November 2026 (`sdl_pump` on 12 November, under
 the pad script's "The split and the pad"). `paintmap_compose` (145 lines) is now 61, calling `map_page`,

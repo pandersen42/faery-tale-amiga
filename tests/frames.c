@@ -1,6 +1,8 @@
 // tests/frames.c: the painted frames (hires.c): the table, the lookup and the records.
 //
-// Every set in hires.c's table is attached to a stand-in for its sheet, as the game does when it
+// hires.c reads its table from the painted strips' file names; every strip in assets/hires must
+// be in it (a name it can't read, or one with no sheet, is left out and caught here). Every set
+// in the table is attached to a stand-in for its sheet, as the game does when it
 // loads one, and checked: its frames lie within its sheet (the sheet's frame count is in its
 // file name, "..._16x32_x67.png"), no frame is claimed by two sets, its painted strip loads and
 // holds count frames of the sheet's shape, stacked, and hires_frame finds every frame in it at
@@ -16,6 +18,7 @@
 #include "t.h"
 
 #include <SDL_image.h>
+#include <dirent.h>
 #include <string.h>
 
 #define MAX_SHEETS 64
@@ -90,6 +93,25 @@ int main(int argc, char ** argv)
             }
     }
     EXPECT(nsets > 100);
+
+    /* every painted strip is in the table: none was left out for its name */
+    DIR * dir = opendir("assets/hires");
+    EXPECT(dir != NULL);
+    for (struct dirent * e; dir && (e = readdir(dir)) != NULL;)
+    {
+        if (!strstr(e->d_name, "_frames_"))
+            continue;
+        char path[300];
+        snprintf(path, sizeof path, "assets/hires/%s", e->d_name);
+        int found = 0;
+        for (int s = 0; !found && hires_set_info(s, &sheet_file, &first, &count, &file); s++)
+            found = strcmp(file, path) == 0;
+        t_checks++;
+        if (!found)
+            T_FAIL("%s isn't in the table: its name doesn't give its sheet and frames", path);
+    }
+    if (dir)
+        closedir(dir);
 
     /* attach each sheet once, as the game does when it loads it */
     for (int i = 0; i < nsheets; i++)
@@ -166,6 +188,6 @@ int main(int argc, char ** argv)
     EXPECT(hires_overlaps(&page, 0, 3510, 1, 3511));  /* the 352nd */
     EXPECT(!hires_overlaps(&page, 0, 3520, 1, 3521)); /* the 353rd, past MAX_DRAWS */
 
-    return t_done("frames", "every painted set against its sheet and strip; the lookup in and out "
+    return t_done("frames", "every painted strip in the table, and every set against its sheet and strip; the lookup in and out "
                             "of range; oversized and excess records refused");
 }
