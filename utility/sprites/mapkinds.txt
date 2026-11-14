@@ -1,5 +1,6 @@
 # The kinds of ground on the map, for maptiles.swift: <set>[:<tiles>] <colour> <kind>
-# set 0 is any set; tiles (0-63 within the set) narrow a line to those tiles. A colour that
+# set 0 is any set; tiles (0-63 within the set) narrow a line to those tiles, and @rows (0-31)
+# to those rows of them. A colour that
 # isn't listed is kept as the game draws it (walls, roofs, trees, shadows).
 0 007700 grass
 # the shadows of the town's buildings and walls (set 400 is forest, where this green is leaves):
@@ -181,10 +182,17 @@
 # the wall under the shelves and 680:57-59
 # are the tables, whose tops are in the floor's colours), and
 # the walls' shadows on them
-680:46-49,55,60,61 bb6633 planks
-680:46-49,55,60,61 994411 planks
-680:46-49,55,60,61 ee9966 planks
-680:46-49,55,60,61 333333 shadow>planks
+680:46-49,60,61 bb6633 planks
+680:46-49,60,61 994411 planks
+680:46-49,60,61 ee9966 planks
+680:46-49,60,61 333333 shadow>planks
+# the inn's bar (680:56): its top and the floor before and behind it are the same browns, so
+# rows tell them apart (a rule for some rows of a tile, set:tiles@rows): the floor's rows are
+# planks, the bar's top darker planks, its lip and front the wood's grain (woodwork, below)
+680:56@0-6,25-31 994411 planks
+680:56@0-6,25-31 bb6633 planks
+680:56@0-6,25-31 333333 shadow>planks
+680:56@8-14 994411 countertop>planks
 # the strips of floor in the walls' shadow at a room's sides (680:36 by the left wall, 680:37 by the right):
 # only their floor colours, the walls' greys kept
 680:36-37 bb6633 planks
@@ -286,31 +294,60 @@
 720:14,21,22 eeaa55 sandstone
 840:0-2 ffcc77 sandstone
 840:0-2 eeaa55 sandstone
-# indoor walls (sets 680, 720, 800): the light grey blocks' fill the roofs' slabs, the dark
-# bricks the slabs darker; their lines kept. The pale streaked faces stay as pixels: textured,
-# they blurred into the blocks and lost their slant
+# indoor walls (sets 680, 720, 800): the light grey blocks' fill the roofs' slabs, their lines
+# kept. The pale streaked faces stay as pixels: textured, they blurred into the blocks and lost
+# their slant. The dark brick faces of the walls (222233, their lines 333333) are the city houses'
+# fronts (housefront), a wall's upright face of bricks in courses, not the dungeons' wall tops
+# (dungeonwall), which looked down on from above; set 800's and 720's alike, so a wall made of
+# both sets is one stone throughout
 800 888899 slabs
-800 333333 bricks>slabs
-# the dark stone of set 800's walls as set 720's, so a wall made of both sets (a torch or a
-# banner, 720, in a wall of 800) is one stone throughout
-800 222233 dungeonwall
+800 333333 housefront
+800 222233 housefront
 720 888899 slabs
-720 333333 bricks>slabs
-720 222233 dungeonwall
+720 333333 housefront
+720 222233 housefront
 # the 1987 torch and banner under their painted tiles (720:0, 720:1): wall wherever the painting
 # leaves it showing, so no old pixels peep round their edges
-720:0 000000 dungeonwall
-720:0 ff5500 dungeonwall
-720:0 ffff66 dungeonwall
-720:0 ee9966 dungeonwall
-720:0 ffaa00 dungeonwall
-720:0 ff8822 dungeonwall
-720:0 994411 dungeonwall
-720:1 cc0000 dungeonwall
-720:1 ffaa00 dungeonwall
-720:1 994411 dungeonwall
-720:1 bb6633 dungeonwall
+720:0 000000 housefront
+720:0 ff5500 housefront
+720:0 ffff66 housefront
+720:0 ee9966 housefront
+720:0 ffaa00 housefront
+720:0 ff8822 housefront
+720:0 994411 housefront
+720:1 cc0000 housefront
+720:1 ffaa00 housefront
+720:1 994411 housefront
+720:1 bb6633 housefront
 680:33-38,51-53 888899 slabs
+# what's left of the indoor stone (sets 680, 720, 800): the patterned trim, stairs, pillars and
+# pots' stands, the game's own pixels, crisp, with the grey rock's grain over them (a^b, as the
+# mountains' shadow faces); the tiles' own rules above win where they have one
+680 222233 stonework^greyrock
+680 444455 stonework^greyrock
+680 888899 stonework^greyrock
+680 bbbbcc stonework^greyrock
+720 444455 stonework^greyrock
+720 bbbbcc stonework^greyrock
+800 444455 stonework^greyrock
+800 bbbbcc stonework^greyrock
+# and the indoor wood that isn't floor (log walls, counters, tables, shelves, stools) the same
+# way, with the boards' grain
+680 552211 woodwork^boards
+680 663311 woodwork^boards
+680 994411 woodwork^boards
+680 bb6633 woodwork^boards
+680 ee9966 woodwork^boards
+720 552211 woodwork^boards
+720 663311 woodwork^boards
+720 994411 woodwork^boards
+720 bb6633 woodwork^boards
+720 ee9966 woodwork^boards
+800 552211 woodwork^boards
+800 663311 woodwork^boards
+800 994411 woodwork^boards
+800 bb6633 woodwork^boards
+800 ee9966 woodwork^boards
 # the towns' streets of small grey setts (set 280), painted as setts, their grid with them
 280:10-12,14 444455 setts
 280:10-12,14 888899 setts

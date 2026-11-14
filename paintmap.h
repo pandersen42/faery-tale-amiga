@@ -25,5 +25,6 @@ const char * paintmap_kind_name(int k);
 int          paintmap_kind_base(int k);
 int          paintmap_kind_grain(int k);
 int          paintmap_rule_kind(int set, int tile, uint32_t rgb);
+int          paintmap_rule_kind_row(int set, int tile, int row, uint32_t rgb);
 
 #endif

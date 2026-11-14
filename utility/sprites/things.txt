@@ -30,14 +30,26 @@ strawbed|8|241|1048|2|1|a loose heap of straw bedding lying flat on the floor se
 # these lines: the urn and torch are drawn on the 1987 pixels' outlines by drawobjects.swift, so they keep
 # the game's angle, and the throne is painted with the king sitting on it by kingthrone.swift. The cabin's fences (200-60, 200-62, 200-63, 240-37, 240-63) are drawn by palisade.swift likewise.
 # a cabinet, the throne and an urn, with their outlines drawn by hand as the long table's
-wardrobe|8|475|1047|2|2|a low dark brown wooden cabinet seen from above at a slight angle, its flat top of dark boards, its front of two plain wooden doors slanting down to the right, crisp black edges; one solid piece of furniture, not standing upright|box|
+# the cabinet: the 1987 one slants like the tapestries, which made the painting a box in a
+# perspective of its own. Now it stands square to the room as the tables and beds do, seen from
+# as high as the floor: a plain drawing of one with the lid the larger part
+# (raw/wardrobe-steep-seed.png) painted with seed 11 (raw/wardrobe-steep-11.png, drawthings.py;
+# seed 7 turned it, showing a side), its cast shadow whitened and fitted onto its outline, an
+# upright rectangle over the old slanted shape (shearthing.swift shear 1 30 7.5 1 30 19.5,
+# raw/wardrobe-fit-11.png)
+wardrobe|8|475|1047|2|2|a low dark brown wooden cabinet standing against a wall, the viewer straight in front of it and high above, looking down steeply: its flat lid of dark boards the wide upper part, its front of two plain wooden doors with small brass knobs the shorter band below; every edge level, not turned, no sides showing, no shadow|fit-11|
 throne|8|342|1055|2|1|a golden throne seen from straight above, an upright square block of polished gold filling the shape: a tall gold back along its left and top edges with a deep red cushion inside it, a raised gold armrest curling on the right, a dark brown seat in the lower middle; not tilted, not in perspective|99|
 # the urn: raw/urn-half-7.png, cut with THINGMASK=art/seeds/map/things/urn-round-mask.png THINGFIT=1 THINGGROW=1
 urn|8|342|1053|1|1|a round golden urn seen from directly above, a thick ring of polished orange gold round a dark open mouth, a little brown shadow on its lower side; one round pot filling the shape|99|
 # things on the walls indoors, and a fire, with their outlines drawn by hand
 torch|8|453|1043|1|1|an iron wall torch seen at the same slight angle as the pixel art: a curved black iron bracket holding a short wooden torch with a small bright orange flame at its top|face|
 banner|8|454|1043|1|1|a small red cloth banner hanging slanted exactly as in the pixel art, a gold ring emblem in its middle, a row of small gold dots along its top and its bottom, a forked tail at its lower right|face|
-tapestry|8|710|1112|2|1|a blue woven tapestry seen slanted as a parallelogram exactly as in the pixel art, deep blue with a darker blue border, a pale grey beast's head emblem with red eyes in its middle, small green leaves round it; flat cloth|99|
+# the tapestry was painted turned at an angle, its top edge sloping where the wall's is level; now
+# it is unslanted into an upright rectangle (STEP=13:1,15:2,17:3,19:4,21:5,23:6,25:7,27:8
+# shearthing.swift unshear 0 24 11 8 32 29, raw/tapestry-flat-seed.png), painted face-on with seed
+# 11 (raw/tapestry-flat-11.png, drawthings.py) and slanted back onto the outline as the banner is,
+# its top and bottom level (shearthing.swift shear, the same numbers, raw/tapestry-fit-11.png)
+tapestry|8|710|1112|2|1|a blue woven tapestry seen slanted as a parallelogram exactly as in the pixel art, deep blue with a darker blue border, a pale grey beast's head emblem with red eyes in its middle, small green leaves round it; flat cloth|fit-11|
 shelves|8|707|1115|2|1|dark wooden wall shelves seen slanted as a parallelogram exactly as in the pixel art: three long dark brown boards one above another with black shadowed gaps between them; plain, nothing on them|99|
 doors|8|345|1051|3|1|a pair of wooden double doors seen slanted as a parallelogram exactly as in the pixel art, warm brown planks with rows of small gold studs along their edges, a gold ring handle on each door, a thin gold line where they meet; flat, closed|99|
 fire|8|751|1146|1|1|a fire burning in a hearth seen from the front, tall red and orange flames with a few yellow tongues rising from glowing embers, a black iron bar across its top|face|

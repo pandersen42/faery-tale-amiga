@@ -20,6 +20,7 @@
 #include "hires.h"
 
 #include <SDL_image.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -52,15 +53,18 @@ static int base[MAX_KINDS];
    grain of another kind's texture over them (a mountain's navy shadow face, cracked as the
    painted rock is). It never blends with the ground round it */
 static int   grain[MAX_KINDS];
-static float tex_mean[MAX_KINDS]; /* a texture's mean brightness, for its grain */
+static float tex_mean[MAX_KINDS];   /* a texture's mean brightness, for its grain */
+static float tex_hue[MAX_KINDS][3]; /* and its mean colour's share of each of red, green, blue */
 
-/* the kinds list: set, which tiles (bit per tile, all if none given), colour, kind */
+/* the kinds list: set, which tiles (bit per tile, all if none given), which rows of them (bit
+   per row, all if none given: "680:56@0-6,25-31"), colour, kind */
 #define MAX_RULES                                                                                  \
     320 /* kinds.txt has 253 rules; past this the rest are left out, said in the run log */
 static struct
 {
     int      set;
     uint64_t tiles;
+    uint32_t rows;
     uint32_t rgb;
     int      kind, particular;
 } rules[MAX_RULES];
@@ -153,11 +157,36 @@ static int load_texture(int k)
             tex[k][y * TEX + x] = (r / n) << 16 | (g / n) << 8 | (b / n);
         }
     SDL_FreeSurface(rgb);
-    double sum = 0;
+    double sum = 0, part[3] = {0, 0, 0};
     for (int i = 0; i < TEX * TEX; i++)
+    {
         sum += lum(tex[k][i]);
+        for (int c = 0; c < 3; c++)
+            part[c] += (tex[k][i] >> (16 - 8 * c)) & 255;
+    }
     tex_mean[k] = (float)(sum / (TEX * TEX));
+    for (int c = 0; c < 3; c++)
+        tex_hue[k][c] = (float)(part[c] / (part[0] + part[1] + part[2] + 1));
     return 1;
+}
+
+/* "3,5-7": a bit for each number below n, up to the first character that isn't part of it */
+static uint64_t parse_bits(const char * p, int n)
+{
+    uint64_t bits = 0;
+    while (*p >= '0' && *p <= '9')
+    {
+        char * e;
+        int    a = (int)strtol(p, &e, 10), b = a;
+        if (*e == '-')
+            b = (int)strtol(e + 1, &e, 10);
+        for (int t = a; t <= b && t < n; t++)
+            bits |= 1ull << t;
+        p = *e == ',' ? e + 1 : e;
+        if (*e != ',')
+            break;
+    }
+    return bits;
 }
 
 /* reads a kinds list into rules[] and kind_name[], starting afresh; returns the rules kept */
@@ -185,24 +214,14 @@ int paintmap_load_kinds(FILE * f)
         rules[nrules].rgb   = (uint32_t)strtoul(colour, NULL, 16);
         rules[nrules].kind  = k;
         rules[nrules].tiles = ~0ull;
+        rules[nrules].rows       = ~0u;
         char * colon        = strchr(where, ':');
-        rules[nrules].particular = (rules[nrules].set != 0) + (colon != NULL);
+        char * at                = strchr(where, '@');
+        rules[nrules].particular = (rules[nrules].set != 0) + (colon != NULL) + (at != NULL);
         if (colon)
-        {
-            rules[nrules].tiles = 0;
-            for (char * p = colon + 1; *p;)
-            {
-                int a = (int)strtol(p, &p, 10), b = a;
-                if (*p == '-')
-                    b = (int)strtol(p + 1, &p, 10);
-                for (int t = a; t <= b && t < 64; t++)
-                    rules[nrules].tiles |= 1ull << t;
-                if (*p == ',')
-                    p++;
-                else
-                    break;
-            }
-        }
+            rules[nrules].tiles = parse_bits(colon + 1, 64);
+        if (at)
+            rules[nrules].rows = (uint32_t)parse_bits(at + 1, 32);
         nrules++;
     }
     return nrules;
@@ -226,27 +245,27 @@ static void load(void)
         sets[i].set = -1;
 }
 
-/* the kind the most particular rule gives this pixel, or NONE; with textured, only rules whose
-   kind has a texture, or is "keep", count */
-static int rule_kind(int set, int tile, uint32_t rgb, int textured)
+/* the kind the most particular rule gives this pixel (in that row of its tile), or NONE; with
+   textured, only rules whose kind has a texture, or is "keep", count */
+static int rule_kind(int set, int tile, int row, uint32_t rgb, int textured)
 {
     int best = NONE, how = -1;
     for (int r = 0; r < nrules; r++)
     {
         int k = rules[r].kind;
         if ((rules[r].set == 0 || rules[r].set == set) && (rules[r].tiles >> tile & 1) &&
-            rules[r].rgb == rgb && rules[r].particular > how &&
+            (rules[r].rows >> row & 1) && rules[r].rgb == rgb && rules[r].particular > how &&
             (!textured || have_tex[k] || strcmp(kind_name[k], "keep") == 0))
             best = k, how = rules[r].particular;
     }
     return best;
 }
 
-static int kind_of(int set, int tile, uint32_t rgb)
+static int kind_of(int set, int tile, int row, uint32_t rgb)
 {
     /* the most particular rule wins; a rule whose kind is "keep" keeps the pixel, so a set can
        opt out of a rule for every set (the indoor greens, which aren't grass) */
-    int best = rule_kind(set, tile, rgb, 1);
+    int best = rule_kind(set, tile, row, rgb, 1);
     return best != NONE && !have_tex[best] ? NONE : best;
 }
 
@@ -273,7 +292,12 @@ int paintmap_kind_grain(int k)
 
 int paintmap_rule_kind(int set, int tile, uint32_t rgb)
 {
-    int k = rule_kind(set, tile, rgb, 0);
+    return paintmap_rule_kind_row(set, tile, 0, rgb);
+}
+
+int paintmap_rule_kind_row(int set, int tile, int row, uint32_t rgb)
+{
+    int k = rule_kind(set, tile, row, rgb, 0);
     return k == NONE ? -1 : k;
 }
 
@@ -299,7 +323,7 @@ static void sort_set(int slot)
             for (int x = 0; x < 16; x++)
             {
                 SDL_Color c = pal[p[x]];
-                int       k = kind_of(sets[slot].set, t, (uint32_t)c.r << 16 | c.g << 8 | c.b);
+                int       k = kind_of(sets[slot].set, t, y, (uint32_t)c.r << 16 | c.g << 8 | c.b);
                 sets[slot].kind[t][y][x] = (uint8_t)k;
                 if (k != NONE)
                     count[k][p[x]]++;
@@ -581,21 +605,28 @@ static void kind_tints(float * tint)
 
 /* a grain kind's pixel: the game's own colour (already smoothed and faded), lighter and darker
    as its texture is about its mean brightness there, so it takes the texture's cracks and grain
-   but keeps its brightness and its crisp edges. Half its hue goes over to the texture's own, so a
-   1987 navy shadow face reads as that rock in shade, not as paint; the +32 lets black take grain */
+   but keeps its brightness and its crisp edges. Where its hue is far from the texture's, up to
+   half of it goes over to the texture's own, so a 1987 navy shadow face reads as that rock in
+   shade, not as paint; near it (wood on boards) it keeps its own, so it still meets the painted
+   tiles drawn against it. The +32 lets black take grain */
 static void paint_grain(uint32_t * o, int k, int tx, int ty)
 {
     int      b  = base[k];
     uint32_t t  = tex[b][ty * TEX + tx];
     float    lo = lum(*o), lt = lum(t);
-    float    f = tex_mean[b] > 0 ? lt / tex_mean[b] : 1;
-    float    c[3];
+    float    f   = tex_mean[b] > 0 ? lt / tex_mean[b] : 1;
+    float    sum = (float)(((*o >> 16) & 255) + ((*o >> 8) & 255) + (*o & 255)), far = 0;
+    for (int i = 0; i < 3; i++)
+        far += sum > 0 ? fabsf(((*o >> (16 - 8 * i)) & 255) / sum - tex_hue[b][i]) : 1;
+    float w = (far - 0.3f) * 2.5f; /* how much goes over: none at 0.3 apart, half by 0.5 */
+    w       = w < 0 ? 0 : w > 0.5f ? 0.5f : w;
+    float c[3];
     for (int i = 0; i < 3; i++)
     {
         float game = (((*o >> (16 - 8 * i)) & 255) + 32) * f - 32;
         float rock =
             tex_mean[b] > 0 ? ((t >> (16 - 8 * i)) & 255) * (lo + 32) / tex_mean[b] - 32 : game;
-        c[i] = (game + rock) / 2;
+        c[i] = game + (rock - game) * w;
         if (c[i] < 0)
             c[i] = 0;
     }

@@ -37,7 +37,7 @@ lasso|27|top|a coiled golden rope lasso
 sun-stone|27|bottom|a glowing sun stone: a bright yellow and orange gem shaped like a four-pointed star
 bones|28|full|the remains of a dead adventurer: a grey skull and a few scattered grey bones
 open-chest|29|full|an open, empty wooden treasure chest seen from the front, its lid raised showing the dark inside, orange-brown planks and a grey iron lock
-footstool|31|full|a small round footstool with a brown leather top and a dark wooden base
+footstool|31|full|a small round footstool seen from high above at a steep angle, as the pixel art shows it: its round padded orange-brown leather top seen nearly flat as a wide oval filling most of the picture, and below it only the short tops of its dark wooden legs; not seen from the side
 bottle|99|full|a green glass bottle with a dark red label
 turtle-eggs|102|full|a small clutch of three speckled brown and grey turtle eggs
 blue-key|114|top|an old blue metal key lying flat on its side, with a round bow at one end and a toothed bit at the other

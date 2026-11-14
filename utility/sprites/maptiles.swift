@@ -173,7 +173,9 @@ func kinds(_ region: Int) -> [Int: String] {
     guard let text = try? String(contentsOfFile: kindsFile, encoding: .utf8) else { return out }
     for line in text.split(separator: "\n") {
         let f = line.split(separator: " ", omittingEmptySubsequences: true).map(String.init)
-        guard f.count >= 3, !f[0].hasPrefix("#") else { continue }
+        // a rule for some rows of a tile ("680:56@0-6") is paintmap.c's alone: the tools sort by
+        // tile and colour, so they leave it out
+        guard f.count >= 3, !f[0].hasPrefix("#"), !f[0].contains("@") else { continue }
         let st = f[0].split(separator: ":").map(String.init)
         let set = Int(st[0])!, c = Int(f[1], radix: 16)!
         if st.count == 1 { out[kkey(set, -1, c)] = f[2]; continue }

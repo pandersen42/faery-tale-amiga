@@ -1,8 +1,8 @@
 // tests/kinds.c: the painted map's kinds list (paintmap.c), read by paintmap_load_kinds.
 //
-// A small list fed from memory checks the rules: a rule for every set, for one set, and for some
-// tiles of one set, the most particular winning; "a>b" and "a^b" kinds and their bases; "keep";
-// comments, short lines and tiles past 63 skipped. Then the limits: past MAX_KINDS (64) kinds a
+// A small list fed from memory checks the rules: a rule for every set, for one set, for some
+// tiles of one set, and for some rows of a tile ("@rows"), the most particular winning; "a>b" and
+// "a^b" kinds and their bases; "keep"; comments, short lines and tiles past 63 skipped. Then the limits: past MAX_KINDS (64) kinds a
 // kind's rules are left out and it is said once in the run log, and past MAX_RULES (320) lines the rest
 // are. Last, the real assets/hires/map/kinds.txt is read whole, with room to spare under both
 // limits. Run with `make test`.
@@ -106,6 +106,18 @@ int main(int argc, char ** argv)
     EXPECT_EQ(paintmap_rule_kind(320, 9, 0x0000ff), kind("sea"));
     EXPECT_EQ(paintmap_rule_kind(320, 8, 0x0000ff), kind("lake"));
     EXPECT_EQ(paintmap_rule_kind(440, 9, 0x0000ff), kind("water"));
+    /* "@rows": a rule for some rows of a tile's 32, more particular than the tile without them */
+    EXPECT_EQ(load_text("680:56 994411 planks\n"
+                        "680:56@8-14 994411 countertop\n"
+                        "680:57@0,31 994411 rim\n"),
+              3);
+    EXPECT_EQ(paintmap_rule_kind_row(680, 56, 8, 0x994411), kind("countertop"));
+    EXPECT_EQ(paintmap_rule_kind_row(680, 56, 14, 0x994411), kind("countertop"));
+    EXPECT_EQ(paintmap_rule_kind_row(680, 56, 15, 0x994411), kind("planks"));
+    EXPECT_EQ(paintmap_rule_kind_row(680, 56, 7, 0x994411), kind("planks"));
+    EXPECT_EQ(paintmap_rule_kind(680, 56, 0x994411), kind("planks")); /* row 0 */
+    EXPECT_EQ(paintmap_rule_kind_row(680, 57, 31, 0x994411), kind("rim"));
+    EXPECT_EQ(paintmap_rule_kind_row(680, 57, 1, 0x994411), -1);
     /* reading again starts afresh */
     EXPECT_EQ(load_text("0 112233 dirt\n"), 1);
     EXPECT_EQ(paintmap_kind_count(), 1);
@@ -157,6 +169,6 @@ int main(int argc, char ** argv)
     }
 
     return t_done("kinds",
-                  "rules for every set, one set and some tiles; a>b; a^b; keep; both limits; "
+                  "rules for every set, one set, some tiles and rows; a>b; a^b; keep; both limits; "
                   "the real kinds.txt");
 }
