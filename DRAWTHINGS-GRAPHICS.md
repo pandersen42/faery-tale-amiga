@@ -5,8 +5,8 @@ frame to the next, so it suits anything that doesn't animate: objects, standing 
 pictures, and the scenery of the map. Anything that walks, fights or flaps is for ChatGPT, in
 `CHARACTER-PROMPTS.md`.
 
-**Done** lists what's painted and in the game; the rest is what's left, with the map's ground
-under way and its other parts still to plan.
+**Done** lists what's painted and in the game; the rest is what's left. The map is painted
+throughout: **By kind**, at the end, says how each part was done and what stays as pixels.
 
 ## Done
 
@@ -329,9 +329,11 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
   painting doesn't reach the bottom of the outline.
   Since repainted: the 1987 cabinet slants like the tapestries, and painted that way it came out a
   box in a perspective of its own. Now it stands square to the room as the tables and beds do, its
-  lid seen from above and its doors facing the room: a plain drawing of one painted with seed 7,
-  its cast shadow whitened, fitted onto an outline that is an upright rectangle over the old
-  slanted shape (`things.txt` wardrobe, `raw/wardrobe-front-7.png`, `raw/wardrobe-fit-7.png`).
+  lid seen from as high above as the floor and its doors a short band facing the room: a plain
+  drawing of one with the lid the larger part, painted with seed 11 (seed 7 turned it, showing a
+  side, `raw/wardrobe-steep-7.png`), its cast shadow whitened, fitted onto an outline that is an
+  upright rectangle over the old slanted shape (`things.txt` wardrobe, `raw/wardrobe-steep-11.png`,
+  `raw/wardrobe-fit-11.png`).
 - **The other buildings** are textures (way A, in the table above): set 360's stone halls take the
   slabs and its timber halls the boards; the desert towns (480) their paving and clay roofs; the
   dark ruins (440) and fortress (640) the darkened slabs as bricks, with the ruins' rubble as the
@@ -408,15 +410,15 @@ don't arise, since only ground is painted and the tiles' edges stay where they a
 | Kind | Sets | Way | Done |
 | --- | --- | --- | --- |
 | **Ground cover:** grass, long grass, swamp, snow, sand, desert, crop fields, stony wastes | 320, 520, 240, 560, 600 | A | all |
-| **Paths and roads:** dirt paths, the cobbled road, town cobbles | 320, 240, 280, 440 | A, with the edges from the tiles | dirt paths, the cobbled road; the town cobbles aren't worth it |
-| **Shadows** of buildings and walls on the grass | 280, 360, 480 | A, darker grass | yes |
-| **Water:** rivers, lakes, banks, the sea, the waterfall, pools | 320, 520, 720, 840 | A; the waterfall B | rivers, lakes and their banks; the waterfall (520:55-56, a dark cleft of blue ice in the snowy mountains) stays as pixels like the mountain faces round it. It had been in the boulder fields' stones rule as grey pebbles (`preview-waterfall.png`, before and after); that rule is now 520:45-54 and 57-63 |
-| **Lava** | 640 | A | yes, with the stony ground round it |
-| **Trees and forest:** canopy, trunks, the pine, shrubs, hedges | 400, 560, 320, 240 | B for the forest's edges, C for lone trees and shrubs | a shrub (320), a fir in the snow (560), the desert's cacti and patches of cacti (520) |
-| **Stones and rocks:** standing stones, boulders, boulder fields | 320, 400, 520, 600 | C; boulder fields A | the stony wastes (600); the standing stone, a boulder and a rock in the snow |
-| **Mountains and cliffs:** brown, grey and snowy | 200, 600, 560 | A | the sunlit faces of all three; their shadows kept |
-| **Building exteriors:** stone walls, towers, roofs, doors, bridges, sandstone and crystal buildings, ruins | 360, 280, 480, 440, 640 | B; A for repeated roofs | the stone keep; the slab roofs (280) and the log cabin's shingles (240) |
+| **Paths and roads:** dirt paths, the cobbled road, the towns' streets | 320, 240, 280, 360, 440 | A, with the edges from the tiles | all: dirt paths, the cobbled road, the streets' setts (280, 360) and the ruins' rubble (440, as the road's cobbles); set 440's few cobbles aren't worth it |
+| **Shadows** of buildings and walls on the grass | 280, 360, 480 | A, darker grass | all |
+| **Water:** rivers, lakes, banks, the sea, the waterfall, pools | 320, 520, 720, 840 | A; the waterfall B | all: rivers, lakes and their banks, the pools indoors; the frozen fall in the snowy mountains (520:55-56) painted by ChatGPT |
+| **Lava** | 640 | A | all, with the stony ground round it |
+| **Trees and forest:** canopy, trunks, the pine, shrubs, hedges | 400, 560, 320, 240 | A for the canopy, B for the forest's edges, C for lone trees and shrubs | all: the canopy (400); the banks of roots at the forest's edges (400, ChatGPT); a shrub (320), a fir in the snow (560), the desert's cacti and patches of cacti (520) |
+| **Stones and rocks:** standing stones, boulders, boulder fields | 320, 400, 520, 600, 760 | C; boulder fields A | all: the stony wastes and boulder fields (520, 600); the standing stone, a boulder, a rock in the snow and the caves' boulders |
+| **Mountains and cliffs:** brown, grey and snowy | 200, 600, 560 | A | all three: the sunlit faces painted rock or snow; on the brown and grey mountains the shadows and light streaks are the game's own pixels with the rock's grain (`a^b`) |
+| **Building exteriors:** stone walls, towers, roofs, doors, bridges, sandstone and crystal buildings, ruins | 360, 280, 480, 440, 640 | B; A for roofs and repeated walls | all: the stone keep and its towers, the crystal palace, Azal's walls, the timber halls' fronts and the houses' sunlit sides (both ChatGPT) as things; the slab, shingle and clay roofs, the houses' slate fronts and doors, the stone halls, the ruins and the fortress as textures |
 | **Farm things:** fences, gates, the well, the jetty, the graveyard's headstones | 240 | B; C for the headstones | all: the headstones, the cabins and their palisades, the graveyard's railing; set 240 has no well, gate or jetty of its own |
-| **Interiors, walls and floors:** stone, wood panelling, sandstone, marble, tiled floors | 680, 800, 840 | A for floors, B for walls | the plank, marble and sandstone floors |
+| **Interiors, walls and floors:** stone, wood panelling, sandstone, marble, tiled floors | 680, 720, 800, 840 | A | all: the plank, marble, sandstone and blue brick floors and the tavern's bar; the dungeons' carved walls (`dungeonwall`); the dark brick wall faces as the houses' fronts; the grey stonework and the wooden walls the game's own pixels with a rock or wood grain (`a^b`). The dungeons' slanted corners and edge tiles half black stay as pixels |
 | **Interiors, furnishings:** tables, beds, chairs, chests, rugs, the throne, shelves, the fireplace | 680, 720, 800 | B, with outlines drawn by hand | all: the beds, tables, long tables, stove, cabinets, throne, urns, rugs, torches, banners, tapestries, shelves, doors, fires, a window and the golden door |
-| **Caves and dungeons:** cave walls and floors, crystals, the starry void | 760, 840 | A for floors, B for walls | the cave floors; the void's starry sky and red squares |
+| **Caves and dungeons:** cave walls and floors, crystals, the starry void | 760, 840 | A for floors, B for cave walls | all: the cave floors; the cave walls (ChatGPT); the void's starry sky and red squares. A few twisting tunnels' wall tiles (760:7, 14, 16, 25, 27-29) and the blue crystals (760:43) stay as pixels |
