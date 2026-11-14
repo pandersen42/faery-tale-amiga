@@ -31,6 +31,9 @@
 #   E2E_ART=painted      run with the painted art instead (slower; the same golden state must
 #                        come out, since the art mustn't change the play)
 #   E2E_MAX_FRAMES=n     the watchdog (default: 600 frames past the script's last step)
+#   E2E_JOBS=n           how many scripts run at once (default: half the cores; 1, one at a time).
+#                        Each runs in its own folder; the seconds shown are its own, which grow
+#                        when the machine is busy
 #   E2E_SHOTS=dir        also take a screenshot of the window at every picture step and keep them
 #                        in dir/<script>/ (part-frame.png). Nothing compares them: they pin what
 #                        the window shows across a change to the drawing that mustn't change it,
@@ -66,11 +69,12 @@ else
     done
 fi
 
-failed=0
-for name in "${names[@]}"; do
+# one script, in its own folder: its result line, and 1 if it failed
+run_one() {
+    local name=$1 failed=0
     script=tests/e2e/$name.txt
     golden=tests/e2e/golden/$name
-    [ -f "$script" ] || { echo "e2e: no script $script" >&2; failed=1; continue; }
+    [ -f "$script" ] || { echo "e2e: no script $script" >&2; return 1; }
 
     run=$(mktemp -d "${TMPDIR:-/tmp}/fta-e2e-$name.XXXXXX")
     mkdir -p "$run/logs"
@@ -164,5 +168,34 @@ for name in "${names[@]}"; do
         fi
         case "$run" in "${TMPDIR:-/tmp}"/fta-e2e-*) rm -rf "$run" ;; esac
     fi
+    return $failed
+}
+
+# the scripts run side by side, E2E_JOBS at a time (half the cores unless given; 1 runs them one
+# after another), and their results are shown in order as they come in
+jobs_max=${E2E_JOBS:-$(($(sysctl -n hw.ncpu 2> /dev/null || echo 2) / 2))}
+[ "$jobs_max" -ge 1 ] 2> /dev/null || jobs_max=1
+results=$(mktemp -d "${TMPDIR:-/tmp}/fta-e2e-results.XXXXXX")
+trap 'kill $(jobs -p) 2> /dev/null; rm -rf "$results"' EXIT
+n=${#names[@]}
+started=0
+shown=0
+failed=0
+while [ $shown -lt $n ]; do
+    while [ $shown -lt $n ] && [ -f "$results/$shown.code" ]; do
+        cat "$results/$shown.out"
+        [ "$(cat "$results/$shown.code")" = 0 ] || failed=1
+        shown=$((shown + 1))
+    done
+    while [ $started -lt $n ] && [ "$(jobs -rp | wc -l)" -lt "$jobs_max" ]; do
+        (
+            run_one "${names[$started]}" > "$results/$started.out" 2>&1
+            echo $? > "$results/$started.part"
+            mv "$results/$started.part" "$results/$started.code"
+        ) &
+        started=$((started + 1))
+    done
+    [ $shown -lt $n ] && sleep 0.2
 done
+wait
 exit $failed
