@@ -939,12 +939,59 @@ static Uint32 pen_colour(int pen)
            (c & 15) * 17u;
 }
 
+/* the menu buttons beside the compass (propt in fmain.c): six letters wide at x 430 and 482 of
+   the status bar, a row each 9 pixels from the top. Painted, each is a stone plate,
+   assets/hires/button.png (utility/sprites/packbutton.swift), in its pen's colour: pale grey
+   stone, so the colour is darker in its shadows and rim and lighter on its highlights. With no
+   plate the button is filled flat, as before */
+#define BUTTON_W 48
+static SDL_Surface * button_plate;
+static int           button_tried;
+
+static int paint_button(int i, int x, int y, int w, int h, int pen)
+{
+    if (pen <= 0 || shadows[i].bm != bm_text || y < 0 || y + h > 57)
+        return 0;
+    int col = x >= 482 ? 482 : 430;
+    if (x < 430 || x + w > col + BUTTON_W)
+        return 0;
+    if (!button_tried)
+    {
+        button_tried      = 1;
+        SDL_Surface * raw = IMG_Load("assets/hires/button.png");
+        if (raw)
+        {
+            button_plate = SDL_ConvertSurfaceFormat(raw, SDL_PIXELFORMAT_ARGB8888, 0);
+            SDL_FreeSurface(raw);
+            if (button_plate)
+                SDL_SetSurfaceBlendMode(button_plate, SDL_BLENDMODE_BLEND);
+        }
+        RUNLOGF("... painted buttons: %s", button_plate ? "loaded" : "none");
+    }
+    if (!button_plate)
+        return 0;
+    /* the whole button, whichever part of it the game fills: the blank, then the label */
+    SDL_Rect to = zoomed(i, col, y, BUTTON_W, h);
+    SDL_FillRect(shadows[i].ink, &to, 0);
+    /* the pen's colour with a little of the stone's grey left in it */
+    Uint32 c = pen_colour(pen);
+    SDL_SetSurfaceColorMod(button_plate,
+                           48 + ((c >> 16) & 255) * 207 / 255,
+                           48 + ((c >> 8) & 255) * 207 / 255,
+                           48 + (c & 255) * 207 / 255);
+    SDL_BlitScaled(button_plate, NULL, shadows[i].ink, &to);
+    shadows[i].ink_dirty = 1;
+    return 1;
+}
+
 /* fill part of a words bitmap's ink with a pen: where the background loaded
    into it is mostly that pen, the fill clears to it, otherwise it paints */
 static void fill_ink(int i, int x, int y, int w, int h, int pen)
 {
     SDL_Surface * low = shadows[i].lowbase;
     if (!low || w <= 0 || h <= 0)
+        return;
+    if (paint_button(i, x, y, w, h, pen))
         return;
     int same = 0, all = 0;
     for (int r = y; r < y + h; r++)
