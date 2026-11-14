@@ -43,16 +43,16 @@ float sdl_window_scale = 2.0f;
 #define Y_ASPECT() (1.0)        // (480.0 / 400)
 uint32_t frame_counter;
 
-uint32_t swap_endian(uint32_t v)
+uint32_t swap_endian(uint32_t x)
 {
     if (big_endian)
     {
-        return v;
+        return x;
     }
-    return ((v >> 24) & 0xff) |             // move byte 3 to byte 0
-           ((v << 8) & 0xff0000) |          // move byte 1 to byte 2
-           ((v >> 8) & 0xff00) |            // move byte 2 to byte 1
-           ((v << 24) & 0xff000000);        // byte 0 to byte 3
+    return ((x >> 24) & 0xff) |             // move byte 3 to byte 0
+           ((x << 8) & 0xff0000) |          // move byte 1 to byte 2
+           ((x >> 8) & 0xff00) |            // move byte 2 to byte 1
+           ((x << 24) & 0xff000000);        // byte 0 to byte 3
 }
 
 // a big-endian 32-bit number (the Amiga's order) from bytes at any address: no alignment
@@ -62,14 +62,14 @@ uint32_t read_be32(const uint8_t * p)
     return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | p[3];
 }
 
-uint16_t swap_endian16(uint16_t v)
+uint16_t swap_endian16(uint16_t x)
 {
     if (big_endian)
     {
-        return v;
+        return x;
     }
-    return ((v << 8) & 0xff00) |        // move byte 1 to byte 2
-           ((v >> 8) & 0x00ff);
+    return ((x << 8) & 0xff00) |        // move byte 1 to byte 2
+           ((x >> 8) & 0x00ff);
 }
 
 SDL_Color amiga_color(UWORD color)
@@ -1017,7 +1017,7 @@ void sdl_blitsurface8(SDL_Surface * src, SDL_Rect * sr, SDL_Surface * dest, SDL_
         {
             UBYTE * sp = src->pixels + (sr->y * src->pitch) + sr->x;
             UBYTE * dp = dest->pixels + (dr->y * dest->pitch) + dr->x;
-            for (int16_t v = 0; v < sr->h; v++)
+            for (int16_t row = 0; row < sr->h; row++)
             {
                 memcpy(dp, sp, sr->w);
                 sp += src->pitch;
@@ -1044,7 +1044,7 @@ void sdl_blitsurface8_transmask(SDL_Surface * src,
         {
             UBYTE * sp = src->pixels + (sr->y * src->pitch) + sr->x;
             UBYTE * dp = dest->pixels + (dr->y * dest->pitch) + dr->x;
-            for (int16_t v = 0; v < sr->h; v++)
+            for (int16_t row = 0; row < sr->h; row++)
             {
                 int16_t w   = sr->w;
                 UBYTE * scp = sp;
@@ -1082,7 +1082,7 @@ void sdl_blitsurface8_or_bitplane(SDL_Surface * src,
         {
             UBYTE * sp = src->pixels + (sr->y * src->pitch) + sr->x;
             UBYTE * dp = dest->pixels + (dr->y * dest->pitch) + dr->x;
-            for (int16_t v = 0; v < sr->h; v++)
+            for (int16_t row = 0; row < sr->h; row++)
             {
                 int16_t w   = sr->w;
                 UBYTE * scp = sp;
@@ -1107,7 +1107,7 @@ void sdl_extract_bitplane(SDL_Surface * dest, UBYTE * planedata, UBYTE planemask
     if (!SDL_LockSurface(dest))
     {
         UBYTE * dp = dest->pixels;
-        for (int16_t v = 0; v < dest->h; v++)
+        for (int16_t row = 0; row < dest->h; row++)
         {
             UWORD bit = 0x80;
             for (int16_t h = 0; h < dest->w; h++)
@@ -1128,107 +1128,6 @@ void sdl_extract_bitplane(SDL_Surface * dest, UBYTE * planedata, UBYTE planemask
         }
         SDL_UnlockSurface(dest);
     }
-}
-
-void save_raw_asset(const char * fname, void * ptr, int32_t len, int appendflag)
-{
-    (void)fname;
-    (void)ptr;
-    (void)len;
-    FILE * rp;
-
-    RUNLOGF("<= *** save_raw_asset(\"%s\", %p, %d)", fname, ptr, len);
-
-    if ((rp = fopen(fname, appendflag ? "a" : "w")) != NULL)
-    {
-        CHECK(1 == fwrite(ptr, len, 1, rp));
-
-        fclose(rp);
-    }
-}
-
-void save_png_1bpp_asset(char * fname, void * ptr, int width, int height)
-{
-    SDL_Surface * s = SDL_CreateRGBSurfaceWithFormat(0, width, height, 8, SDL_PIXELFORMAT_INDEX8);
-    s->format->palette->colors[0].r = 0x0;
-    s->format->palette->colors[0].g = 0x0;
-    s->format->palette->colors[0].b = 0x0;
-    s->format->palette->colors[0].a = 0xff;
-
-    s->format->palette->colors[1].r = 0xff;
-    s->format->palette->colors[1].g = 0xff;
-    s->format->palette->colors[1].b = 0xff;
-    s->format->palette->colors[1].a = 0xff;
-
-    if (!SDL_LockSurface(s))
-    {
-        UBYTE * sp = ptr;
-        UBYTE * dp = s->pixels;
-        for (int v = 0; v < height; v++)
-        {
-            UBYTE bit = 0x80;
-            for (int h = 0; h < width; h++)
-            {
-                if (*sp & bit)
-                {
-                    dp[h] = 0x1;
-                }
-                bit >>= 1;
-                if (!bit)
-                {
-                    bit = 0x80;
-                    sp++;
-                }
-            }
-            dp += s->pitch;
-        }
-        SDL_UnlockSurface(s);
-    }
-
-    RUNLOGF("Saving \"%s\"...", fname);
-    IMG_SavePNG(s, fname);
-    SDL_FreeSurface(s);
-}
-
-// WIP
-void save_png_5bpp_asset(char * fname, void * ptr, int width, int height)
-{
-    SDL_Surface * s = SDL_CreateRGBSurfaceWithFormat(0, width, height, 8, SDL_PIXELFORMAT_INDEX8);
-    LoadRGB4(&vp_page, pagecolors, 32);
-    SDL_SetPaletteColors(s->format->palette, vp_page.ColorMap->colors, 0, NUM_AMIGA_COLORS);
-
-    if (!SDL_LockSurface(s))
-    {
-        UBYTE * sp = ptr;
-        for (int p = 0; p < 5; p++)
-        {
-            UBYTE   bp = 1 << p;
-            UBYTE * dp = s->pixels;
-            for (int v = 0; v < height; v++)
-            {
-                UBYTE bit = 0x80;
-                for (int h = 0; h < width; h++)
-                {
-                    if (*sp & bit)
-                    {
-                        dp[h] |= bp;
-                    }
-                    bit >>= 1;
-                    if (!bit)
-                    {
-                        bit = 0x80;
-                        sp++;
-                    }
-                }
-                dp += s->pitch;
-            }
-        }
-        SDL_UnlockSurface(s);
-    }
-
-    RUNLOGF("Saving \"%s\"...", fname);
-    IMG_SavePNG(s, fname);
-    SDL_FreeSurface(s);
 }
 
 void load_bin_asset(char * fname, UBYTE * mem, int size)

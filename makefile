@@ -88,11 +88,13 @@ $(BUILD)/%.o: %.m
 # the display filter runs every frame, so optimise it even in debug builds
 $(BUILD)/xbr.o $(BUILD)/paintmap.o: CFLAGS += -O2
 
-# the files written for the port, not the 1987 game, also need full prototypes (the 1987 files
-# declare functions without them, and -Wshadow and -Wcast-align only flag the 1987 globals and
-# SDL's pixel casts, so neither is on)
-MODERN = hires xbr sdlsubs amigaos testdrive settings
-$(addprefix $(BUILD)/,$(addsuffix .o,$(MODERN))): CFLAGS += -Wstrict-prototypes
+# the files written for the port, not the 1987 game, are held to more: full prototypes (the 1987
+# files declare functions without them); no name that hides another (-Wshadow: the 1987 globals
+# have names as short as v, rp and wt, easily hidden by a local by mistake); and no cast that
+# needs more alignment than it has (-Wcast-align: a 32-bit surface's rows go through pixel_row,
+# hires.h)
+MODERN = hires xbr sdlsubs amigaos testdrive settings paintmap pad
+$(addprefix $(BUILD)/,$(addsuffix .o,$(MODERN))): CFLAGS += -Wstrict-prototypes -Wshadow -Wcast-align
 
 asan:
 	$(MAKE) CONFIG=asan

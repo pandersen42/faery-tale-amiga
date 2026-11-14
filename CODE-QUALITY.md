@@ -123,6 +123,13 @@ The ones that matter:
   editing that loop.
 - **`-Wcast-align`**, which is undefined behaviour in C and turned up at run time (below).
 
+**The modern files, since 14 November 2026** (item 21): `hires`, `xbr`, `sdlsubs`, `amigaos`,
+`testdrive`, `settings`, `paintmap` and `pad` build with `-Wshadow -Wcast-align` as well as
+`-Wstrict-prototypes`, and are clean. All 24 shadows there hid three 1987 globals with short
+names (`v`, `rp`, `wt`): parameters and loop counters, renamed (`port`, `row`, `x` and so on).
+The 6 casts were rows of 32-bit SDL surfaces read as `uint32_t`, which SDL keeps aligned; they go
+through `pixel_row` (`hires.h`), which says so in one place.
+
 ### Static analyser
 
 `clang --analyze` reports 24 findings: 14 `unix.Stream` (reads after a possible EOF, all in
@@ -426,7 +433,8 @@ on a five-line program. I haven't tried Homebrew's LLVM, which isn't installed.
   what the original did, so keep them.
 - **Duplication in the modern code**: `RUNLOG`, `DPRINTF` and `ASSERT`/`CHECK` each print the
   same text twice, to the file and to stdout; several near-identical PNG export routines
-  (`save_png_1bpp_asset`, `save_png_5bpp_asset`, `sdlsubs.c:1117`, `:1161`); the 190-entry
+  (`save_png_1bpp_asset`, `save_png_5bpp_asset`, `sdlsubs.c:1117`, `:1161`; **deleted** 14 November
+  2026 with `save_raw_asset`, item 21: nothing called them once the `SAVE_*` switches went); the 190-entry
   `sets[]` table in `hires.c` was data written as code, and accounted for 163 of the code's lines
   over the 100-column limit. **Fixed** (14 November 2026): it is read from the file names (item 14).
 
@@ -564,6 +572,7 @@ change itself.
 | 18 | ~~The inventory screen (`do_option`, ITEMS 5) draws no items: the 1987 plane pointers were commented out ("TODO: object images")~~ **Drawn** (12 November 2026), from the objects sheet already loaded, and as painted frames with the painted art | original (unported) | S | low | a picture of every item (script 13) |
 | 19 | ~~`Text` ignores the draw mode: JAM1 text is drawn as JAM2, so the totem map's "+" is a black square~~ **Fixed** (12 November 2026) | shim | S | low | the totem picture (script 12) |
 | 20 | ~~The status line's figures keep bits of the old ones when they change (Lck, Vit, Wlth after a brother's death; Wlth in the shop)~~ **Fixed** (13 November 2026) | shim, translation | S | low | the ghost pictures (script 19) |
+| 21 | ~~The modern files without `-Wshadow` and `-Wcast-align`, and dead export code~~ **Done** (14 November 2026) | modern | S | none | disassembly compared; painted screenshots |
 
 Notes on the top items:
 
@@ -643,6 +652,18 @@ to a file; it's larger when a terminal shows it, which wasn't measured. Nothing 
 repository reads the log's text, so no test changed. (Two copies of the game started in the
 same folder write the same `logs/FTA-gamerun.log` and garble it, as they always did; the first
 measurement here was spoiled that way, by another session's run.)
+
+**21. Stricter warnings for the modern files. Done** on 14 November 2026. The makefile's
+`MODERN` list (the port's own files) now includes `paintmap` and `pad`, which it had missed, and
+adds `-Wshadow -Wcast-align` to them. The makefile had left both off because they only flagged
+1987 globals and SDL's pixel casts; with those fixed they guard against a local hiding `v`, `rp`
+or `wt` by mistake. Renaming: 24 parameters and loop counters. Casts: 6 rows of 32-bit surfaces,
+now through `pixel_row` (`hires.h`). Deleted: `save_png_1bpp_asset`, `save_png_5bpp_asset` and
+`save_raw_asset` (about 110 lines), which nothing called. `hdrive.c`'s disk-I/O stubs and
+`AllocRaster` also have no callers but stay, as they stand for the 1987 calls. Checked: the
+disassembly of every object (`otool -tV`), function by function, is unchanged except for the
+three functions that now call `pixel_row` and the three deleted ones; all 75 painted screenshots
+of the 29 scripts are byte-identical; `make check` passes.
 
 **14. The painted frames' table. Done** on 14 November 2026. `hires.c`'s `sets[]` was 317
 entries written out by hand (about 440 lines), and every painted sheet added one, so sessions

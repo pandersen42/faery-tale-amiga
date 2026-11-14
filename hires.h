@@ -10,6 +10,13 @@
 #include <SDL.h>
 #include <stdint.h>
 
+/* row y of a 32-bit surface as pixels. SDL keeps a surface's pixels and pitch 4-byte aligned, so
+   the row is aligned for uint32_t: the cast goes through void * to say so (-Wcast-align) */
+static inline uint32_t * pixel_row(const SDL_Surface * s, int y)
+{
+    return (uint32_t *)(void *)((uint8_t *)s->pixels + y * s->pitch);
+}
+
 struct fpage;
 
 /* F10 turns the painted frames on and off */

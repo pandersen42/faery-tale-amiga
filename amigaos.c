@@ -345,7 +345,7 @@ struct TextFont * OpenFont(const char * fntPath, const char * pngPath)
     if (!SDL_LockSurface(font->Bitmap))
     {
         UBYTE * sp = font->Bitmap->pixels;
-        for (int v = 0; v < font->Bitmap->h; v++)
+        for (int row = 0; row < font->Bitmap->h; row++)
         {
             int     w   = font->Bitmap->w;
             UBYTE * scp = sp;
@@ -374,13 +374,13 @@ void FreeFont(struct TextFont * font)
 }
 
 // InitRastPort -- Initialize raster port structure
-void InitRastPort(struct RastPort * rp)
+void InitRastPort(struct RastPort * port)
 {
-    (void)rp;
-    // spammy    RUNLOGF("<= graphics.InitRastPort(%p)", rp);
-    memset(rp, 0, sizeof(struct RastPort));
-    rp->FgPen    = -1;
-    rp->DrawMode = JAM2;
+    (void)port;
+    // spammy    RUNLOGF("<= graphics.InitRastPort(%p)", port);
+    memset(port, 0, sizeof(struct RastPort));
+    port->FgPen    = -1;
+    port->DrawMode = JAM2;
 }
 
 void InitVPort(struct ViewPort * vp)
@@ -411,14 +411,14 @@ void LoadRGB4(struct ViewPort * vp, UWORD * colors, int32_t count)
 }
 
 // BltBitMap -- Move a rectangular region of bits in a BitMap.
-void Move(struct RastPort * rp, int32_t x, int32_t y)
+void Move(struct RastPort * port, int32_t x, int32_t y)
 {
-    (void)rp;
+    (void)port;
     (void)x;
     (void)y;
-    RUNLOGF("<= graphics.Move(%p, %d, %d)", rp, x, y);
-    rp->cp_x = x;
-    rp->cp_y = y;
+    RUNLOGF("<= graphics.Move(%p, %d, %d)", port, x, y);
+    port->cp_x = x;
+    port->cp_y = y;
 }
 
 // OwnBlitter -- get the blitter for private usage
@@ -427,17 +427,17 @@ void OwnBlitter(void)
 }
 
 // RectFill -- Fill a rectangular region in a RastPort.
-void RectFill(struct RastPort * rp, int32_t xMin, int32_t yMin, int32_t xMax, int32_t yMax)
+void RectFill(struct RastPort * port, int32_t xMin, int32_t yMin, int32_t xMax, int32_t yMax)
 {
-    RUNLOGF("<= graphics.RectFill(%p, %d, %d, %d, %d)", rp, xMin, yMin, xMax, yMax);
+    RUNLOGF("<= graphics.RectFill(%p, %d, %d, %d, %d)", port, xMin, yMin, xMax, yMax);
     SDL_Rect dr = {xMin, yMin, xMax - xMin + 1, yMax - yMin + 1};
-    SDL_FillRect(rp->BitMap->Surface, &dr, rp->FgPen);
-    hires_fill(rp->BitMap, xMin, yMin, xMax, yMax, rp->FgPen);
+    SDL_FillRect(port->BitMap->Surface, &dr, port->FgPen);
+    hires_fill(port->BitMap, xMin, yMin, xMax, yMax, port->FgPen);
 }
 
 // ScrollRaster -- Push bits in rectangle in raster around by dx,dy towards 0,0 inside
 // rectangle.
-void ScrollRaster(struct RastPort * rp,
+void ScrollRaster(struct RastPort * port,
                   int32_t           dx,
                   int32_t           dy,
                   int32_t           xMin,
@@ -446,11 +446,11 @@ void ScrollRaster(struct RastPort * rp,
                   int32_t           yMax)
 {
     RUNLOGF(
-        "<= graphics.ScrollRaster(%p, %d, %d, %d, %d, %d, %d)", rp, dx, dy, xMin, yMin, xMax, yMax);
+        "<= graphics.ScrollRaster(%p, %d, %d, %d, %d, %d, %d)", port, dx, dy, xMin, yMin, xMax, yMax);
 
     ASSERT(dy > 0);
 
-    SDL_Surface * s = rp->BitMap->Surface;
+    SDL_Surface * s = port->BitMap->Surface;
     if (xMax >= s->w)
     {
         xMax = s->w - 1;
@@ -465,55 +465,55 @@ void ScrollRaster(struct RastPort * rp,
         int16_t w  = xMax - xMin + 1;
         UBYTE * dp = (UBYTE *)s->pixels + (yMin * s->pitch) + xMin;
         UBYTE * sp = dp + (dy * s->pitch) + dx;
-        for (int16_t v = yMin; v <= yMax; v++)
+        for (int16_t row = yMin; row <= yMax; row++)
         {
-            if ((v + dy) <= yMax)
+            if ((row + dy) <= yMax)
             {
                 memmove(dp, sp, w);
             }
             else
             {
-                memset(dp, rp->BgPen, w);
+                memset(dp, port->BgPen, w);
             }
             dp += s->pitch;
             sp += s->pitch;
         }
     }
     SDL_UnlockSurface(s);
-    hires_scroll(rp->BitMap, dx, dy, xMin, yMin, xMax, yMax, rp->BgPen);
+    hires_scroll(port->BitMap, dx, dy, xMin, yMin, xMax, yMax, port->BgPen);
 }
 
 // SetAPen -- Set the primary pen for a RastPort.
-void SetAPen(struct RastPort * rp, uint32_t pen)
+void SetAPen(struct RastPort * port, uint32_t pen)
 {
-    rp->FgPen = pen;
+    port->FgPen = pen;
 }
 
 // SetBPen -- Set the secondary pen for a RastPort.
-void SetBPen(struct RastPort * rp, uint32_t pen)
+void SetBPen(struct RastPort * port, uint32_t pen)
 {
-    rp->BgPen = pen;
+    port->BgPen = pen;
 }
 
 // SetDrMd -- Set drawing mode for a RastPort
-void SetDrMd(struct RastPort * rp, uint32_t drawMode)
+void SetDrMd(struct RastPort * port, uint32_t drawMode)
 {
-    rp->DrawMode = drawMode;
+    port->DrawMode = drawMode;
 }
 
 // Set the text font and attributes in a RastPort.
-void SetFont(struct RastPort * rp, struct TextFont * textFont)
+void SetFont(struct RastPort * port, struct TextFont * textFont)
 {
-    rp->Font = textFont;
+    port->Font = textFont;
 }
 
 // SetRast - Set an entire drawing area to a specified color.
-void SetRast(struct RastPort * rp, uint32_t pen)
+void SetRast(struct RastPort * port, uint32_t pen)
 {
-    (void)rp;
+    (void)port;
     (void)pen;
-    SDL_FillRect(rp->BitMap->Surface, NULL, pen);
-    hires_fill(rp->BitMap, 0, 0, rp->BitMap->Surface->w - 1, rp->BitMap->Surface->h - 1, pen);
+    SDL_FillRect(port->BitMap->Surface, NULL, pen);
+    hires_fill(port->BitMap, 0, 0, port->BitMap->Surface->w - 1, port->BitMap->Surface->h - 1, pen);
 }
 
 // SetRGB4 -- Set one color register for this viewport.
@@ -531,23 +531,23 @@ void (*text_seen)(int32_t x, int32_t y, const char * string, uint32_t len);
 // each one's whole advance), but in the game's bitmap only: the painted letters (hires_text)
 // are left alone, since a painted letter beside the blank may reach back into it (prdec's
 // trailing space, before the status line's next label)
-void TextBlank(struct RastPort * rp, uint32_t n)
+void TextBlank(struct RastPort * port, uint32_t n)
 {
-    if (' ' < rp->Font->LoChar || ' ' >= rp->Font->LoChar + rp->Font->NumGlyphs)
+    if (' ' < port->Font->LoChar || ' ' >= port->Font->LoChar + port->Font->NumGlyphs)
         return;
-    int advance = rp->Font->Glyphs[' ' - rp->Font->LoChar].Spacing;
+    int advance = port->Font->Glyphs[' ' - port->Font->LoChar].Spacing;
     for (uint32_t k = 0; k < n; k++)
     {
-        if (rp->DrawMode != JAM1)
+        if (port->DrawMode != JAM1)
         {
-            SDL_Rect dr = {rp->cp_x, rp->cp_y - rp->Font->BaseLine, advance, rp->Font->Bitmap->h};
-            SDL_FillRect(rp->BitMap->Surface, &dr, rp->BgPen);
+            SDL_Rect dr = {port->cp_x, port->cp_y - port->Font->BaseLine, advance, port->Font->Bitmap->h};
+            SDL_FillRect(port->BitMap->Surface, &dr, port->BgPen);
         }
-        rp->cp_x += advance;
+        port->cp_x += advance;
     }
 }
 
-LONG Text(struct RastPort * rp, STRPTR string, uint32_t count)
+LONG Text(struct RastPort * port, STRPTR string, uint32_t count)
 {
     ULONG res = 0;
 
@@ -557,13 +557,13 @@ LONG Text(struct RastPort * rp, STRPTR string, uint32_t count)
         len = count;
     }
     if (text_seen)
-        text_seen(rp->cp_x, rp->cp_y, string, len);
+        text_seen(port->cp_x, port->cp_y, string, len);
     RUNLOGF("... Text(%d,%d, len=%d, pen=%d/%d %s]",
-            rp->cp_x,
-            rp->cp_y,
+            port->cp_x,
+            port->cp_y,
             len,
-            rp->FgPen,
-            rp->BgPen,
+            port->FgPen,
+            port->BgPen,
             c_string(string, count < 80 ? count : 80));
     {
         unsigned char adv[256];
@@ -571,36 +571,36 @@ LONG Text(struct RastPort * rp, STRPTR string, uint32_t count)
         for (uint32_t x = 0; x < len && x < sizeof adv && string[x]; x++, n++)
         {
             adv[x] = 0;
-            if (string[x] >= rp->Font->LoChar &&
-                string[x] < rp->Font->LoChar + rp->Font->NumGlyphs)
-                adv[x] = rp->Font->Glyphs[string[x] - rp->Font->LoChar].Spacing;
+            if (string[x] >= port->Font->LoChar &&
+                string[x] < port->Font->LoChar + port->Font->NumGlyphs)
+                adv[x] = port->Font->Glyphs[string[x] - port->Font->LoChar].Spacing;
             width += adv[x];
         }
-        hires_text(rp->BitMap, rp->Font->Name, rp->cp_x, rp->cp_y, rp->cp_y - rp->Font->BaseLine,
-                   width, rp->Font->Bitmap->h, string, adv, n, rp->FgPen, rp->BgPen);
+        hires_text(port->BitMap, port->Font->Name, port->cp_x, port->cp_y, port->cp_y - port->Font->BaseLine,
+                   width, port->Font->Bitmap->h, string, adv, n, port->FgPen, port->BgPen);
     }
     for (uint32_t x = 0; x < len && string[x]; x++)
     {
-        if (string[x] >= rp->Font->LoChar && string[x] < rp->Font->LoChar + rp->Font->NumGlyphs)
+        if (string[x] >= port->Font->LoChar && string[x] < port->Font->LoChar + port->Font->NumGlyphs)
         {
-            uint8_t            glyphIndex = string[x] - rp->Font->LoChar;
-            struct GlyphInfo * glyph      = &(rp->Font->Glyphs[glyphIndex]);
+            uint8_t            glyphIndex = string[x] - port->Font->LoChar;
+            struct GlyphInfo * glyph      = &(port->Font->Glyphs[glyphIndex]);
             SDL_Rect           dr         = {
-                rp->cp_x, rp->cp_y - rp->Font->BaseLine, glyph->BitLength, rp->Font->Bitmap->h};
-            SDL_Rect sr = {glyph->LocationStart, 0, glyph->BitLength, rp->Font->Bitmap->h};
+                port->cp_x, port->cp_y - port->Font->BaseLine, glyph->BitLength, port->Font->Bitmap->h};
+            SDL_Rect sr = {glyph->LocationStart, 0, glyph->BitLength, port->Font->Bitmap->h};
             /* JAM2 fills each letter's whole advance with the background pen, as the Amiga
                fills the text's whole extent (a letter narrower than its advance left the old
                pixels in the gap: the status line's 20 showed through a 15); JAM1 draws the
                letter's own pixels only (the totem map's "+", map_message's words) */
-            if (rp->DrawMode != JAM1)
+            if (port->DrawMode != JAM1)
             {
                 SDL_Rect box = dr;
                 if (glyph->Spacing > box.w)
                     box.w = glyph->Spacing;
-                SDL_FillRect(rp->BitMap->Surface, &box, rp->BgPen);
+                SDL_FillRect(port->BitMap->Surface, &box, port->BgPen);
             }
-            sdl_blitsurface8_transmask(rp->Font->Bitmap, &sr, rp->BitMap->Surface, &dr, rp->FgPen);
-            rp->cp_x += glyph->Spacing;
+            sdl_blitsurface8_transmask(port->Font->Bitmap, &sr, port->BitMap->Surface, &dr, port->FgPen);
+            port->cp_x += glyph->Spacing;
         }
     }
 

@@ -17,6 +17,7 @@
 #include "paintmap.h"
 
 #include "ftale.h"
+#include "hires.h"
 
 #include <SDL_image.h>
 #include <stdio.h>
@@ -126,8 +127,7 @@ static int load_texture(int k)
             unsigned r = 0, g = 0, b = 0;
             for (int yy = 0; yy < f; yy++)
             {
-                const uint32_t * p =
-                    (const uint32_t *)((const uint8_t *)rgb->pixels + (y * f + yy) * rgb->pitch);
+                const uint32_t * p = pixel_row(rgb, y * f + yy);
                 for (int xx = 0; xx < f; xx++)
                 {
                     uint32_t c = p[x * f + xx];

@@ -531,7 +531,7 @@ static void draw_sprite(SDL_Renderer * r, SDL_Surface * page_surface, const stru
         return;
     for (int y = 0; y < h; y++)
     {
-        uint32_t * dst = (uint32_t *)((uint8_t *)part->pixels + y * part->pitch);
+        uint32_t * dst = pixel_row(part, y);
         for (int x = 0; x < w; x++)
         {
             int c  = d->visible[y][x];
@@ -1436,11 +1436,11 @@ static void draw_following(SDL_Renderer * r, const SDL_Palette * pal, int i, con
         free(t);
         for (int py = 0; py < ink->h; py++)
         {
-            float  v  = (py + 0.5f) / zy - 0.5f;
-            int    y0 = v < 0 ? 0 : (int)v, y1 = y0 + 1 < lh ? y0 + 1 : lh - 1;
-            float  ty = v < 0 ? 0 : v - y0;
-            Uint32 *src = (Uint32 *)((Uint8 *)ink->pixels + py * ink->pitch);
-            Uint32 *dst = (Uint32 *)((Uint8 *)shadows[i].recol->pixels + py * shadows[i].recol->pitch);
+            float  fv  = (py + 0.5f) / zy - 0.5f;
+            int    y0 = fv < 0 ? 0 : (int)fv, y1 = y0 + 1 < lh ? y0 + 1 : lh - 1;
+            float  ty = fv < 0 ? 0 : fv - y0;
+            Uint32 *src = pixel_row(ink, py);
+            Uint32 *dst = pixel_row(shadows[i].recol, py);
             for (int px = 0; px < ink->w; px++)
             {
                 float u  = (px + 0.5f) / zx - 0.5f;
@@ -1450,12 +1450,12 @@ static void draw_following(SDL_Renderer * r, const SDL_Palette * pal, int i, con
                 const float * c = g + 4 * (y1 * lw + x0), *d = g + 4 * (y1 * lw + x1);
                 Uint32 s = src[px], out = s & 0xff000000u;
                 float  lum = 0.3f * ((s >> 16) & 255) + 0.59f * ((s >> 8) & 255) + 0.11f * (s & 255);
-                float  wt  = lum < 40 ? 0 : lum > 100 ? 1 : (lum - 40) / 60;
+                float  blend  = lum < 40 ? 0 : lum > 100 ? 1 : (lum - 40) / 60;
                 float  dim = (a[3] * (1 - tx) + b[3] * tx) * (1 - ty) + (c[3] * (1 - tx) + d[3] * tx) * ty;
                 for (int k = 0; k < 3; k++)
                 {
                     float m = (a[k] * (1 - tx) + b[k] * tx) * (1 - ty) + (c[k] * (1 - tx) + d[k] * tx) * ty;
-                    m       = dim + (m - dim) * wt;
+                    m       = dim + (m - dim) * blend;
                     int   sh = 16 - 8 * k; /* ARGB: r, g, b */
                     float val = ((s >> sh) & 255) * m;
                     out |= (Uint32)(val > 255 ? 255 : val) << sh;
@@ -1621,9 +1621,8 @@ static void draw_painted(SDL_Renderer * r, const struct draw * d, const SDL_Rect
         int iy = d->row * frame_h + (d->y0 - d->fy) * Z + y;
         if (iy < 0 || iy >= d->img->h)
             continue;
-        const uint32_t * src =
-            (const uint32_t *)((const uint8_t *)d->img->pixels + iy * d->img->pitch);
-        uint32_t * dst = (uint32_t *)((uint8_t *)part->pixels + y * part->pitch);
+        const uint32_t * src = pixel_row(d->img, iy);
+        uint32_t * dst = pixel_row(part, y);
         for (int x = 0; x < w * Z; x++)
         {
             int ix = (d->x0 - d->fx) * Z + x;
