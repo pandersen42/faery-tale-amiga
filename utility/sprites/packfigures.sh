@@ -4,7 +4,8 @@
 #
 # Uses art/painted/figures/raw/<name>-1987.png for each in figures.txt, unless
 # art/painted/figures/chosen.txt names another seed ("wizard 2024") or none
-# ("wizard -", to keep the original); a name ending in = uses the painting of
+# ("wizard -", to keep the original, or "king none", to leave the frames
+# empty when the figure is painted into the map's tiles); a name ending in = uses the painting of
 # the name before it. Writes the strips hires.c loads, one per sheet, into
 # assets/hires/, and a preview of each beside its original into
 # art/painted/figures/preview-<sheet>.png.
@@ -22,6 +23,7 @@ for sheet in 13 14 15 16 17; do
         seed=$(awk -v n="$base" '$1 == n { print $2 }' $chosen 2>/dev/null || true)
         seed=${seed:-1987}
         [ "$seed" = "-" ] && continue
+        if [ "$seed" = "none" ]; then echo "$name|$frame|none|-"; continue; fi
         f=art/painted/figures/raw/$base-$seed.png
         if [ -f "$f" ]; then echo "$name|$frame|full|$f"; fi
     done > "$list"

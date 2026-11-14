@@ -12,7 +12,7 @@ guard|14|0|a palace guard in green armour and a grey hood, facing the viewer, ho
 guard-back|14|1|a palace guard in green armour and a grey hood, seen from behind, holding a tall halberd upright beside him
 princess|14|2|a young princess with long wavy brown hair, in a long flowing pale blue gown, standing facing the viewer
 princess=|14|3|
-king|14|4|an old king with a white beard and a gold crown, in a flowing red and white ermine robe, leaning back as if seated on an unseen throne
+king|14|4|an old king with a white beard and a gold crown, in a flowing red and white ermine robe; not painted as a figure: he never leaves his throne, so he is painted into it (tiles 720:16 and 720:17, kingthrone.swift) and chosen.txt's "king none" leaves his frames empty
 king=|14|5|
 noble|14|6|a grey-haired nobleman in a dark blue tunic and tall black boots, standing seen from the side
 sorceress|14|7|a sorceress in a long flowing white and pale blue gown with a white hood and a red sash, standing

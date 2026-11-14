@@ -37,9 +37,10 @@
 # the dark brick faces of set 280's walls: the slabs' texture, as much darker as the bricks are,
 # their mortar lines kept
 280 333333 bricks>slabs
-# but the houses' fronts in the city are dithered stone, not bricks: textured they look blotchy
-280:0,1,3,16,17 333333 dungeonwall
-280:0,1,3,16,17 222233 dungeonwall
+# but the houses' fronts in the city are dark stone bricks in courses, a wall face (housefront,
+# made by hand, not painted); the dungeon's flagstones there read as a floor
+280:0,1,3,16,17 333333 housefront
+280:0,1,3,16,17 222233 housefront
 # the grass's speckles round the buildings
 280 00bb00 grass
 280 66ff66 grass
@@ -210,6 +211,16 @@
 720:18,19 cc0000 carpet
 720:18,19 ff5500 carpet
 720:18,19 ffaa00 carpet
+# the throne (720:16, 720:17) is painted smaller than the 1987 block: carpet round it
+720:16,17 cc0000 carpet
+720:16,17 ff5500 carpet
+720:16,17 ffaa00 carpet
+720:16,17 ffff66 carpet
+720:16,17 994411 carpet
+720:16,17 552211 carpet
+720:16,17 663311 carpet
+720:16,17 bb6633 carpet
+720:16,17 000000 carpet
 800:42 cc0000 carpet
 800:42 ff5500 carpet
 800:42 ffaa00 carpet
@@ -268,9 +279,25 @@
 # they blurred into the blocks and lost their slant
 800 888899 slabs
 800 333333 bricks>slabs
+# the dark stone of set 800's walls as set 720's, so a wall made of both sets (a torch or a
+# banner, 720, in a wall of 800) is one stone throughout
+800 222233 dungeonwall
 720 888899 slabs
 720 333333 bricks>slabs
 720 222233 dungeonwall
+# the 1987 torch and banner under their painted tiles (720:0, 720:1): wall wherever the painting
+# leaves it showing, so no old pixels peep round their edges
+720:0 000000 dungeonwall
+720:0 ff5500 dungeonwall
+720:0 ffff66 dungeonwall
+720:0 ee9966 dungeonwall
+720:0 ffaa00 dungeonwall
+720:0 ff8822 dungeonwall
+720:0 994411 dungeonwall
+720:1 cc0000 dungeonwall
+720:1 ffaa00 dungeonwall
+720:1 994411 dungeonwall
+720:1 bb6633 dungeonwall
 680:33-38,51-53 888899 slabs
 # the towns' streets of small grey setts (set 280), painted as setts, their grid with them
 280:10-12,14 444455 setts
@@ -282,10 +309,13 @@
 360:14,20,21,27 bbbbcc setts
 360 888899 slabs
 360 333333 bricks>slabs
-360:0,1,9,16,25 333333 dungeonwall
-360:0,1,9,16,25 222233 dungeonwall
+360:0,1,9,16,25 333333 housefront
+360:0,1,9,16,25 222233 housefront
 # the setts in the houses' shadows, darker
-280:2,10-12,19 222233 settsshade>setts
+280:10-12,19 222233 settsshade>setts
+# but at the houses' front-left corner (280:2) it is the front wall, as dark as the rest of it
+280:2 222233 housefront
+280:2 333333 housefront
 280:2 444455 settsshade>setts
 360:19-21,24,27 222233 settsshade>setts
 360:24 444455 settsshade>setts

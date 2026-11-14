@@ -1,2 +1,3 @@
 # which painting to use for a figure: name, then a seed, or - for none
 witch-ashes 7
+king none

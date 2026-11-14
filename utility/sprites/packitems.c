@@ -3,6 +3,8 @@
 // Reads, on standard input, one line per painted object:
 //     name|frame|part|painting.png
 // where part is full, top or bottom: many object frames hold two small items,
+// or none: the frame is left empty, for a figure painted into the map instead
+// (the king, who is part of the throne's tiles), and painting may be -.
 // one in each half, and the game shows each half on its own (fmain.c). Each
 // painting is one item on white, as made by paintitems.sh. Its white ground
 // is cut away and the item fitted, keeping its proportions, into the box the
@@ -197,6 +199,11 @@ int main(int argc, char ** argv)
         int frame = atoi(fs);
         if (frame < first || frame >= first + count)
             continue;
+        if (!strcmp(part, "none"))
+        {
+            painted[frame - first] = 3; /* drawn as nothing */
+            continue;
+        }
         int y0 = 0, y1 = FH; /* the item's rows in its frame */
         if (!strcmp(part, "top"))
             y1 = FH / 2;

@@ -26,6 +26,9 @@ stove|8|280|1046|2|2|an old stone stove built into the corner of a cabin: a hood
 # white, and the gaps in its fringe show the painted floor (680:52-53's browns are planks in kinds.txt):
 # THINGCLEAR=1 sh utility/sprites/paintthings.sh - strawbed
 strawbed|8|241|1048|2|1|a loose heap of straw bedding lying flat on the floor seen from straight above, a square of soft pale silver-grey and white straw in long diagonal strands, its ragged edges of loose golden-yellow and orange straw sticking out all round it; no wooden frame, no pallet, no pillow, flat, not in perspective|7|
+# The throne (720-16, 720-17), the urn (720-20) and the wall torch (720-0) are no longer painted from
+# these lines: the urn and torch are drawn on the 1987 pixels' outlines by drawobjects.swift, so they keep
+# the game's angle, and the throne is painted with the king sitting on it by kingthrone.swift. The cabin's fences (200-60, 200-62, 200-63, 240-37, 240-63) are drawn by palisade.swift likewise.
 # a cabinet, the throne and an urn, with their outlines drawn by hand as the long table's
 wardrobe|8|475|1047|2|2|a low dark brown wooden cabinet seen from above at a slight angle, its flat top of dark boards, its front of two plain wooden doors slanting down to the right, crisp black edges; one solid piece of furniture, not standing upright|box|
 throne|8|342|1055|2|1|a golden throne seen from straight above, an upright square block of polished gold filling the shape: a tall gold back along its left and top edges with a deep red cushion inside it, a raised gold armrest curling on the right, a dark brown seat in the lower middle; not tilted, not in perspective|99|
