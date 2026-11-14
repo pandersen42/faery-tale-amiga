@@ -35,21 +35,28 @@ void paintmap_fade(int r, int g, int b, int g2)
 
 extern struct need current_loads;
 
-#define MAX_KINDS 48 /* kinds.txt has 41; past this a kind is left out, said once in the run log */
+#define MAX_KINDS 64 /* kinds.txt has 50; past this a kind is left out, said once in the run log */
 #define TEX       512 /* a texture's size here: painted at 8 pixels to a game pixel, shown at 4 */
 #define NONE      255
 
 static int      loaded, failed;
 static int      nkinds;
 static char     kind_name[MAX_KINDS][32];
-static uint32_t tex[MAX_KINDS][TEX * TEX]; /* 0xRRGGBB */
+static uint32_t tex[MAX_KINDS]
+                   [TEX * TEX]; /* 0xRRGGBB; a kind drawn with another's reads that one's */
 static int      have_tex[MAX_KINDS];       /* a kind with no texture is kept as it is */
 /* "shadow>grass": a kind drawn with another's texture (base), coloured by how its own colour
    differs from that kind's, so a building's shadow on the grass is darker grass */
 static int base[MAX_KINDS];
+/* "rockshade^rock": not ground but the game's own pixels, crisp as they are drawn, with the
+   grain of another kind's texture over them (a mountain's navy shadow face, cracked as the
+   painted rock is). It never blends with the ground round it */
+static int   grain[MAX_KINDS];
+static float tex_mean[MAX_KINDS]; /* a texture's mean brightness, for its grain */
 
 /* the kinds list: set, which tiles (bit per tile, all if none given), colour, kind */
-#define MAX_RULES 256 /* kinds.txt has 207 lines; past this the rest are left out, said in the run log */
+#define MAX_RULES                                                                                  \
+    320 /* kinds.txt has 253 rules; past this the rest are left out, said in the run log */
 static struct
 {
     int      set;
@@ -86,7 +93,10 @@ static int kind_index(const char * name)
     snprintf(kind_name[nkinds], sizeof(kind_name[0]), "%s", name);
     base[nkinds]    = nkinds;
     const char * gt = strchr(name, '>');
-    int          k  = nkinds++;
+    if (!gt)
+        gt = strchr(name, '^');
+    int k    = nkinds++;
+    grain[k] = gt && *gt == '^';
     if (gt)
     {
         int b = kind_index(gt + 1);
@@ -96,6 +106,12 @@ static int kind_index(const char * name)
     return k;
 }
 
+/* a texture pixel's brightness */
+static float lum(uint32_t c)
+{
+    return 0.3f * ((c >> 16) & 255) + 0.59f * ((c >> 8) & 255) + 0.11f * (c & 255);
+}
+
 static int load_texture(int k)
 {
     char path[128];
@@ -103,8 +119,7 @@ static int load_texture(int k)
     {
         if (!have_tex[base[k]] && !(have_tex[base[k]] = load_texture(base[k])))
             return 0;
-        memcpy(tex[k], tex[base[k]], sizeof(tex[k]));
-        return 1;
+        return 1; /* drawn from tex[base[k]] */
     }
     snprintf(path, sizeof(path), "assets/hires/map/%s.png", kind_name[k]);
     SDL_Surface * img = IMG_Load(path);
@@ -138,6 +153,10 @@ static int load_texture(int k)
             tex[k][y * TEX + x] = (r / n) << 16 | (g / n) << 8 | (b / n);
         }
     SDL_FreeSurface(rgb);
+    double sum = 0;
+    for (int i = 0; i < TEX * TEX; i++)
+        sum += lum(tex[k][i]);
+    tex_mean[k] = (float)(sum / (TEX * TEX));
     return 1;
 }
 
@@ -245,6 +264,11 @@ const char * paintmap_kind_name(int k)
 int paintmap_kind_base(int k)
 {
     return k >= 0 && k < nkinds ? base[k] : -1;
+}
+
+int paintmap_kind_grain(int k)
+{
+    return k >= 0 && k < nkinds && grain[k];
 }
 
 int paintmap_rule_kind(int set, int tile, uint32_t rgb)
@@ -375,6 +399,7 @@ static uint16_t wrap_sec(uint16_t s)
 #define PW 320
 #define PH 200
 static uint8_t page_kind[PH][PW], smooth_kind[PH][PW];
+static uint8_t    grain_kind[PH][PW];   /* a grain kind's pixels, kept out of the ground */
 static uint32_t * page_painted[PH][PW]; /* the painted tile a pixel still shows, if it has one */
 
 /* fade_page's fade on a painted colour: each part scaled, and some of the faded green added
@@ -418,7 +443,7 @@ static void paint_ground(uint32_t * o, int gx, int gy, float fx, float fy, int t
     float r = 0, g = 0, b = 0;
     if (uniform)
     {
-        uint32_t c = tex[k0][ty * TEX + tx];
+        uint32_t c = tex[base[k0]][ty * TEX + tx];
         r          = ((c >> 16) & 255) * tint[k0];
         g          = ((c >> 8) & 255) * tint[k0];
         b          = (c & 255) * tint[k0];
@@ -430,7 +455,7 @@ static void paint_ground(uint32_t * o, int gx, int gy, float fx, float fy, int t
         for (int k = 0; k < nkinds; k++)
             if (share[k] > 0)
             {
-                uint32_t c = tex[k][ty * TEX + tx];
+                uint32_t c = tex[base[k]][ty * TEX + tx];
                 float    f = share[k] / ground;
                 r += ((c >> 16) & 255) * tint[k] * f;
                 g += ((c >> 8) & 255) * tint[k] * f;
@@ -487,6 +512,12 @@ static void classify_page(SDL_Surface * s, int pw, int ph, int ox, int oy)
             page_kind[py][px]    = !shows                  ? NONE
                                    : page_painted[py][px] ? sets[sl].under[n][wy & 31][wx & 15]
                                                           : sets[sl].kind[n][wy & 31][wx & 15];
+            grain_kind[py][px]   = NONE;
+            if (page_kind[py][px] != NONE && grain[page_kind[py][px]])
+            {
+                grain_kind[py][px] = page_kind[py][px];
+                page_kind[py][px]  = NONE;
+            }
         }
     }
 }
@@ -546,6 +577,29 @@ static void kind_tints(float * tint)
         SDL_Color a = pa[ia], b = pb[ib];
         tint[k] = (30 * a.r + 59 * a.g + 11 * a.b + 800.0f) / (30 * b.r + 59 * b.g + 11 * b.b + 800.0f);
     }
+}
+
+/* a grain kind's pixel: the game's own colour (already smoothed and faded), lighter and darker
+   as its texture is about its mean brightness there, so it takes the texture's cracks and grain
+   but keeps its brightness and its crisp edges. Half its hue goes over to the texture's own, so a
+   1987 navy shadow face reads as that rock in shade, not as paint; the +32 lets black take grain */
+static void paint_grain(uint32_t * o, int k, int tx, int ty)
+{
+    int      b  = base[k];
+    uint32_t t  = tex[b][ty * TEX + tx];
+    float    lo = lum(*o), lt = lum(t);
+    float    f = tex_mean[b] > 0 ? lt / tex_mean[b] : 1;
+    float    c[3];
+    for (int i = 0; i < 3; i++)
+    {
+        float game = (((*o >> (16 - 8 * i)) & 255) + 32) * f - 32;
+        float rock =
+            tex_mean[b] > 0 ? ((t >> (16 - 8 * i)) & 255) * (lo + 32) / tex_mean[b] - 32 : game;
+        c[i] = (game + rock) / 2;
+        if (c[i] < 0)
+            c[i] = 0;
+    }
+    put(o, c[0], c[1], c[2]);
 }
 
 /* a painted tile's pixel over an output pixel, where the page still shows that tile */
@@ -620,6 +674,8 @@ void paintmap_compose(SDL_Surface * s, const SDL_Rect * sr, uint32_t * out, int 
             uint32_t * o  = &out[y * W + x];
             if (smooth_kind[gy][gx] != NONE)
                 paint_ground(o, gx, gy, fx, fy, wx & (TEX - 1), wy & (TEX - 1), pw, ph, tint);
+            else if (grain_kind[gy][gx] != NONE)
+                paint_grain(o, grain_kind[gy][gx], wx & (TEX - 1), wy & (TEX - 1));
             if (page_painted[gy][gx])
                 paint_tile(o, page_painted[gy][gx], wx, wy);
         }

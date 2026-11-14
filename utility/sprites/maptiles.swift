@@ -799,6 +799,8 @@ func preview(_ region: Int, _ tx: Int, _ ty: Int, _ tw: Int, _ th: Int, _ out: S
         if FileManager.default.fileExists(atPath: p) { tex[n] = pixels(load(p), 1024, 1024) }
     }
     // a kind written a>b: b's texture, darker as a's colour is darker than b's, as paintmap.c does
+    // (an a^b kind has no texture here, so the preview shows its pixels as the game draws them,
+    // without the grain paintmap.c's paint_grain gives them)
     func colour(_ n: String) -> Int? { k.first(where: { $0.value == n }).map { $0.key & 0xffffff } }
     for n in names where n.contains(">") {
         let b = String(n.split(separator: ">")[1])

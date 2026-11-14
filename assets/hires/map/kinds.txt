@@ -4,6 +4,7 @@
 0 007700 grass
 # the shadows of the town's buildings and walls (set 400 is forest, where this green is leaves):
 # a kind written a>b is drawn with b's texture, as much darker as a's colour is darker than b's
+# (a kind written a^b is not ground: the game's own pixels, crisp, with b's grain; see 200)
 360 004400 shadow>grass
 280 004400 shadow>grass
 480 004400 shadow>grass
@@ -57,6 +58,11 @@
 # rock as much darker as they are; the dark faces in shadow and the light streaks kept
 200:0-54 bb6633 rock
 200:0-54 663311 rockside>rock
+# their faces in shadow (navy) and the light streaks down them (pale and deep orange): the
+# game's own colours, crisp, with the painted rock's cracks and grain over them (a^b)
+200:0-54 222233 rockshade^rock
+200:0-54 eeaa55 rocklight^rock
+200:0-54 994411 rockedge^rock
 # the snowy mountains (set 560): their snowy faces the snow, the blue shading and rock kept
 560:0-54 ffffff snow
 560:0-54 bbddff snow
@@ -135,6 +141,12 @@
 # the grey mountains' sunlit faces (444455): grey rock, in every mountain tile, so a face crossing
 # into a tile with pebbles doesn't change at its edge; their light streaks and navy shadows kept
 600:0-54 444455 greyrock
+# the grey mountains' faces in shadow (navy, black and slate) and their light streaks: the
+# game's own colours, crisp, with the grey rock's cracks and grain over them (a^b)
+600:0-54 000055 greyshade^greyrock
+600:0-54 000000 greyblack^greyrock
+600:0-54 222233 greydusk^greyrock
+600:0-54 888899 greylight^greyrock
 600:55-59 444455 stones
 600:55-59 222233 stones
 600:55-59 000000 stones

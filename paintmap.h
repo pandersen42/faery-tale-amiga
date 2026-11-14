@@ -23,6 +23,7 @@ int          paintmap_load_kinds(FILE * f);
 int          paintmap_kind_count(void);
 const char * paintmap_kind_name(int k);
 int          paintmap_kind_base(int k);
+int          paintmap_kind_grain(int k);
 int          paintmap_rule_kind(int set, int tile, uint32_t rgb);
 
 #endif
