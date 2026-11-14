@@ -16,7 +16,15 @@ railing-br|5|1241|540|6|3|a black wrought-iron railing seen from above at the sa
 # the inns' long table and stove, with their outlines drawn by hand (<name>-mask.png), which
 # paintthings.sh fits their paintings onto
 longtable|8|279|1048|3|1|a long wooden table seen from straight above, lying perfectly flat, an exact upright rectangle filling the whole shape of the pixel table edge to edge: its top of warm brown planks running left to right, a small square block at its right end, and along its bottom edge a straight row of small round dark stool tops; not tilted, not in perspective, not diagonal|99|
-stove|8|280|1046|2|2|a squat rounded stove of dark grey stone blocks seen from above at a slight angle, its flat top of large grey slabs, a black arched fire opening in its front, a pale grey stone hearth slab along its foot|99|
+# the stove was painted three times as a square box; raw/stove-big-11.png is its outline cropped and
+# enlarged to fill the picture (shearthing.swift unshear 0 16 7.5 0 16 23), painted with seed 11
+# (drawthings.py, this line's words), and put back (shearthing.swift shear, the same numbers)
+stove|8|280|1046|2|2|an old stone stove built into the corner of a cabin: a hood of dark slate-grey stone blocks, flat on top with two large slabs, its right side curving round and down in a quarter circle of stepped blocks, an arched fire opening with embers in its front, a pale grey hearth slab and a row of small stones along its foot|big-11|
+# the cabins' straw beds, with their outline drawn by hand (their white straw is a ground colour);
+# the painting's near-white straw is toned down first (dimwhite.swift, into raw/strawbed-7.png), so it isn't cut away as
+# white, and the gaps in its fringe show the painted floor (680:52-53's browns are planks in kinds.txt):
+# THINGCLEAR=1 sh utility/sprites/paintthings.sh - strawbed
+strawbed|8|241|1048|2|1|a loose heap of straw bedding lying flat on the floor seen from straight above, a square of soft pale silver-grey and white straw in long diagonal strands, its ragged edges of loose golden-yellow and orange straw sticking out all round it; no wooden frame, no pallet, no pillow, flat, not in perspective|7|
 # a cabinet, the throne and an urn, with their outlines drawn by hand as the long table's
 wardrobe|8|475|1047|2|2|a low dark brown wooden cabinet seen from above at a slight angle, its flat top of dark boards, its front of two plain wooden doors slanting down to the right, crisp black edges; one solid piece of furniture, not standing upright|99|
 throne|8|342|1055|2|1|a golden throne seen from straight above, an upright square block of polished gold filling the shape: a tall gold back along its left and top edges with a deep red cushion inside it, a raised gold armrest curling on the right, a dark brown seat in the lower middle; not tilted, not in perspective|99|
@@ -29,7 +37,11 @@ shelves|8|707|1115|2|1|dark wooden wall shelves seen slanted as a parallelogram 
 doors|8|345|1051|3|1|a pair of wooden double doors seen slanted as a parallelogram exactly as in the pixel art, warm brown planks with rows of small gold studs along their edges, a gold ring handle on each door, a thin gold line where they meet; flat, closed|99|
 fire|8|751|1146|1|1|a fire burning in a hearth seen from the front, tall red and orange flames with a few yellow tongues rising from glowing embers, a black iron bar across its top|99|
 # a cabin's window and a golden door, the last things indoors, outlines drawn by hand
-window|8|241|1046|1|1|a small wooden window in a plank wall seen slanted as a parallelogram exactly as in the pixel art: a thick light brown wooden frame round a pane showing blue sky and green treetops outside|99|
+# the window was painted as a square frame turned at an angle; raw/window-flat-11.png is it unslanted
+# into an upright rectangle (STEP=17:3 shearthing.swift unshear 1 12 12 4 16 23), painted face-on with
+# seed 11 (drawthings.py, this line's words) and slanted back onto the outline (shearthing.swift shear,
+# the same numbers)
+window|8|241|1046|1|1|a small cottage window seen perfectly straight on, flat, as an exact upright rectangle: a thick light warm-brown wooden frame with darker brown edges round one plain rectangular pane of glass showing blue sky and green treetops outside|flat-11|
 golddoor|8|362|1052|2|1|a single flat golden door panel on its own, no door frame, no doorway, no opening: a tall narrow slab of bright gold with raised carved ornament, leaning diagonally exactly as in the pixel art, its left edge a thin warm brown wooden edge|7|
 deserttown|4|420|599|22|9|the walls of a desert town of adobe houses seen from above at a slight angle: thick smooth rounded sandstone walls, warm pale tan in the sun with soft golden highlights along their rounded tops, their shaded faces deep warm brown, small dark wooden doors with iron grilles; the flat roofs and the paving between them left out|1987|-480-10 -480-11 -480-12 -480-13 -480-26 -480-28 -480-29 -480-30 -480-31
 # the timber halls' log fronts in Tambry, painted by ChatGPT (CHARACTER-PROMPTS.md) after Draw Things drew

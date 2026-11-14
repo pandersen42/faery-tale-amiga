@@ -493,6 +493,10 @@ func thingpack(_ region: Int, _ tx: Int, _ ty: Int, _ tw: Int, _ th: Int, _ pain
     }
     let trimSet = Int(ProcessInfo.processInfo.environment["THINGTRIM"] ?? "")
     let trim = max(1, trimSet ?? 1), trimAll = trimSet != nil
+    // THINGCLEAR=1: where the painting doesn't cover its outline (the gaps in a straw bed's
+    // ragged fringe), see-through to the painted floor rather than filled with the pixel art's
+    // colours round it; for a thing lying on a floor whose colours are a kind (kinds.txt)
+    let clear = ProcessInfo.processInfo.environment["THINGCLEAR"] == "1"
     var done = Set<String>()
     for j in 0 ..< th {
         for i in 0 ..< tw {
@@ -537,7 +541,7 @@ func thingpack(_ region: Int, _ tx: Int, _ ty: Int, _ tw: Int, _ th: Int, _ pain
                     }
                     let o = ((j * 128 + y) * PW + i * 64 + x) * 4, q = (y * 64 + x) * 4
                     let g = (j * TH + y / 4) * W + i * TW + x / 4
-                    if keepOrig[g] || behind[g] >= 0 {
+                    if !clear && (keepOrig[g] || behind[g] >= 0) {
                         let b = keepOrig[g] ? g : behind[g]
                         for c in 0 ..< 3 { out[q + c] = UInt8(Double(col[o + c]) * a + Double(orig[b * 4 + c]) * (1 - a)) }
                         out[q + 3] = 255

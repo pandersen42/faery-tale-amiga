@@ -178,6 +178,10 @@
 680:57-59 994411 planks
 680:57-59 ee9966 planks
 680:57-59 333333 shadow>planks
+# the cabins' straw beds (680:52-53): the floor round the straw, painted whole over it (things.txt strawbed)
+680:52-53 bb6633 planks
+680:52-53 994411 planks
+680:52-53 ee9966 planks
 800:43-45 bb6633 planks
 800:43-45 994411 planks
 800:43-45 ee9966 planks
