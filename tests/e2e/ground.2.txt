@@ -1,0 +1,36 @@
+# part 2: into the small keep in the Witch Woods with its keys, then a jump to a room with a torch
+5    tap space
+6    art painted
+240  ctrl down
+250  tap right
+253  tap right
+256  tap up
+259  tap up
+262  tap up
+265  tap up
+268  tap up
+271  tap up
+274  tap up
+277  tap up
+280  tap up
+283  tap up
+286  tap up
+289  tap up
+292  tap up
+295  tap up
+298  tap up
+301  tap up
+304  tap up
+307  tap up
+310  tap up
+313  ctrl up
+320  give Gold_Key 1
+320  give Green_Key 1
+325  key kp4 down
+373  key kp4 up
+376  key kp8 down
+416  key kp8 up
+420  ground keep.txt
+425  jump -2282 -6570
+445  ground torchroom.txt
+450  quit

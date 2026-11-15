@@ -577,6 +577,7 @@ change itself.
 | 22 | ~~No formatting check: `.clang-format` exists, but nothing runs it~~ **Done** (14 November 2026) | tooling | S | none | a bad change fails `make format-check`; disassembly unchanged |
 | 23 | ~~The next four long modern functions (`testdrive_frame`, `hires_page_load`, `draw_following`, `sdl_drawframe`)~~ **Done** (14 November 2026) | modern | M | low | painted screenshots; golden states |
 | 24 | ~~The map's kinds list is kept twice (`utility/sprites/mapkinds.txt` and `assets/hires/map/kinds.txt`) with nothing to say when they differ; a step of the art pipeline lived only in a scratch folder~~ **Done** (15 November 2026) | tooling | S | none | a deliberate difference fails `tests/check.sh` |
+| 25 | ~~Nothing compares the painted map: e2e pictures are compared with the 1987 art only~~ **Done** (15 November 2026) | tests | M | none | a change to the map's grain fails it; drawing no painted figures doesn't |
 
 Notes on the top items:
 
@@ -656,6 +657,20 @@ to a file; it's larger when a terminal shows it, which wasn't measured. Nothing 
 repository reads the log's text, so no test changed. (Two copies of the game started in the
 same folder write the same `logs/FTA-gamerun.log` and garble it, as they always did; the first
 measurement here was spoiled that way, by another session's run.)
+
+**25. The painted map, pinned. Done** on 15 November 2026. The painted pictures weren't
+compared because the paintings changed daily, but the map's painting has settled, and
+`paintmap.c` is where much of the new code is: its grain kinds and row rules were checked only
+by eye. A new test driver step, `ground FILE`, writes a checksum of the play area as the
+painted map composes it (`sdl_smoothed`, `sdlsubs.c`): the painted ground and tiles over the
+smoothed 1987 pixels, before the painted figures go over them, so repainting the figures
+leaves it alone. Script 20 (`tests/e2e/ground.txt`, four parts) takes it in eight places:
+Tambry, Marheim's streets and houses, the brown and the grey mountains, a small keep, a room
+with a torch and a banner, the inn's tavern and a cave. Each place has only Julian, since a
+1987 figure with no painting is drawn into the map. The sums repeat exactly, and match with
+either art. Checked: a scratch build with the grain's hue shift changed a little (2.5 to 2.6)
+fails five of the eight; one that draws no painted figures at all passes. After a meant change
+to the map, `tests/e2e.sh --record ground`, having looked at the places.
 
 **24. The kinds list's two copies. Done** on 15 November 2026. `paintmap.sh` copies
 `utility/sprites/mapkinds.txt` over `assets/hires/map/kinds.txt`, the copy the game reads, but an
@@ -1053,7 +1068,8 @@ No change to the original code. Add `testdrive.c` and two hooks:
   scripts on their pictures (a region and the witch's). That is the shape of APPLE-TV.md's
   first risk, SDL_image on tvOS handing back the wrong pixels.
 - **Painted-art screenshots, loosely** (as planned, and as it is): the painted sprites and ground change daily, so a golden
-  picture would need regenerating every day. Check that the run completes with no sanitiser
+  picture would need regenerating every day. (The painted map alone is now pinned, since it has
+  settled: script 20, item 25.) Check that the run completes with no sanitiser
   report, and keep pictures as artefacts to look at, not to compare. Run every script in both
   modes anyway, because the painted path (`hires.c`, `paintmap.c`) is where most new code is.
 - **Logs**: pointer values, the timestamp line and frame numbers masked, then compared. Useful

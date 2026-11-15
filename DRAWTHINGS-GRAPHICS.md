@@ -6,7 +6,9 @@ pictures, and the scenery of the map. Anything that walks, fights or flaps is fo
 `CHARACTER-PROMPTS.md`.
 
 **Done** lists what's painted and in the game; the rest is what's left. The map is painted
-throughout: **By kind**, at the end, says how each part was done and what stays as pixels.
+throughout: **By kind**, at the end, says how each part was done and what stays as pixels. The
+e2e script `ground` pins it in eight places; after a change to the map's painting that is
+meant, look at them and record it anew (`tests/e2e.sh --record ground`).
 
 ## Done
 

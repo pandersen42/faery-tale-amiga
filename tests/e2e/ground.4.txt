@@ -1,0 +1,50 @@
+# part 4: a cave, walked into
+5    tap space
+6    art painted
+240  ctrl down
+250  tap right
+253  tap right
+256  tap right
+259  tap right
+262  tap right
+265  tap right
+268  tap right
+271  tap right
+274  tap right
+277  tap right
+280  tap right
+283  tap right
+286  tap right
+289  tap up
+292  tap up
+295  tap up
+298  tap up
+301  tap up
+304  tap up
+307  tap up
+310  tap up
+313  tap up
+316  tap up
+319  tap up
+322  tap up
+325  tap up
+328  tap up
+331  tap up
+334  tap up
+337  tap up
+340  tap up
+343  tap up
+346  tap up
+349  tap up
+352  tap up
+355  tap up
+358  tap up
+361  tap up
+364  tap up
+367  ctrl up
+377  key kp3 down
+422  key kp3 up
+432  key kp6 down
+492  key kp6 up
+498  ground cave.txt
+500  quit

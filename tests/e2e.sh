@@ -15,7 +15,9 @@
 # A "picture FILE.png" step also writes FILE.png.sum, a checksum of the picture's colours and
 # pixels. With the 1987 art each one must match its golden copy too; the golden PNG is kept
 # beside it to look at, and the run's own is in its folder. With the painted art the pictures
-# aren't compared: painted figures are drawn over the 1987 bitmaps, not into them.
+# aren't compared: painted figures are drawn over the 1987 bitmaps, not into them. A "ground
+# FILE.txt" step instead pins the painted map itself (script ground): its checksum is a .txt, so
+# it is recorded and compared as a dump is, with either art.
 #
 # A script can go on in a second run of the game in the same folder: tests/e2e/<name>.2.txt (then
 # .3.txt...), started once the one before has quit, so it finds the files that one left, such as

@@ -1,0 +1,25 @@
+# part 3: the inn by Tambry, walked into
+5    tap space
+6    art painted
+240  ctrl down
+250  tap left
+253  tap left
+256  tap left
+259  tap left
+262  tap left
+265  tap left
+268  tap left
+271  tap up
+274  tap up
+277  ctrl up
+290  key kp4 down
+310  key kp4 up
+315  ctrl down
+320  tap up
+325  ctrl up
+340  key kp6 down
+362  key kp6 up
+365  key kp8 down
+465  key kp8 up
+470  ground inn.txt
+475  quit

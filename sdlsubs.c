@@ -323,6 +323,7 @@ static struct
     int           w, h;
     uint32_t *    rgb, *x2, *x4;
 } smooth_vp[MAX_SMOOTH_VP];
+static int smooth_last = -1; /* the viewport smooth_frame last drew, for sdl_smoothed */
 
 static SDL_Texture * smooth_frame(int vnum, SDL_Surface * s, const SDL_Rect * sr)
 {
@@ -367,7 +368,20 @@ static SDL_Texture * smooth_frame(int vnum, SDL_Surface * s, const SDL_Rect * sr
     xbr2x(sv->x2, w * 2, h * 2, sv->x4);
     paintmap_compose(s, sr, sv->x4, 4);
     SDL_UpdateTexture(sv->tex, NULL, sv->x4, w * 4 * sizeof(uint32_t));
+    smooth_last = vnum;
     return sv->tex;
+}
+
+/* for the test driver's "ground" step (testdrive.c): the play area as smooth_frame last drew
+   it, 4x, with the painted ground and the painted tiles in it and nothing yet drawn over it (the
+   painted figures go over it later, in hires_draw); NULL before the first */
+const uint32_t * sdl_smoothed(int * w, int * h)
+{
+    if (smooth_last < 0 || !smooth_vp[smooth_last].x4)
+        return NULL;
+    *w = smooth_vp[smooth_last].w * 4;
+    *h = smooth_vp[smooth_last].h * 4;
+    return smooth_vp[smooth_last].x4;
 }
 
 /* one of the Amiga View's viewports: its bitmap in its colours, a DWidth x DHeight window into

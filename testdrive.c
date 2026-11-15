@@ -33,6 +33,12 @@
 //                           With it, FILE.sum: one line, the size and a checksum of the colours
 //                           and pixels, which tests/e2e.sh compares (a PNG's bytes depend on
 //                           its encoder)
+//   ground FILE             the painted map as the play area last showed it, as one line in
+//                           FILE: its size and a checksum of its pixels, 4x, with the painted
+//                           ground and painted tiles and none of the figures drawn over them
+//                           (sdl_smoothed). It moves only when the map's painting does
+//                           (paintmap.c, kinds.txt, its textures and tiles), not with the painted
+//                           figures. With the 1987 art there is none: the run stops (exit 4)
 //   art original | painted  the 1987 pixels (painted frames, painted map and smoothing off) or
 //                           the painted art
 //   heap mark               note how much the heap holds now (all malloc zones' bytes in use)
@@ -75,6 +81,7 @@
 
 extern uint32_t frame_counter; /* sdlsubs.c */
 extern int      sdl_smooth;    /* sdlsubs.c */
+extern const uint32_t * sdl_smoothed(int * w, int * h); /* sdlsubs.c */
 
 /* fmain.c: what the hero carries, his gold, the items' names, and the menus they enable */
 extern UBYTE *         stuff;
@@ -91,7 +98,8 @@ enum action
 {
     KEY_DOWN, KEY_UP, CTRL_DOWN, CTRL_UP, TAP, SLOT, PAD_DOWN, PAD_UP, AXIS, DUMP, SHOT, PICTURE,
     ART_ORIGINAL, ART_PAINTED, HEAP_MARK, HEAP_CHECK, GIVE_ITEM, GIVE_GOLD, SET_LUCK, SET_STAT, JUMP,
-    QUIT
+    QUIT,
+    GROUND
 };
 
 static struct step
@@ -243,6 +251,11 @@ static int parse_step(char * line, int lineno, struct step * st)
     else if (!strcmp(a, "picture") && n == 3)
     {
         st->action = PICTURE;
+        snprintf(st->file, sizeof st->file, "%s", word[1]);
+    }
+    else if (!strcmp(a, "ground") && n == 3)
+    {
+        st->action = GROUND;
         snprintf(st->file, sizeof st->file, "%s", word[1]);
     }
     else if (!strcmp(a, "dump") && n == 3)
@@ -437,6 +450,29 @@ static int write_picture(const char * file)
     return fclose(f) == 0 && ok;
 }
 
+/* the painted map as the play area last showed it (the "ground" step): 0 if there is none, the
+   1987 art being on, or the file can't be written */
+static int write_ground(const char * file)
+{
+    int              w = 0, h = 0;
+    const uint32_t * px = sdl_smoothed(&w, &h);
+    if (!px || !paintmap_enabled || !sdl_smooth)
+    {
+        RUNLOGF("!!! testdrive: ground at frame %u with no painted map to read", frame_counter);
+        return 0;
+    }
+    /* FNV-1a, 64 bits, over each pixel's red, green and blue, row by row */
+    uint64_t sum = 0xcbf29ce484222325ull;
+    for (int i = 0; i < w * h; i++)
+        for (int k = 16; k >= 0; k -= 8)
+            sum = (sum ^ ((px[i] >> k) & 0xff)) * 0x100000001b3ull;
+    FILE * f = fopen(file, "w");
+    if (!f)
+        return 0;
+    fprintf(f, "ground %dx%d fnv1a64 %016llx\n", w, h, (unsigned long long)sum);
+    return fclose(f) == 0;
+}
+
 /* a game pad's button (PAD_DOWN, PAD_UP) or stick (AXIS), as an SDL event: it reaches the game
    through sdl_pump and pad.c, as a real pad's does */
 static void pad_event(const struct step * st)
@@ -579,6 +615,9 @@ static void run_step(const struct step * st)
             break;
         case PICTURE:
             write_or_stop(write_picture(st->file), st->file);
+            break;
+        case GROUND:
+            write_or_stop(write_ground(st->file), st->file);
             break;
         case ART_ORIGINAL:
         case ART_PAINTED:

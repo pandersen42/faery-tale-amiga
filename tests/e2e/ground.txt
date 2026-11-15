@@ -1,0 +1,23 @@
+# Script 20, ground: the painted map pinned, so a change to its painting that isn't meant shows.
+# Each "ground" step (testdrive.c) keeps a checksum of the play area as the painted map draws it,
+# with none of the figures over it, so repainting the figures leaves it alone; the 1987 figures
+# with no painting are drawn into the map, so every place here has only Julian. A difference
+# means the painted map changed: paintmap.c, kinds.txt, a texture or a painted tile. If it was
+# meant, look at the places (tests/e2e.sh with E2E_SHOTS, or the run's own screenshots) and
+# record anew: tests/e2e.sh --record ground.
+#   part 1, outdoors: Tambry, the city of Marheim (slab roofs, slate fronts, doors, the houses'
+#   sunlit sides, setts), the brown mountains, the grey mountains and the stony wastes
+#   part 2, a small keep (planks, the cabinets, tapestries, a rug) and a room with a torch and
+#   a banner (the walls' brick faces)
+#   part 3, the inn by Tambry (the tavern's bar and floor, its long tables)
+#   part 4, a cave (cave floor and walls)
+5    tap space
+6    art painted
+240  ground tambry.txt
+250  jump 3204 5141
+290  ground city.txt
+300  jump -2752 3712
+330  ground brownmountains.txt
+340  jump -5888 0
+370  ground greymountains.txt
+375  quit
