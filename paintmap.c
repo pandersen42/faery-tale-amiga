@@ -447,12 +447,13 @@ static inline void put(uint32_t * o, float r, float g, float b)
 
 /* one output pixel of ground at texture place (tx, ty): the textures of the ground around it, by
    how much of each is near (a tent a game pixel and a half wide), over the game's own where the
-   ground meets something kept */
-static void paint_ground(uint32_t * o, int gx, int gy, float fx, float fy, int tx, int ty, int pw,
-                         int ph, const float * tint)
+   ground meets something kept. Where all of it is one kind, the blend comes to that kind's own
+   texture exactly (each share is the whole, and none is kept); compose_rows takes those pixels
+   straight (page_uniform), so they don't come here */
+static void
+paint_ground(uint32_t * o, float fx, float fy, int tx, int ty, int pw, int ph, const float * tint)
 {
     float share[MAX_KINDS + 1] = {0}, total = 0;
-    int   uniform = 1, k0 = smooth_kind[gy][gx];
     for (int yy = (int)(fy - 1.5f + 1); yy <= (int)(fy + 1.5f); yy++)
         for (int xx = (int)(fx - 1.5f + 1); xx <= (int)(fx + 1.5f); xx++)
         {
@@ -463,41 +464,27 @@ static void paint_ground(uint32_t * o, int gx, int gy, float fx, float fy, int t
             if (wx <= 0 || wy <= 0)
                 continue;
             int k = smooth_kind[yy][xx];
-            if (k != k0)
-                uniform = 0;
             share[k == NONE ? MAX_KINDS : k] += wx * wy;
             total += wx * wy;
         }
-    float r = 0, g = 0, b = 0;
-    if (uniform)
-    {
-        uint32_t c = tex[base[k0]][ty * TEX + tx];
-        r          = ((c >> 16) & 255) * tint[k0];
-        g          = ((c >> 8) & 255) * tint[k0];
-        b          = (c & 255) * tint[k0];
-        fade(&r, &g, &b);
-    }
-    else
-    {
-        float ground = total - share[MAX_KINDS];
-        for (int k = 0; k < nkinds; k++)
-            if (share[k] > 0)
-            {
-                uint32_t c = tex[base[k]][ty * TEX + tx];
-                float    f = share[k] / ground;
-                r += ((c >> 16) & 255) * tint[k] * f;
-                g += ((c >> 8) & 255) * tint[k] * f;
-                b += (c & 255) * tint[k] * f;
-            }
-        fade(&r, &g, &b);
-        /* where the ground meets something kept, fade into the game's own pixels */
-        float a = ground / total;
-        a       = a < 0.5f ? 0 : (a - 0.5f) * 2;
-        a       = a * a * (3 - 2 * a);
-        r       = r * a + ((*o >> 16) & 255) * (1 - a);
-        g       = g * a + ((*o >> 8) & 255) * (1 - a);
-        b       = b * a + (*o & 255) * (1 - a);
-    }
+    float r = 0, g = 0, b = 0, ground = total - share[MAX_KINDS];
+    for (int k = 0; k < nkinds; k++)
+        if (share[k] > 0)
+        {
+            uint32_t c = tex[base[k]][ty * TEX + tx];
+            float    f = share[k] / ground;
+            r += ((c >> 16) & 255) * tint[k] * f;
+            g += ((c >> 8) & 255) * tint[k] * f;
+            b += (c & 255) * tint[k] * f;
+        }
+    fade(&r, &g, &b);
+    /* where the ground meets something kept, fade into the game's own pixels */
+    float a = ground / total;
+    a       = a < 0.5f ? 0 : (a - 0.5f) * 2;
+    a       = a * a * (3 - 2 * a);
+    r       = r * a + ((*o >> 16) & 255) * (1 - a);
+    g       = g * a + ((*o >> 8) & 255) * (1 - a);
+    b       = b * a + (*o & 255) * (1 - a);
     put(o, r, g, b);
 }
 
@@ -759,7 +746,7 @@ static void compose_rows(void * p, int y0, int y1)
                 continue;
             int        wx = (ox + sr->x) * Z + x;
             uint32_t * o  = &out[y * W + x];
-            if (page_uniform[gy][gx]) /* paint_ground's uniform case, without its 3 x 3 weights */
+            if (page_uniform[gy][gx]) /* paint_ground's blend here, without its 3 x 3 weights */
             {
                 int k = smooth_kind[gy][gx];
                 /* a kind drawn with another's texture (a>b) reads that one's, as paint_ground
@@ -771,7 +758,7 @@ static void compose_rows(void * p, int y0, int y1)
                 put(o, r, g, b);
             }
             else if (smooth_kind[gy][gx] != NONE)
-                paint_ground(o, gx, gy, fx, fy, wx & (TEX - 1), wy & (TEX - 1), pw, ph, tint);
+                paint_ground(o, fx, fy, wx & (TEX - 1), wy & (TEX - 1), pw, ph, tint);
             else if (grain_kind[gy][gx] != NONE)
                 paint_grain(o, grain_kind[gy][gx], wx & (TEX - 1), wy & (TEX - 1));
             if (page_painted[gy][gx])

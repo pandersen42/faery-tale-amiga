@@ -1,0 +1,14 @@
+# Script 31, pace: the turns kept by the clock, as on a screen that isn't 60 Hz. Every other run
+# is fast (FTA_FAST), and at 60 Hz vsync keeps time, so nothing else runs pace.c in the game.
+# The test driver's screen step pretends a 120 Hz screen and turns fast off: Julian walks east
+# for two seconds and stands for two (play starts at about frame 240), and the paced step writes that the clock kept the turns
+# and that they took at least their time (on a 120 Hz screen without the clock they would take
+# half; with the dummy video driver and no clock, next to none). The play is the walk script's,
+# so the dumps don't depend on the pacing.
+5    tap space
+60   screen 120
+250  key kp6 down
+370  key kp6 up
+490  paced paced.txt
+491  dump walked.txt
+492  quit

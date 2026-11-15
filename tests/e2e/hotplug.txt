@@ -1,0 +1,17 @@
+# Script 32, hotplug: a game pad plugged in and pulled out, twice. The test driver's pretend pad
+# is SDL's virtual joystick, so the game opens and closes it from SDL's own events
+# (controller_added, controller_removed). Its left stick walks Julian east, then west, and the pad is
+# pulled out mid-walk: he must stop (pad_reset), so each pair of dumps after a pull is the same
+# place. The second time checks the pad is known by the number SDL gives it when it's pulled out.
+5    tap space
+240  pad attach
+250  axis leftx 32767
+310  pad detach
+320  dump out1.txt
+380  dump later1.txt
+390  pad attach
+400  axis leftx -32767
+460  pad detach
+470  dump out2.txt
+530  dump later2.txt
+531  quit

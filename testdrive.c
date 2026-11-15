@@ -19,6 +19,9 @@
 //                           through sdl_pump and pad.c as a real pad's would. B is SDL's name:
 //                           a, b, x, y, back, guide, start, leftstick, rightstick,
 //                           leftshoulder, rightshoulder, dpup, dpdown, dpleft, dpright
+//   pad attach | detach     a pretend game pad plugged in or pulled out (SDL's virtual joystick),
+//                           so the game opens and closes it as a real one's, and on pulling out
+//                           lets go of what its buttons held (controller_removed, sdlsubs.c)
 //   axis A V                a pad's axis A moved to V, the same way: leftx, lefty, rightx,
 //                           righty (-32768 to 32767; y grows downwards), lefttrigger,
 //                           righttrigger (0 to 32767)
@@ -60,6 +63,12 @@
 //   jump DX DY              the hero and the map move DX across and DY down (-9999 to 9999),
 //                           as the 1987 Ctrl+arrow cheat moves them 280 or 150 at a time: to
 //                           stand by a person or a place exactly. Only once play has started
+//   screen HZ               from now on the game is paced as on a screen refreshing HZ times a
+//                           second (1 to 500): Delay sleeps and the turns wait, even with FTA_FAST
+//                           (sdl_pretend_screen, pace.c)
+//   paced FILE              since the screen step: whether the clock kept the turns, and whether
+//                           they took at least their time at 60 a second, as one line in FILE
+//                           (a slow machine only takes longer, so it doesn't fail on one)
 //   quit                    the run ends after this frame, with exit code 0
 //
 // K is the game's key code: a number (24 or 0x18), a character in quotes ('c'), or one of the
@@ -99,7 +108,11 @@ enum action
     KEY_DOWN, KEY_UP, CTRL_DOWN, CTRL_UP, TAP, SLOT, PAD_DOWN, PAD_UP, AXIS, DUMP, SHOT, PICTURE,
     ART_ORIGINAL, ART_PAINTED, HEAP_MARK, HEAP_CHECK, GIVE_ITEM, GIVE_GOLD, SET_LUCK, SET_STAT, JUMP,
     QUIT,
-    GROUND
+    GROUND,
+    PAD_ATTACH,
+    PAD_DETACH,
+    SCREEN,
+    PACED
 };
 
 static struct step
@@ -240,6 +253,20 @@ static int parse_step(char * line, int lineno, struct step * st)
                  SDL_CONTROLLER_BUTTON_INVALID &&
              (!strcmp(word[2], "down") || !strcmp(word[2], "up")))
         st->action = !strcmp(word[2], "down") ? PAD_DOWN : PAD_UP;
+    else if (!strcmp(a, "pad") && n == 3 &&
+             (!strcmp(word[1], "attach") || !strcmp(word[1], "detach")))
+        st->action = !strcmp(word[1], "attach") ? PAD_ATTACH : PAD_DETACH;
+    else if (!strcmp(a, "screen") && n == 3 && isdigit((unsigned char)word[1][0]) &&
+             atoi(word[1]) >= 1 && atoi(word[1]) <= 500)
+    {
+        st->action = SCREEN;
+        st->value  = atoi(word[1]);
+    }
+    else if (!strcmp(a, "paced") && n == 3)
+    {
+        st->action = PACED;
+        snprintf(st->file, sizeof st->file, "%s", word[1]);
+    }
     else if (!strcmp(a, "axis") && n == 4 &&
              (st->key = SDL_GameControllerGetAxisFromString(word[1])) !=
                  SDL_CONTROLLER_AXIS_INVALID &&
@@ -496,6 +523,58 @@ static void pad_event(const struct step * st)
     SDL_PushEvent(&e);
 }
 
+/* the pretend pad's device index (pad attach), or -1 */
+static int virtual_pad = -1;
+
+/* a pretend pad plugged in or pulled out: SDL sends the game the events a real one's do. Stops
+   the run (exit 4) if it can't, or if there is none to pull out */
+static void pad_plug(int attach)
+{
+    if (attach && virtual_pad < 0)
+    {
+        SDL_VirtualJoystickDesc d;
+        SDL_zero(d);
+        d.version   = SDL_VIRTUAL_JOYSTICK_DESC_VERSION;
+        d.type      = SDL_JOYSTICK_TYPE_GAMECONTROLLER;
+        d.naxes     = SDL_CONTROLLER_AXIS_MAX;
+        d.nbuttons  = SDL_CONTROLLER_BUTTON_MAX;
+        d.name      = "testdrive pad";
+        virtual_pad = SDL_JoystickAttachVirtualEx(&d);
+        if (virtual_pad >= 0)
+            return;
+    }
+    else if (!attach && virtual_pad >= 0 && SDL_JoystickDetachVirtual(virtual_pad) == 0)
+    {
+        virtual_pad = -1;
+        return;
+    }
+    RUNLOGF("!!! testdrive: can't %s a pad: %s",
+            attach ? "attach" : "detach",
+            virtual_pad < 0 && !attach ? "none attached" : SDL_GetError());
+    sdl_exit(4);
+}
+
+/* where the screen step started the clock */
+static uint32_t paced_frame;
+static Uint64   paced_ms;
+
+/* the paced step's line: the clock kept the turns, and they took at least their time */
+static int write_paced(const char * file)
+{
+    uint32_t turns = frame_counter - paced_frame;
+    double   ms    = (double)(SDL_GetTicks64() - paced_ms);
+    int      slow  = turns < 2 || ms >= (turns - 2) * 1000.0 / 60;
+    RUNLOGF("*TEST* paced: %u turns in %.0f ms", turns, ms);
+    FILE * f = fopen(file, "w");
+    if (!f)
+        return 0;
+    fprintf(f,
+            "turns kept by %s, at most 60 a second: %s\n",
+            sdl_paced() ? "the clock" : "vsync",
+            slow ? "yes" : "no");
+    return fclose(f) == 0;
+}
+
 /* stops the run (exit 4) when a step that needs a brother in play comes before one has set out */
 static void need_play(const char * what)
 {
@@ -606,6 +685,19 @@ static void run_step(const struct step * st)
         case PAD_UP:
         case AXIS:
             pad_event(st);
+            break;
+        case PAD_ATTACH:
+        case PAD_DETACH:
+            pad_plug(st->action == PAD_ATTACH);
+            break;
+        case SCREEN:
+            fast = 0;
+            sdl_pretend_screen(st->value);
+            paced_frame = frame_counter;
+            paced_ms    = SDL_GetTicks64();
+            break;
+        case PACED:
+            write_or_stop(write_paced(st->file), st->file);
             break;
         case DUMP:
             write_or_stop(dump_state(st->file), st->file);

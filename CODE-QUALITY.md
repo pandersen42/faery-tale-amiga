@@ -578,8 +578,9 @@ change itself.
 | 23 | ~~The next four long modern functions (`testdrive_frame`, `hires_page_load`, `draw_following`, `sdl_drawframe`)~~ **Done** (14 November 2026) | modern | M | low | painted screenshots; golden states |
 | 24 | ~~The map's kinds list is kept twice (`utility/sprites/mapkinds.txt` and `assets/hires/map/kinds.txt`) with nothing to say when they differ; a step of the art pipeline lived only in a scratch folder~~ **Done** (15 November 2026) | tooling | S | none | a deliberate difference fails `tests/check.sh` |
 | 25 | ~~Nothing compares the painted map: e2e pictures are compared with the 1987 art only~~ **Done** (15 November 2026) | tests | M | none | a change to the map's grain fails it; drawing no painted figures doesn't |
-| 26 | ~~Fixes made on the appletv branch that the Mac needs too: the painted map and 2xBR on one core; the inventory blank after an art switch~~ **Done** (15 November 2026) | modern | M | low | script ground's sums unchanged; script 21 fails without the fix |
+| 26 | ~~Fixes made on the appletv branch that the Mac needs too: the painted map and 2xBR on one core; the inventory blank after an art switch~~ **Done** (15 November 2026) | modern | M | low | script 29's sums unchanged; script 30 fails without the fix |
 | 27 | ~~On a screen that isn't 60 Hz the game runs at the screen's rate: faster at 120 or 144 Hz, slower at 50~~ **Done** (15 November 2026) | modern | S | low | at 60 Hz the turns keep vsync's time; `tests/pace.c` at 30 to 144 Hz |
+| 28 | ~~What the fifth coverage run found: dead code in `paint_ground`; pacing and a pad's coming and going never run in the game; a pad pulled out the second time never let go~~ **Done** (15 November 2026) | tests | M | low | script 32 fails without the fix; script 29's sums unchanged |
 
 Notes on the top items:
 
@@ -660,6 +661,12 @@ repository reads the log's text, so no test changed. (Two copies of the game sta
 same folder write the same `logs/FTA-gamerun.log` and garble it, as they always did; the first
 measurement here was spoiled that way, by another session's run.)
 
+**28. The fifth coverage run's gaps. Done** on 15 November 2026: see the fifth run under
+`make coverage` (section 5). The dead branch in `paint_ground` is gone, scripts 31 and 32 run
+pacing and a pad's coming and going in the game, and the second fixed a pad pulled out mid-walk
+from the second time on, which left Julian walking (the pad kept by its device index, not its
+instance, as the appletv branch already did).
+
 **27. Turns at 60 a second on any screen. Done** on 15 November 2026. The Mac kept time by
 vsync alone, so on a 120 or 144 Hz screen the game ran two or more times too fast, and at 50 Hz
 a sixth too slow. The appletv branch's `pace.c` keeps the turns by the clock instead, but it
@@ -683,7 +690,7 @@ a conflict while they stayed apart.
 - **The painted map and the 2xBR filter on every core** (`a9e36e7`): `par_rows` (`par.c`) runs
   their rows in bands with Grand Central Dispatch, and plain ground skips `paint_ground`'s 3 x 3
   weights. On the Mac release build, by that commit's measure, the painted map went from 19.5
-  to 2.1 ms a picture and 2xBR from 4.4 to 1.0. Script 20 found the shortcut wasn't the same
+  to 2.1 ms a picture and 2xBR from 4.4 to 1.0. Script 29 found the shortcut wasn't the same
   pixels, as the commit said: it read a kind's own texture, `tex[k]`, which a kind drawn with
   another's (`a>b`: shadow on the grass, the mountains' turned faces, the countertop) never
   fills, so wide stretches of them were painted black (the tree shadows in Marheim, on the
@@ -692,7 +699,7 @@ a conflict while they stayed apart.
 - **The inventory after an art switch** (from `388f0f2`): switched with F10 or F12 while the
   inventory showed, the page went blank, since the painted art records the items instead of
   drawing them into the page. `show_inventory` (`fmain.c`) draws it again when the art has
-  changed. Script 21 (`tests/e2e/artswitch.txt`, without the branch's Settings-screen steps)
+  changed. Script 30 (`tests/e2e/artswitch.txt`, without the branch's Settings-screen steps)
   fails on its inventory picture without the fix.
 Left on the branch, as Paul's to choose for the Mac: the game pad's command panel and magic
 wheel. (`pace.c` came over as item 27.)
@@ -703,7 +710,7 @@ compared because the paintings changed daily, but the map's painting has settled
 by eye. A new test driver step, `ground FILE`, writes a checksum of the play area as the
 painted map composes it (`sdl_smoothed`, `sdlsubs.c`): the painted ground and tiles over the
 smoothed 1987 pixels, before the painted figures go over them, so repainting the figures
-leaves it alone. Script 20 (`tests/e2e/ground.txt`, four parts) takes it in eight places:
+leaves it alone. Script 29 (`tests/e2e/ground.txt`, four parts) takes it in eight places:
 Tambry, Marheim's streets and houses, the brown and the grey mountains, a small keep, a room
 with a torch and a banner, the inn's tavern and a cave. Each place has only Julian, since a
 1987 figure with no painting is drawn into the map. The sums repeat exactly, and match with
@@ -1108,7 +1115,7 @@ No change to the original code. Add `testdrive.c` and two hooks:
   first risk, SDL_image on tvOS handing back the wrong pixels.
 - **Painted-art screenshots, loosely** (as planned, and as it is): the painted sprites and ground change daily, so a golden
   picture would need regenerating every day. (The painted map alone is now pinned, since it has
-  settled: script 20, item 25.) Check that the run completes with no sanitiser
+  settled: script 29, item 25.) Check that the run completes with no sanitiser
   report, and keep pictures as artefacts to look at, not to compare. Run every script in both
   modes anyway, because the painted path (`hires.c`, `paintmap.c`) is where most new code is.
 - **Logs**: pointer values, the timestamp line and frame numbers masked, then compared. Useful
@@ -1386,6 +1393,17 @@ No change to the original code. Add `testdrive.c` and two hooks:
     the homecoming at sunrise fading to night, and the game ends by itself with 0.
 
     Seven dumps and four pictures: the arena, the placard, the homecoming, its fading.
+29. **The painted map's ground** (added 15 November 2026, item 25): `tests/e2e/ground.txt`,
+    four parts. A checksum of the painted ground and tiles (`ground`) in eight places. (It and
+    script 30 were first numbered 20 and 21, which victory and stones already had.)
+30. **The art switched** (added 15 November 2026, item 26): `tests/e2e/artswitch.txt`. The art
+    switched in the opening, in play and over the inventory, which went blank.
+31. **Pacing** (added 15 November 2026, from the fifth coverage run): `tests/e2e/pace.txt`.
+    The turns kept by the clock on a pretend 120 Hz screen (`screen`), and taking at least
+    their time (`paced`); a walk, so the dump is the walk script's play.
+32. **A pad plugged in and pulled out** (added 15 November 2026, from the fifth coverage run):
+    `tests/e2e/hotplug.txt`. Twice, each time mid-walk: Julian stops each time. Without the fix
+    (the pad kept by its instance) the second dumps differ: he walks on.
 
 ### What could make runs flaky, and how to pin it down
 
@@ -1541,7 +1559,7 @@ No change to the original code. Add `testdrive.c` and two hooks:
   `-fprofile-instr-generate -fcoverage-mapping`, into `build/coverage/`), runs the unit tests,
   the quick leak round and the e2e scripts with both art modes, and merges the counts:
   `build/coverage/report.txt` (per file), `functions.txt` (per function) and `html/index.html`
-  (each file, the lines never run marked). About 13 minutes; `COVERAGE_ART=original` skips the
+  (each file, the lines never run marked). About 13 minutes (43 by the fifth run); `COVERAGE_ART=original` skips the
   painted runs, about 4. A report, not a check: it is in neither `make check` nor
   `make check-full`, and nothing fails on a low number. Xcode's `llvm-cov` and `llvm-profdata`,
   nothing to install.
@@ -1601,6 +1619,32 @@ No change to the original code. Add `testdrive.c` and two hooks:
   - *A line with no space to break at* (`extract`): no message the game has can reach it, so
     `tests/text.c` now wraps two made-up ones, a word longer than a line alone and after a
     name, and pins where it is cut (at 37 characters, nothing lost).
+
+  **Fifth run** (15 November 2026, after scripts 28–30 and two days of new code: the painted
+  map's grain and row rules, `par.c`, `pace.c`, `sdl_smoothed`, `show_inventory`): 88% of the
+  lines run (8,919 of 10,157), 92% of the functions. `fmain.c` 91%, `paintmap.c` 94%,
+  `pace.c` 97%, `par.c` 100%, `sdlsubs.c` 82%. It took 43 minutes, not 13: script 29's eight
+  places in both arts, and the e2e scripts under the coverage build. Of the new code, three
+  things never ran, and are now run or gone:
+  - *`paint_ground`'s branch for ground of one kind*: `compose_rows` takes those pixels itself
+    since the appletv speed-up (`page_uniform`), so it was dead. **Removed**: the blend gives
+    that kind's own texture exactly there (each share is the whole, and none is kept), so the
+    pixels can't change; script 29's sums are unchanged.
+  - *Pacing in the game*: every e2e run is fast, and the Mac's screens are 60 Hz, so only
+    `tests/pace.c` ran `pace.c`, and nothing ran `sdl_endframe`'s waiting or
+    `pace_ask_screen`. The test driver's `screen HZ` step pretends a screen and turns fast
+    off; script 31 (`tests/e2e/pace.txt`) walks at a pretend 120 Hz.
+  - *A pad plugged in and pulled out* (`controller_added`, `controller_removed`): the test
+    driver's `pad attach` and `pad detach` use SDL's virtual joystick, so the game gets SDL's
+    own events. Script 32 (`tests/e2e/hotplug.txt`) found a bug: the game kept a pad by its
+    device index, but SDL names a pulled-out pad by its instance, which differs from the
+    second pad on. So a pad pulled out mid-walk the second time was never let go: Julian
+    walked on, and the closed pad stayed in `sdl_controller`. It keeps the instance now, as the
+    appletv branch already did (`6ded384`).
+
+  Left unrun on purpose: F10 and F12 (`port_key`): the test driver's keys go into the game's
+  key buffer, not through SDL, and its `art` step does what they do; and the out-of-memory and
+  failed-load paths.
 
   In `fmain2.c` the rest is on purpose, as before: `copy_protect_junk`, `cursor`, the
   developer's position display.

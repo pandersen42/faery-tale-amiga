@@ -466,6 +466,8 @@ void      sdl_save_screenshot(char * name);
 void      sdl_drawframe(void);
 void      sdl_endframe(void);
 void      sdl_pace_hold(void); /* the game waited on its own: its next picture is shown (pace.c) */
+void      sdl_pretend_screen(double hz); /* a test's pretend screen refresh (testdrive.c) */
+int       sdl_paced(void);               /* the turns kept by the clock, not vsync (pace.c) */
 void      add_to_keybuf(int key);
 int16_t   get_from_keybuf(void);
 void      ft_mouse_button(int16_t qual);

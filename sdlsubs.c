@@ -36,7 +36,7 @@ struct SDL_Renderer * sdl_debug_renderer;
 struct SDL_Window *   sdl_debug_window;
 #endif
 int32_t              sdl_controllerIndex = -1;
-SDL_GameController * sdl_controller;
+SDL_GameController * sdl_controller; /* the pad, sdl_controllerIndex its instance */
 struct SDL_Surface * sdl_cursor_image;
 struct SDL_Cursor *  sdl_cursor;
 
@@ -305,22 +305,37 @@ void sdl_pace_hold(void)
     pace_hold(&pace, now_ms());
 }
 
+static int    ask_turns;  /* turns since the screen's refresh was asked */
+static double pretend_hz; /* a test's pretend screen (testdrive.c's screen step), or 0 */
+
 /* the refresh of the screen the window is on, asked again every second (60 turns), since the
    window can be moved to another screen */
 static void pace_ask_screen(void)
 {
-    static int turns;
-    if (turns++ % 60)
+    if (ask_turns++ % 60)
         return;
     SDL_DisplayMode mode;
     int             screen = SDL_GetWindowDisplayIndex(sdl_window);
-    double          hz     = 0;
-    if (screen >= 0 && SDL_GetCurrentDisplayMode(screen, &mode) == 0)
+    double          hz     = pretend_hz;
+    if (!hz && screen >= 0 && SDL_GetCurrentDisplayMode(screen, &mode) == 0)
         hz = mode.refresh_rate;
-    if (hz != pace.hz && (pace_screen(&pace, hz) || turns == 1))
+    if (hz != pace.hz && (pace_screen(&pace, hz) || ask_turns == 1))
         RUNLOGF("*SDL* the screen refreshes %g times a second (0: not known): the turns kept %s",
                 hz,
                 pace.pacing ? "by the clock" : "by vsync");
+}
+
+/* a test's pretend screen, refreshing hz times a second: asked at the next turn */
+void sdl_pretend_screen(double hz)
+{
+    pretend_hz = hz;
+    ask_turns  = 0;
+}
+
+/* whether the turns are kept by the clock (pace.c), not by vsync */
+int sdl_paced(void)
+{
+    return pace.pacing;
 }
 
 void sdl_endframe(void)
@@ -859,6 +874,8 @@ static void mouse_button(const SDL_MouseButtonEvent * b, BOOL down)
     ft_mouse_button(sdl_qualifier);
 }
 
+/* a controller came: which is its device index, but its removal names its instance, which
+   differs once one has come and gone (as on the appletv branch, 6ded384) */
 static void controller_added(int which)
 {
     RUNLOGF("*SDL* SDL_CONTROLLERDEVICEADDED: #%d", which);
@@ -867,8 +884,10 @@ static void controller_added(int which)
     sdl_controller = SDL_GameControllerOpen(which);
     if (sdl_controller)
     {
-        sdl_controllerIndex = which;
-        RUNLOGF("*SDL* Controller %d ADDED : %s\n", which, SDL_GameControllerName(sdl_controller));
+        sdl_controllerIndex = SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(sdl_controller));
+        RUNLOGF("*SDL* Controller %d ADDED : %s\n",
+                (int)sdl_controllerIndex,
+                SDL_GameControllerName(sdl_controller));
     }
     else
     {
@@ -876,10 +895,11 @@ static void controller_added(int which)
     }
 }
 
+/* a controller went: which is its instance */
 static void controller_removed(int which)
 {
     RUNLOGF("*SDL* SDL_CONTROLLERDEVICEREMOVED: #%d", which);
-    if (sdl_controllerIndex != which)
+    if (!sdl_controller || sdl_controllerIndex != which)
         return;
     SDL_GameControllerClose(sdl_controller);
     pad_reset(); /* let go of what it held: a walk or fight mustn't stick */

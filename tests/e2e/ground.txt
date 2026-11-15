@@ -1,4 +1,4 @@
-# Script 20, ground: the painted map pinned, so a change to its painting that isn't meant shows.
+# Script 29, ground: the painted map pinned, so a change to its painting that isn't meant shows.
 # Each "ground" step (testdrive.c) keeps a checksum of the play area as the painted map draws it,
 # with none of the figures over it, so repainting the figures leaves it alone; the 1987 figures
 # with no painting are drawn into the map, so every place here has only Julian. A difference

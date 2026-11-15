@@ -1,4 +1,4 @@
-# Script 21, artswitch: the art switched at awkward moments, as F10 and F12 switch it. In the
+# Script 30, artswitch: the art switched at awkward moments, as F10 and F12 switch it. In the
 # opening's title and story (painted at frame 100, back at 200, painted again at 400); in play in
 # Tambry; over the inventory screen (Items, then List, with a few things given to show: back to
 # the 1987 art and painted again while it shows, then a key back to play). Brought from the

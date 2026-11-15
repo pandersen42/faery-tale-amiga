@@ -1,0 +1,1 @@
+turns kept by the clock, at most 60 a second: yes
