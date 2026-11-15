@@ -15,6 +15,7 @@
 // utility/sprites/painttiles.sh.
 
 #include "paintmap.h"
+#include "par.h"
 
 #include "ftale.h"
 #include "hires.h"
@@ -425,6 +426,9 @@ static uint16_t wrap_sec(uint16_t s)
 static uint8_t page_kind[PH][PW], smooth_kind[PH][PW];
 static uint8_t    grain_kind[PH][PW];   /* a grain kind's pixels, kept out of the ground */
 static uint32_t * page_painted[PH][PW]; /* the painted tile a pixel still shows, if it has one */
+/* 1 where a page pixel and the eight round it are all ground of one kind: paint_ground's blend
+   there is that kind's own texture, so compose_rows takes it straight (the same pixels, sooner) */
+static uint8_t page_uniform[PH][PW];
 
 /* fade_page's fade on a painted colour: each part scaled, and some of the faded green added
    to blue, which gives night its blue-green */
@@ -546,6 +550,48 @@ static void classify_page(SDL_Surface * s, int pw, int ph, int ox, int oy)
     }
 }
 
+/* each ground pixel's kind in smooth_kind: the commonest kind of ground among the 5 x 5 page
+   pixels round it (page_kind), for rows y0 to y1 of a page pw x ph (size) */
+static void commonest_rows(void * p, int y0, int y1)
+{
+    const int * size = p;
+    int         pw = size[0], ph = size[1];
+    for (int y = y0; y < y1; y++)
+        for (int x = 0; x < pw; x++)
+        {
+            if (page_kind[y][x] == NONE)
+                continue;
+            int n[MAX_KINDS] = {0};
+            for (int yy = y < 2 ? 0 : y - 2; yy <= y + 2 && yy < ph; yy++)
+                for (int xx = x < 2 ? 0 : x - 2; xx <= x + 2 && xx < pw; xx++)
+                    if (page_kind[yy][xx] != NONE)
+                        n[page_kind[yy][xx]]++;
+            int best = page_kind[y][x];
+            for (int k = 0; k < nkinds; k++)
+                if (n[k] > n[best])
+                    best = k;
+            smooth_kind[y][x] = (uint8_t)best;
+        }
+}
+
+/* page_uniform for rows y0 to y1: smooth_kind the same, and not NONE, over the 3 x 3 round each
+   pixel (as far as the page goes) */
+static void uniform_rows(void * p, int y0, int y1)
+{
+    const int * size = p;
+    int         pw = size[0], ph = size[1];
+    for (int y = y0; y < y1; y++)
+        for (int x = 0; x < pw; x++)
+        {
+            int k = smooth_kind[y][x], u = k != NONE;
+            for (int yy = y - 1; u && yy <= y + 1; yy++)
+                for (int xx = x - 1; u && xx <= x + 1; xx++)
+                    if (yy >= 0 && yy < ph && xx >= 0 && xx < pw && smooth_kind[yy][xx] != k)
+                        u = 0;
+            page_uniform[y][x] = (uint8_t)u;
+        }
+}
+
 /* a lone pixel among ground of one kind (a fleck in the grass) is that ground too; then each
    ground pixel takes the commonest kind of ground around it, as maptiles.swift does: into
    smooth_kind */
@@ -566,22 +612,9 @@ static void smooth_kinds(int pw, int ph)
             }
     }
     memcpy(smooth_kind, page_kind, sizeof(page_kind));
-    for (int y = 0; y < ph; y++)
-        for (int x = 0; x < pw; x++)
-        {
-            if (page_kind[y][x] == NONE)
-                continue;
-            int n[MAX_KINDS] = {0};
-            for (int yy = y < 2 ? 0 : y - 2; yy <= y + 2 && yy < ph; yy++)
-                for (int xx = x < 2 ? 0 : x - 2; xx <= x + 2 && xx < pw; xx++)
-                    if (page_kind[yy][xx] != NONE)
-                        n[page_kind[yy][xx]]++;
-            int best = page_kind[y][x];
-            for (int k = 0; k < nkinds; k++)
-                if (n[k] > n[best])
-                    best = k;
-            smooth_kind[y][x] = (uint8_t)best;
-        }
+    int size[2] = {pw, ph};
+    par_rows(ph, commonest_rows, size); /* bands of rows on every core (par.c) */
+    par_rows(ph, uniform_rows, size);
 }
 
 /* each kind's colour by day: as painted, but a kind drawn with another's texture is as much
@@ -649,6 +682,16 @@ static void paint_tile(uint32_t * o, const uint32_t * pt, int wx, int wy)
     }
 }
 
+struct compose_job
+{
+    const SDL_Rect * sr;
+    uint32_t *       out;
+    int              Z, ox, oy, pw, ph;
+    float            tint[MAX_KINDS];
+};
+
+static void compose_rows(void * p, int y0, int y1);
+
 void paintmap_compose(SDL_Surface * s, const SDL_Rect * sr, uint32_t * out, int Z)
 {
     if (!paintmap_enabled || Z != 4)
@@ -686,9 +729,22 @@ void paintmap_compose(SDL_Surface * s, const SDL_Rect * sr, uint32_t * out, int 
     kind_tints(tint);
 
     /* each output pixel: the painted ground, if it is ground; then a painted tile over it, where
-       the page still shows a tile that has one */
-    int W = sr->w * Z, H = sr->h * Z;
-    for (int y = 0; y < H; y++)
+       the page still shows a tile that has one. Each row from the tables above alone: bands of
+       rows on every core (par.c) */
+    struct compose_job job = {sr, out, Z, ox, oy, pw, ph, {0}};
+    memcpy(job.tint, tint, sizeof tint);
+    par_rows(sr->h * Z, compose_rows, &job);
+}
+
+static void compose_rows(void * p, int y0, int y1)
+{
+    const struct compose_job * j   = p;
+    const SDL_Rect *           sr  = j->sr;
+    uint32_t *                 out = j->out;
+    int                        Z = j->Z, ox = j->ox, oy = j->oy, pw = j->pw, ph = j->ph;
+    const float *              tint = j->tint;
+    int                        W    = sr->w * Z;
+    for (int y = y0; y < y1; y++)
     {
         float fy = (y + 0.5f) / Z - 0.5f + sr->y;
         int   gy = (int)(fy + 0.5f);
@@ -703,7 +759,18 @@ void paintmap_compose(SDL_Surface * s, const SDL_Rect * sr, uint32_t * out, int 
                 continue;
             int        wx = (ox + sr->x) * Z + x;
             uint32_t * o  = &out[y * W + x];
-            if (smooth_kind[gy][gx] != NONE)
+            if (page_uniform[gy][gx]) /* paint_ground's uniform case, without its 3 x 3 weights */
+            {
+                int k = smooth_kind[gy][gx];
+                /* a kind drawn with another's texture (a>b) reads that one's, as paint_ground
+                   does: its own tex[] is never filled, so tex[k] painted it black */
+                uint32_t c = tex[base[k]][(wy & (TEX - 1)) * TEX + (wx & (TEX - 1))];
+                float    r = ((c >> 16) & 255) * tint[k], g = ((c >> 8) & 255) * tint[k],
+                         b = (c & 255) * tint[k];
+                fade(&r, &g, &b);
+                put(o, r, g, b);
+            }
+            else if (smooth_kind[gy][gx] != NONE)
                 paint_ground(o, gx, gy, fx, fy, wx & (TEX - 1), wy & (TEX - 1), pw, ph, tint);
             else if (grain_kind[gy][gx] != NONE)
                 paint_grain(o, grain_kind[gy][gx], wx & (TEX - 1), wy & (TEX - 1));

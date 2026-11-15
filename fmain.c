@@ -1332,6 +1332,9 @@ static void painted_weapon(struct shape * an, int i, int state, int weapon, int 
     }
 }
 
+static int  inventory_art; /* hires_enabled when the inventory was drawn (show_inventory) */
+static void show_inventory(void);
+
 int main(int argc, char ** argv)
 {
     register int32_t i;
@@ -1781,6 +1784,8 @@ no_intro:
         }
         else if (viewstatus == 1 || viewstatus == 4)
         {
+            if (viewstatus == 4 && hires_enabled != inventory_art)
+                show_inventory(); /* the art switched while it shows (F10 and F12, a test) */
             if ((flasher & 16) && viewstatus == 1)
                 SetRGB4(&vp_page, 31, 15, 15, 15);
             else
@@ -4448,13 +4453,85 @@ int32_t secx, secy;
 
 LONG dbg;
 
+/* the inventory (Items, then List): every item the hero carries, each a column of its picture,
+   on a cleared page. Drawn again if the art is switched while it shows (the main loop): the
+   painted art records the items instead of putting them in the page, so the page alone would
+   be empty with the 1987 art, and the painted items missing with the painted art */
+static void show_inventory(void)
+{
+    int16_t         num;
+    USHORT          y;
+    ULONG           i, j, x;
+    struct BitMap * bm;
+    bm            = fp_drawing->ri_page->BitMap;
+    rp_map.BitMap = bm;
+    SetRast(&rp_map, 0);
+    /* the page shows the inventory now, not the figures recorded on it */
+    hires_begin_page(fp_drawing);
+
+    /* 1987 pointed a 16-pixel-wide bitmap's planes at the objects sheet, where each
+       16 x 16 object is 80 rows (5 planes of 16 rows of a word): image_number * 80 +
+       img_off. The port has the sheet loaded as one surface, a frame below another,
+       so the row is image_number * 16 + img_off. A copy (the 1987 minterm 0xC0) onto
+       the cleared page; in painted art each item is recorded instead, as figures are */
+    SDL_Surface * objects = seq_list[OBJECTS].surface;
+    SDL_Surface * page    = bm->Surface;
+    for (j = 0; objects && j < GOLDBASE; j++)
+    {
+        const struct inv_item * it = &inv_list[j];
+        num                        = stuff[j];
+        if (num > it->maxshown)
+            num = it->maxshown;
+        x                   = it->xoff + 20;
+        y                   = it->yoff;
+        int           frame = it->image_number;
+        int           row;
+        SDL_Surface * painted = hires_frame(objects, frame, &row);
+        for (i = 0; i < (ULONG)num; i++)        // Xark: (ULONG) cast added
+        {
+            if (painted)
+            {
+                uint8_t visible[16 * 16];
+                memset(visible, 1, sizeof visible);
+                hires_record(fp_drawing,
+                             painted,
+                             row,
+                             x,
+                             y - it->img_off,
+                             x,
+                             y,
+                             x + 15,
+                             y + it->img_height - 1,
+                             visible);
+            }
+            else if ((int)x + 16 <= page->w && (int)y + it->img_height <= page->h)
+            {
+                /* the sheet's 255 (see-through) was a 0 bit in every plane */
+                for (int r = 0; r < it->img_height; r++)
+                {
+                    const uint8_t * sp = (const uint8_t *)objects->pixels +
+                                         (frame * 16 + it->img_off + r) * objects->pitch;
+                    uint8_t *       dp = (uint8_t *)page->pixels + (y + r) * page->pitch + x;
+                    for (int c = 0; c < 16; c++)
+                        dp[c] = sp[c] == 255 ? 0 : sp[c];
+                }
+            }
+            y += it->ydelta;
+        }
+    }
+
+    SetRGB4(&vp_page, 31, 0, 0, 0);
+    stillscreen();
+    LoadRGB4(&vp_page, pagecolors, 31);
+    inventory_art = hires_enabled;
+}
+
 void do_option(int16_t hit)
 {
     // Xark: unused:    int16_t                  dist;
     USHORT                   y;
     register ULONG           i, j, x, k;
     register struct shape *  an;
-    register struct BitMap * bm;
 
     RUNLOGF("<= do_option(%d) [cmode %s]", hit, cmode_names[cmode]);
 
@@ -4465,59 +4542,7 @@ void do_option(int16_t hit)
                 gomenu(USE);
             else if (hit == 5)
             {
-                int16_t num;
-                bm            = fp_drawing->ri_page->BitMap;
-                rp_map.BitMap = bm;
-                SetRast(&rp_map, 0);
-                /* the page shows the inventory now, not the figures recorded on it */
-                hires_begin_page(fp_drawing);
-
-                /* 1987 pointed a 16-pixel-wide bitmap's planes at the objects sheet, where each
-                   16 x 16 object is 80 rows (5 planes of 16 rows of a word): image_number * 80 +
-                   img_off. The port has the sheet loaded as one surface, a frame below another,
-                   so the row is image_number * 16 + img_off. A copy (the 1987 minterm 0xC0) onto
-                   the cleared page; in painted art each item is recorded instead, as figures are */
-                SDL_Surface * objects = seq_list[OBJECTS].surface;
-                SDL_Surface * page    = bm->Surface;
-                for (j = 0; objects && j < GOLDBASE; j++)
-                {
-                    const struct inv_item * it = &inv_list[j];
-                    num = stuff[j];
-                    if (num > it->maxshown)
-                        num = it->maxshown;
-                    x = it->xoff + 20;
-                    y = it->yoff;
-                    int           frame = it->image_number;
-                    int           row;
-                    SDL_Surface * painted = hires_frame(objects, frame, &row);
-                    for (i = 0; i < (ULONG)num; i++)        // Xark: (ULONG) cast added
-                    {
-                        if (painted)
-                        {
-                            uint8_t visible[16 * 16];
-                            memset(visible, 1, sizeof visible);
-                            hires_record(fp_drawing, painted, row, x, y - it->img_off, x, y,
-                                         x + 15, y + it->img_height - 1, visible);
-                        }
-                        else if ((int)x + 16 <= page->w && (int)y + it->img_height <= page->h)
-                        {
-                            /* the sheet's 255 (see-through) was a 0 bit in every plane */
-                            for (int r = 0; r < it->img_height; r++)
-                            {
-                                const uint8_t * sp = (const uint8_t *)objects->pixels +
-                                                     (frame * 16 + it->img_off + r) * objects->pitch;
-                                uint8_t * dp = (uint8_t *)page->pixels + (y + r) * page->pitch + x;
-                                for (int c = 0; c < 16; c++)
-                                    dp[c] = sp[c] == 255 ? 0 : sp[c];
-                            }
-                        }
-                        y += it->ydelta;
-                    }
-                }
-
-                SetRGB4(&vp_page, 31, 0, 0, 0);
-                stillscreen();
-                LoadRGB4(&vp_page, pagecolors, 31);
+                show_inventory();
                 viewstatus = 4;
                 prq(5);
             }

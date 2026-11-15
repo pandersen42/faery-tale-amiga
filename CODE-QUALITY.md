@@ -578,6 +578,7 @@ change itself.
 | 23 | ~~The next four long modern functions (`testdrive_frame`, `hires_page_load`, `draw_following`, `sdl_drawframe`)~~ **Done** (14 November 2026) | modern | M | low | painted screenshots; golden states |
 | 24 | ~~The map's kinds list is kept twice (`utility/sprites/mapkinds.txt` and `assets/hires/map/kinds.txt`) with nothing to say when they differ; a step of the art pipeline lived only in a scratch folder~~ **Done** (15 November 2026) | tooling | S | none | a deliberate difference fails `tests/check.sh` |
 | 25 | ~~Nothing compares the painted map: e2e pictures are compared with the 1987 art only~~ **Done** (15 November 2026) | tests | M | none | a change to the map's grain fails it; drawing no painted figures doesn't |
+| 26 | ~~Fixes made on the appletv branch that the Mac needs too: the painted map and 2xBR on one core; the inventory blank after an art switch~~ **Done** (15 November 2026) | modern | M | low | script ground's sums unchanged; script 21 fails without the fix |
 
 Notes on the top items:
 
@@ -657,6 +658,26 @@ to a file; it's larger when a terminal shows it, which wasn't measured. Nothing 
 repository reads the log's text, so no test changed. (Two copies of the game started in the
 same folder write the same `logs/FTA-gamerun.log` and garble it, as they always did; the first
 measurement here was spoiled that way, by another session's run.)
+
+**26. Two of the appletv branch's fixes, brought back. Done** on 15 November 2026. Some of
+that branch's 19 commits help the Mac as much as the TV, and every merge of `paintmap.c` risked
+a conflict while they stayed apart.
+- **The painted map and the 2xBR filter on every core** (`a9e36e7`): `par_rows` (`par.c`) runs
+  their rows in bands with Grand Central Dispatch, and plain ground skips `paint_ground`'s 3 x 3
+  weights. On the Mac release build, by that commit's measure, the painted map went from 19.5
+  to 2.1 ms a picture and 2xBR from 4.4 to 1.0. Script 20 found the shortcut wasn't the same
+  pixels, as the commit said: it read a kind's own texture, `tex[k]`, which a kind drawn with
+  another's (`a>b`: shadow on the grass, the mountains' turned faces, the countertop) never
+  fills, so wide stretches of them were painted black (the tree shadows in Marheim, on the
+  Apple TV since 13 November). It reads `tex[base[k]]` now, as `paint_ground` does, and all
+  eight sums are unchanged.
+- **The inventory after an art switch** (from `388f0f2`): switched with F10 or F12 while the
+  inventory showed, the page went blank, since the painted art records the items instead of
+  drawing them into the page. `show_inventory` (`fmain.c`) draws it again when the art has
+  changed. Script 21 (`tests/e2e/artswitch.txt`, without the branch's Settings-screen steps)
+  fails on its inventory picture without the fix.
+Left on the branch, as Paul's to choose for the Mac: `pace.c` (turns by the clock, not the
+screen's refresh) and the game pad's command panel and magic wheel.
 
 **25. The painted map, pinned. Done** on 15 November 2026. The painted pictures weren't
 compared because the paintings changed daily, but the map's painting has settled, and

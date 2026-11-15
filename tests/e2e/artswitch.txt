@@ -1,0 +1,35 @@
+# Script 21, artswitch: the art switched at awkward moments, as F10 and F12 switch it. In the
+# opening's title and story (painted at frame 100, back at 200, painted again at 400); in play in
+# Tambry; over the inventory screen (Items, then List, with a few things given to show: back to
+# the 1987 art and painted again while it shows, then a key back to play). Brought from the
+# appletv branch (where it also chooses the art from the Apple TV's Settings screen); it found
+# the inventory going blank when the art changed while it showed, now drawn again
+# (show_inventory, fmain.c). A screenshot after each switch, to look at; the pictures are the
+# 1987 pixels whatever the art, so each must show the page as the game drew it, and the dumps
+# the same play.
+100  art painted
+101  shot
+200  art original
+201  shot
+300  picture opening.png
+400  art painted
+700  shot
+701  dump tambry.txt
+705  give 8 20
+705  give Green_Jewel 3
+705  give Gold_Key 2
+705  give Jade_Skull 1
+705  give 3 1
+710  tap 'I'
+720  shot
+722  art original
+723  shot
+730  picture items.png
+740  art painted
+741  shot
+750  tap 'S'
+780  shot
+790  art original
+800  picture town.png
+801  dump town.txt
+810  quit

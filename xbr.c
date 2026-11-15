@@ -9,6 +9,8 @@
 
 #include "xbr.h"
 
+#include "par.h"
+
 #include <stdlib.h>
 #include <string.h>
 
@@ -79,10 +81,22 @@ enum { NB, NC, ND, NF, NG, NH, NI, NF4, NI4, NH5, NI5, NUM_N };
 static const int base_off[NUM_N][2] = {
     {0, -1}, {1, -1}, {-1, 0}, {1, 0}, {-1, 1}, {0, 1}, {1, 1}, {2, 0}, {2, 1}, {0, 2}, {1, 2}};
 
+struct xbr_job
+{
+    const uint32_t * src;
+    uint32_t *       dst;
+    int              w, h;
+    int              off[4][NUM_N][2];
+    int              sub[4][3][2];
+};
+
+static void xbr_rows(void * p, int y0, int y1);
+
 void xbr2x(const uint32_t * src, int w, int h, uint32_t * dst)
 {
-    int off[4][NUM_N][2];
-    int sub[4][3][2]; /* corner, along, up sub-pixel (row, column) for each rotation */
+    struct xbr_job job   = {src, dst, w, h, {{{0}}}, {{{0}}}};
+    int (*off)[NUM_N][2] = job.off;
+    int (*sub)[3][2] = job.sub; /* corner, along, up sub-pixel (row, column) for each rotation */
 
     for (int r = 0; r < 4; r++)
     {
@@ -117,8 +131,19 @@ void xbr2x(const uint32_t * src, int w, int h, uint32_t * dst)
             }
         return;
     }
+    /* each output row from the source alone (and make_yuv's table): bands on every core */
+    par_rows(h, xbr_rows, &job);
+}
 
-    for (int y = 0; y < h; y++)
+static void xbr_rows(void * p, int y0, int y1)
+{
+    const struct xbr_job * j   = p;
+    const uint32_t *       src = j->src;
+    uint32_t *             dst = j->dst;
+    int                    w = j->w, h = j->h;
+    const int (*off)[NUM_N][2] = j->off;
+    const int (*sub)[3][2]     = j->sub;
+    for (int y = y0; y < y1; y++)
     {
         int inner_y = y >= 2 && y < h - 2;
         for (int x = 0; x < w; x++)
