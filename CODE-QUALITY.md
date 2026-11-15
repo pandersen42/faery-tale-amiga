@@ -576,6 +576,7 @@ change itself.
 | 21 | ~~The modern files without `-Wshadow` and `-Wcast-align`, and dead export code~~ **Done** (14 November 2026) | modern | S | none | disassembly compared; painted screenshots |
 | 22 | ~~No formatting check: `.clang-format` exists, but nothing runs it~~ **Done** (14 November 2026) | tooling | S | none | a bad change fails `make format-check`; disassembly unchanged |
 | 23 | ~~The next four long modern functions (`testdrive_frame`, `hires_page_load`, `draw_following`, `sdl_drawframe`)~~ **Done** (14 November 2026) | modern | M | low | painted screenshots; golden states |
+| 24 | ~~The map's kinds list is kept twice (`utility/sprites/mapkinds.txt` and `assets/hires/map/kinds.txt`) with nothing to say when they differ; a step of the art pipeline lived only in a scratch folder~~ **Done** (15 November 2026) | tooling | S | none | a deliberate difference fails `tests/check.sh` |
 
 Notes on the top items:
 
@@ -655,6 +656,15 @@ to a file; it's larger when a terminal shows it, which wasn't measured. Nothing 
 repository reads the log's text, so no test changed. (Two copies of the game started in the
 same folder write the same `logs/FTA-gamerun.log` and garble it, as they always did; the first
 measurement here was spoiled that way, by another session's run.)
+
+**24. The kinds list's two copies. Done** on 15 November 2026. `paintmap.sh` copies
+`utility/sprites/mapkinds.txt` over `assets/hires/map/kinds.txt`, the copy the game reads, but an
+edit could go into either. On 14 November the indoor walls' approved rules were only in the
+game's copy; the next `paintmap.sh` run would have put the old walls back with nothing failing.
+`tests/check.sh` (`--quick` too) now stops when the two differ and shows the lines, and both
+files' headers say which to edit. In the same round, the step that whitens a painting's cast
+shadow before it is fitted (the cabinet's), which had been a scratch tool, is in the repo as
+`utility/sprites/deshadow.swift`; it reproduces `raw/wardrobe-fit-11.png` exactly.
 
 **23. The next four long modern functions. Done** on 14 November 2026. After item 15 these
 were the longest code the port added. `testdrive_frame` (153 lines) runs each step through

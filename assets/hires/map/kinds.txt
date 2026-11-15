@@ -2,6 +2,8 @@
 # set 0 is any set; tiles (0-63 within the set) narrow a line to those tiles, and @rows (0-31)
 # to those rows of them. A colour that
 # isn't listed is kept as the game draws it (walls, roofs, trees, shadows).
+# Edit utility/sprites/mapkinds.txt, the source, and copy it to assets/hires/map/kinds.txt, which the
+# game reads (paintmap.sh copies it each run); tests/check.sh fails while they differ.
 0 007700 grass
 # the shadows of the town's buildings and walls (set 400 is forest, where this green is leaves):
 # a kind written a>b is drawn with b's texture, as much darker as a's colour is darker than b's
