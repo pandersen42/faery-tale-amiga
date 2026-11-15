@@ -544,7 +544,8 @@ drew it; the sound thread's own copy of the instruments (`gdriver.c`, the same m
   links `-framework Cocoa`, and `make analyze` covers it. This ties the build to the Mac; a
   port elsewhere would need a stub `settings.c` with empty `settings_init` and
   `settings_show`. Both return at once when there is no `NSApp`; `make check` passes with it,
-  e2e scripts included.
+  e2e scripts included. Its Keys table is made from `KEYS.md` when the game is built
+  (`utility/keys_table.awk`, item 30), and unit test 15 runs it.
 
 ## 2. Improvements, riskiest first
 
@@ -582,6 +583,7 @@ change itself.
 | 27 | ~~On a screen that isn't 60 Hz the game runs at the screen's rate: faster at 120 or 144 Hz, slower at 50~~ **Done** (15 November 2026) | modern | S | low | at 60 Hz the turns keep vsync's time; `tests/pace.c` at 30 to 144 Hz |
 | 28 | ~~What the fifth coverage run found: dead code in `paint_ground`; pacing and a pad's coming and going never run in the game; a pad pulled out the second time never let go~~ **Done** (15 November 2026) | tests | M | low | script 32 fails without the fix; script 29's sums unchanged |
 | 29 | ~~Port-layer functions nothing calls: three disk-I/O stubs, `make_mask`'s stub, two surface dumpers behind `FLIPSPAM 0`~~ **Done** (15 November 2026) | modern | S | none | the build, `make test`, `make e2e` |
+| 30 | ~~The list of keys kept twice, in `KEYS.md` and the Settings window's table (`settings.m`), with nothing to say when they differ; `settings.m` never run in a test~~ **Done** (15 November 2026) | modern, tooling | M | low | unit test 15 (`tests/settings.m`); the window looked at |
 
 Notes on the top items:
 
@@ -661,6 +663,22 @@ to a file; it's larger when a terminal shows it, which wasn't measured. Nothing 
 repository reads the log's text, so no test changed. (Two copies of the game started in the
 same folder write the same `logs/FTA-gamerun.log` and garble it, as they always did; the first
 measurement here was spoiled that way, by another session's run.)
+
+**30. One list of keys. Done** on 15 November 2026. The Settings window's Keys tab and
+`KEYS.md` each held the list of keys, in different words ("change both together", said both),
+and nothing compared them; the sixth coverage run also showed `settings.m` as the largest piece
+of modern code no test ran (157 of its 160 lines). Now `KEYS.md` is the one list: the makefile
+runs `utility/keys_table.awk` over it whenever it changes, making `build/<config>/keys_table.h`,
+which `settings.m` includes as its table. Each table in `KEYS.md` becomes a heading (the nearest
+`##` or `###` above it) and its rows; the header rows and the text between the tables stay in
+the document only, and a row without two cells stops the build. The window now shows the
+document's words, which Paul chose over keeping the window's shorter ones: Use and Magic as a
+row a key, for instance. Four things only the window had are rows in `KEYS.md` now, not prose:
+saving (V and X in the Save menu), Option held, the PlayStation pad's names, and the Game pad
+heading's "buttons named as on an Xbox pad". The document's rows are longer, so the window's
+cells wrap rather than cut a row short: each row's height is measured from its text at its
+column's width (`heightOfRow`), and the rows are made again when a column changes width.
+Looked at in a real window, at the top and the bottom of the list. Unit test 15 checks it.
 
 **29. Functions nothing calls, gone. Done** on 15 November 2026, from the fifth coverage run's
 list of functions never run. Deleted: `IsReadDiskIO`, `WaitLastDiskIO` and `InvalidLastDiskIO`
@@ -999,6 +1017,17 @@ it changes no colour difference, so no output.
     `mod1save`, so nothing indexes with them first (ASan caught `blist[-1]` there before that).
     All passes with and without ASan, with the E2E scripts and the analyser (nothing new). The
     count clamps stay, for a file long enough to read what they allow.
+
+15. **The Settings window** (added 15 November 2026, item 30): `tests/settings.m`, the first
+    test in Objective-C (the makefile builds a test from `tests/<name>.m` with `-fobjc-arc`
+    when there is no `.c`). It makes the window as `settings_init` does, offscreen and never
+    shown, and checks the Keys tab against `KEYS.md`, which it reads itself: a heading for each
+    table, a row for each key row, two columns, no cell empty or with Markdown left in, no
+    heading last or followed by another, a few rows by name (the backquote, which `KEYS.md`
+    escapes, among them), every cell wrapping, and the K row (a key for a door) taller than
+    the I row. Then Cmd+W closes the window and other keys go on to it; and `settings_init`
+    puts "Settings…" with Cmd+comma after About in the application menu. 109 checks.
+    `settings_show` isn't run, as it would put the window on the screen.
 
 ## 4. End-to-end tests
 
@@ -1570,7 +1599,7 @@ No change to the original code. Add `testdrive.c` and two hooks:
   `-fprofile-instr-generate -fcoverage-mapping`, into `build/coverage/`), runs the unit tests,
   the quick leak round and the e2e scripts with both art modes, and merges the counts:
   `build/coverage/report.txt` (per file), `functions.txt` (per function) and `html/index.html`
-  (each file, the lines never run marked). About 13 minutes (43 by the fifth run); `COVERAGE_ART=original` skips the
+  (each file, the lines never run marked). About 13 minutes (43 by the fifth run, 16.5 by the sixth); `COVERAGE_ART=original` skips the
   painted runs, about 4. A report, not a check: it is in neither `make check` nor
   `make check-full`, and nothing fails on a low number. Xcode's `llvm-cov` and `llvm-profdata`,
   nothing to install.
@@ -1662,6 +1691,14 @@ No change to the original code. Add `testdrive.c` and two hooks:
 
   In `fmain2.c`, what isn't run is mostly on purpose: `copy_protect_junk`, `cursor` (a stub)
   and the developer's position display. `settings.m` (2%) needs a window, as before.
+
+  **Sixth run** (15 November 2026, after items 28 and 29): 88.8% of the lines run (9,024 of
+  10,167), 94.2% of the functions (22 never run, from 31), 71.1% of the branches. In 16.5
+  minutes, not 43. `sdlsubs.c` 92% (from 82%): `pace_ask_screen`, `sdl_endframe`'s waiting
+  and the pad's coming and going now run; the deleted functions are off the list. The 22 left
+  are all known: the copy protection and the other 1987 code kept above, `draw_sprite`,
+  `AllocRaster`, `fta_debugger_attached`, and the Settings window (`settings.m`, 2%), which no
+  test opened. That last is item 30: unit test 15 now runs it.
 
   **What play the tests never reach.** Most of what's missed is the game itself, in `fmain.c`'s
   `main` (763 lines) and `do_option` (523 of its 637), not the port's code:

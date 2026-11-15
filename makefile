@@ -85,6 +85,13 @@ $(BUILD)/%.o: %.m
 
 -include $(OBJS:.o=.d)
 
+# the Settings window's Keys tab is KEYS.md's tables (settings.m), made into a header here
+$(BUILD)/keys_table.h: KEYS.md utility/keys_table.awk
+	@mkdir -p $(BUILD)
+	awk -f utility/keys_table.awk KEYS.md > $@
+$(BUILD)/settings.o: $(BUILD)/keys_table.h
+$(BUILD)/settings.o: CFLAGS += -I$(BUILD)
+
 # the display filter runs every frame, so optimise it even in debug builds
 $(BUILD)/xbr.o $(BUILD)/paintmap.o: CFLAGS += -O2
 
@@ -128,10 +135,10 @@ coverage:
 # the static analyser over every file; it fails only on findings that aren't in
 # tests/analyze-baseline.txt (compared without line numbers, so moving code doesn't trip it).
 # The full report is in build/analyze/report.txt.
-analyze:
+analyze: $(BUILD)/keys_table.h
 	mkdir -p build/analyze
 	for f in $(SRCS) $(MSRCS); do \
-		clang --analyze $(WARN) -fobjc-arc $(shell sdl2-config --cflags) -o /dev/null $$f || exit 1; \
+		clang --analyze $(WARN) -fobjc-arc -I$(BUILD) $(shell sdl2-config --cflags) -o /dev/null $$f || exit 1; \
 	done 2> build/analyze/report.txt
 	{ grep "warning:" build/analyze/report.txt || true; } \
 		| sed -E 's/:[0-9]+:[0-9]+: warning:/:/' | LC_ALL=C sort > build/analyze/found.txt
@@ -225,18 +232,23 @@ e2e: fta
 #   frames    every painted frame set against its strip; the lookup; oversized records refused
 #   course    set_course in every mode against a model of the 1987 assembler
 #   pace      the turns at 60 a second on a pretend screen at 30 to 144 Hz (pace.c)
+#   settings  the Settings window, built offscreen: the Keys tab holds every row of KEYS.md's
+#             tables, Cmd+W, the menu item (tests/settings.m, Objective-C)
 # The game's own objects are linked in one piece with its main hidden, so each test can have
 # its own.
 TESTDIR = $(BUILD)/test
-TESTS   = movement input limits scaler endian keys cstring random structs save collision text kinds frames course pace
-test: $(OBJS) $(addprefix tests/,$(addsuffix .c,$(TESTS))) tests/t.h tests/headless.h tests/golden.h
+TESTS   = movement input limits scaler endian keys cstring random structs save collision text kinds frames course pace settings
+TSRCS   = $(foreach t,$(TESTS),$(wildcard tests/$(t).c tests/$(t).m))
+test: $(OBJS) $(TSRCS) tests/t.h tests/headless.h tests/golden.h
 	mkdir -p $(TESTDIR)
 ifeq ($(CONFIG),asan)
 	ln -sf $(shell sdl2-config --prefix)/lib/libSDL3.0.dylib $(TESTDIR)/libSDL3.dylib
 endif
 	ld -r -unexported_symbol _main $(OBJS) -o $(TESTDIR)/game.o
 	for t in $(TESTS); do \
-		$(CC) $(CFLAGS) -I. tests/$$t.c $(TESTDIR)/game.o $(filter-out -lSDL2main,$(LDFLAGS)) \
+		src=tests/$$t.c; objc=; \
+		[ -f $$src ] || { src=tests/$$t.m; objc=-fobjc-arc; }; \
+		$(CC) $(CFLAGS) $$objc -I. $$src $(TESTDIR)/game.o $(filter-out -lSDL2main,$(LDFLAGS)) \
 			-o $(TESTDIR)/$$t || exit 1; \
 		$(TESTDIR)/$$t > $(TESTDIR)/$$t.txt || { grep -E "^(FAIL|$$t:)" $(TESTDIR)/$$t.txt; exit 1; }; \
 		grep "^$$t:" $(TESTDIR)/$$t.txt; \

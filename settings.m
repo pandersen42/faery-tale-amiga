@@ -2,7 +2,9 @@
 //
 // The Keys tab lists what the game reads from the keyboard and mouse: the menu letters in
 // letter_list (fmain.c), the moves and cheats in the main loop (fmain.c), and what sdl_pump
-// handles itself (sdlsubs.c). KEYS.md has the same list; change both together.
+// handles itself (sdlsubs.c). The list is KEYS.md's: its tables, each under its heading, made into
+// keys_table.h by utility/keys_table.awk when the game is built (the makefile), so the window and
+// the document can't disagree. Change a key in KEYS.md.
 
 #import <Cocoa/Cocoa.h>
 
@@ -17,76 +19,7 @@ typedef struct
 } key_row;
 
 static const key_row key_rows[] = {
-    {NULL, "Moving and fighting"},
-    {"Keypad 8 / 2 / 4 / 6", "Walk north, south, west or east"},
-    {"Keypad 7 / 9 / 1 / 3", "Walk diagonally"},
-    {"Click on the compass", "Walk that way"},
-    {"0 or keypad 0, held", "Fight: hold it and walk into an enemy"},
-    {"Right mouse button, held", "Fight"},
-
-    {NULL, "Items"},
-    {"I", "List what you are carrying"},
-    {"T", "Take the object you are next to"},
-    {"U", "Open the Use menu"},
-    {"G", "Give something to the person you are next to"},
-    {"Click Look", "Look around (it has no key)"},
-
-    {NULL, "Talk (stand next to someone)"},
-    {"S", "Say: talk to them"},
-    {"A", "Ask them about things"},
-    {"Y", "Yell: reaches people further away"},
-
-    {NULL, "Use"},
-    {"1 to 7", "Dirk, mace, sword, bow, wand, lasso, shell"},
-    {"K, then 1 to 6", "Use a key: gold, green, blue, red, grey or white"},
-
-    {NULL, "Buy (next to a shopkeeper)"},
-    {"O", "Food"},
-    {"R", "Arrows"},
-    {"8", "Vial"},
-    {"C", "Mace"},
-    {"W", "Sword"},
-    {"B", "Bow"},
-    {"E", "Totem"},
-
-    {NULL, "Magic"},
-    {"F1 to F7", "Stone, jewel, vial, orb, totem, ring, skull"},
-
-    {NULL, "Game"},
-    {"Space", "Pause"},
-    {"M", "Music on or off"},
-    {"F", "Sound effects on or off"},
-    {"Q", "Quit"},
-    {"L", "Load a saved game"},
-    {"Save menu, then V", "Save the game"},
-    {"Save menu, then X", "Leave the Save menu"},
-
-    {NULL, "Added by this port"},
-    {"⌘,", "Settings (this window)"},
-    {"F10", "Painted art on or off"},
-    {"F12", "Smoothing filter on or off"},
-    {"` (backquote)", "Save a screenshot in logs/"},
-    {"Ctrl+C or Ctrl+Esc", "Quit at once"},
-
-    {NULL, "Game pad (buttons named as on an Xbox pad)"},
-    {"PlayStation pad", "A is Cross, B Circle, X Square, Y Triangle"},
-    {"Left stick", "Walk; let go to stop"},
-    {"A or R2, held", "Fight"},
-    {"B / X / Y", "Look / Take / Say"},
-    {"L3 / R3 (press a stick)", "Ask / Yell"},
-    {"L1 / R1", "Previous / next weapon you carry"},
-    {"Menu", "Pause; skips the opening"},
-    {"View", "List what you are carrying"},
-
-    {NULL, "Debug cheats left in the 1987 code"},
-    {"Ctrl+arrow keys", "Jump a long way in that direction"},
-    {"Ctrl+F9", "Move time on (day to night)"},
-    {"Ctrl+F10", "Show the map coordinates"},
-    {"Ctrl+=", "Show the coordinates"},
-    {"Ctrl+B", "Bring the swan, and the lasso to ride it"},
-    {"Ctrl+. (full stop)", "Add a few random items"},
-    {"Ctrl+R", "Play the princess's rescue"},
-    {"Option, held", "Time passes quickly"},
+#include "keys_table.h"
 };
 
 #define KEY_ROW_COUNT (sizeof(key_rows) / sizeof(key_rows[0]))
@@ -122,6 +55,19 @@ static NSTextField * label(NSString * text, NSFont * font, NSColor * colour)
     field.textColor     = colour;
     field.lineBreakMode = NSLineBreakByTruncatingTail;
     field.translatesAutoresizingMaskIntoConstraints = NO;
+    return field;
+}
+
+// a Keys table cell: wraps onto more lines rather than cut a long key or description short
+static NSTextField * wrapping(NSString * text, NSFont * font, NSColor * colour)
+{
+    NSTextField * field = [NSTextField wrappingLabelWithString:text];
+    field.font          = font;
+    field.textColor     = colour;
+    field.selectable    = NO;
+    field.translatesAutoresizingMaskIntoConstraints = NO;
+    [field setContentCompressionResistancePriority:NSLayoutPriorityDefaultLow
+                                    forOrientation:NSLayoutConstraintOrientationHorizontal];
     return field;
 }
 
@@ -247,31 +193,68 @@ static NSTextField * label(NSString * text, NSFont * font, NSColor * colour)
     return NO;
 }
 
+// a row's cell in a column: a heading is one cell across both (column nil)
+static NSTextField * key_field(const key_row * r, NSTableColumn * column)
+{
+    CGFloat size = NSFont.systemFontSize;
+    if (r->keys == NULL)
+        return wrapping([NSString stringWithUTF8String:r->what],
+                        [NSFont boldSystemFontOfSize:size],
+                        NSColor.labelColor);
+    if ([column.identifier isEqualToString:@"keys"])
+        return wrapping([NSString stringWithUTF8String:r->keys],
+                        [NSFont systemFontOfSize:size weight:NSFontWeightMedium],
+                        NSColor.labelColor);
+    return wrapping([NSString stringWithUTF8String:r->what],
+                    [NSFont systemFontOfSize:size],
+                    NSColor.secondaryLabelColor);
+}
+
+// room above a heading, to set it off from the section before, and above and below a row
+#define HEADING_ABOVE 12
+#define ROW_ABOVE     1
+#define ROW_BELOW     3
+
+// the width a cell's text wraps to: the column's, less the spacing between cells (a cell is
+// that much narrower than its column) and the field's 2-point inset
+static CGFloat text_width(NSTableView * table, NSTableColumn * column)
+{
+    return column.width - table.intercellSpacing.width - 2;
+}
+
+// a row tall enough for its cells' text, wrapped to their columns
 - (CGFloat)tableView:(NSTableView *)table heightOfRow:(NSInteger)row
 {
-    (void)table;
-    return key_rows[row].keys == NULL ? 30 : 20;
+    const key_row * r = &key_rows[row];
+    if (r->keys == NULL)
+    {
+        CGFloat w = table.bounds.size.width > 0 ? table.bounds.size.width - 2 : 480;
+        NSSize  s = [key_field(r, nil).cell cellSizeForBounds:NSMakeRect(0, 0, w, CGFLOAT_MAX)];
+        return ceil(s.height) + HEADING_ABOVE + ROW_BELOW;
+    }
+    CGFloat tallest = 0;
+    for (NSTableColumn * column in table.tableColumns)
+    {
+        NSRect bounds = NSMakeRect(0, 0, text_width(table, column), CGFLOAT_MAX);
+        NSSize s      = [key_field(r, column).cell cellSizeForBounds:bounds];
+        tallest       = MAX(tallest, s.height);
+    }
+    return ceil(tallest) + ROW_ABOVE + ROW_BELOW;
+}
+
+// a column changed width (the window was resized, or the table first fitted to it): the rows
+// are made again, so each cell wraps to its new width and each row's height follows
+- (void)tableViewColumnDidResize:(NSNotification *)note
+{
+    [(NSTableView *)note.object reloadData];
 }
 
 - (NSView *)tableView:(NSTableView *)table viewForTableColumn:(NSTableColumn *)column row:(NSInteger)row
 {
-    (void)table;
-    const key_row * r = &key_rows[row];
-    CGFloat         size = NSFont.systemFontSize;
-
-    NSTextField * field;
-    if (r->keys == NULL)        // a heading: one cell across both columns
-        field = label([NSString stringWithUTF8String:r->what],
-                      [NSFont boldSystemFontOfSize:size],
-                      NSColor.labelColor);
-    else if ([column.identifier isEqualToString:@"keys"])
-        field = label([NSString stringWithUTF8String:r->keys],
-                      [NSFont systemFontOfSize:size weight:NSFontWeightMedium],
-                      NSColor.labelColor);
-    else
-        field = label([NSString stringWithUTF8String:r->what],
-                      [NSFont systemFontOfSize:size],
-                      NSColor.secondaryLabelColor);
+    const key_row * r     = &key_rows[row];
+    NSTextField *   field = key_field(r, column);
+    field.preferredMaxLayoutWidth =
+        r->keys == NULL ? table.bounds.size.width - 2 : text_width(table, column);
 
     NSTableCellView * cell = [[NSTableCellView alloc] init];
     [cell addSubview:field];
@@ -279,7 +262,8 @@ static NSTextField * label(NSString * text, NSFont * font, NSColor * colour)
     [NSLayoutConstraint activateConstraints:@[
         [field.leadingAnchor constraintEqualToAnchor:cell.leadingAnchor constant:2],
         [field.trailingAnchor constraintLessThanOrEqualToAnchor:cell.trailingAnchor],
-        [field.bottomAnchor constraintEqualToAnchor:cell.bottomAnchor constant:-3],
+        [field.topAnchor constraintEqualToAnchor:cell.topAnchor
+                                        constant:r->keys == NULL ? HEADING_ABOVE : ROW_ABOVE],
     ]];
     return cell;
 }

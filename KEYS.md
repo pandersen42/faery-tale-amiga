@@ -3,8 +3,9 @@
 The keys below are for this Mac port. They come from the game's own key tables (`letter_list` in
 `fmain.c`, `sdl_to_ft_key` in `sdlsubs.c`) and were checked against the source code.
 
-The game shows the same list in its Settings window (**⌘,**, Keys tab), from the table in
-`settings.m`. Change both together.
+The game's Settings window (**⌘,**, Keys tab) is built from this file: each table's rows under
+its heading (`utility/keys_table.awk` turns them into `keys_table.h` when the game is built). So a
+key changed here is changed there too; the text between the tables is in this file only.
 
 ## Moving and fighting
 
@@ -13,10 +14,8 @@ The game shows the same list in its Settings window (**⌘,**, Keys tab), from t
 | Keypad 8 / 2 / 4 / 6 | Walk north / south / west / east |
 | Keypad 7 / 9 / 1 / 3 | Walk diagonally |
 | Left mouse button on the compass | Walk in that direction |
-| Keypad 0 or 0, held | Fight |
+| Keypad 0 or 0, held | Fight: hold it and walk into an enemy |
 | Right mouse button, held | Fight |
-
-Fight by holding the fight key and walking into an enemy.
 
 ## Menus
 
@@ -91,8 +90,8 @@ Only next to a shopkeeper.
 | F | Sound effects on or off |
 | Q | Quit |
 | L | Load a saved game |
-
-To save, open the Save menu with the mouse, then press **V** to save. **X** leaves the Save menu.
+| Save menu, then V | Save the game (open the Save menu with the mouse) |
+| Save menu, then X | Leave the Save menu |
 
 ## Added by this port
 
@@ -104,14 +103,14 @@ To save, open the Save menu with the mouse, then press **V** to save. **X** leav
 | \` (backquote) | Save a screenshot into `logs/` |
 | Ctrl+C or Ctrl+Esc | Quit at once |
 
-## Game pad
+## Game pad (buttons named as on an Xbox pad)
 
 Any pad the Mac recognises works: an Xbox or PlayStation pad, for example. Buttons are named by
-position as on an Xbox pad (on a PlayStation pad A is Cross, B Circle, X Square, Y Triangle).
-The pad gives the game the same keys as the keyboard (`pad.c`).
+their place on the pad. The pad gives the game the same keys as the keyboard (`pad.c`).
 
 | Control | What it does |
 | --- | --- |
+| PlayStation pad | A is Cross, B Circle, X Square, Y Triangle |
 | Left stick | Walk, in eight directions; let go to stop |
 | A or R2, held | Fight |
 | B | Look |
@@ -140,8 +139,7 @@ These work while **Ctrl** is held. They were the author's testing aids, not part
 | Ctrl+B | Bring the swan, and the golden lasso to ride it |
 | Ctrl+. | Add a few random items |
 | Ctrl+R | Play the princess's rescue |
-
-Holding **Alt (Option)** makes time pass quickly.
+| Option (Alt), held | Time passes quickly |
 
 ## How to play
 
