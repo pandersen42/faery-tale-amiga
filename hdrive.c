@@ -92,27 +92,6 @@ int CheckDiskIO(int num)
     return TRUE;
 }
 
-int IsReadDiskIO(int num)
-{
-    (void)num;
-    // if (hdrive == FALSE)
-    //     return (diskreqs[num].iotd_Req.io_Command == CMD_READ);
-
-    return FALSE;
-}
-
-void WaitLastDiskIO()
-{
-    // if (hdrive == FALSE)
-    //     WaitIO((struct IORequest *)lastreq);
-}
-
-void InvalidLastDiskIO()
-{
-    // if (hdrive == FALSE)
-    //     lastreq->iotd_Req.io_Command = CMD_INVALID;
-}
-
 int CheckLastDiskIO()
 {
     // if (hdrive == FALSE)

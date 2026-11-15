@@ -2341,16 +2341,7 @@ done:
 //         movem.l    (sp)+,d1-d4/a0-a5
 //         rts
 
-// TODO: make_mask - dynamically creates shape mask from shape data
-void make_mask(UBYTE * s, UBYTE * d, int32_t words, int32_t lines, int32_t len)
-{
-    (void)s;
-    (void)d;
-    (void)words;
-    (void)lines;
-    (void)len;
-    RUNLOGF("<= make_mask(%p, %p, %d, %d, %d) STUB", s, d, words, lines, len);
-}
+// make_mask isn't translated: nothing in the C calls it (CODE-QUALITY.md, section 1).
 
 //
 // ; this routine scrolls the screen very fast using only two blit channels

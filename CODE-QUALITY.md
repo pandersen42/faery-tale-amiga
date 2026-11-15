@@ -499,7 +499,7 @@ before it moves, logged "STUB" and did nothing, so pursuing, shooting, seeking a
 creatures kept whatever direction they had (`do_tactic`), the witch never turned to face the
 hero, carriers didn't steer and riding the swan didn't steer (`set_course(0, ..., 6)`); and
 `bigdraw` (`fsubs.c`), the Bird Totem's map, drew nothing. Both had been 68000 assembler only
-in comments. (`make_mask`, the third stub, has no caller.) Items 16 and 17 in section 2.
+in comments. (`make_mask`, the third stub, has no caller; the stub went on 15 November 2026, item 29.) Items 16 and 17 in section 2.
 The inventory screen (Items, List: `do_option`) also drew nothing, until 12 November 2026: the
 1987 lines that pointed `pagea`'s planes at the objects sheet were commented out with a TODO and
 nothing took their place, so it copied from an empty bitmap onto the cleared page. **Drawn** the
@@ -581,6 +581,7 @@ change itself.
 | 26 | ~~Fixes made on the appletv branch that the Mac needs too: the painted map and 2xBR on one core; the inventory blank after an art switch~~ **Done** (15 November 2026) | modern | M | low | script 29's sums unchanged; script 30 fails without the fix |
 | 27 | ~~On a screen that isn't 60 Hz the game runs at the screen's rate: faster at 120 or 144 Hz, slower at 50~~ **Done** (15 November 2026) | modern | S | low | at 60 Hz the turns keep vsync's time; `tests/pace.c` at 30 to 144 Hz |
 | 28 | ~~What the fifth coverage run found: dead code in `paint_ground`; pacing and a pad's coming and going never run in the game; a pad pulled out the second time never let go~~ **Done** (15 November 2026) | tests | M | low | script 32 fails without the fix; script 29's sums unchanged |
+| 29 | ~~Port-layer functions nothing calls: three disk-I/O stubs, `make_mask`'s stub, two surface dumpers behind `FLIPSPAM 0`~~ **Done** (15 November 2026) | modern | S | none | the build, `make test`, `make e2e` |
 
 Notes on the top items:
 
@@ -660,6 +661,16 @@ to a file; it's larger when a terminal shows it, which wasn't measured. Nothing 
 repository reads the log's text, so no test changed. (Two copies of the game started in the
 same folder write the same `logs/FTA-gamerun.log` and garble it, as they always did; the first
 measurement here was spoiled that way, by another session's run.)
+
+**29. Functions nothing calls, gone. Done** on 15 November 2026, from the fifth coverage run's
+list of functions never run. Deleted: `IsReadDiskIO`, `WaitLastDiskIO` and `InvalidLastDiskIO`
+(`hdrive.c`: a commented-out line in `fmain.c` names the first; nothing names the others);
+`make_mask`'s stub (`fsubs.c`; its assembler stays in the comment above it); and
+`print_bitmap_info`, `print_surface_info` and the `FLIPSPAM` blocks in `sdlsubs.c`, debug dumps
+switched off by `#define FLIPSPAM 0`. Kept, though they never run in the tests: `load_next` and
+the disk checks it calls (1987 code, reached on a region change mid-scroll, `MAP_FLUX`);
+`copy_protect_junk`, `cursor` and `question` (the copy protection, as before); `draw_sprite`
+(`hires.c`: a figure without a painting drawn over one with, which no figure in the tests is).
 
 **28. The fifth coverage run's gaps. Done** on 15 November 2026: see the fifth run under
 `make coverage` (section 5). The dead branch in `paint_ground` is gone, scripts 31 and 32 run

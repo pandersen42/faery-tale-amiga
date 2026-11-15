@@ -84,42 +84,6 @@ SDL_Color amiga_color(UWORD color)
     return sc;
 }
 
-void print_bitmap_info(char * msg, struct BitMap * bm)
-{
-    DPRINTF("struct BitMap = %p%s - \"%s\"\n", bm, bm == NULL ? " NULL! " : "", msg);
-    if (bm)
-    {
-        print_surface_info(msg, bm->Surface);
-    }
-}
-
-void print_surface_info(char * msg, SDL_Surface * s)
-{
-    DPRINTF("SDL_Surface = %p%s - \"%s\"\n", s, s == NULL ? " NULL! " : "", msg);
-    if (s)
-    {
-        DPRINTF("{\n");
-        DPRINTF("  flags = 0x%x\n", s->flags);
-        DPRINTF("  format = %p [%s]\n", s->format, SDL_GetPixelFormatName(s->format->format));
-        if (s->format->palette)
-        {
-            DPRINTF("  format.palette = %p [%d colors]\n",
-                    s->format->palette,
-                    s->format->palette->ncolors);
-        }
-        DPRINTF("  w=%d, h=%d\n", s->w, s->h);
-        DPRINTF("  pitch=%d\n", s->pitch);
-        DPRINTF("  pixels=%p\n", s->pixels);
-        DPRINTF("  userdata=%p\n", s->userdata);
-        DPRINTF("  clip={%d, %d, %d, %d}\n",
-                s->clip_rect.x,
-                s->clip_rect.y,
-                s->clip_rect.w,
-                s->clip_rect.h);
-        DPRINTF("}\n");
-    }
-}
-
 // For the log: up to maxlen characters of s, quoted, with control and non-ASCII characters
 // escaped. An escape takes up to four characters (\x1b), so the buffer is checked as it fills,
 // not just maxlen: a string cut short, by maxlen or by room, ends with " ...".
@@ -287,8 +251,6 @@ void sdl_update_cursor(struct ViewPort * vp)
     SDL_ShowCursor(SDL_ENABLE);
 }
 
-#define FLIPSPAM 0
-
 
 /* the game's turns at 60 a second whatever the screen's refresh (pace.c); not in a fast test
    run, which doesn't wait for anything */
@@ -450,15 +412,6 @@ const uint32_t * sdl_smoothed(int * w, int * h)
    area through the 2xBR filter when smoothing is on, and the painted frames over it */
 static void draw_viewport(struct ViewPort * curvp, int vnum)
 {
-#if FLIPSPAM
-    DPRINTF("ViewPort #%d\n", vnum);
-    DPRINTF("  ColorMap = %p\n", curvp->ColorMap);
-    DPRINTF("  RasInfo = %p\n", curvp->RasInfo);
-    DPRINTF("  DWidth, DHeight = %d, %d\n", curvp->DWidth, curvp->DHeight);
-    DPRINTF("  DxOffset, DyOffset = %d, %d\n", curvp->DxOffset, curvp->DyOffset);
-    DPRINTF("  Modes = 0x%x\n", curvp->Modes);
-#endif
-
     SDL_Surface * s = curvp->RasInfo->BitMap->Surface;
     // use colors fromin VP
     SDL_Color * ac = curvp->ColorMap->colors;
@@ -466,10 +419,6 @@ static void draw_viewport(struct ViewPort * curvp, int vnum)
     for (int i = 0; i < NUM_AMIGA_COLORS; i++)
         sc[i] = ac[i];
     SDL_SetPaletteColors(s->format->palette, sc, 0, NUM_AMIGA_COLORS);
-
-#if FLIPSPAM
-    print_bitmap_info("RasInfo.BitMap", curvp->RasInfo->BitMap);
-#endif
 
     float x_window_scale = (curvp->Modes & HIRES) ? 1.0f : 2.0f;
     float y_window_scale = 2.0f;
