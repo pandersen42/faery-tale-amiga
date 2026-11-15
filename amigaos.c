@@ -112,6 +112,7 @@ void Delay(int32_t timeout)
         RUNLOGF("<= Delay(%d)", timeout);
     }
     sdl_endframe();        // make sure page visible
+    int waited = timeout > 0;
     while (timeout-- > 0)
     {
         sdl_pump();
@@ -120,6 +121,8 @@ void Delay(int32_t timeout)
         if (!testdrive_fast())        // a test run (FTA_FAST) doesn't wait
             SDL_Delay(20);            // convert to milliseconds
     }
+    if (waited)
+        sdl_pace_hold();        // its next picture is shown, on the turns' clock (pace.c)
 }
 
 // IoErr -- Return extra information from the system

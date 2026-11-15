@@ -579,6 +579,7 @@ change itself.
 | 24 | ~~The map's kinds list is kept twice (`utility/sprites/mapkinds.txt` and `assets/hires/map/kinds.txt`) with nothing to say when they differ; a step of the art pipeline lived only in a scratch folder~~ **Done** (15 November 2026) | tooling | S | none | a deliberate difference fails `tests/check.sh` |
 | 25 | ~~Nothing compares the painted map: e2e pictures are compared with the 1987 art only~~ **Done** (15 November 2026) | tests | M | none | a change to the map's grain fails it; drawing no painted figures doesn't |
 | 26 | ~~Fixes made on the appletv branch that the Mac needs too: the painted map and 2xBR on one core; the inventory blank after an art switch~~ **Done** (15 November 2026) | modern | M | low | script ground's sums unchanged; script 21 fails without the fix |
+| 27 | ~~On a screen that isn't 60 Hz the game runs at the screen's rate: faster at 120 or 144 Hz, slower at 50~~ **Done** (15 November 2026) | modern | S | low | at 60 Hz the turns keep vsync's time; `tests/pace.c` at 30 to 144 Hz |
 
 Notes on the top items:
 
@@ -659,6 +660,23 @@ repository reads the log's text, so no test changed. (Two copies of the game sta
 same folder write the same `logs/FTA-gamerun.log` and garble it, as they always did; the first
 measurement here was spoiled that way, by another session's run.)
 
+**27. Turns at 60 a second on any screen. Done** on 15 November 2026. The Mac kept time by
+vsync alone, so on a 120 or 144 Hz screen the game ran two or more times too fast, and at 50 Hz
+a sixth too slow. The appletv branch's `pace.c` keeps the turns by the clock instead, but it
+guessed the screen's rate from the gaps between pictures: a real 60 Hz screen's gaps wander
+from about 15.4 to 17.9 ms, past its 3% margin, so it tipped into the clock, never came back,
+and there the game took 40% longer (Paul's 60 Hz screens: 40.4 s against 28.6 for one walk).
+`pace.c` now asks SDL for the screen's rate once a second (`pace_ask_screen`, `sdlsubs.c`, so a
+window dragged to another screen follows), and keeps the turns by the clock only when it is
+more than 1 Hz from 60; at 60, 59.94 or an unknown rate, vsync keeps time as before. On the
+clock, a faster screen waits out each turn's time, and a slower one leaves out a picture now
+and then, never two in a row. `Delay` (`amigaos.c`) calls `sdl_pace_hold` after the game's own
+waits, so the clock picks up where the wait ended and those turns come 20 a second, as at 60 Hz
+(the branch's version gave 16.7 or 18.8). The walk took 28.2 and 29.4 s against HEAD's 28.9
+and 31.5 on the M2's screen. `tests/pace.c` runs it at 30 to 144 Hz with no SDL; no screen
+here is other than 60 Hz, so the clock hasn't been seen on one. The Apple TV branch still has
+the guessing version.
+
 **26. Two of the appletv branch's fixes, brought back. Done** on 15 November 2026. Some of
 that branch's 19 commits help the Mac as much as the TV, and every merge of `paintmap.c` risked
 a conflict while they stayed apart.
@@ -676,8 +694,8 @@ a conflict while they stayed apart.
   drawing them into the page. `show_inventory` (`fmain.c`) draws it again when the art has
   changed. Script 21 (`tests/e2e/artswitch.txt`, without the branch's Settings-screen steps)
   fails on its inventory picture without the fix.
-Left on the branch, as Paul's to choose for the Mac: `pace.c` (turns by the clock, not the
-screen's refresh) and the game pad's command panel and magic wheel.
+Left on the branch, as Paul's to choose for the Mac: the game pad's command panel and magic
+wheel. (`pace.c` came over as item 27.)
 
 **25. The painted map, pinned. Done** on 15 November 2026. The painted pictures weren't
 compared because the paintings changed daily, but the map's painting has settled, and

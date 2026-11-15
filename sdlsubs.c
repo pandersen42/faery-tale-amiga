@@ -5,12 +5,13 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "xbr.h"
-#include "paintmap.h"
 #include "hires.h"
+#include "pace.h"
 #include "pad.h"
-#include "testdrive.h"
+#include "paintmap.h"
 #include "settings.h"
+#include "testdrive.h"
+#include "xbr.h"
 #include <time.h>
 
 #include "ftale.h"
@@ -289,6 +290,39 @@ void sdl_update_cursor(struct ViewPort * vp)
 #define FLIPSPAM 0
 
 
+/* the game's turns at 60 a second whatever the screen's refresh (pace.c); not in a fast test
+   run, which doesn't wait for anything */
+static struct pace pace;
+
+static double now_ms(void)
+{
+    return SDL_GetPerformanceCounter() * 1000.0 / SDL_GetPerformanceFrequency();
+}
+
+/* the game waited on its own (amigaos.c Delay): its next picture is shown */
+void sdl_pace_hold(void)
+{
+    pace_hold(&pace, now_ms());
+}
+
+/* the refresh of the screen the window is on, asked again every second (60 turns), since the
+   window can be moved to another screen */
+static void pace_ask_screen(void)
+{
+    static int turns;
+    if (turns++ % 60)
+        return;
+    SDL_DisplayMode mode;
+    int             screen = SDL_GetWindowDisplayIndex(sdl_window);
+    double          hz     = 0;
+    if (screen >= 0 && SDL_GetCurrentDisplayMode(screen, &mode) == 0)
+        hz = mode.refresh_rate;
+    if (hz != pace.hz && (pace_screen(&pace, hz) || turns == 1))
+        RUNLOGF("*SDL* the screen refreshes %g times a second (0: not known): the turns kept %s",
+                hz,
+                pace.pacing ? "by the clock" : "by vsync");
+}
+
 void sdl_endframe(void)
 {
     testdrive_frame(); /* a test script's steps due this frame (testdrive.c); nothing otherwise */
@@ -296,9 +330,21 @@ void sdl_endframe(void)
 
     leak_test_tick();
     sdl_update_cursor(v.ViewPort);
-    sdl_drawframe();
-
-    SDL_RenderPresent(sdl_renderer);
+    int fast = testdrive_fast();
+    if (!fast)
+        pace_ask_screen();
+    int draw = fast || pace_draw(&pace, now_ms());
+    if (draw)
+    {
+        sdl_drawframe();
+        SDL_RenderPresent(sdl_renderer);
+    }
+    if (!fast)
+    {
+        double wait = pace_after(&pace, now_ms(), draw);
+        if (wait >= 1)
+            SDL_Delay((Uint32)wait);
+    }
 
     DPRINTF("=== SDL_RenderPresent(sdl_renderer) [frame %8d] ===\n\n", frame_counter);
     fta_log_flush(); /* once a frame: a crash loses at most this frame's lines */

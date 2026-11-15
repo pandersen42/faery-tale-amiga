@@ -224,10 +224,11 @@ e2e: fta
 #   kinds     the painted map's kinds list: which rule wins, a>b, keep, both limits, kinds.txt
 #   frames    every painted frame set against its strip; the lookup; oversized records refused
 #   course    set_course in every mode against a model of the 1987 assembler
+#   pace      the turns at 60 a second on a pretend screen at 30 to 144 Hz (pace.c)
 # The game's own objects are linked in one piece with its main hidden, so each test can have
 # its own.
 TESTDIR = $(BUILD)/test
-TESTS   = movement input limits scaler endian keys cstring random structs save collision text kinds frames course
+TESTS   = movement input limits scaler endian keys cstring random structs save collision text kinds frames course pace
 test: $(OBJS) $(addprefix tests/,$(addsuffix .c,$(TESTS))) tests/t.h tests/headless.h tests/golden.h
 	mkdir -p $(TESTDIR)
 ifeq ($(CONFIG),asan)
