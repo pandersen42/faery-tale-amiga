@@ -27,6 +27,7 @@ char asset_fname[128];
 BOOL    big_endian;
 BOOL    sdl_quit;
 BOOL    sdl_screenshot;
+int     sdl_screenshots_saved;
 int16_t sdl_qualifier;
 
 struct SDL_Renderer * sdl_renderer;
@@ -513,7 +514,8 @@ void sdl_save_screenshot(char * name)
     SDL_RenderReadPixels(
         sdl_renderer, NULL, SDL_PIXELFORMAT_ARGB8888, screen_shot->pixels, screen_shot->pitch);
     RUNLOGF("*SDL* Saving screeen shot \"%s\"", save_name);
-    IMG_SavePNG(screen_shot, save_name);
+    if (IMG_SavePNG(screen_shot, save_name) == 0)
+        sdl_screenshots_saved++;
     SDL_FreeSurface(screen_shot);
 }
 

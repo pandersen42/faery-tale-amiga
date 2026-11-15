@@ -1,0 +1,27 @@
+# Script 33: the keyboard through SDL. The other scripts put keys straight into the game's key
+# buffer; these go in as SDL key events, through sdl_pump, as a real keyboard's do: the port's
+# own keys (port_key: F10 painted art, F12 smoothing, ` a screenshot, Cmd+comma Settings,
+# Ctrl+C quit) and a letter through the key table (I, the inventory, as in script 13).
+5 tap space
+240 art original
+250 sdlkey F10 down
+251 sdlkey F10 up
+255 sdlkey F12 down
+256 sdlkey F12 up
+260 sdlkey ` down
+261 sdlkey ` up
+265 port port1.txt          # painted art on, smoothing on, one screenshot saved
+270 sdlkey F10 down
+271 sdlkey F10 up
+272 sdlkey F12 down
+273 sdlkey F12 up
+275 sdlkey F10 down ctrl    # Ctrl+F10 is the 1987 cheat (coordinates in the log), not the art
+276 sdlkey F10 up ctrl
+280 port port2.txt          # both off again, still one screenshot
+290 sdlkey , down cmd       # Cmd+comma: Settings, which can't open headless; the game never sees it
+291 sdlkey , up cmd
+300 sdlkey I down
+301 sdlkey I up
+320 picture inventory.png   # as script 13 shows it
+330 dump inventory.txt
+340 sdlkey C down ctrl      # Ctrl+C: quits at once, so the run ends here, with no quit step

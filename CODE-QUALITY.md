@@ -584,6 +584,7 @@ change itself.
 | 28 | ~~What the fifth coverage run found: dead code in `paint_ground`; pacing and a pad's coming and going never run in the game; a pad pulled out the second time never let go~~ **Done** (15 November 2026) | tests | M | low | script 32 fails without the fix; script 29's sums unchanged |
 | 29 | ~~Port-layer functions nothing calls: three disk-I/O stubs, `make_mask`'s stub, two surface dumpers behind `FLIPSPAM 0`~~ **Done** (15 November 2026) | modern | S | none | the build, `make test`, `make e2e` |
 | 30 | ~~The list of keys kept twice, in `KEYS.md` and the Settings window's table (`settings.m`), with nothing to say when they differ; `settings.m` never run in a test~~ **Done** (15 November 2026) | modern, tooling | M | low | unit test 15 (`tests/settings.m`); the window looked at |
+| 31 | ~~No test presses a real key: the driver's keys skip SDL, so the port's own keys (F10, F12, the screenshot key, Ctrl+C) and the key table never run in a script~~ **Done** (15 November 2026) | tests | S | none | script 33 fails with `port_key` or Ctrl+C broken |
 
 Notes on the top items:
 
@@ -663,6 +664,18 @@ to a file; it's larger when a terminal shows it, which wasn't measured. Nothing 
 repository reads the log's text, so no test changed. (Two copies of the game started in the
 same folder write the same `logs/FTA-gamerun.log` and garble it, as they always did; the first
 measurement here was spoiled that way, by another session's run.)
+
+**31. Real key presses in a script. Done** on 15 November 2026. The test driver's `key` and
+`tap` steps put the game's key codes straight into its key buffer, so no script ran what a real
+keyboard goes through first: `key_down`, `key_up`, the SDL key table (`ft_key_for`), and the
+port's own keys in `port_key` (35% of its lines run in the sixth coverage run). F10 or F12 could
+have stopped working with every test passing. The driver now has `sdlkey K down|up`, with
+`ctrl`, `alt` or `cmd` held, which pushes an SDL key event (K is SDL's name for the key), as
+`pad` already did for a pad, and `port FILE`, which writes whether the painted art and smoothing
+are on and how many screenshots the run has saved (a new count, `sdl_screenshots_saved`, kept
+by `sdl_save_screenshot`). Script 33 (`tests/e2e/keys.txt`) uses them. Checked to fail: with
+`port_key` doing nothing, both port files differ; without Ctrl+C the run never ends and the
+watchdog stops it.
 
 **30. One list of keys. Done** on 15 November 2026. The Settings window's Keys tab and
 `KEYS.md` each held the list of keys, in different words ("change both together", said both),
@@ -1444,6 +1457,13 @@ No change to the original code. Add `testdrive.c` and two hooks:
 32. **A pad plugged in and pulled out** (added 15 November 2026, from the fifth coverage run):
     `tests/e2e/hotplug.txt`. Twice, each time mid-walk: Julian stops each time. Without the fix
     (the pad kept by its instance) the second dumps differ: he walks on.
+33. **The keyboard through SDL** (added 15 November 2026, item 31): `tests/e2e/keys.txt`, with
+    the driver's `sdlkey` and `port` steps. With the art set to the 1987 one first, so either
+    art run gives the same files: F10, F12 and ` turn the painted art and smoothing on and save
+    a screenshot (`port1.txt`); F10 and F12 again turn both off, and Ctrl+F10, the 1987 cheat,
+    leaves the art alone and prints the coordinates (`port2.txt`); Cmd+comma (Settings, which
+    can't open headless) reaches nothing in the game; I, through the key table, opens the
+    inventory (a picture and a dump); and Ctrl+C ends the run, which has no quit step.
 
 ### What could make runs flaky, and how to pin it down
 
@@ -1682,7 +1702,7 @@ No change to the original code. Add `testdrive.c` and two hooks:
     walked on, and the closed pad stayed in `sdl_controller`. It keeps the instance now, as the
     appletv branch already did (`6ded384`).
 
-  Left unrun on purpose: F10 and F12 (`port_key`): the test driver's keys go into the game's
+  Left unrun on purpose: F10 and F12 (`port_key`; script 33 runs them since, item 31): the test driver's keys go into the game's
   key buffer, not through SDL, and its `art` step does what they do; and the out-of-memory and
   failed-load paths.
 

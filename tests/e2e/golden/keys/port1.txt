@@ -1,0 +1,3 @@
+painted art: on
+smoothing: on
+screenshots saved: 1

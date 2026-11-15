@@ -22,6 +22,12 @@
 //   pad attach | detach     a pretend game pad plugged in or pulled out (SDL's virtual joystick),
 //                           so the game opens and closes it as a real one's, and on pulling out
 //                           lets go of what its buttons held (controller_removed, sdlsubs.c)
+//   sdlkey K down|up [ctrl] [alt] [cmd]
+//                           a key on the keyboard pressed or let go, as an SDL event, with those
+//                           modifiers held: it goes through sdl_pump as a real key's does, to the
+//                           port's own keys (F10, F12, `, Cmd+comma, Ctrl+C: port_key and key_down,
+//                           sdlsubs.c) or, through its table, into the game's key buffer. K is
+//                           SDL's name for the key (SDL_GetKeyFromName): F10, I, `, Escape, ...
 //   axis A V                a pad's axis A moved to V, the same way: leftx, lefty, rightx,
 //                           righty (-32768 to 32767; y grows downwards), lefttrigger,
 //                           righttrigger (0 to 32767)
@@ -69,6 +75,8 @@
 //   paced FILE              since the screen step: whether the clock kept the turns, and whether
 //                           they took at least their time at 60 a second, as one line in FILE
 //                           (a slow machine only takes longer, so it doesn't fail on one)
+//   port FILE               the port's own settings as lines in FILE: painted art on or off,
+//                           smoothing on or off, and how many screenshots the run has saved
 //   quit                    the run ends after this frame, with exit code 0
 //
 // K is the game's key code: a number (24 or 0x18), a character in quotes ('c'), or one of the
@@ -112,7 +120,10 @@ enum action
     PAD_ATTACH,
     PAD_DETACH,
     SCREEN,
-    PACED
+    PACED,
+    SDL_KEY_DOWN,
+    SDL_KEY_UP,
+    PORT
 };
 
 static struct step
@@ -120,7 +131,7 @@ static struct step
     uint32_t    frame;
     enum action action;
     int         key;   /* a key, a pad's button or axis, a heap limit, an item */
-    int         value; /* an axis's value, how many to give */
+    int         value; /* an axis's value, how many to give, a key's modifiers */
     char        file[128];
 } steps[MAX_STEPS];
 
@@ -149,6 +160,24 @@ static const struct
     {"f3", 12},     {"f4", 13},       {"f5", 14},    {"f6", 15},         {"f7", 16},
     {"f8", 17},     {"f9", 18},       {"f10", 19},
 };
+
+/* an sdlkey step's modifiers (ctrl, alt, cmd) as SDL's KMOD bits, or -1 for a word that isn't one */
+static int parse_mods(char (*words)[128], int n)
+{
+    int mods = 0;
+    for (int i = 0; i < n; i++)
+    {
+        if (!strcmp(words[i], "ctrl"))
+            mods |= KMOD_LCTRL;
+        else if (!strcmp(words[i], "alt"))
+            mods |= KMOD_LALT;
+        else if (!strcmp(words[i], "cmd"))
+            mods |= KMOD_LGUI;
+        else
+            return -1;
+    }
+    return mods;
+}
 
 static int parse_key(const char * s)
 {
@@ -227,8 +256,16 @@ static int parse_count(const char * s)
 /* false, with the reason in the log, if the line isn't a step */
 static int parse_step(char * line, int lineno, struct step * st)
 {
-    char word[4][128] = {{0}};
-    int  n = sscanf(line, "%u %127s %127s %127s", &st->frame, word[0], word[1], word[2]);
+    char word[6][128] = {{0}};
+    int  n            = sscanf(line,
+                               "%u %127s %127s %127s %127s %127s %127s",
+                               &st->frame,
+                               word[0],
+                               word[1],
+                               word[2],
+                               word[3],
+                               word[4],
+                               word[5]);
     if (n < 2)
     {
         RUNLOGF("!!! testdrive: line %d: expected \"frame action\"", lineno);
@@ -261,6 +298,16 @@ static int parse_step(char * line, int lineno, struct step * st)
     {
         st->action = SCREEN;
         st->value  = atoi(word[1]);
+    }
+    else if (!strcmp(a, "sdlkey") && n >= 4 && n <= 7 &&
+             (st->key = SDL_GetKeyFromName(word[1])) != SDLK_UNKNOWN &&
+             (!strcmp(word[2], "down") || !strcmp(word[2], "up")) &&
+             (st->value = parse_mods(&word[3], n - 4)) >= 0)
+        st->action = !strcmp(word[2], "down") ? SDL_KEY_DOWN : SDL_KEY_UP;
+    else if (!strcmp(a, "port") && n == 3)
+    {
+        st->action = PORT;
+        snprintf(st->file, sizeof st->file, "%s", word[1]);
     }
     else if (!strcmp(a, "paced") && n == 3)
     {
@@ -523,6 +570,34 @@ static void pad_event(const struct step * st)
     SDL_PushEvent(&e);
 }
 
+/* a key on the keyboard (SDL_KEY_DOWN, SDL_KEY_UP), as an SDL event: it reaches the game through
+   sdl_pump, as a real key's does */
+static void sdl_key_event(const struct step * st)
+{
+    SDL_Event e;
+    SDL_zero(e);
+    e.type                = st->action == SDL_KEY_DOWN ? SDL_KEYDOWN : SDL_KEYUP;
+    e.key.state           = st->action == SDL_KEY_DOWN ? SDL_PRESSED : SDL_RELEASED;
+    e.key.keysym.sym      = st->key;
+    e.key.keysym.scancode = SDL_GetScancodeFromKey(st->key);
+    e.key.keysym.mod      = (Uint16)st->value;
+    SDL_PushEvent(&e);
+}
+
+/* the port's own settings (PORT): what F10, F12 and ` change */
+static int write_port(const char * file)
+{
+    FILE * f = fopen(file, "w");
+    if (!f)
+        return 0;
+    fprintf(f,
+            "painted art: %s\nsmoothing: %s\nscreenshots saved: %d\n",
+            hires_enabled ? "on" : "off",
+            sdl_smooth ? "on" : "off",
+            sdl_screenshots_saved);
+    return fclose(f) == 0;
+}
+
 /* the pretend pad's device index (pad attach), or -1 */
 static int virtual_pad = -1;
 
@@ -689,6 +764,13 @@ static void run_step(const struct step * st)
         case PAD_ATTACH:
         case PAD_DETACH:
             pad_plug(st->action == PAD_ATTACH);
+            break;
+        case SDL_KEY_DOWN:
+        case SDL_KEY_UP:
+            sdl_key_event(st);
+            break;
+        case PORT:
+            write_or_stop(write_port(st->file), st->file);
             break;
         case SCREEN:
             fast = 0;

@@ -447,6 +447,7 @@ extern char  asset_fname[128];
 extern float sdl_window_scale;
 extern BOOL  sdl_quit;
 extern BOOL  sdl_screenshot;
+extern int   sdl_screenshots_saved; /* how many screenshots this run has saved */
 
 extern struct BitMap * bm_text;
 
