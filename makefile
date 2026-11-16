@@ -95,18 +95,23 @@ $(BUILD)/settings.o: CFLAGS += -I$(BUILD)
 # the display filter runs every frame, so optimise it even in debug builds
 $(BUILD)/xbr.o $(BUILD)/paintmap.o: CFLAGS += -O2
 
+# every file of the game, the 1987 ones too, is held to these, which find nothing in it: a float
+# cut to a whole number (-Wfloat-conversion) or quietly made a double (-Wdouble-promotion), a
+# 64-bit size cut to 32 bits (-Wshorten-64-to-32), arithmetic on void * (a GNU extension,
+# -Wpointer-arith), and a cast that needs more alignment than it has (-Wcast-align: a 32-bit
+# surface's rows go through pixel_row, hires.h). So a fix to the 1987 code can't bring one in
+# unseen (CODE-QUALITY.md, item 33)
+SAFE = -Wfloat-conversion -Wdouble-promotion -Wshorten-64-to-32 -Wpointer-arith -Wcast-align
+$(OBJS): CFLAGS += $(SAFE)
+
 # the files written for the port, not the 1987 game, are held to more: full prototypes (the 1987
 # files declare functions without them); no name that hides another (-Wshadow: the 1987 globals
-# have names as short as v, rp and wt, easily hidden by a local by mistake); and no cast that
-# needs more alignment than it has (-Wcast-align: a 32-bit surface's rows go through pixel_row,
-# hires.h). And none of these, each made explicit where it's meant: a float cut to a whole number
-# (-Wfloat-conversion) or quietly made a double (-Wdouble-promotion), a 64-bit size cut to 32 bits
-# (-Wshorten-64-to-32), a comma joining statements (-Wcomma), arithmetic on void * (a GNU
-# extension, -Wpointer-arith), a function shared without a declaration in a header
-# (-Wmissing-prototypes)
+# have names as short as v, rp and wt, easily hidden by a local by mistake); no comma joining
+# statements (-Wcomma); and no function shared without a declaration in a header
+# (-Wmissing-prototypes). The 1987 files have 54, 7, 5 and 2 of these, none a bug, and keep them
+# (the ground rule: they change only for safety)
 MODERN = hires xbr sdlsubs amigaos testdrive settings paintmap pad pace par
-STRICT = -Wstrict-prototypes -Wshadow -Wcast-align -Wfloat-conversion -Wdouble-promotion \
-         -Wshorten-64-to-32 -Wcomma -Wpointer-arith -Wmissing-prototypes
+STRICT = -Wstrict-prototypes -Wshadow -Wcomma -Wmissing-prototypes
 $(addprefix $(BUILD)/,$(addsuffix .o,$(MODERN))): CFLAGS += $(STRICT)
 
 asan:

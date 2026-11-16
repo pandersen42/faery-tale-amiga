@@ -586,6 +586,7 @@ change itself.
 | 30 | ~~The list of keys kept twice, in `KEYS.md` and the Settings window's table (`settings.m`), with nothing to say when they differ; `settings.m` never run in a test~~ **Done** (15 November 2026) | modern, tooling | M | low | unit test 15 (`tests/settings.m`); the window looked at |
 | 31 | ~~No test presses a real key: the driver's keys skip SDL, so the port's own keys (F10, F12, the screenshot key, Ctrl+C) and the key table never run in a script~~ **Done** (15 November 2026) | tests | S | none | script 33 fails with `port_key` or Ctrl+C broken |
 | 32 | ~~The modern files without six more warnings: floats cut to whole numbers, commas joining statements, arithmetic on `void *`, and three more~~ **Done** (15 November 2026) | modern | S | none | painted screenshots of every script byte-identical |
+| 33 | ~~The 1987 files held to none of the stricter warnings, though five of them find nothing there~~ **Done** (15 November 2026) | build | S | none | every configuration builds with `-Werror` |
 
 Notes on the top items:
 
@@ -665,6 +666,19 @@ to a file; it's larger when a terminal shows it, which wasn't measured. Nothing 
 repository reads the log's text, so no test changed. (Two copies of the game started in the
 same folder write the same `logs/FTA-gamerun.log` and garble it, as they always did; the first
 measurement here was spoiled that way, by another session's run.)
+
+**33. Five warnings for every file. Done** on 15 November 2026. The nine flags the modern
+files are held to (items 21 and 32), measured on the 1987 files: `-Wshadow` finds 54 (52 a
+local named like a global, `i`, `j`, `k`, `an` and the like, which is how the original shares
+its state; 2 a local hiding a local in `main`'s loop, `k` at `fmain.c:1943` and `an` at
+`:3258`, each a temporary in its own block), `-Wstrict-prototypes` 7 (old-style declarations,
+mostly `hdrive.c`), `-Wcomma` 5 (`fsubs.c`, `fmain2.c`) and `-Wmissing-prototypes` 2 (`HVLine`,
+`next_strip`). None is a bug, so under the ground rule they stay. The other five find nothing:
+`-Wfloat-conversion`, `-Wdouble-promotion`, `-Wshorten-64-to-32`, `-Wpointer-arith` and
+`-Wcast-align`. The makefile's `SAFE` now holds every file of the game to those five, so a fix to
+the 1987 code can't bring in a float cut to a whole number or a size cut to 32 bits unseen.
+No code changed; the debug, release, ASan, ThreadSanitizer and pattern builds compile with
+`-Werror`.
 
 **32. Six more warnings for the modern files. Done** on 15 November 2026. Measured one flag at
 a time on the modern files; these six found 44 places, and `-Wconversion` and
