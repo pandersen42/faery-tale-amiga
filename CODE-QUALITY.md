@@ -585,6 +585,7 @@ change itself.
 | 29 | ~~Port-layer functions nothing calls: three disk-I/O stubs, `make_mask`'s stub, two surface dumpers behind `FLIPSPAM 0`~~ **Done** (15 November 2026) | modern | S | none | the build, `make test`, `make e2e` |
 | 30 | ~~The list of keys kept twice, in `KEYS.md` and the Settings window's table (`settings.m`), with nothing to say when they differ; `settings.m` never run in a test~~ **Done** (15 November 2026) | modern, tooling | M | low | unit test 15 (`tests/settings.m`); the window looked at |
 | 31 | ~~No test presses a real key: the driver's keys skip SDL, so the port's own keys (F10, F12, the screenshot key, Ctrl+C) and the key table never run in a script~~ **Done** (15 November 2026) | tests | S | none | script 33 fails with `port_key` or Ctrl+C broken |
+| 32 | ~~The modern files without six more warnings: floats cut to whole numbers, commas joining statements, arithmetic on `void *`, and three more~~ **Done** (15 November 2026) | modern | S | none | painted screenshots of every script byte-identical |
 
 Notes on the top items:
 
@@ -664,6 +665,21 @@ to a file; it's larger when a terminal shows it, which wasn't measured. Nothing 
 repository reads the log's text, so no test changed. (Two copies of the game started in the
 same folder write the same `logs/FTA-gamerun.log` and garble it, as they always did; the first
 measurement here was spoiled that way, by another session's run.)
+
+**32. Six more warnings for the modern files. Done** on 15 November 2026. Measured one flag at
+a time on the modern files; these six found 44 places, and `-Wconversion` and
+`-Wsign-conversion` (455, nearly all an `int` into a `short` or a byte on purpose) were left out
+as noise. The makefile's `STRICT` flags now add, for `MODERN`: `-Wfloat-conversion` (9: the
+window's size, the viewports' rectangles, the mouse position, and a refresh rate tested as a
+truth value), `-Wcomma` (16, each two or three assignments joined by commas, now statements),
+`-Wpointer-arith` (12, `SDL_Surface` pixels stepped through as `void *`, now `UBYTE *`),
+`-Wdouble-promotion` (5), `-Wshorten-64-to-32` (`Text`'s `strlen`) and `-Wmissing-prototypes`
+(`sdl_smoothed`, declared by hand in `testdrive.c`, now in `ftale.h`). `pace` and `par` joined
+`MODERN`, which had missed them. None was a bug: the window's scale is always 2, so every float
+was a whole number; the viewports' scales are now `int`s, and the mouse position keeps its
+truncation, said in a cast. Splitting one comma showed a count, `lead` in `hires_draw`'s text,
+set and never read since it was written; it's gone. Painted screenshots of every script
+(`E2E_SHOTS`) came out byte-identical.
 
 **31. Real key presses in a script. Done** on 15 November 2026. The test driver's `key` and
 `tap` steps put the game's key codes straight into its key buffer, so no script ran what a real

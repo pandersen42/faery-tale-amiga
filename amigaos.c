@@ -561,7 +561,7 @@ LONG Text(struct RastPort * port, STRPTR string, uint32_t count)
 {
     ULONG res = 0;
 
-    uint32_t len = strlen(string);
+    uint32_t len = (uint32_t)strlen(string); /* a message, never near 4 GB */
     if (len > count)
     {
         len = count;

@@ -42,7 +42,7 @@ struct SDL_Surface * sdl_cursor_image;
 struct SDL_Cursor *  sdl_cursor;
 
 float sdl_window_scale = 2.0f;
-#define Y_ASPECT() (1.0)        // (480.0 / 400)
+#define Y_ASPECT() (1.0f)        // (480.0f / 400)
 uint32_t frame_counter;
 
 uint32_t swap_endian(uint32_t x)
@@ -165,7 +165,7 @@ int sdl_init(void)
     sdl_debug_window = SDL_CreateWindow(
         "FTA Debug", SDL_WINDOWPOS_CENTERED_DISPLAY(1), 10, 320, 200, SDL_WINDOW_SHOWN);
     sdl_debug_renderer = SDL_CreateRenderer(sdl_debug_window, -1, 0);
-    SDL_RenderSetScale(sdl_renderer, 640.0 / 640, Y_ASPECT());
+    SDL_RenderSetScale(sdl_renderer, 1.0f, Y_ASPECT());
     SDL_SetRenderDrawColor(sdl_debug_renderer, 0x20, 0x00, 0x00, 255);
     SDL_RenderClear(sdl_debug_renderer);
     SDL_RenderPresent(sdl_debug_renderer);
@@ -174,8 +174,8 @@ int sdl_init(void)
     sdl_window = SDL_CreateWindow("Faery Tale Adventure",
                                   SDL_WINDOWPOS_CENTERED,
                                   SDL_WINDOWPOS_CENTERED,
-                                  640 * sdl_window_scale,
-                                  400 * sdl_window_scale,
+                                  (int)(640 * sdl_window_scale),
+                                  (int)(400 * sdl_window_scale),
                                   SDL_WINDOW_SHOWN);
 
     // the game's icon: run as a plain binary, macOS shows the window's icon in the Dock
@@ -190,8 +190,7 @@ int sdl_init(void)
 
     sdl_renderer =
         SDL_CreateRenderer(sdl_window, -1, /* SDL_RENDERER_SOFTWARE | */ SDL_RENDERER_PRESENTVSYNC);
-    SDL_RenderSetScale(
-        sdl_renderer, (640.0 / 640) * sdl_window_scale, Y_ASPECT() * sdl_window_scale);
+    SDL_RenderSetScale(sdl_renderer, sdl_window_scale, Y_ASPECT() * sdl_window_scale);
 
     // This small loop lets SDL2 process some initial events (like controllers)
     for (int f = 0; f < 30; f++)
@@ -280,7 +279,7 @@ static void pace_ask_screen(void)
     SDL_DisplayMode mode;
     int             screen = SDL_GetWindowDisplayIndex(sdl_window);
     double          hz     = pretend_hz;
-    if (!hz && screen >= 0 && SDL_GetCurrentDisplayMode(screen, &mode) == 0)
+    if (hz == 0 && screen >= 0 && SDL_GetCurrentDisplayMode(screen, &mode) == 0)
         hz = mode.refresh_rate;
     if (hz != pace.hz && (pace_screen(&pace, hz) || ask_turns == 1))
         RUNLOGF("*SDL* the screen refreshes %g times a second (0: not known): the turns kept %s",
@@ -421,8 +420,9 @@ static void draw_viewport(struct ViewPort * curvp, int vnum)
         sc[i] = ac[i];
     SDL_SetPaletteColors(s->format->palette, sc, 0, NUM_AMIGA_COLORS);
 
-    float x_window_scale = (curvp->Modes & HIRES) ? 1.0f : 2.0f;
-    float y_window_scale = 2.0f;
+    int x_window_scale =
+        (curvp->Modes & HIRES) ? 1 : 2; /* whole pixels: the rectangles stay exact */
+    int y_window_scale = 2;
 
     // ignore if height <= 0
     if (curvp->DHeight <= 0)
@@ -430,7 +430,7 @@ static void draw_viewport(struct ViewPort * curvp, int vnum)
         DPRINT("... [height <= 0]\n");
         return;
     }
-    DPRINTF("... [render VP #%d \"%s\" to %d,%d - %dx%d, xy_scale %.02f, %.02f]%s\n",
+    DPRINTF("... [render VP #%d \"%s\" to %d,%d - %dx%d, xy_scale %d, %d]%s\n",
             vnum,
             curvp->RasInfo->BitMap->Name,
             curvp->DxOffset,
@@ -590,8 +590,9 @@ void ft_mouse_button(int16_t qual)
 void ft_mouse_pos(int16_t x, int16_t y)
 {
     // Amiga mouse is ~320x200 resolution
-    x = ((x / sdl_window_scale) / 2);
-    y = ((y / sdl_window_scale) / 2);
+    // truncated, not rounded, as the division always has
+    x = (int16_t)(x / sdl_window_scale / 2);
+    y = (int16_t)(y / sdl_window_scale / 2);
     if (x < FTMOUSE_MIN_X)
     {
         x = FTMOUSE_MIN_X;
@@ -1034,8 +1035,8 @@ void sdl_blitsurface8(SDL_Surface * src, SDL_Rect * sr, SDL_Surface * dest, SDL_
     {
         if (!SDL_LockSurface(dest))
         {
-            UBYTE * sp = src->pixels + (sr->y * src->pitch) + sr->x;
-            UBYTE * dp = dest->pixels + (dr->y * dest->pitch) + dr->x;
+            UBYTE * sp = (UBYTE *)src->pixels + (sr->y * src->pitch) + sr->x;
+            UBYTE * dp = (UBYTE *)dest->pixels + (dr->y * dest->pitch) + dr->x;
             for (int16_t row = 0; row < sr->h; row++)
             {
                 memcpy(dp, sp, sr->w);
@@ -1061,8 +1062,8 @@ void sdl_blitsurface8_transmask(SDL_Surface * src,
     {
         if (!SDL_LockSurface(dest))
         {
-            UBYTE * sp = src->pixels + (sr->y * src->pitch) + sr->x;
-            UBYTE * dp = dest->pixels + (dr->y * dest->pitch) + dr->x;
+            UBYTE * sp = (UBYTE *)src->pixels + (sr->y * src->pitch) + sr->x;
+            UBYTE * dp = (UBYTE *)dest->pixels + (dr->y * dest->pitch) + dr->x;
             for (int16_t row = 0; row < sr->h; row++)
             {
                 int16_t w   = sr->w;
@@ -1099,8 +1100,8 @@ void sdl_blitsurface8_or_bitplane(SDL_Surface * src,
     {
         if (!SDL_LockSurface(dest))
         {
-            UBYTE * sp = src->pixels + (sr->y * src->pitch) + sr->x;
-            UBYTE * dp = dest->pixels + (dr->y * dest->pitch) + dr->x;
+            UBYTE * sp = (UBYTE *)src->pixels + (sr->y * src->pitch) + sr->x;
+            UBYTE * dp = (UBYTE *)dest->pixels + (dr->y * dest->pitch) + dr->x;
             for (int16_t row = 0; row < sr->h; row++)
             {
                 int16_t w   = sr->w;

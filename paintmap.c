@@ -32,7 +32,10 @@ static float fade_r = 1, fade_g = 1, fade_b = 1, fade_gb = 0;
 
 void paintmap_fade(int r, int g, int b, int g2)
 {
-    fade_r = r / 100.0f, fade_g = g / 100.0f, fade_b = b / 100.0f, fade_gb = g2 / 100.0f;
+    fade_r  = r / 100.0f;
+    fade_g  = g / 100.0f;
+    fade_b  = b / 100.0f;
+    fade_gb = g2 / 100.0f;
 }
 
 extern struct need current_loads;
@@ -151,7 +154,9 @@ static int load_texture(int k)
                 for (int xx = 0; xx < f; xx++)
                 {
                     uint32_t c = p[x * f + xx];
-                    r += (c >> 16) & 255, g += (c >> 8) & 255, b += c & 255;
+                    r += (c >> 16) & 255;
+                    g += (c >> 8) & 255;
+                    b += c & 255;
                 }
             }
             unsigned n         = f * f;
@@ -161,7 +166,7 @@ static int load_texture(int k)
     double sum = 0, part[3] = {0, 0, 0};
     for (int i = 0; i < TEX * TEX; i++)
     {
-        sum += lum(tex[k][i]);
+        sum += (double)lum(tex[k][i]);
         for (int c = 0; c < 3; c++)
             part[c] += (tex[k][i] >> (16 - 8 * c)) & 255;
     }
@@ -257,7 +262,10 @@ static int rule_kind(int set, int tile, int row, uint32_t rgb, int textured)
         if ((rules[r].set == 0 || rules[r].set == set) && (rules[r].tiles >> tile & 1) &&
             (rules[r].rows >> row & 1) && rules[r].rgb == rgb && rules[r].particular > how &&
             (!textured || have_tex[k] || strcmp(kind_name[k], "keep") == 0))
-            best = k, how = rules[r].particular;
+        {
+            best = k;
+            how  = rules[r].particular;
+        }
     }
     return best;
 }
@@ -356,7 +364,10 @@ static void sort_set(int slot)
                         if (n[k] > 0 && (best == NONE || n[k] > n[best]))
                             best = k;
                     if (best != NONE)
-                        sets[slot].under[t][y][x] = (uint8_t)best, changed = 1;
+                    {
+                        sets[slot].under[t][y][x] = (uint8_t)best;
+                        changed                   = 1;
+                    }
                 }
         }
     }
@@ -364,7 +375,10 @@ static void sort_set(int slot)
     for (int k = 0; k < nkinds; k++)
         for (int c = 0; c < 256; c++)
             if (count[k][c] > sets[slot].main_count[k])
-                sets[slot].main_count[k] = count[k][c], sets[slot].main_index[k] = c;
+            {
+                sets[slot].main_count[k] = count[k][c];
+                sets[slot].main_index[k] = c;
+            }
 }
 
 /* a kind's commonest colour index over the loaded tile sets, and that set's own colours */
@@ -374,7 +388,8 @@ static int main_colour(int k, const SDL_Color ** ref)
     for (int i = 0; i < 4; i++)
         if (sets[i].main_count[k] > best)
         {
-            best = sets[i].main_count[k], idx = sets[i].main_index[k];
+            best = sets[i].main_count[k];
+            idx  = sets[i].main_index[k];
             if (ref)
                 *ref = sets[i].surface->format->palette->colors;
         }

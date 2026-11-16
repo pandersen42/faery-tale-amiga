@@ -98,7 +98,6 @@
 
 extern uint32_t frame_counter; /* sdlsubs.c */
 extern int      sdl_smooth;    /* sdlsubs.c */
-extern const uint32_t * sdl_smoothed(int * w, int * h); /* sdlsubs.c */
 
 /* fmain.c: what the hero carries, his gold, the items' names, and the menus they enable */
 extern UBYTE *         stuff;

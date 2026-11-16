@@ -99,9 +99,15 @@ $(BUILD)/xbr.o $(BUILD)/paintmap.o: CFLAGS += -O2
 # files declare functions without them); no name that hides another (-Wshadow: the 1987 globals
 # have names as short as v, rp and wt, easily hidden by a local by mistake); and no cast that
 # needs more alignment than it has (-Wcast-align: a 32-bit surface's rows go through pixel_row,
-# hires.h)
-MODERN = hires xbr sdlsubs amigaos testdrive settings paintmap pad
-$(addprefix $(BUILD)/,$(addsuffix .o,$(MODERN))): CFLAGS += -Wstrict-prototypes -Wshadow -Wcast-align
+# hires.h). And none of these, each made explicit where it's meant: a float cut to a whole number
+# (-Wfloat-conversion) or quietly made a double (-Wdouble-promotion), a 64-bit size cut to 32 bits
+# (-Wshorten-64-to-32), a comma joining statements (-Wcomma), arithmetic on void * (a GNU
+# extension, -Wpointer-arith), a function shared without a declaration in a header
+# (-Wmissing-prototypes)
+MODERN = hires xbr sdlsubs amigaos testdrive settings paintmap pad pace par
+STRICT = -Wstrict-prototypes -Wshadow -Wcast-align -Wfloat-conversion -Wdouble-promotion \
+         -Wshorten-64-to-32 -Wcomma -Wpointer-arith -Wmissing-prototypes
+$(addprefix $(BUILD)/,$(addsuffix .o,$(MODERN))): CFLAGS += $(STRICT)
 
 asan:
 	$(MAKE) CONFIG=asan

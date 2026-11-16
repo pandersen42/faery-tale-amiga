@@ -823,7 +823,10 @@ static void follow_palette(int                 i,
         shadows[i].ref[c] = pal->colors[c];
         int b             = pal->colors[c].r + pal->colors[c].g + pal->colors[c].b;
         if (b > bright)
-            bright = b, best = c;
+        {
+            bright = b;
+            best   = c;
+        }
     }
     shadows[i].over_pen = best; /* the words are the brightest colour */
     if (!shadows[i].lowbase)
@@ -1399,11 +1402,13 @@ static void draw_typeset(SDL_Renderer * r, SDL_Surface * page_surface, const SDL
         /* the words without the spaces the game lines them up with */
         const char * s = t->s;
         int          len = t->len;
-        int          lead = 0;
         if (shadows[i].align != HIRES_LEFT)
         {
             while (len > 0 && s[0] == ' ')
-                s++, len--, lead++;
+            {
+                s++;
+                len--;
+            }
             while (len > 0 && s[len - 1] == ' ')
                 len--;
         }
@@ -1489,7 +1494,10 @@ static float * smoothed_changes(SDL_Surface * low, float f[32][4])
                     int   n   = 0;
                     for (int dx = -R; dx <= R; dx++)
                         if (xx + dx >= 0 && xx + dx < lw)
-                            sum += g[4 * (yy * lw + xx + dx) + k], n++;
+                        {
+                            sum += g[4 * (yy * lw + xx + dx) + k];
+                            n++;
+                        }
                     t[4 * (yy * lw + xx) + k] = sum / n;
                 }
         for (int yy = 0; yy < lh; yy++) /* down */
@@ -1500,7 +1508,10 @@ static float * smoothed_changes(SDL_Surface * low, float f[32][4])
                     int   n   = 0;
                     for (int dy = -R; dy <= R; dy++)
                         if (yy + dy >= 0 && yy + dy < lh)
-                            sum += t[4 * ((yy + dy) * lw + xx) + k], n++;
+                        {
+                            sum += t[4 * ((yy + dy) * lw + xx) + k];
+                            n++;
+                        }
                     g[4 * (yy * lw + xx) + k] = sum / n;
                 }
     }
@@ -1608,7 +1619,9 @@ static void draw_shadow(SDL_Renderer * r, SDL_Surface * page_surface, const SDL_
         {
             /* the words' viewport fades through its colours: white is pen 1 */
             SDL_Color w = page_surface->format->palette->colors[1];
-            cr = w.r, cg = w.g, cb = w.b;
+            cr          = w.r;
+            cg          = w.g;
+            cb          = w.b;
         }
         SDL_Rect from = zoomed(i, sr->x, sr->y, sr->w, sr->h);
         if (shadows[i].follow && page_surface->format->palette)
