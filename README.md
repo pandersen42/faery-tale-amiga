@@ -1,5 +1,18 @@
 # The Faery Tale Adventure - macOS/SDL2
 
+> **About this fork.** This `modernization` branch is a Mac version of the game built on Xark's port
+> below, by way of the `sdl2` branch, which gets the port running. It adds:
+>
+> - **Painted art:** optional high-resolution painted sprites, map, and interiors, drawn to match the
+>   1987 originals, switchable with the original pixel art. See CHARACTER-PROMPTS.md and DRAWTHINGS-GRAPHICS.md.
+> - **Play:** a Settings window (**⌘,**) with Game and Keys tabs, game-pad input, the inventory screen,
+>   steady pacing on any display, and saves that load all or nothing.
+> - **Code:** 1987 assembler routines translated to C, fixes for a race and leaks found by
+>   the sanitizers, strict compiler warnings, and a test suite with end-to-end screenshot checks
+>   (`make test`, `make check`). CODE-QUALITY.md records the work.
+>
+> See [KEYS.md](KEYS.md) for the keys. To build: `brew install sdl2 sdl2_image`, then `make` and `./fta`.
+
 Xark of [XarkLabs](https://XarkLabs.com)
 
 This is my attempt to get The Faery Tale Adventure to run on a modern platform.
