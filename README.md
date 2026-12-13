@@ -1,5 +1,13 @@
 # The Faery Tale Adventure - macOS/SDL2
 
+> **About this fork.** This `sdl2` branch continues Xark's work below to the point where the game
+> runs: it draws the real map and the characters, the hero walks and the map scrolls, walls and water
+> block him, and the music and sound effects play through a four-voice Amiga mixer on SDL audio. It also
+> adds a 2xBR smoothing filter for the play area (F12) and [KEYS.md](KEYS.md), a key reference and short
+> how-to-play. The `modernization` branch carries the Mac version much further.
+>
+> To build on a Mac: `brew install sdl2 sdl2_image`, then `make` and `./fta`.
+
 Xark of [XarkLabs](https://XarkLabs.com)
 
 This is my attempt to get The Faery Tale Adventure to run on a modern platform.
